@@ -1,0 +1,25 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-18",
+  "verdict": "PASS",
+  "must_fix": [],
+  "checked": [
+    "round2 复核 round1 五项 MUST_FIX，均已在工作区核实：① KB-0034 追加段改为「真机 r30 证据见 evidence/v3-M8-18/」；② 需求 §6、plan T52f 任务栏与 §4 统一为「再选 6 首…」「跳过重复 6 首」，且需求 §6 安装包版本为 r30；③ plan T52d 证据栏改为 ui-targeted #58（run 52271822954，head d597d183）success = 14 tests / 0 failures / TEST SUCCEEDED；④ HANDOFF 已重写为 v3-M8-18 终态（r30 / KB-0035 / 未验清单 / 双裁判状态）、plan T52g=进行中（功能裁判 PASS；round2 复核中），judge/verdict-functional.json=PASS；⑤ README §3 与 build_manifest.py/manifest residuals 已删除「verify-fast 首次 dispatch SSL 未留档」声称。",
+    "manifest：files=152（151 条非 IPA + 1 条签名 IPA）。151 条逐条重算 sha256/bytes 与工作区一致，无缺失/不符；签名 IPA 7,129,665 B / sha256 76850f4f… 与 manifest 一致；按约定不入 files 的 manifest.json 与未签名 IPA 已另行核对：未签名 IPA 本地存在 6,935,008 B / sha256 9758cda4f97a3e631e586335f2c3c8c4e79dfdfe5b78d87a0f9ec6fabfc7146c，包内 main binary 22,970,128 B / sha256 644996a2a0f2f8514436b1e6afcf09b011bbec397dbb066cc45c09683d10b1d0。criteria 14/14 ok=true、无 pending。",
+    "residuals：9 条，已新增「真机 7.5s 捕获窗口只覆盖下拉收缩段（约 0→0.78 / 列表约 127pt）；240pt 行程由功能裁判按帧偏移复算与 240pt+ease-out 预测一致；回顶终态 r30-scroll-99-after.png + CI 中间态/紧凑/回顶断言覆盖，回顶逐帧未在视频窗口内量测」；690 首 asCopy、5s 看门狗失败路径、取消后立刻重开、iOS 17、HID 限速、未跑全量 UI、新歌首次入库未验等仍如实登记，未写成绿。",
+    "CI：verify-fast #61（run 52274448876）completed/success head d597d183，gates/logic/adapters 三 job 全 success，日志含 gates 66/66、logic 1823 tests/0 failures、adapters 39/0；ui-targeted #58（run 52271822954）completed/success head d597d183，日志含「Executed 14 tests, with 0 failures」与「** TEST SUCCEEDED **」；fast-ipa #30（run 52274458670）completed/success head d597d183，artifact 存在。历史 #60（run 52271895583，logic cancelled 15 分钟、gates/adapters success）与 #29（run 52271834055，job cancelled）仍记录为 failure，未写成绿。",
+    "IPA：ci/audit-r30.json 与 ipa/audit-r30.json 逐字节一致，16/16 checks ok、版本 2.5.18/21；audit-fast-ipa-30.json 同 16/16 且 sha 一致；签名包 7,129,665 B 与 manifest/install-r30-sign.log 一致；install 日志含 18:33:17 Installation succeed 与 launched com.jz.musichelper。",
+    "真机：scroll r28 407 帧/54.27fps、active 60–137（78 帧）、25 帧更新→17.39Hz、宽度变化 14；r30 400 帧/53.33fps、active 79–152（74 帧）、56 帧更新→40.36Hz、宽度变化 42；关键帧 r28 frame-0070/0095/0116、r30 frame-0095/0110/0120/0130/0140、r30-scroll-00-before/99-after、import-wait 00–09 及 selected/0060/0080、import-run 10-result/11-back-downloads 及 selected/0080/0086/0091/0120/0123 均存在；RTP/HEVC/meta 均在。",
+    "真机导入与容器：import-log-verification.txt 恰 25 行，序列为 10:39:50 presented → 10:40:40 cancelled/outcome cancelled → 10:40:53 presented → 10:43:52 callback 6 → acquire.done files=6 fail=0 → import.done imported=0 dup=6 fail=0；baseline/after 容器一致：Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / records 680，import.log 9774→9799 行。",
+    "本地判据：local/gates.log「全绿：33 道闸 + 33 场考试，共 66 项；用时 591.3s」；local/core-tests.log「Executed 1823 tests, with 0 failures」；kb.py check 通过 35 张路径卡；plan §5 仍有「KB 本轮：已更新 KB-0035…」二选一结论。",
+    "诚实边界：README §4 residual 5、manifest residuals 5、README R1/R3 描述、plan §4/§6、HANDOFF 均载明 7.5s 捕获窗口仅覆盖下拉收缩段约 0→0.78（列表约 127pt），240pt 行程由功能裁判按帧偏移复算 + Core/CI 覆盖，回顶逐帧未在视频窗口内；与 verdict-functional.json 的 notes 一致，未写成已验。",
+    "文档：CHANGELOG 顶部 v2.5.18/21 的版本/字节/sha256/main/run 号/失败历史与证据一致；README R1–R7 数字已复核；需求 R1–R7 与实现/证据对应；plan T52a–f 完成、T52g 进行中；HANDOFF 与 KB-0035/0034/0012/0026 内容一致；KB-0034 的 79 行已为 r30。"
+  ],
+  "notes": [
+    "写入本轮 PASS 后 manifest 需按约定再重建：把 judge_evidence 更新为 round2 PASS、round1 进 judge_evidence_history，并刷新 judge/verdict-evidence.json 的 files 哈希；当前 manifest 中该文件哈希与 judge_evidence 仍是 round1，属收尾前预期。plan T52g/README/HANDOFF 的「round2 复核中」也按约定在通过后回填终态。",
+    "KB-0034 本次修复把文件行尾从 LF 改为 CRLF（内容仅 r29→r30 一行），git 全文件 diff 属行尾变化；kb.py check 通过，无内容/口径影响，仅记录。",
+    "CHANGELOG 顶部「真机/未验」清单未列入新增的捕获窗口边界（README/manifest/plan/HANDOFF 已列），但该行只写「回顶恢复（r30-scroll-99-after.png）」并未声称逐帧回顶，不构成把未验写成已验，建议收尾顺手补一句。",
+    "device/install-r30-sign.log 的实际文本为带 pylog 前缀与时间戳的「2026-12-28 18:33:17 ... INFO Installation succeed.」，实质与时间戳一致（round1 已说明）。",
+    "manifest 的 judge_functional=PASS 与 verdict-functional.json 一致；功能裁判 notes 记载的捕获窗口边界、既有交叉淡变叠影（T50 起既有口径、非本轮回归）、等待态期间顶部关闭仅按 isImporting 禁用的小观察均未阻塞本轮。"
+  ]
+}

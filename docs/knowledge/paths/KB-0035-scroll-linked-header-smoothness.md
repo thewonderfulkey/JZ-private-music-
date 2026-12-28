@@ -16,6 +16,9 @@
 
 - 录屏 `tools/notify/inbox/12-28_171742_424010358.mov.mov`（91s，540×1168@30fps）：逐帧量头图宽度（HSV 连通域），一次下滑里只测到 `111px → 106 → 82 → 77 → 54/55px`（0.26s 左右 4 个档位缩完）；展开→紧凑的 0.25–0.3s 对应列表前 120pt 滚动。
 - 代码：`DownloadHeaderScrollPolicy.progress(offset) = clamp(offset / 120, 0, 1)` 线性；`DownloadsScreen` 用 `@State private var headerCollapse`，每帧 `onScrollGeometryChange` 写它 → `DownloadsScreen.body` 每帧重新求值（含 `listContent` 的 `model.sections`：680 行过滤/分组）。
+- **真机逐帧同法对照（`screen stream` 54fps + 同一 HID 慢滑 60 步/1.6s；`evidence/v3-M8-18/device/scroll-r28-before` vs `scroll-r30-after`，脚本 `evidence/v3-M8-18/scripts/scroll_capture.py` + `analyze_scroll.py`）**：
+  - r28（T50 版）：动态窗口 78 帧里只有 **25 帧整屏有更新 → 有效 ~17.4Hz**（32%），头图宽度只变 **14 次 / 15 档**；相邻帧差分 0.0 → 整屏约每 4 帧才更新一次（掉帧实锤，不是“缺帧”要补，而是每帧重算把主线程拖住了）。
+  - r30（T52 版）：动态窗口 74 帧里 **56 帧有更新 → 有效 ~40.4Hz**（76%），头图宽度变 **42 次 / 43 档**（2–4px 一档，逐帧连续）；上限受 HID 输入 60 步/1.6s+XPC 延迟限制，已基本到输入上限。
 - 历史查重：KB-0034 的 T50 已把「36/8 阈值 + withAnimation 跳变」改为逐帧连续——方向对；本轮是**同类变体**：行程太短、无缓动、每帧整页重算。
 
 ## 根因（为什么）
@@ -42,6 +45,7 @@
    - List 上的 `DownloadsScrollCollapseObserver` 每帧只调 `headerScroll.update(offset:)` → Observation 只让读取 `collapse` 的头部容器重算，`DownloadsScreen` 与 List/680 行不跟着重算。
 3. 保留 T50 的连续子曲线（`lerp` 几何/间距、`smoothstep` 文字交叉淡变与末段淡出）与 T51 的头部结构/胶囊行/多选右上，只换行程与状态归属。
 4. 验证：Core 单测数值（60→0.4375、120→0.75、180→0.9375、240→1）+ 连续单调 + 单步增量上界（2×step/240）；真机慢滑录屏逐帧量头图宽度（行程 240pt 内档位数明显变多）+ 旧 r28 录屏同屏对照。
+5. **实测结果（2026-12-28 r30 真机，t52 落码后）**：同法慢滑 60 步/1.6s，动态窗口 74 帧中 56 帧有整屏更新（~40.4Hz，r28 为 25/78 ~17.4Hz），头图宽度 42 次变化/43 档（r28 14 次/15 档）；回顶恢复展开、操作行/搜索框布局不变、AX 唯一性由 UI 测试覆盖。
 
 ## 防再犯（闸 / 结构约束）
 

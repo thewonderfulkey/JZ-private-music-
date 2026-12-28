@@ -1,0 +1,32 @@
+{
+ "total_count": 1,
+ "jobs": [
+  {
+   "id": 161650486471,
+   "run_id": 52271834055,
+   "workflow_name": "iOS v3 fast IPA",
+   "head_branch": "fix/m811",
+   "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/52271834055",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOVckzQ88AAAAlox6sxw",
+   "head_sha": "d597d1836e24ee05e38b9c883cf424fff05a15e4",
+   "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/161650486471",
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52271834055/job/161650486471",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "created_at": "2026-12-28T10:03:05Z",
+   "started_at": "2026-12-28T10:03:05Z",
+   "completed_at": "2026-12-28T10:18:06Z",
+   "name": "fast-ipa（device Release + 版本/嵌入闸）",
+   "steps": [],
+   "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/161650486471",
+   "labels": [
+    "macos-15-intel"
+   ],
+   "runner_id": 0,
+   "runner_name": "",
+   "runner_group_id": 0,
+   "runner_group_name": ""
+  }
+ ]
+}

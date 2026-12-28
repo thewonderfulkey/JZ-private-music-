@@ -1,0 +1,25 @@
+{
+  "Documents/Download/Music": 680,
+  "Documents/Download/Cover": 680,
+  "Documents/Download/Lyrics": 662,
+  "Documents/Download_backup": 690,
+  "Documents/Cache": 0,
+  "tmp/com.jz.musichelper-Inbox": 0,
+  "Documents/Data/Downloads.json": "parsed",
+  "Downloads.json.records": 680,
+  "import.log.lines": 9774,
+  "import.log.tail": [
+    "[2026-12-28T09:16:47Z] picker.presented types=audio,item asCopy=true multiple=true",
+    "[2026-12-28T09:16:54Z] picker.callback 2",
+    "[2026-12-28T09:16:54Z] picker.outcome picked 2",
+    "[2026-12-28T09:16:54Z] import.picked total=2 external=2",
+    "[2026-12-28T09:16:54Z] import.acquire.start 2",
+    "[2026-12-28T09:16:54Z] acquire.expanded inputs=2 files=2",
+    "[2026-12-28T09:16:54Z] acquire.temp-cleanup 피터팬 (Peter Pan)-EXO.flac ok",
+    "[2026-12-28T09:16:54Z] acquire.ok 피터팬 (Peter Pan)-EXO.flac 31403244 -> 547E7057-F0BE-48CE-9A9D-04176399578D-피터팬 (Peter Pan)-EXO.flac",
+    "[2026-12-28T09:16:54Z] acquire.temp-cleanup あたらよ - アカネチル.flac ok",
+    "[2026-12-28T09:16:54Z] acquire.ok あたらよ - アカネチル.flac 96937525 -> F705D0C2-D8CB-4E34-9DBF-E700D694F3A2-あたらよ - アカネチル.flac",
+    "[2026-12-28T09:16:54Z] import.acquire.done files=2 fail=0 missed=0 early=false",
+    "[2026-12-28T09:16:55Z] import.done imported=0 dup=2 fail=0 cancelled=false missed=0 overflow=0"
+  ]
+}

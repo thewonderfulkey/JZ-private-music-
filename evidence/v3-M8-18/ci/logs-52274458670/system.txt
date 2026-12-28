@@ -1,0 +1,11 @@
+2026-12-28T10:19:09.4640000Z Evaluating ipa.if
+2026-12-28T10:19:09.4640000Z Evaluating: success()
+2026-12-28T10:19:09.4640000Z Result: true
+2026-12-28T10:19:09.4690000Z Job is about to start running on the hosted runner: GitHub Actions 1000002325
+2026-12-28T10:19:09.4670000Z Requested labels: macos-15-intel
+2026-12-28T10:19:09.4670000Z Job defined at: thewonderfulkey/JZ-private-music-/.github/workflows/ios-v3-fast-ipa.yml@refs/heads/fix/m811
+2026-12-28T10:19:09.4670000Z Waiting for a runner to pick up this job...
+2026-12-28T10:19:09.4680000Z Job is waiting for a hosted runner to come online.
+2026-12-28T10:24:09.6260000Z Requested labels: macos-15-intel
+2026-12-28T10:24:09.6260000Z Job defined at: thewonderfulkey/JZ-private-music-/.github/workflows/ios-v3-fast-ipa.yml@refs/heads/fix/m811
+2026-12-28T10:24:09.6260000Z Waiting for a runner to pick up this job...

@@ -1,0 +1,31 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-18",
+  "verdict": "FAIL",
+  "must_fix": [
+    "KB-0034 追加段“闸/测试”写「真机 r29 证据见 evidence/v3-M8-18/」，但 fast-ipa #29（run 52271834055）被 macOS runner 排队取消、无 r29 包（manifest.ipa.history 与 README 一致），设备验证证据是 r30（install-r30-sign.log 18:33:17、scroll-r30-after/、import-run/）。请把该句改为 r30。",
+    "测试口径与真机证据不一致：docs/requirements/2026-12-28-导入即时反馈与下载页滚动收缩手感.md §6（第60行）写「再选 1 首重复文件」，docs/dev/v3-M8-18-plan.md T52f 任务栏（第45行）写「再选 1 首重复文件」、§4（第56行）写「选 1 首已入库重复文件 / 跳过重复 1 首」，而实际证据是选 6 首、结果「跳过重复 6 首」（import-log-verification.txt 第25行 import.done imported=0 dup=6 fail=0；10-result.png；manifest R6）。请统一改为 6 首。",
+    "docs/dev/v3-M8-18-plan.md T52d 证据栏（第43行）仍写「CI ui-targeted 待跑」，但 ui-targeted #58（run 52271822954）已 success（14 tests / 0 failures / TEST SUCCEEDED，manifest criteria ci-ui-targeted-58 与 T52c/T52e 已引用）；请删除或更正该过期状态。",
+    "docs/dev/v3-M8-18-plan.md T52g（第46行）标「完成（含双裁判、HANDOFF）」，但 evidence/v3-M8-18/judge/ 目前只有两份裁判请求、manifest.judge_evidence/judge_functional 为 null，且 docs/dev/HANDOFF.md 仍是 v3-M8-17/r28（2.5.17 (20)、KB 34 张）终态，而 manifest.docs 又列出了 HANDOFF.md。请在本轮收尾提交更新 HANDOFF（r30/KB-0035/未验清单），或把 T52g 改为进行中/待双裁判后再重生成 manifest。",
+    "README §3（第59行）与 manifest residuals 第7条称「verify-fast 首次 dispatch 曾因 SSL 瞬时错误失败后重试成功」，但证据包只有 verify-fast #60（run 52271895583，failure）与 #61（run 52274448876，success）两个 run，没有该次 SSL 失败的 run/日志/输出留档；请补证据或删除该声称。"
+  ],
+  "checked": [
+    "manifest.files：149 条中 148 条（除 manifest.json 自身）逐条重算 sha256/bytes 与工作区实际文件一致，无缺失/不符；另 1 条为已签名 IPA，sha256/bytes 亦一致。未签名 IPA 按约定不入 files：本地存在 evidence/v3-M8-18/ipa/JZ-Music-v2.5.18-d597d18-r30-ios-unsigned.ipa，6,935,008 B，sha256 9758cda4f97a3e631e586335f2c3c8c4e79dfdfe5b78d87a0f9ec6fabfc7146c；包内 main binary Payload/JZMusicHelper.app/JZMusicHelper 22,970,128 B，sha256 644996a2a0f2f8514436b1e6afcf09b011bbec397dbb066cc45c09683d10b1d0，与 manifest.ipa.final_r30 一致。",
+    "manifest.criteria：14/14 全部 ok=true，无 pending；residuals 8 条如实登记未验项与 CI 历史（690 首 asCopy、5s 看门狗失败路径真机未触发、取消后立刻重开不弹、iOS 17、HID 限速、未跑全量 UI、新歌首次入库未真机验），未发现把未验项写成已验。",
+    "CI：verify-fast #61（run 52274448876）completed/success、head d597d183，jobs gates/logic/adapters 均 success，日志含「全绿：33 道闸 + 33 场考试，共 66 项」、1823 tests/0 failures、适配器 39/0；ui-targeted #58（run 52271822954）completed/success、head d597d183，日志含「Executed 14 tests, with 0 failures」与「** TEST SUCCEEDED **」；fast-ipa #30（run 52274458670）completed/success、head d597d183，artifact 存在。",
+    "CI 历史失败如实记录：verify-fast #60（run 52271895583）= failure，logic job 10:03:29→10:18:29Z 被取消（15 分钟）、gates/adapters success；fast-ipa #29（run 52271834055）= failure，job 10:03:05→10:18:06Z cancelled；ci/verify-fast-60-*、ci/fast-ipa-29-*、README、manifest residuals 均记录为失败，未写成绿。",
+    "IPA：ci/audit-r30.json 与 ipa/audit-r30.json 逐字节一致，16/16 checks ok、版本 2.5.18/21；ci/audit-fast-ipa-30.json 同为 16/16 且 IPA sha256 一致；签名包 device/JZ 音乐_2.5.18_20261228183250.ipa 为 7,129,665 B，与 manifest 及 install-r30-sign.log 一致。",
+    "真机安装与滚动：install-r30-sign.log 含 2026-12-28 18:33:17 的 Installation succeed 与 launched com.jz.musichelper；scroll-before-after.json、scroll-r28-before/analysis.json、scroll-r30-after/analysis.json 与 README/manifest 数字一致（r28 407 帧/54.27fps，active 60–137 共 78 帧，25 帧更新→17.39Hz，宽度变化 14 次；r30 400 帧/53.33fps，active 79–152 共 74 帧，56 帧更新→40.36Hz，宽度变化 42 次）；关键帧 r28 frame-0070/0095/0116、r30 frame-0095/0110/0120/0130/0140、r30-scroll-00-before/99-after 均存在，RTP/HEVC/meta 均在。",
+    "真机导入与容器：import-wait 00–09 及 selected/frame-0060/0080、import-run 10-result/11-back-downloads 及 selected/frame-0080/0086/0091/0120/0123 均存在；抽看 0060 等待态、04 取消提示、0120「正在导入 3 / 6」（进度条约 75%）、10-result「跳过重复 6 首」与声称一致；import-log-verification.txt 恰 25 行，10:39:50 presented → 10:40:40 cancelled/outcome cancelled → 10:40:53 presented → 10:43:52 callback 6 → acquire.done files=6 fail=0 → import.done imported=0 dup=6 fail=0；baseline/after 容器均为 Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / records 680，import.log 9774→9799 行。",
+    "本地判据：local/gates.log 含「全绿：33 道闸 + 33 场考试，共 66 项；用时 591.3s」；local/core-tests.log 含「Executed 1823 tests, with 0 failures」与「执行 1823 条测试（基线 1823），0 失败」；test_baseline min_tests=1823。",
+    "KB/文档：python tools/dev/kb.py check 通过（35 张路径卡）；KB-0035 已新增、KB-0034/KB-0012/KB-0026 追加均在提交 d597d183 中，kb 索引登记；plan §5 给出「KB 本轮：已更新 KB-0035…」二选一结论；CHANGELOG 顶部 v2.5.18/21 的版本/字节/sha256/main/run 号/失败历史与证据一致；README R1–R7 的其余数字/哈希逐一核对一致。",
+    "git：HEAD=origin/fix/m811=d597d183（产品提交），父提交 03805480，38 与 manifest base_commit 一致；docs/evidence 收尾改动为工作区未提交（CHANGELOG、plan、KB-0035、需求），未改产品树。"
+  ],
+  "notes": [
+    "device/install-r30-sign.log 的实际文本是「2026-12-28 18:33:17 ... INFO Installation succeed.」（带日志前缀），并非逐字连续的「18:33:17 Installation succeed」；实质内容与时间戳一致，仅记录格式差异。",
+    "manifest.files 按约定不含 manifest.json 自身与未签名 *.ipa；二者已按请求另行核对本地存在与哈希（见 checked）。",
+    "manifest.judge_evidence/judge_functional 为 null 属判决落盘前的预期状态；判决写入后按 judge 请求需重生成 manifest，把判决文件与哈希纳入。",
+    "设备型号/iOS 27.2.1/UDID 00008120-0014286E36C2601E 只出现在 README 与 scripts/build_manifest.py 常量中，证据包内没有设备信息导出文件；不影响本轮安装日志、哈希与录屏证据的核对。",
+    "CI job 时间与 README 相符：ui-targeted #58 job 10:08:20→10:48:08Z（重试脚本显示第 1 次即 pass），fast-ipa #30 10:24:12→10:31:28Z；历史取消均为排队 15 分钟。"
+  ]
+}

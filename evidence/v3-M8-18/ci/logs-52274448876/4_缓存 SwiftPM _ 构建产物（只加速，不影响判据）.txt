@@ -1,0 +1,25 @@
+﻿2026-12-28T10:19:23.7850200Z ##[group]Run actions/cache@v4
+2026-12-28T10:19:23.7851680Z with:
+2026-12-28T10:19:23.7852870Z   path: ios-v3/Packages/JZCoreKit/.build
+~/Library/Caches/org.swift.swiftpm
+~/.swiftpm
+
+2026-12-28T10:19:23.7856290Z   key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-8968650907af41b8ea0e0772a8f6cfcf422b0076d0dcdc3ee5c727866f8dbc01
+2026-12-28T10:19:23.7859490Z   restore-keys: spm-macOS-
+
+2026-12-28T10:19:23.7862810Z   enableCrossOsArchive: false
+2026-12-28T10:19:23.7863760Z   fail-on-cache-miss: false
+2026-12-28T10:19:23.7864880Z   lookup-only: false
+2026-12-28T10:19:23.7867830Z   save-always: false
+2026-12-28T10:19:23.7868560Z ##[endgroup]
+2026-12-28T10:19:24.1835440Z (node:1210) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-28T10:19:24.1886030Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-28T10:19:24.4996190Z Cache hit for restore-key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-96795dc092fc12588c6f748675cefaeac27996656081c9b8973433f872a9b742
+2026-12-28T10:19:24.5199200Z (node:1210) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-28T10:19:25.8244030Z Received 0 of 124020017 (0.0%), 0.0 MBs/sec
+2026-12-28T10:19:26.9559360Z Received 50331648 of 124020017 (40.6%), 22.5 MBs/sec
+2026-12-28T10:19:27.9760680Z Received 124020017 of 124020017 (100.0%), 37.5 MBs/sec
+2026-12-28T10:19:27.9798660Z Cache Size: ~118 MB (124020017 B)
+2026-12-28T10:19:27.9981710Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/c772a3d7-2ea4-49cf-9752-96a2bcd93e89/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-28T10:19:33.8692050Z Cache restored successfully
+2026-12-28T10:19:33.9079600Z Cache restored from key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-96795dc092fc12588c6f748675cefaeac27996656081c9b8973433f872a9b742

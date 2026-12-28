@@ -1,0 +1,763 @@
+﻿2026-12-28T10:08:21.4914240Z Current runner version: '2.338.2'
+2026-12-28T10:08:21.4953460Z ##[group]Runner Image Provisioner
+2026-12-28T10:08:21.4955080Z Hosted Compute Agent
+2026-12-28T10:08:21.4956180Z Version: 20261207.648
+2026-12-28T10:08:21.4957350Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-28T10:08:21.4958760Z Build Date: 2026-12-07T12:11:09Z
+2026-12-28T10:08:21.4960070Z Worker ID: {cda76178-f5a3-4d45-85e2-f57b4a01e455}
+2026-12-28T10:08:21.4961510Z Region: westus
+2026-12-28T10:08:21.4962530Z Cloud: MacCloud
+2026-12-28T10:08:21.4963550Z ##[endgroup]
+2026-12-28T10:08:21.4968570Z ##[group]Operating System
+2026-12-28T10:08:21.4969850Z macOS
+2026-12-28T10:08:21.4970760Z 15.8.3
+2026-12-28T10:08:21.4971690Z 24H241
+2026-12-28T10:08:21.4972680Z ##[endgroup]
+2026-12-28T10:08:21.4973700Z ##[group]Runner Image
+2026-12-28T10:08:21.4974940Z Image: macos-15
+2026-12-28T10:08:21.4975880Z Version: 20261215.0925.1
+2026-12-28T10:08:21.4978100Z Included Software: https://github.com/actions/runner-images/blob/macos-15/20261215.0925/images/macos/macos-15-Readme.md
+2026-12-28T10:08:21.4980750Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15%2F20261215.0925
+2026-12-28T10:08:21.4982230Z ##[endgroup]
+2026-12-28T10:08:21.4983930Z ##[group]GITHUB_TOKEN Permissions
+2026-12-28T10:08:21.4987920Z Contents: read
+2026-12-28T10:08:21.4989210Z Metadata: read
+2026-12-28T10:08:21.4990090Z ##[endgroup]
+2026-12-28T10:08:21.4994460Z Secret source: Actions
+2026-12-28T10:08:21.4996250Z Cache mode: write
+2026-12-28T10:08:21.4999250Z Prepare workflow directory
+2026-12-28T10:08:21.5682550Z Prepare all required actions
+2026-12-28T10:08:21.5844740Z Getting action download info
+2026-12-28T10:08:22.0442750Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-28T10:08:22.4482640Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-12-28T10:08:22.6133130Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-28T10:08:23.0123620Z Complete job name: ui-targeted（受影响子集）
+2026-12-28T10:08:23.1481780Z ##[group]Run actions/checkout@v4
+2026-12-28T10:08:23.1484930Z with:
+2026-12-28T10:08:23.1486170Z   fetch-depth: 1
+2026-12-28T10:08:23.1487400Z   filter: blob:none
+2026-12-28T10:08:23.1488700Z   sparse-checkout: ios-v3
+tools/dev
+
+2026-12-28T10:08:23.1490350Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-28T10:08:23.1502730Z   token: ***
+2026-12-28T10:08:23.1504180Z   ssh-strict: true
+2026-12-28T10:08:23.1505480Z   ssh-user: git
+2026-12-28T10:08:23.1506860Z   persist-credentials: true
+2026-12-28T10:08:23.1508180Z   clean: true
+2026-12-28T10:08:23.1509570Z   sparse-checkout-cone-mode: true
+2026-12-28T10:08:23.1511310Z   fetch-tags: false
+2026-12-28T10:08:23.1512780Z   show-progress: true
+2026-12-28T10:08:23.1514200Z   lfs: false
+2026-12-28T10:08:23.1515590Z   submodules: false
+2026-12-28T10:08:23.1517240Z   set-safe-directory: true
+2026-12-28T10:08:23.1518850Z   allow-unsafe-pr-checkout: false
+2026-12-28T10:08:23.1522800Z ##[endgroup]
+2026-12-28T10:08:23.6795420Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-28T10:08:23.6800440Z ##[group]Getting Git version info
+2026-12-28T10:08:23.6802720Z Working directory is '/Users/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-28T10:08:23.6805850Z [command]/usr/local/bin/git version
+2026-12-28T10:08:23.9498270Z git version 2.55.0
+2026-12-28T10:08:23.9534630Z ##[endgroup]
+2026-12-28T10:08:23.9550440Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/f908fe98-937d-4100-9e38-fd2cfe82eb82/.gitconfig'
+2026-12-28T10:08:23.9574520Z Temporarily overriding HOME='/Users/runner/work/_temp/f908fe98-937d-4100-9e38-fd2cfe82eb82' before making global git config changes
+2026-12-28T10:08:23.9579020Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-28T10:08:23.9582330Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-28T10:08:23.9755540Z Deleting the contents of '/Users/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-28T10:08:23.9762940Z ##[group]Initializing the repository
+2026-12-28T10:08:23.9770850Z [command]/usr/local/bin/git init /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-28T10:08:24.0263270Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-28T10:08:24.0268030Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-28T10:08:24.0270610Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-28T10:08:24.0272750Z hint: call:
+2026-12-28T10:08:24.0273920Z hint:
+2026-12-28T10:08:24.0276820Z hint: 	git config --global init.defaultBranch <name>
+2026-12-28T10:08:24.0278950Z hint:
+2026-12-28T10:08:24.0281070Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-28T10:08:24.0284090Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-28T10:08:24.0287340Z hint:
+2026-12-28T10:08:24.0288690Z hint: 	git branch -m <name>
+2026-12-28T10:08:24.0290150Z hint:
+2026-12-28T10:08:24.0291910Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-28T10:08:24.0295910Z Initialized empty Git repository in /Users/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-28T10:08:24.0301340Z [command]/usr/local/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-28T10:08:24.0475370Z ##[endgroup]
+2026-12-28T10:08:24.0480560Z ##[group]Disabling automatic garbage collection
+2026-12-28T10:08:24.0482580Z [command]/usr/local/bin/git config --local gc.auto 0
+2026-12-28T10:08:24.0640590Z ##[endgroup]
+2026-12-28T10:08:24.0642600Z ##[group]Setting up auth
+2026-12-28T10:08:24.0654090Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-28T10:08:24.0807590Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-28T10:08:24.4194070Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-28T10:08:24.4311230Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-28T10:08:24.6165520Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-28T10:08:24.6292710Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-28T10:08:24.8034460Z [command]/usr/local/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-28T10:08:24.8213940Z ##[endgroup]
+2026-12-28T10:08:24.8218080Z ##[group]Fetching the repository
+2026-12-28T10:08:24.8233900Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +d597d1836e24ee05e38b9c883cf424fff05a15e4:refs/remotes/origin/fix/m811
+2026-12-28T10:08:25.5380420Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-28T10:08:25.5389180Z  * [new ref]         d597d1836e24ee05e38b9c883cf424fff05a15e4 -> origin/fix/m811
+2026-12-28T10:08:25.5404470Z ##[endgroup]
+2026-12-28T10:08:25.5408780Z ##[group]Determining the checkout info
+2026-12-28T10:08:25.5413950Z ##[endgroup]
+2026-12-28T10:08:25.5418290Z ##[group]Setting up sparse checkout
+2026-12-28T10:08:25.5422570Z [command]/usr/local/bin/git sparse-checkout set ios-v3 tools/dev
+2026-12-28T10:08:25.6127170Z ##[endgroup]
+2026-12-28T10:08:25.6133700Z ##[group]Checking out the ref
+2026-12-28T10:08:25.6141650Z [command]/usr/local/bin/git checkout --progress --force -B fix/m811 refs/remotes/origin/fix/m811
+2026-12-28T10:08:26.8537290Z Updating files:   0% (1/1072)
+2026-12-28T10:08:26.8579160Z Updating files:   1% (11/1072)
+2026-12-28T10:08:26.8667750Z Updating files:   2% (22/1072)
+2026-12-28T10:08:26.8713510Z Updating files:   3% (33/1072)
+2026-12-28T10:08:26.8768570Z Updating files:   4% (43/1072)
+2026-12-28T10:08:26.8817960Z Updating files:   5% (54/1072)
+2026-12-28T10:08:26.8858500Z Updating files:   6% (65/1072)
+2026-12-28T10:08:26.8902170Z Updating files:   7% (76/1072)
+2026-12-28T10:08:26.8941910Z Updating files:   8% (86/1072)
+2026-12-28T10:08:26.8981600Z Updating files:   9% (97/1072)
+2026-12-28T10:08:26.9019040Z Updating files:  10% (108/1072)
+2026-12-28T10:08:26.9072960Z Updating files:  11% (118/1072)
+2026-12-28T10:08:26.9119930Z Updating files:  12% (129/1072)
+2026-12-28T10:08:26.9169850Z Updating files:  13% (140/1072)
+2026-12-28T10:08:26.9209210Z Updating files:  14% (151/1072)
+2026-12-28T10:08:26.9252680Z Updating files:  15% (161/1072)
+2026-12-28T10:08:26.9292740Z Updating files:  16% (172/1072)
+2026-12-28T10:08:26.9338140Z Updating files:  17% (183/1072)
+2026-12-28T10:08:26.9465310Z Updating files:  18% (193/1072)
+2026-12-28T10:08:26.9472050Z Updating files:  19% (204/1072)
+2026-12-28T10:08:26.9491010Z Updating files:  20% (215/1072)
+2026-12-28T10:08:26.9533990Z Updating files:  21% (226/1072)
+2026-12-28T10:08:26.9583140Z Updating files:  22% (236/1072)
+2026-12-28T10:08:26.9616360Z Updating files:  23% (247/1072)
+2026-12-28T10:08:26.9658980Z Updating files:  24% (258/1072)
+2026-12-28T10:08:26.9701170Z Updating files:  25% (268/1072)
+2026-12-28T10:08:26.9749290Z Updating files:  26% (279/1072)
+2026-12-28T10:08:26.9798570Z Updating files:  27% (290/1072)
+2026-12-28T10:08:26.9837970Z Updating files:  28% (301/1072)
+2026-12-28T10:08:26.9880060Z Updating files:  29% (311/1072)
+2026-12-28T10:08:26.9928550Z Updating files:  30% (322/1072)
+2026-12-28T10:08:27.0018700Z Updating files:  31% (333/1072)
+2026-12-28T10:08:27.0064690Z Updating files:  32% (344/1072)
+2026-12-28T10:08:27.0094780Z Updating files:  33% (354/1072)
+2026-12-28T10:08:27.0141960Z Updating files:  34% (365/1072)
+2026-12-28T10:08:27.0190290Z Updating files:  35% (376/1072)
+2026-12-28T10:08:27.0240520Z Updating files:  36% (386/1072)
+2026-12-28T10:08:27.0292670Z Updating files:  37% (397/1072)
+2026-12-28T10:08:27.0387550Z Updating files:  38% (408/1072)
+2026-12-28T10:08:27.0445570Z Updating files:  39% (419/1072)
+2026-12-28T10:08:27.0554960Z Updating files:  40% (429/1072)
+2026-12-28T10:08:27.0557770Z Updating files:  41% (440/1072)
+2026-12-28T10:08:27.0595140Z Updating files:  42% (451/1072)
+2026-12-28T10:08:27.0635980Z Updating files:  43% (461/1072)
+2026-12-28T10:08:27.0682160Z Updating files:  44% (472/1072)
+2026-12-28T10:08:27.0726970Z Updating files:  45% (483/1072)
+2026-12-28T10:08:27.0777880Z Updating files:  46% (494/1072)
+2026-12-28T10:08:27.0824200Z Updating files:  47% (504/1072)
+2026-12-28T10:08:27.0874310Z Updating files:  48% (515/1072)
+2026-12-28T10:08:27.0915370Z Updating files:  49% (526/1072)
+2026-12-28T10:08:27.0951660Z Updating files:  50% (536/1072)
+2026-12-28T10:08:27.0997580Z Updating files:  51% (547/1072)
+2026-12-28T10:08:27.1050490Z Updating files:  52% (558/1072)
+2026-12-28T10:08:27.1149320Z Updating files:  53% (569/1072)
+2026-12-28T10:08:27.1198500Z Updating files:  54% (579/1072)
+2026-12-28T10:08:27.1325700Z Updating files:  55% (590/1072)
+2026-12-28T10:08:27.1328660Z Updating files:  56% (601/1072)
+2026-12-28T10:08:27.1341910Z Updating files:  57% (612/1072)
+2026-12-28T10:08:27.1393250Z Updating files:  58% (622/1072)
+2026-12-28T10:08:27.1440100Z Updating files:  59% (633/1072)
+2026-12-28T10:08:27.1486700Z Updating files:  60% (644/1072)
+2026-12-28T10:08:27.1539080Z Updating files:  61% (654/1072)
+2026-12-28T10:08:27.1584380Z Updating files:  62% (665/1072)
+2026-12-28T10:08:27.1621410Z Updating files:  63% (676/1072)
+2026-12-28T10:08:27.1665140Z Updating files:  64% (687/1072)
+2026-12-28T10:08:27.1709020Z Updating files:  65% (697/1072)
+2026-12-28T10:08:27.1772120Z Updating files:  66% (708/1072)
+2026-12-28T10:08:27.1837990Z Updating files:  67% (719/1072)
+2026-12-28T10:08:27.1910020Z Updating files:  68% (729/1072)
+2026-12-28T10:08:27.1973910Z Updating files:  69% (740/1072)
+2026-12-28T10:08:27.2083810Z Updating files:  70% (751/1072)
+2026-12-28T10:08:27.2123350Z Updating files:  71% (762/1072)
+2026-12-28T10:08:27.2159240Z Updating files:  72% (772/1072)
+2026-12-28T10:08:27.2197340Z Updating files:  73% (783/1072)
+2026-12-28T10:08:27.2233480Z Updating files:  74% (794/1072)
+2026-12-28T10:08:27.2269490Z Updating files:  75% (804/1072)
+2026-12-28T10:08:27.2322610Z Updating files:  76% (815/1072)
+2026-12-28T10:08:27.2430590Z Updating files:  77% (826/1072)
+2026-12-28T10:08:27.2432760Z Updating files:  78% (837/1072)
+2026-12-28T10:08:27.2488100Z Updating files:  79% (847/1072)
+2026-12-28T10:08:27.2546960Z Updating files:  80% (858/1072)
+2026-12-28T10:08:27.2605140Z Updating files:  81% (869/1072)
+2026-12-28T10:08:27.2654960Z Updating files:  82% (880/1072)
+2026-12-28T10:08:27.2693590Z Updating files:  83% (890/1072)
+2026-12-28T10:08:27.2741060Z Updating files:  84% (901/1072)
+2026-12-28T10:08:27.2779340Z Updating files:  85% (912/1072)
+2026-12-28T10:08:27.2818340Z Updating files:  86% (922/1072)
+2026-12-28T10:08:27.2869720Z Updating files:  87% (933/1072)
+2026-12-28T10:08:27.2918700Z Updating files:  88% (944/1072)
+2026-12-28T10:08:27.2960630Z Updating files:  89% (955/1072)
+2026-12-28T10:08:27.3010770Z Updating files:  90% (965/1072)
+2026-12-28T10:08:27.3056840Z Updating files:  91% (976/1072)
+2026-12-28T10:08:27.3105920Z Updating files:  92% (987/1072)
+2026-12-28T10:08:27.3154740Z Updating files:  93% (997/1072)
+2026-12-28T10:08:27.3203950Z Updating files:  94% (1008/1072)
+2026-12-28T10:08:27.3252940Z Updating files:  95% (1019/1072)
+2026-12-28T10:08:27.3308370Z Updating files:  96% (1030/1072)
+2026-12-28T10:08:27.3351380Z Updating files:  97% (1040/1072)
+2026-12-28T10:08:27.3397420Z Updating files:  98% (1051/1072)
+2026-12-28T10:08:27.3483990Z Updating files:  99% (1062/1072)
+2026-12-28T10:08:27.3496420Z Updating files: 100% (1072/1072)
+2026-12-28T10:08:27.3498290Z Updating files: 100% (1072/1072), done.
+2026-12-28T10:08:27.3793980Z Switched to a new branch 'fix/m811'
+2026-12-28T10:08:27.3807560Z branch 'fix/m811' set up to track 'origin/fix/m811'.
+2026-12-28T10:08:27.3831030Z ##[endgroup]
+2026-12-28T10:08:27.4063600Z [command]/usr/local/bin/git log -1 --format=%H
+2026-12-28T10:08:27.4228510Z d597d1836e24ee05e38b9c883cf424fff05a15e4
+2026-12-28T10:08:27.4680890Z ##[group]Run set -euo pipefail
+2026-12-28T10:08:27.4681910Z [36;1mset -euo pipefail[0m
+2026-12-28T10:08:27.4682970Z [36;1mDEV=$(xcrun simctl list devices available -j \[0m
+2026-12-28T10:08:27.4685320Z [36;1m  | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")[0m
+2026-12-28T10:08:27.4687460Z [36;1mecho "DEV=$DEV" >> "$GITHUB_ENV"[0m
+2026-12-28T10:08:27.4688520Z [36;1mxcrun simctl boot "$DEV" 2>/dev/null || true[0m
+2026-12-28T10:08:27.4689470Z [36;1mxcrun simctl bootstatus "$DEV" -b[0m
+2026-12-28T10:08:27.4797450Z shell: /bin/bash -e {0}
+2026-12-28T10:08:27.4798120Z ##[endgroup]
+2026-12-28T10:10:09.8385450Z Monitoring boot status for iPhone 16 Pro (FDBCA79A-8A44-4802-AC6C-4E574CCB166E).
+2026-12-28T10:10:10.0397760Z [2026-12-28 10:10:09 +0000] Status=2, isTerminal=NO, Elapsed=00:36.
+2026-12-28T10:10:10.1505860Z 	Waiting on Data Migration
+2026-12-28T10:10:10.2511020Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:10.3520780Z 		Migration Elapsed:00:22 seconds
+2026-12-28T10:10:10.5335950Z 
+2026-12-28T10:10:10.7240440Z [2026-12-28 10:10:10 +0000] Status=2, isTerminal=NO, Elapsed=00:37.
+2026-12-28T10:10:10.8246210Z 	Waiting on Data Migration
+2026-12-28T10:10:10.9865970Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:11.1060890Z 		Migration Elapsed:00:24 seconds
+2026-12-28T10:10:11.2123160Z 
+2026-12-28T10:10:11.8349580Z [2026-12-28 10:10:11 +0000] Status=2, isTerminal=NO, Elapsed=00:38.
+2026-12-28T10:10:12.0686380Z 	Waiting on Data Migration
+2026-12-28T10:10:12.2074920Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:12.3101020Z 		Migration Elapsed:00:24 seconds
+2026-12-28T10:10:12.4104820Z 
+2026-12-28T10:10:12.7245950Z [2026-12-28 10:10:12 +0000] Status=2, isTerminal=NO, Elapsed=00:39.
+2026-12-28T10:10:12.8255770Z 	Waiting on Data Migration
+2026-12-28T10:10:12.9261480Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:13.0269960Z 		Migration Elapsed:00:25 seconds
+2026-12-28T10:10:13.1271880Z 
+2026-12-28T10:10:13.2274840Z [2026-12-28 10:10:12 +0000] Status=2, isTerminal=NO, Elapsed=00:39.
+2026-12-28T10:10:13.3282360Z 	Waiting on Data Migration
+2026-12-28T10:10:13.4332050Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:13.5342920Z 		Migration Elapsed:00:26 seconds
+2026-12-28T10:10:13.6347050Z 
+2026-12-28T10:10:14.0367130Z [2026-12-28 10:10:14 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+2026-12-28T10:10:14.1380010Z 	Waiting on Data Migration
+2026-12-28T10:10:14.2392190Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:14.3432290Z 		Migration Elapsed:00:27 seconds
+2026-12-28T10:10:14.4522050Z 
+2026-12-28T10:10:14.8577980Z [2026-12-28 10:10:14 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+2026-12-28T10:10:14.8582770Z 	Waiting on Data Migration
+2026-12-28T10:10:14.9822560Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:15.2157200Z 		Migration Elapsed:00:28 seconds
+2026-12-28T10:10:15.2157900Z 
+2026-12-28T10:10:17.3056970Z [2026-12-28 10:10:17 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
+2026-12-28T10:10:17.6265540Z 	Waiting on Data Migration
+2026-12-28T10:10:18.3835890Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:18.3852060Z 		Migration Elapsed:00:29 seconds
+2026-12-28T10:10:19.4485740Z 
+2026-12-28T10:10:19.5554320Z [2026-12-28 10:10:17 +0000] Status=2, isTerminal=NO, Elapsed=00:44.
+2026-12-28T10:10:19.5848590Z 	Waiting on Data Migration
+2026-12-28T10:10:19.7554790Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:19.9874320Z 		Migration Elapsed:00:30 seconds
+2026-12-28T10:10:20.1450470Z 
+2026-12-28T10:10:20.2576590Z [2026-12-28 10:10:19 +0000] Status=2, isTerminal=NO, Elapsed=00:45.
+2026-12-28T10:10:20.3916120Z 	Waiting on Data Migration
+2026-12-28T10:10:20.4932350Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:20.6828890Z 		Migration Elapsed:00:31 seconds
+2026-12-28T10:10:20.8390310Z 
+2026-12-28T10:10:20.9425830Z [2026-12-28 10:10:19 +0000] Status=2, isTerminal=NO, Elapsed=00:46.
+2026-12-28T10:10:21.1433650Z 	Waiting on Data Migration
+2026-12-28T10:10:21.2444890Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:21.3449310Z 		Migration Elapsed:00:32 seconds
+2026-12-28T10:10:21.4451950Z 
+2026-12-28T10:10:21.5454300Z [2026-12-28 10:10:20 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
+2026-12-28T10:10:21.6458650Z 	Waiting on Data Migration
+2026-12-28T10:10:21.8532760Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:21.9515040Z 		Migration Elapsed:00:33 seconds
+2026-12-28T10:10:22.3108580Z 
+2026-12-28T10:10:22.4176010Z [2026-12-28 10:10:21 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
+2026-12-28T10:10:22.7409250Z 	Waiting on Data Migration
+2026-12-28T10:10:22.8513290Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:23.0638840Z 		Migration Elapsed:00:34 seconds
+2026-12-28T10:10:23.1782100Z 
+2026-12-28T10:10:23.3048730Z [2026-12-28 10:10:22 +0000] Status=2, isTerminal=NO, Elapsed=00:49.
+2026-12-28T10:10:23.4113830Z 	Waiting on Data Migration
+2026-12-28T10:10:23.5123630Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:23.6744270Z 		Migration Elapsed:00:35 seconds
+2026-12-28T10:10:23.7772990Z 
+2026-12-28T10:10:23.7781880Z [2026-12-28 10:10:23 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
+2026-12-28T10:10:23.8787490Z 	Waiting on Data Migration
+2026-12-28T10:10:23.9794730Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:24.0784440Z 		Migration Elapsed:00:36 seconds
+2026-12-28T10:10:24.1785620Z 
+2026-12-28T10:10:24.2805560Z [2026-12-28 10:10:24 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
+2026-12-28T10:10:24.3801350Z 	Waiting on Data Migration
+2026-12-28T10:10:24.4819350Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:24.5825090Z 		Migration Elapsed:00:37 seconds
+2026-12-28T10:10:24.6824670Z 
+2026-12-28T10:10:24.8820210Z [2026-12-28 10:10:24 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
+2026-12-28T10:10:25.0338940Z 	Waiting on Data Migration
+2026-12-28T10:10:25.1345170Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:25.1349070Z 		Migration Elapsed:00:38 seconds
+2026-12-28T10:10:25.2352970Z 
+2026-12-28T10:10:28.6877710Z [2026-12-28 10:10:28 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
+2026-12-28T10:10:28.7890040Z 	Waiting on Data Migration
+2026-12-28T10:10:28.8919950Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:29.0101080Z 		Migration Elapsed:00:42 seconds
+2026-12-28T10:10:29.1127070Z 
+2026-12-28T10:10:29.2131460Z [2026-12-28 10:10:28 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
+2026-12-28T10:10:29.3143100Z 	Waiting on Data Migration
+2026-12-28T10:10:29.4149630Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:29.5161610Z 		Migration Elapsed:00:42 seconds
+2026-12-28T10:10:29.6165910Z 
+2026-12-28T10:10:30.0183680Z [2026-12-28 10:10:29 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+2026-12-28T10:10:30.1193500Z 	Waiting on Data Migration
+2026-12-28T10:10:30.2203740Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:30.3208130Z 		Migration Elapsed:00:43 seconds
+2026-12-28T10:10:30.4213500Z 
+2026-12-28T10:10:30.8238610Z [2026-12-28 10:10:30 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+2026-12-28T10:10:30.9242390Z 	Waiting on Data Migration
+2026-12-28T10:10:31.0247930Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:31.1255390Z 		Migration Elapsed:00:44 seconds
+2026-12-28T10:10:31.2258230Z 
+2026-12-28T10:10:31.8560500Z [2026-12-28 10:10:31 +0000] Status=2, isTerminal=NO, Elapsed=00:58.
+2026-12-28T10:10:31.9567260Z 	Waiting on Data Migration
+2026-12-28T10:10:32.0629590Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:32.1573370Z 		Migration Elapsed:00:45 seconds
+2026-12-28T10:10:32.2574600Z 
+2026-12-28T10:10:32.7598590Z [2026-12-28 10:10:32 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
+2026-12-28T10:10:32.8608880Z 	Waiting on Data Migration
+2026-12-28T10:10:32.9616210Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:33.0623000Z 		Migration Elapsed:00:46 seconds
+2026-12-28T10:10:33.1651080Z 
+2026-12-28T10:10:33.8583250Z [2026-12-28 10:10:33 +0000] Status=2, isTerminal=NO, Elapsed=01:00.
+2026-12-28T10:10:33.9587970Z 	Waiting on Data Migration
+2026-12-28T10:10:34.0591160Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:34.1607940Z 		Migration Elapsed:00:47 seconds
+2026-12-28T10:10:34.2610700Z 
+2026-12-28T10:10:34.9643190Z [2026-12-28 10:10:34 +0000] Status=2, isTerminal=NO, Elapsed=01:01.
+2026-12-28T10:10:35.0645670Z 	Waiting on Data Migration
+2026-12-28T10:10:35.1651030Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:35.2656060Z 		Migration Elapsed:00:48 seconds
+2026-12-28T10:10:35.3700750Z 
+2026-12-28T10:10:35.7725460Z [2026-12-28 10:10:35 +0000] Status=2, isTerminal=NO, Elapsed=01:02.
+2026-12-28T10:10:35.8731290Z 	Waiting on Data Migration
+2026-12-28T10:10:35.9757160Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:36.0835950Z 		Migration Elapsed:00:49 seconds
+2026-12-28T10:10:36.1841670Z 
+2026-12-28T10:10:36.7859250Z [2026-12-28 10:10:36 +0000] Status=2, isTerminal=NO, Elapsed=01:03.
+2026-12-28T10:10:36.8870840Z 	Waiting on Data Migration
+2026-12-28T10:10:36.9874130Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:37.0879320Z 		Migration Elapsed:00:50 seconds
+2026-12-28T10:10:37.1878440Z 
+2026-12-28T10:10:37.7895200Z [2026-12-28 10:10:37 +0000] Status=2, isTerminal=NO, Elapsed=01:04.
+2026-12-28T10:10:37.8899380Z 	Waiting on Data Migration
+2026-12-28T10:10:37.9904590Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:38.0905510Z 		Migration Elapsed:00:51 seconds
+2026-12-28T10:10:38.1915020Z 
+2026-12-28T10:10:38.7939820Z [2026-12-28 10:10:38 +0000] Status=2, isTerminal=NO, Elapsed=01:05.
+2026-12-28T10:10:38.8950060Z 	Waiting on Data Migration
+2026-12-28T10:10:38.9958010Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:39.0962730Z 		Migration Elapsed:00:52 seconds
+2026-12-28T10:10:39.1963410Z 
+2026-12-28T10:10:39.7978850Z [2026-12-28 10:10:39 +0000] Status=2, isTerminal=NO, Elapsed=01:06.
+2026-12-28T10:10:39.8982760Z 	Waiting on Data Migration
+2026-12-28T10:10:39.9995600Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:40.1000630Z 		Migration Elapsed:00:53 seconds
+2026-12-28T10:10:40.2004540Z 
+2026-12-28T10:10:40.8023760Z [2026-12-28 10:10:40 +0000] Status=2, isTerminal=NO, Elapsed=01:07.
+2026-12-28T10:10:40.9028530Z 	Waiting on Data Migration
+2026-12-28T10:10:41.0031510Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:41.1035060Z 		Migration Elapsed:00:54 seconds
+2026-12-28T10:10:41.2038160Z 
+2026-12-28T10:10:41.9085750Z [2026-12-28 10:10:41 +0000] Status=2, isTerminal=NO, Elapsed=01:08.
+2026-12-28T10:10:42.0090300Z 	Waiting on Data Migration
+2026-12-28T10:10:42.1094820Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:42.2098570Z 		Migration Elapsed:00:55 seconds
+2026-12-28T10:10:42.3101260Z 
+2026-12-28T10:10:43.0127280Z [2026-12-28 10:10:42 +0000] Status=2, isTerminal=NO, Elapsed=01:09.
+2026-12-28T10:10:43.1130390Z 	Waiting on Data Migration
+2026-12-28T10:10:43.2137090Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:43.3149420Z 		Migration Elapsed:00:56 seconds
+2026-12-28T10:10:43.4151210Z 
+2026-12-28T10:10:43.9172270Z [2026-12-28 10:10:43 +0000] Status=2, isTerminal=NO, Elapsed=01:10.
+2026-12-28T10:10:44.0177890Z 	Waiting on Data Migration
+2026-12-28T10:10:44.1180630Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:44.2185200Z 		Migration Elapsed:00:57 seconds
+2026-12-28T10:10:44.3187000Z 
+2026-12-28T10:10:44.9200280Z [2026-12-28 10:10:44 +0000] Status=2, isTerminal=NO, Elapsed=01:11.
+2026-12-28T10:10:45.0207140Z 	Waiting on Data Migration
+2026-12-28T10:10:45.1210260Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:45.2216550Z 		Migration Elapsed:00:58 seconds
+2026-12-28T10:10:45.3218010Z 
+2026-12-28T10:10:45.9258020Z [2026-12-28 10:10:45 +0000] Status=2, isTerminal=NO, Elapsed=01:12.
+2026-12-28T10:10:46.0257680Z 	Waiting on Data Migration
+2026-12-28T10:10:46.1265220Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:46.2274080Z 		Migration Elapsed:00:59 seconds
+2026-12-28T10:10:46.3274830Z 
+2026-12-28T10:10:46.9333290Z [2026-12-28 10:10:46 +0000] Status=2, isTerminal=NO, Elapsed=01:13.
+2026-12-28T10:10:47.0339810Z 	Waiting on Data Migration
+2026-12-28T10:10:47.1349710Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:47.2349410Z 		Migration Elapsed:01:00 seconds
+2026-12-28T10:10:47.3367630Z 
+2026-12-28T10:10:48.0394220Z [2026-12-28 10:10:47 +0000] Status=2, isTerminal=NO, Elapsed=01:14.
+2026-12-28T10:10:48.0842170Z 	Waiting on Data Migration
+2026-12-28T10:10:48.1850950Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:48.2862990Z 		Migration Elapsed:01:01 seconds
+2026-12-28T10:10:48.3867180Z 
+2026-12-28T10:10:48.9419270Z [2026-12-28 10:10:48 +0000] Status=2, isTerminal=NO, Elapsed=01:15.
+2026-12-28T10:10:49.0420690Z 	Waiting on Data Migration
+2026-12-28T10:10:49.1424650Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:49.2426050Z 		Migration Elapsed:01:02 seconds
+2026-12-28T10:10:49.3430250Z 
+2026-12-28T10:10:49.7439340Z [2026-12-28 10:10:49 +0000] Status=2, isTerminal=NO, Elapsed=01:16.
+2026-12-28T10:10:49.8442030Z 	Waiting on Data Migration
+2026-12-28T10:10:49.9446060Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:50.0447160Z 		Migration Elapsed:01:03 seconds
+2026-12-28T10:10:50.1448850Z 
+2026-12-28T10:10:50.8695520Z [2026-12-28 10:10:50 +0000] Status=2, isTerminal=NO, Elapsed=01:17.
+2026-12-28T10:10:50.9705680Z 	Waiting on Data Migration
+2026-12-28T10:10:51.0709960Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:51.1721420Z 		Migration Elapsed:01:04 seconds
+2026-12-28T10:10:51.2724500Z 
+2026-12-28T10:10:51.7738950Z [2026-12-28 10:10:51 +0000] Status=2, isTerminal=NO, Elapsed=01:18.
+2026-12-28T10:10:51.8741910Z 	Waiting on Data Migration
+2026-12-28T10:10:51.9748300Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:52.0699320Z 		Migration Elapsed:01:05 seconds
+2026-12-28T10:10:52.1703000Z 
+2026-12-28T10:10:52.7556350Z [2026-12-28 10:10:52 +0000] Status=2, isTerminal=NO, Elapsed=01:19.
+2026-12-28T10:10:52.8557660Z 	Waiting on Data Migration
+2026-12-28T10:10:52.9561700Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:53.0564650Z 		Migration Elapsed:01:06 seconds
+2026-12-28T10:10:53.1575500Z 
+2026-12-28T10:10:53.8090870Z [2026-12-28 10:10:53 +0000] Status=2, isTerminal=NO, Elapsed=01:20.
+2026-12-28T10:10:53.9092680Z 	Waiting on Data Migration
+2026-12-28T10:10:54.0097490Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:54.1099160Z 		Migration Elapsed:01:07 seconds
+2026-12-28T10:10:54.2104110Z 
+2026-12-28T10:10:54.8120960Z [2026-12-28 10:10:54 +0000] Status=2, isTerminal=NO, Elapsed=01:21.
+2026-12-28T10:10:54.9120170Z 	Waiting on Data Migration
+2026-12-28T10:10:55.0221860Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:55.1226710Z 		Migration Elapsed:01:08 seconds
+2026-12-28T10:10:55.2235530Z 
+2026-12-28T10:10:55.9013580Z [2026-12-28 10:10:55 +0000] Status=2, isTerminal=NO, Elapsed=01:22.
+2026-12-28T10:10:56.0021610Z 	Waiting on Data Migration
+2026-12-28T10:10:56.1126350Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:56.2146290Z 		Migration Elapsed:01:09 seconds
+2026-12-28T10:10:56.3169270Z 
+2026-12-28T10:10:57.3539720Z [2026-12-28 10:10:57 +0000] Status=2, isTerminal=NO, Elapsed=01:24.
+2026-12-28T10:10:57.4599280Z 	Waiting on Data Migration
+2026-12-28T10:10:57.5605400Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:57.6610600Z 		Migration Elapsed:01:10 seconds
+2026-12-28T10:10:57.7621180Z 
+2026-12-28T10:10:57.9626050Z [2026-12-28 10:10:57 +0000] Status=2, isTerminal=NO, Elapsed=01:24.
+2026-12-28T10:10:58.0628190Z 	Waiting on Data Migration
+2026-12-28T10:10:58.1641310Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:58.2655000Z 		Migration Elapsed:01:11 seconds
+2026-12-28T10:10:58.3656690Z 
+2026-12-28T10:10:58.7676650Z [2026-12-28 10:10:58 +0000] Status=2, isTerminal=NO, Elapsed=01:25.
+2026-12-28T10:10:58.8677760Z 	Waiting on Data Migration
+2026-12-28T10:10:58.9683630Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:10:59.0687880Z 		Migration Elapsed:01:12 seconds
+2026-12-28T10:10:59.1689900Z 
+2026-12-28T10:10:59.7711490Z [2026-12-28 10:10:59 +0000] Status=2, isTerminal=NO, Elapsed=01:26.
+2026-12-28T10:10:59.8718200Z 	Waiting on Data Migration
+2026-12-28T10:10:59.9730340Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:00.0735830Z 		Migration Elapsed:01:13 seconds
+2026-12-28T10:11:00.1752370Z 
+2026-12-28T10:11:00.7902950Z [2026-12-28 10:11:00 +0000] Status=2, isTerminal=NO, Elapsed=01:27.
+2026-12-28T10:11:00.8906260Z 	Waiting on Data Migration
+2026-12-28T10:11:00.9910710Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:01.0912910Z 		Migration Elapsed:01:14 seconds
+2026-12-28T10:11:01.1916030Z 
+2026-12-28T10:11:01.8942150Z [2026-12-28 10:11:01 +0000] Status=2, isTerminal=NO, Elapsed=01:28.
+2026-12-28T10:11:01.9954960Z 	Waiting on Data Migration
+2026-12-28T10:11:02.1027220Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:02.2033010Z 		Migration Elapsed:01:15 seconds
+2026-12-28T10:11:02.3035760Z 
+2026-12-28T10:11:02.8241960Z [2026-12-28 10:11:02 +0000] Status=2, isTerminal=NO, Elapsed=01:29.
+2026-12-28T10:11:02.8826530Z 	Waiting on Data Migration
+2026-12-28T10:11:02.9148320Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:02.9650910Z 		Migration Elapsed:01:16 seconds
+2026-12-28T10:11:03.0353360Z 
+2026-12-28T10:11:03.7389760Z [2026-12-28 10:11:03 +0000] Status=2, isTerminal=NO, Elapsed=01:30.
+2026-12-28T10:11:03.7800350Z 	Waiting on Data Migration
+2026-12-28T10:11:03.8090250Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:03.8285300Z 		Migration Elapsed:01:17 seconds
+2026-12-28T10:11:03.8499910Z 
+2026-12-28T10:11:04.7439640Z [2026-12-28 10:11:04 +0000] Status=2, isTerminal=NO, Elapsed=01:31.
+2026-12-28T10:11:04.7603520Z 	Waiting on Data Migration
+2026-12-28T10:11:04.7761010Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:04.7907850Z 		Migration Elapsed:01:18 seconds
+2026-12-28T10:11:04.8058620Z 
+2026-12-28T10:11:05.7795110Z [2026-12-28 10:11:05 +0000] Status=2, isTerminal=NO, Elapsed=01:32.
+2026-12-28T10:11:05.8083120Z 	Waiting on Data Migration
+2026-12-28T10:11:05.8289590Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:05.8432890Z 		Migration Elapsed:01:19 seconds
+2026-12-28T10:11:05.8831430Z 
+2026-12-28T10:11:06.7767830Z [2026-12-28 10:11:06 +0000] Status=2, isTerminal=NO, Elapsed=01:33.
+2026-12-28T10:11:06.7913710Z 	Waiting on Data Migration
+2026-12-28T10:11:06.8054850Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:06.8175690Z 		Migration Elapsed:01:20 seconds
+2026-12-28T10:11:06.8256000Z 
+2026-12-28T10:11:07.7496530Z [2026-12-28 10:11:07 +0000] Status=2, isTerminal=NO, Elapsed=01:34.
+2026-12-28T10:11:07.7718320Z 	Waiting on Data Migration
+2026-12-28T10:11:07.8010860Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:07.8148610Z 		Migration Elapsed:01:21 seconds
+2026-12-28T10:11:07.8472330Z 
+2026-12-28T10:11:08.7687820Z [2026-12-28 10:11:08 +0000] Status=2, isTerminal=NO, Elapsed=01:35.
+2026-12-28T10:11:08.8718010Z 	Waiting on Data Migration
+2026-12-28T10:11:08.9199680Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:08.9470290Z 		Migration Elapsed:01:22 seconds
+2026-12-28T10:11:08.9756440Z 
+2026-12-28T10:11:09.9622540Z [2026-12-28 10:11:09 +0000] Status=2, isTerminal=NO, Elapsed=01:36.
+2026-12-28T10:11:10.0632920Z 	Waiting on Data Migration
+2026-12-28T10:11:10.1281640Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:10.1427650Z 		Migration Elapsed:01:23 seconds
+2026-12-28T10:11:10.1428100Z 
+2026-12-28T10:11:10.8128260Z [2026-12-28 10:11:10 +0000] Status=2, isTerminal=NO, Elapsed=01:37.
+2026-12-28T10:11:10.8302020Z 	Waiting on Data Migration
+2026-12-28T10:11:10.8303790Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:10.8492240Z 		Migration Elapsed:01:24 seconds
+2026-12-28T10:11:10.8847930Z 
+2026-12-28T10:11:11.8431820Z [2026-12-28 10:11:11 +0000] Status=2, isTerminal=NO, Elapsed=01:38.
+2026-12-28T10:11:11.8619030Z 	Waiting on Data Migration
+2026-12-28T10:11:11.8802990Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:11.8805270Z 		Migration Elapsed:01:25 seconds
+2026-12-28T10:11:11.8973650Z 
+2026-12-28T10:11:12.8404990Z [2026-12-28 10:11:12 +0000] Status=2, isTerminal=NO, Elapsed=01:39.
+2026-12-28T10:11:12.9409150Z 	Waiting on Data Migration
+2026-12-28T10:11:12.9885460Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:13.0887640Z 		Migration Elapsed:01:26 seconds
+2026-12-28T10:11:13.1892160Z 
+2026-12-28T10:11:13.7543100Z [2026-12-28 10:11:13 +0000] Status=2, isTerminal=NO, Elapsed=01:40.
+2026-12-28T10:11:13.7751180Z 	Waiting on Data Migration
+2026-12-28T10:11:13.7937000Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:13.8145030Z 		Migration Elapsed:01:27 seconds
+2026-12-28T10:11:13.8314380Z 
+2026-12-28T10:11:14.7803000Z [2026-12-28 10:11:14 +0000] Status=2, isTerminal=NO, Elapsed=01:41.
+2026-12-28T10:11:14.8024230Z 	Waiting on Data Migration
+2026-12-28T10:11:14.8165760Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:14.8328970Z 		Migration Elapsed:01:28 seconds
+2026-12-28T10:11:14.8439680Z 
+2026-12-28T10:11:15.7766280Z [2026-12-28 10:11:15 +0000] Status=2, isTerminal=NO, Elapsed=01:42.
+2026-12-28T10:11:15.7821890Z 	Waiting on Data Migration
+2026-12-28T10:11:15.7876330Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:15.7913820Z 		Migration Elapsed:01:29 seconds
+2026-12-28T10:11:15.7941790Z 
+2026-12-28T10:11:16.7814710Z [2026-12-28 10:11:16 +0000] Status=2, isTerminal=NO, Elapsed=01:43.
+2026-12-28T10:11:16.8007130Z 	Waiting on Data Migration
+2026-12-28T10:11:16.8012720Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:16.8048760Z 		Migration Elapsed:01:30 seconds
+2026-12-28T10:11:16.8049750Z 
+2026-12-28T10:11:17.7984320Z [2026-12-28 10:11:17 +0000] Status=2, isTerminal=NO, Elapsed=01:44.
+2026-12-28T10:11:17.8001560Z 	Waiting on Data Migration
+2026-12-28T10:11:17.8018860Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:17.8082180Z 		Migration Elapsed:01:31 seconds
+2026-12-28T10:11:17.8095780Z 
+2026-12-28T10:11:18.7942230Z [2026-12-28 10:11:18 +0000] Status=2, isTerminal=NO, Elapsed=01:45.
+2026-12-28T10:11:18.7998060Z 	Waiting on Data Migration
+2026-12-28T10:11:18.8005270Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:18.8017410Z 		Migration Elapsed:01:32 seconds
+2026-12-28T10:11:18.8042660Z 
+2026-12-28T10:11:19.7723820Z [2026-12-28 10:11:19 +0000] Status=2, isTerminal=NO, Elapsed=01:46.
+2026-12-28T10:11:19.7894090Z 	Waiting on Data Migration
+2026-12-28T10:11:19.8039680Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:19.8105260Z 		Migration Elapsed:01:33 seconds
+2026-12-28T10:11:19.8306440Z 
+2026-12-28T10:11:20.8164460Z [2026-12-28 10:11:20 +0000] Status=2, isTerminal=NO, Elapsed=01:47.
+2026-12-28T10:11:20.8193980Z 	Waiting on Data Migration
+2026-12-28T10:11:20.8201970Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:20.8236210Z 		Migration Elapsed:01:34 seconds
+2026-12-28T10:11:20.8241200Z 
+2026-12-28T10:11:21.7566340Z [2026-12-28 10:11:21 +0000] Status=2, isTerminal=NO, Elapsed=01:48.
+2026-12-28T10:11:21.7584720Z 	Waiting on Data Migration
+2026-12-28T10:11:21.7587290Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:21.7601530Z 		Migration Elapsed:01:35 seconds
+2026-12-28T10:11:21.7602850Z 
+2026-12-28T10:11:22.7472240Z [2026-12-28 10:11:22 +0000] Status=2, isTerminal=NO, Elapsed=01:49.
+2026-12-28T10:11:22.7501660Z 	Waiting on Data Migration
+2026-12-28T10:11:22.7509070Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:22.7511670Z 		Migration Elapsed:01:36 seconds
+2026-12-28T10:11:22.7512990Z 
+2026-12-28T10:11:23.7658180Z [2026-12-28 10:11:23 +0000] Status=2, isTerminal=NO, Elapsed=01:50.
+2026-12-28T10:11:23.8661090Z 	Waiting on Data Migration
+2026-12-28T10:11:23.9663670Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:24.0665750Z 		Migration Elapsed:01:37 seconds
+2026-12-28T10:11:24.1047870Z 
+2026-12-28T10:11:24.8352920Z [2026-12-28 10:11:24 +0000] Status=2, isTerminal=NO, Elapsed=01:51.
+2026-12-28T10:11:24.8575580Z 	Waiting on Data Migration
+2026-12-28T10:11:24.8787860Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:24.8924590Z 		Migration Elapsed:01:38 seconds
+2026-12-28T10:11:24.9926990Z 
+2026-12-28T10:11:43.9769370Z [2026-12-28 10:11:32 +0000] Status=2, isTerminal=NO, Elapsed=01:54.
+2026-12-28T10:11:48.5274580Z 	Waiting on Data Migration
+2026-12-28T10:11:48.9150540Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-28T10:11:49.4336720Z 		Migration Elapsed:01:39 seconds
+2026-12-28T10:11:50.0828050Z 
+2026-12-28T10:11:50.3903630Z [2026-12-28 10:11:32 +0000] Status=2, isTerminal=NO, Elapsed=01:57.
+2026-12-28T10:11:51.3237260Z 	Waiting on Data Migration
+2026-12-28T10:11:52.1678410Z 		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+2026-12-28T10:11:52.3133400Z 		Migration Elapsed:01:41 seconds
+2026-12-28T10:11:52.7470860Z 
+2026-12-28T10:11:53.7336730Z [2026-12-28 10:11:32 +0000] Status=2, isTerminal=NO, Elapsed=01:59.
+2026-12-28T10:11:56.2656100Z 	Waiting on Data Migration
+2026-12-28T10:11:58.5311710Z 		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+2026-12-28T10:11:59.4377460Z 		Migration Elapsed:01:44 seconds
+2026-12-28T10:11:59.5920330Z 
+2026-12-28T10:12:00.2516360Z [2026-12-28 10:11:43 +0000] Status=2, isTerminal=NO, Elapsed=02:01.
+2026-12-28T10:12:00.3661340Z 	Waiting on Data Migration
+2026-12-28T10:12:00.7836050Z 		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+2026-12-28T10:12:04.8727360Z 		Migration Elapsed:01:46 seconds
+2026-12-28T10:12:07.3455360Z 
+2026-12-28T10:12:07.9281990Z [2026-12-28 10:11:43 +0000] Status=2, isTerminal=NO, Elapsed=02:02.
+2026-12-28T10:12:08.6068400Z 	Waiting on Data Migration
+2026-12-28T10:12:09.4281990Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-28T10:12:12.4244410Z 		Migration Elapsed:01:48 seconds
+2026-12-28T10:12:13.0403540Z 
+2026-12-28T10:12:13.2791150Z [2026-12-28 10:11:43 +0000] Status=2, isTerminal=NO, Elapsed=02:04.
+2026-12-28T10:12:14.5413760Z 	Waiting on Data Migration
+2026-12-28T10:12:15.3351280Z 		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+2026-12-28T10:12:15.6821070Z 		Migration Elapsed:01:49 seconds
+2026-12-28T10:12:19.1843550Z 
+2026-12-28T10:12:25.9452310Z [2026-12-28 10:11:43 +0000] Status=2, isTerminal=NO, Elapsed=02:07.
+2026-12-28T10:13:33.8878750Z ##[group]Run actions/cache@v4
+2026-12-28T10:13:33.8879690Z with:
+2026-12-28T10:13:33.8880560Z   path: build/DerivedData
+~/Library/Caches/org.swift.swiftpm
+
+2026-12-28T10:13:33.8882510Z   key: sim-macOS-8f3d787e1ad9eae8fd554cb18229dcb474d446418244673468bb2066f4c6e85d
+2026-12-28T10:13:33.8883960Z   restore-keys: sim-macOS-
+
+2026-12-28T10:13:33.8884890Z   enableCrossOsArchive: false
+2026-12-28T10:13:33.8885820Z   fail-on-cache-miss: false
+2026-12-28T10:13:33.8886720Z   lookup-only: false
+2026-12-28T10:13:33.8887620Z   save-always: false
+2026-12-28T10:13:33.8888420Z env:
+2026-12-28T10:13:33.8889180Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T10:13:33.8890310Z ##[endgroup]
+2026-12-28T10:13:37.4330160Z (node:4413) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-28T10:13:37.5820900Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-28T10:13:40.2257230Z (node:4413) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-28T10:13:40.2264170Z Cache hit for restore-key: sim-macOS-dd25a02f5eb539ecf2fa71e249a09d19860a874e40d68ac9279e49648e24c1ea
+2026-12-28T10:13:42.0772150Z Received 0 of 180977772 (0.0%), 0.0 MBs/sec
+2026-12-28T10:13:43.2221980Z Received 0 of 180977772 (0.0%), 0.0 MBs/sec
+2026-12-28T10:13:44.5512090Z Received 4194304 of 180977772 (2.3%), 1.0 MBs/sec
+2026-12-28T10:13:46.1737290Z Received 16777216 of 180977772 (9.3%), 2.9 MBs/sec
+2026-12-28T10:13:47.5265390Z Received 16777216 of 180977772 (9.3%), 2.3 MBs/sec
+2026-12-28T10:13:49.3574660Z Received 41943040 of 180977772 (23.2%), 4.6 MBs/sec
+2026-12-28T10:13:51.1144110Z Received 58720256 of 180977772 (32.4%), 5.4 MBs/sec
+2026-12-28T10:13:52.5485100Z Received 75497472 of 180977772 (41.7%), 6.1 MBs/sec
+2026-12-28T10:13:54.0683020Z Received 109051904 of 180977772 (60.3%), 7.7 MBs/sec
+2026-12-28T10:13:55.1323120Z Received 109051904 of 180977772 (60.3%), 7.2 MBs/sec
+2026-12-28T10:13:57.8017450Z Received 134217728 of 180977772 (74.2%), 7.5 MBs/sec
+2026-12-28T10:13:59.3450120Z Received 134217728 of 180977772 (74.2%), 6.9 MBs/sec
+2026-12-28T10:14:00.9196890Z Received 167772160 of 180977772 (92.7%), 7.9 MBs/sec
+2026-12-28T10:14:02.0519740Z Received 180977772 of 180977772 (100.0%), 8.1 MBs/sec
+2026-12-28T10:14:02.1552740Z Cache Size: ~173 MB (180977772 B)
+2026-12-28T10:14:02.2582040Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/7437479e-cb23-489c-9702-42cd071c7d6f/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-28T10:15:14.2364900Z Cache restored successfully
+2026-12-28T10:15:14.6255690Z Cache restored from key: sim-macOS-dd25a02f5eb539ecf2fa71e249a09d19860a874e40d68ac9279e49648e24c1ea
+2026-12-28T10:15:14.8525170Z ##[group]Run set -euo pipefail
+2026-12-28T10:15:14.8526270Z [36;1mset -euo pipefail[0m
+2026-12-28T10:15:14.8527660Z [36;1mmkdir -p build[0m
+2026-12-28T10:15:14.8528610Z [36;1mset +e[0m
+2026-12-28T10:15:14.8529450Z [36;1mxcodebuild build \[0m
+2026-12-28T10:15:14.8530460Z [36;1m  -project ios-v3/JZMusicHelper.xcodeproj \[0m
+2026-12-28T10:15:14.8531360Z [36;1m  -scheme JZMusicHelper \[0m
+2026-12-28T10:15:14.8533690Z [36;1m  -destination "platform=iOS Simulator,id=$DEV" \[0m
+2026-12-28T10:15:14.8534780Z [36;1m  -derivedDataPath build/DerivedData \[0m
+2026-12-28T10:15:14.8535560Z [36;1m  CODE_SIGNING_ALLOWED=NO \[0m
+2026-12-28T10:15:14.8536740Z [36;1m  2>&1 | tee build/v3-sim-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true[0m
+2026-12-28T10:15:14.8537820Z [36;1mset -e[0m
+2026-12-28T10:15:14.8538470Z [36;1mgrep -q "BUILD SUCCEEDED" build/v3-sim-build.log[0m
+2026-12-28T10:15:15.8593210Z shell: /bin/bash -e {0}
+2026-12-28T10:15:15.8595720Z env:
+2026-12-28T10:15:15.8596510Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T10:15:15.8597260Z ##[endgroup]
+2026-12-28T10:22:23.3944830Z 2026-12-28 10:22:16.342 appintentsnltrainingprocessor[24200:66406] error: Unable to parse extract.actionsdata
+2026-12-28T10:22:23.4009950Z ** BUILD SUCCEEDED **
+2026-12-28T10:22:23.4898880Z ##[group]Run set -euo pipefail
+2026-12-28T10:22:23.4901260Z [36;1mset -euo pipefail[0m
+2026-12-28T10:22:23.4903600Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T10:22:23.5945110Z shell: /bin/bash -e {0}
+2026-12-28T10:22:23.5946100Z env:
+2026-12-28T10:22:23.5946890Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T10:22:23.5947920Z   UI_CLASSES: DownloadsUITests
+2026-12-28T10:22:23.5948720Z   MIN_TESTS: 14
+2026-12-28T10:22:23.5949330Z ##[endgroup]
+2026-12-28T10:22:23.7377810Z ▸ UI 目标：DownloadsUITests（min_tests=14，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T10:22:23.7386010Z ▸ 第 1 次运行
+2026-12-28T10:23:32.1017470Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' started.
+2026-12-28T10:24:42.9455430Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' passed (70.851 seconds).
+2026-12-28T10:24:43.0485980Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' started.
+2026-12-28T10:29:09.0596610Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' passed (266.319 seconds).
+2026-12-28T10:29:09.1593540Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' started.
+2026-12-28T10:32:05.8871210Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' passed (176.839 seconds).
+2026-12-28T10:32:06.1329500Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' started.
+2026-12-28T10:33:09.3341570Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' passed (63.195 seconds).
+2026-12-28T10:33:10.1484720Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' started.
+2026-12-28T10:34:22.2710520Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' passed (73.194 seconds).
+2026-12-28T10:34:22.3745030Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' started.
+2026-12-28T10:35:26.0138720Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' passed (63.589 seconds).
+2026-12-28T10:35:27.6136610Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' started.
+2026-12-28T10:37:31.0336390Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' passed (124.876 seconds).
+2026-12-28T10:37:31.9324370Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' started.
+2026-12-28T10:39:11.6905240Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' passed (100.933 seconds).
+2026-12-28T10:39:11.8383580Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' started.
+2026-12-28T10:39:41.7579570Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' passed (30.006 seconds).
+2026-12-28T10:39:41.8929640Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' started.
+2026-12-28T10:41:12.0323820Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' passed (90.358 seconds).
+2026-12-28T10:41:12.1340770Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' started.
+2026-12-28T10:42:28.8092010Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' passed (76.646 seconds).
+2026-12-28T10:42:28.9202490Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' started.
+2026-12-28T10:43:27.4612490Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' passed (58.754 seconds).
+2026-12-28T10:43:27.6276230Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' started.
+2026-12-28T10:44:24.7556710Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' passed (57.283 seconds).
+2026-12-28T10:44:25.6040450Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' started.
+2026-12-28T10:46:33.0439590Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' passed (128.249 seconds).
+2026-12-28T10:46:33.1463650Z Test Suite 'DownloadsUITests' passed at 2026-12-28 10:46:32.963.
+2026-12-28T10:46:33.4481540Z 	 Executed 14 tests, with 0 failures (0 unexpected) in 1381.093 (1381.107) seconds
+2026-12-28T10:46:33.4497170Z Test Suite 'JZMusicHelperUITests.xctest' passed at 2026-12-28 10:46:32.968.
+2026-12-28T10:46:33.5496150Z 	 Executed 14 tests, with 0 failures (0 unexpected) in 1381.093 (1381.112) seconds
+2026-12-28T10:46:33.8686450Z Test Suite 'Selected tests' passed at 2026-12-28 10:46:32.969.
+2026-12-28T10:46:33.9739070Z 	 Executed 14 tests, with 0 failures (0 unexpected) in 1381.093 (1381.116) seconds
+2026-12-28T10:46:51.1280440Z ** TEST SUCCEEDED **
+2026-12-28T10:46:54.3697640Z ▸ 第 1 次结果：pass（xcodebuild exit=0）
+2026-12-28T10:46:54.4529550Z ✔ UI 测试通过（DownloadsUITests）
+2026-12-28T10:46:57.4033590Z Post job cleanup.
+2026-12-28T10:46:58.1378220Z (node:74629) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-28T10:46:58.2027090Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-28T10:46:59.3201410Z [command]/usr/local/bin/gtar --posix -cf cache.tzst --exclude cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --files-from manifest.txt --delay-directory-restore --use-compress-program zstdmt
+2026-12-28T10:47:14.8031840Z (node:74629) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-28T10:47:15.8634140Z Sent 0 of 181819063 (0.0%), 0.0 MBs/sec
+2026-12-28T10:47:16.9891660Z Sent 0 of 181819063 (0.0%), 0.0 MBs/sec
+2026-12-28T10:47:17.9815320Z Sent 47601335 of 181819063 (26.2%), 14.2 MBs/sec
+2026-12-28T10:47:18.1469300Z Sent 181819063 of 181819063 (100.0%), 51.1 MBs/sec
+2026-12-28T10:47:18.3607130Z Cache saved with key: sim-macOS-8f3d787e1ad9eae8fd554cb18229dcb474d446418244673468bb2066f4c6e85d
+2026-12-28T10:47:18.4045240Z Post job cleanup.
+2026-12-28T10:47:18.9424060Z [command]/usr/local/bin/git version
+2026-12-28T10:47:19.0529970Z git version 2.55.0
+2026-12-28T10:47:19.0762240Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/864c0a98-77fe-4df7-9899-2d13aced430e/.gitconfig'
+2026-12-28T10:47:19.0766930Z Temporarily overriding HOME='/Users/runner/work/_temp/864c0a98-77fe-4df7-9899-2d13aced430e' before making global git config changes
+2026-12-28T10:47:19.0769650Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-28T10:47:19.0771870Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-28T10:47:19.0894580Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-28T10:47:19.1023260Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-28T10:47:19.5144950Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-28T10:47:19.5237660Z http.https://github.com/.extraheader
+2026-12-28T10:47:19.5263630Z [command]/usr/local/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-28T10:47:19.5435730Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-28T10:47:19.9265580Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-28T10:47:20.0216290Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-28T10:47:20.1782330Z Cleaning up orphan processes
+2026-12-28T10:47:23.8276120Z Terminate orphan process: pid (26219) (DTServiceHub)
+2026-12-28T10:48:06.9701050Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,78 @@
+﻿2026-12-28T10:03:37.1564973Z ##[group]Run actions/checkout@v4
+2026-12-28T10:03:37.1565904Z with:
+2026-12-28T10:03:37.1566351Z   fetch-depth: 1
+2026-12-28T10:03:37.1566983Z   filter: blob:none
+2026-12-28T10:03:37.1567462Z   sparse-checkout: ios-v3
+tools/dev
+
+2026-12-28T10:03:37.1568094Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-28T10:03:37.1572119Z   token: ***
+2026-12-28T10:03:37.1572560Z   ssh-strict: true
+2026-12-28T10:03:37.1573001Z   ssh-user: git
+2026-12-28T10:03:37.1573452Z   persist-credentials: true
+2026-12-28T10:03:37.1573955Z   clean: true
+2026-12-28T10:03:37.1574417Z   sparse-checkout-cone-mode: true
+2026-12-28T10:03:37.1574944Z   fetch-tags: false
+2026-12-28T10:03:37.1575391Z   show-progress: true
+2026-12-28T10:03:37.1575852Z   lfs: false
+2026-12-28T10:03:37.1576273Z   submodules: false
+2026-12-28T10:03:37.1576848Z   set-safe-directory: true
+2026-12-28T10:03:37.1577367Z   allow-unsafe-pr-checkout: false
+2026-12-28T10:03:37.1578137Z ##[endgroup]
+2026-12-28T10:03:37.2636021Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-28T10:03:37.2639116Z ##[group]Getting Git version info
+2026-12-28T10:03:37.2640482Z Working directory is '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-28T10:03:37.2642313Z [command]/usr/bin/git version
+2026-12-28T10:03:37.2670500Z git version 2.56.1
+2026-12-28T10:03:37.2691366Z ##[endgroup]
+2026-12-28T10:03:37.2705958Z Temporarily overriding HOME='/home/runner/work/_temp/9a94d076-d07b-4964-bb38-83a149169084' before making global git config changes
+2026-12-28T10:03:37.2708445Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-28T10:03:37.2711013Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-28T10:03:37.2791502Z Deleting the contents of '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-28T10:03:37.2796709Z ##[group]Initializing the repository
+2026-12-28T10:03:37.2801710Z [command]/usr/bin/git init /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-28T10:03:37.2967345Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-28T10:03:37.2977744Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-28T10:03:37.2979765Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-28T10:03:37.2981054Z hint: call:
+2026-12-28T10:03:37.2981691Z hint:
+2026-12-28T10:03:37.2982588Z hint: 	git config --global init.defaultBranch <name>
+2026-12-28T10:03:37.2983606Z hint:
+2026-12-28T10:03:37.2984548Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-28T10:03:37.2986066Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-28T10:03:37.2987494Z hint:
+2026-12-28T10:03:37.2988195Z hint: 	git branch -m <name>
+2026-12-28T10:03:37.2988943Z hint:
+2026-12-28T10:03:37.2989958Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-28T10:03:37.2991792Z Initialized empty Git repository in /home/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-28T10:03:37.2995661Z [command]/usr/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-28T10:03:37.3060119Z ##[endgroup]
+2026-12-28T10:03:37.3061583Z ##[group]Disabling automatic garbage collection
+2026-12-28T10:03:37.3067528Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-28T10:03:37.3100587Z ##[endgroup]
+2026-12-28T10:03:37.3101746Z ##[group]Setting up auth
+2026-12-28T10:03:37.3107217Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-28T10:03:37.3148036Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-28T10:03:37.3686388Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-28T10:03:37.3722243Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-28T10:03:37.4012794Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-28T10:03:37.4051485Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-28T10:03:37.4330371Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-28T10:03:37.4372910Z ##[endgroup]
+2026-12-28T10:03:37.4374375Z ##[group]Fetching the repository
+2026-12-28T10:03:37.4385215Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +d597d1836e24ee05e38b9c883cf424fff05a15e4:refs/remotes/origin/fix/m811
+2026-12-28T10:03:38.6882312Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-28T10:03:38.6884569Z  * [new ref]         d597d1836e24ee05e38b9c883cf424fff05a15e4 -> origin/fix/m811
+2026-12-28T10:03:38.6891110Z ##[endgroup]
+2026-12-28T10:03:38.6892593Z ##[group]Determining the checkout info
+2026-12-28T10:03:38.6894192Z ##[endgroup]
+2026-12-28T10:03:38.6895608Z ##[group]Setting up sparse checkout
+2026-12-28T10:03:38.6898615Z [command]/usr/bin/git sparse-checkout set ios-v3 tools/dev
+2026-12-28T10:03:38.6961360Z ##[endgroup]
+2026-12-28T10:03:38.6962840Z ##[group]Checking out the ref
+2026-12-28T10:03:38.6967379Z [command]/usr/bin/git checkout --progress --force -B fix/m811 refs/remotes/origin/fix/m811
+2026-12-28T10:03:39.6842405Z Switched to a new branch 'fix/m811'
+2026-12-28T10:03:39.6847518Z branch 'fix/m811' set up to track 'origin/fix/m811'.
+2026-12-28T10:03:39.6859756Z ##[endgroup]
+2026-12-28T10:03:39.6932254Z [command]/usr/bin/git log -1 --format=%H
+2026-12-28T10:03:39.6962723Z d597d1836e24ee05e38b9c883cf424fff05a15e4

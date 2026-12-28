@@ -1,0 +1,49 @@
+{
+  "frames": 407,
+  "duration_s": 7.5,
+  "avg_fps": 54.27,
+  "active_window_frames": [
+    60,
+    137
+  ],
+  "active_span_frames": 78,
+  "active_changed_frames": 25,
+  "active_update_ratio": 0.321,
+  "active_effective_hz": 17.39,
+  "whole_changed_frames": 25,
+  "width_change_frames": 14,
+  "width_values_at_changes": [
+    236,
+    229,
+    225,
+    208,
+    199,
+    196,
+    178,
+    170,
+    164,
+    158,
+    144,
+    130,
+    120,
+    118
+  ],
+  "distinct_widths": [
+    118,
+    120,
+    130,
+    144,
+    158,
+    164,
+    170,
+    178,
+    196,
+    199,
+    208,
+    225,
+    229,
+    236,
+    241
+  ],
+  "max_consecutive_static_frames": 269
+}

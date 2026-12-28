@@ -1,0 +1,25 @@
+[2026-12-28T10:39:50Z] picker.inbox-cleanup removed=0
+[2026-12-28T10:39:50Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T10:40:40Z] picker.cancelled
+[2026-12-28T10:40:40Z] picker.outcome cancelled
+[2026-12-28T10:40:53Z] picker.inbox-cleanup removed=0
+[2026-12-28T10:40:53Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T10:43:52Z] picker.callback 6
+[2026-12-28T10:43:52Z] picker.outcome picked 6
+[2026-12-28T10:43:52Z] import.picked total=6 external=6
+[2026-12-28T10:43:52Z] import.acquire.start 6
+[2026-12-28T10:43:52Z] acquire.expanded inputs=6 files=6
+[2026-12-28T10:43:52Z] acquire.temp-cleanup あたらよ - アカネチル.flac ok
+[2026-12-28T10:43:52Z] acquire.ok あたらよ - アカネチル.flac 96937525 -> E57BA2E4-ADE6-4816-9265-322207EA5BE0-あたらよ - アカネチル.flac
+[2026-12-28T10:43:52Z] acquire.temp-cleanup 퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac ok
+[2026-12-28T10:43:52Z] acquire.ok 퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac 37957931 -> FB8AE910-8C71-45F9-AB1D-5491341C9619-퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac
+[2026-12-28T10:43:52Z] acquire.temp-cleanup ちょまいよ - ピロートーク.flac ok
+[2026-12-28T10:43:52Z] acquire.ok ちょまいよ - ピロートーク.flac 184959454 -> 81B19F73-9FCB-4E07-8BF4-AE347E87CE71-ちょまいよ - ピロートーク.flac
+[2026-12-28T10:43:52Z] acquire.temp-cleanup ヨルシカ - 老人と海 [网易_妖狐酷我].flac ok
+[2026-12-28T10:43:52Z] acquire.ok ヨルシカ - 老人と海 [网易_妖狐酷我].flac 53382931 -> D8802CAB-6AEB-4D02-9813-54955B0059BE-ヨルシカ - 老人と海 [网易_妖狐酷我].flac
+[2026-12-28T10:43:52Z] acquire.temp-cleanup ベテルギウス-DK-wy_2060995342.flac ok
+[2026-12-28T10:43:52Z] acquire.ok ベテルギウス-DK-wy_2060995342.flac 35777358 -> D2A8578B-A84B-42D0-A6A0-0254D11221DB-ベテルギウス-DK-wy_2060995342.flac
+[2026-12-28T10:43:52Z] acquire.temp-cleanup 첫 눈-EXO.flac ok
+[2026-12-28T10:43:52Z] acquire.ok 첫 눈-EXO.flac 27346616 -> 1AB48E38-22AE-4502-AB71-1296D9D9FBE8-첫 눈-EXO.flac
+[2026-12-28T10:43:52Z] import.acquire.done files=6 fail=0 missed=0 early=false
+[2026-12-28T10:43:52Z] import.done imported=0 dup=6 fail=0 cancelled=false missed=0 overflow=0

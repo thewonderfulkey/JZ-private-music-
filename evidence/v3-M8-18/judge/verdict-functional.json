@@ -1,0 +1,26 @@
+{
+  "role": "functional",
+  "round": "v3-M8-18",
+  "verdict": "PASS",
+  "must_fix": [],
+  "criteria": {
+    "R1": "PASS",
+    "R2": "PASS",
+    "R3": "PASS",
+    "R4": "PASS",
+    "R5": "PASS",
+    "R6": "PASS",
+    "R7": "PASS"
+  },
+  "notes": [
+    "R1/R2：d597d183 代码为 collapseDistance 240 + easeOut(t*(2-t))，无阈值布尔/withAnimation/定时器；@State headerCollapse 与 updateHeaderCollapse 已删，DownloadsScreen body 不读 collapse，只有 DownloadHeaderContainer 读 state.collapse。核心单测（60→0.4375、120→0.75、180→0.9375、240→1、单调与单步上界）通过。真机同法对照：头图宽度变化 14→42 次、档位 15→43、动态窗口更新 25/78→56/74 帧（17.4→40.4Hz）。本裁判另对 scroll-r30-after/r28-before 的 HEVC 解码后跟踪搜索图标+列表行位移独立复算：r30 偏移 25.6/48.1/73.7/90.6/116.2pt 处 art_w=208/183/144/144/126px，与 240pt+ease-out 预测 208.5/183.7/144.5/144.5/125.5 一致（r28 与 120pt 线性一致），240pt 行程在真机属实，不是只改了常量。",
+    "R1/R3 证据边界：录屏只滚到约 127pt（collapse≈0.78），r30 art_w 末值 118px 是 0.78 的中间态（紧凑态约 84px），r28 也只到约 0.78；完整收起、回顶恢复展开由 CI UI testHeaderCollapsesWhileScrollingAndKeepsControls（40pt 慢滚中间态→紧凑→回顶）和 r30-scroll-99-after.png 终态覆盖；回顶的逐帧恢复未落在 7.5s 捕获窗口内（回顶拖拽在录像末尾之后）。功能结论成立，但证据不能证明「回顶逐帧」这一句，仅能证明终态与同一 progress 函数的对称性。",
+    "中间态文字叠影：r30 帧 0130/0140 可见「我的下载」与摘要两份交叉淡变重叠。DownloadHeader 本轮未改，交叉淡变区间（expanded 0.35→0.85、compact 0.5→0.95）自 T50 就在，同 collapse 下 r28 也进入同一区间，属既有视觉口径而非本轮回归；若老板仍觉得不丝滑可另开单收窄交叉窗口，不阻塞本轮。",
+    "R4/R5：真机 frame-0060/0080、import-run frame-0080 显示等待态卡片（import.picker.waiting + 多文件复制提示）且「选择文件」变暗禁用；04-cancelled-notice.png 显示「已取消选择，未导入任何文件。」且按钮恢复，05-picker-again.png 再次弹出；import.log 10:39:50 presented → 10:40:40 cancelled/outcome cancelled → 10:40:53 presented → 10:43:52 callback 6。5s 看门狗失败文案路径未在真机触发，README §4 residual 2 已如实登记（既有 DocumentPickerLive 看门狗 + alertText 文案 + isPicking defer 复位）；取消后立刻重开偶发不弹仍是系统时序、未改 DocumentPickerLive（residual 3），与已确认口径一致。",
+    "R6：frame-0086 首帧「正在取回 0 / 6」、frame-0091「正在取回 2 / 6」（进度条实测 168/1053px≈0.16，≈0.5×2/6）、frame-0120「正在导入 3 / 6」（760/1053px≈0.72，≈0.5+0.5×3/6，非 50%）、frame-0123/10-result「跳过重复 6 首」；ImportProgress.totalFraction 公式、交界不归零、total=0/超界夹紧单测通过；结果/失败/取消分组沿用未改。",
+    "R7：产品 diff 只含 Download 相关 + DownloadHeaderScrollPolicy/LocalImportCopy/LocalImportModels + 测试 + 闸/基线/版本；未动 DocumentPickerLive、ImportEngine、LocalDedupe、IdentityEngine、DownloadModel、DownloadRow、SongRow、收藏页、旧线 ios/（CI 冻结闸绿）。未加 App 内导入入口（01-menu 仍只有「导入本地音乐」，空态 CTA 沿用）。baseline vs after 容器一致：Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / Downloads.json records 680；import.log 9774→9799 行；只导 6 首重复（imported=0 dup=6）。无第二套引擎/进度真源（totalFraction 是既有 ImportProgress 的纯计算属性，仅 ImportSheet 使用）。",
+    "CI/包：ui-targeted #58 检出 d597d1836e24…（14 tests/0 failures/TEST SUCCEEDED）；verify-fast #61 gates 66/66（含 G36 考试）+ core 1823/0 + adapters success；fast-ipa #30 在 d597d183 成功。unsigned r30 6,935,008B sha256 9758cda4… 与 README 一致（main 22,970,128B 644996a2…），signed r30 为 2.5.18 (21) 7,129,665B，18:33:17 Installation succeed/launched，滚动与导入截图 18:34–18:46 均在其后。",
+    "残余项（README §4）均已登记且不属本轮口径：asCopy:true 选 690 首系统整批复制等待（iOS 行为，本轮只补 App 侧反馈）、iOS 17 保持展开、HID 输入 ~37.5 步/s 限速（剩余静止帧与输入步频一致）、UI 只跑 DownloadsUITests 14 条、新歌首入库未真机验（引擎未改，本轮只导重复文件）。R1–R7 均追溯到老板原话/17:35 确认口径的用户可观察结果，未发现以实现自写做法替代判据。",
+    "小观察（非本轮范围，不阻塞）：等待态期间顶部「关闭」仅按 isImporting 禁用、不按 isPicking 禁用；长等系统复制时关掉导入页，回调后导入仍会在后台静默开始（与旧版行为相同，未被本轮改变）。"
+  ]
+}
