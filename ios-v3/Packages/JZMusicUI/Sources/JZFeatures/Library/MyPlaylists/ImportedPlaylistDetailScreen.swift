@@ -92,9 +92,12 @@ public struct ImportedPlaylistDetailScreen: View {
 
     private func scaffold(_ playlist: ImportedPlaylist) -> some View {
         DiscoverListScaffold(
-            hero: ImportedPlaylistHero(name: playlist.name,
-                                       metaText: playlist.metaLine,
-                                       coverURL: playlist.effectiveCoverURL),
+            hero: { collapse in
+                ImportedPlaylistHero(name: playlist.name,
+                                     metaText: playlist.metaLine,
+                                     coverURL: playlist.effectiveCoverURL,
+                                     collapse: collapse)
+            },
             phase: .ready,
             tracks: playlist.displayTracks,
             notice: nil,
@@ -197,36 +200,92 @@ public struct ImportedPlaylistDetailScreen: View {
 
 /// 导入歌单详情 hero（旧版 `MyPlaylistDetailView` 版式）：96 方头图 + 歌名 + `N 首 · 平台全名 · 创建者`。
 /// 封面用同一 `RemoteImage` 管线（`effectiveCoverURL` 为空时统一占位，槽位固定 96 不跳）。
+/// 已导入歌单详情的固定 hero（T54）：封面 96→28、圆角连续收缩；文字两态交叉淡变
+/// （展开：名称 + meta；紧凑：名称 · meta 单行），标识只在激活层暴露正式 id。
 private struct ImportedPlaylistHero: View {
     let name: String
     let metaText: String
     let coverURL: String?
+    let collapse: CGFloat
+
+    init(name: String, metaText: String, coverURL: String?, collapse: CGFloat = 0) {
+        self.name = name
+        self.metaText = metaText
+        self.coverURL = coverURL
+        self.collapse = min(max(collapse, 0), 1)
+    }
+
+    private func lerp(_ from: CGFloat, _ to: CGFloat) -> CGFloat {
+        CGFloat(DownloadHeaderScrollPolicy.lerp(Double(from), Double(to), Double(collapse)))
+    }
+
+    private var coverSide: CGFloat {
+        lerp(CGFloat(DiscoverLimits.myPlaylistCoverSide), DiscoverListMetrics.compactArtworkSide)
+    }
+
+    private var coverRadius: CGFloat {
+        lerp(Radius.row, Radius.artwork)
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: Spacing.m) {
+        HStack(alignment: .top, spacing: lerp(Spacing.m, Spacing.s)) {
             ZStack {
-                RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
+                RoundedRectangle(cornerRadius: coverRadius, style: .continuous)
                     .fill(Palette.surface)
                 RemoteImage(urlString: coverURL, contentMode: .fill)
             }
-            .frame(width: CGFloat(DiscoverLimits.myPlaylistCoverSide),
-                   height: CGFloat(DiscoverLimits.myPlaylistCoverSide))
-            .clipShape(RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
+            .frame(width: coverSide, height: coverSide)
+            .clipShape(RoundedRectangle(cornerRadius: coverRadius, style: .continuous))
             .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(name)
-                    .font(Typography.title)
-                    .foregroundStyle(Palette.primaryText)
-                    .lineLimit(2)
-                    .accessibilityIdentifier("screen.myPlaylistDetail")
-                Text(metaText)
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
-                    .lineLimit(2)
-                    .accessibilityIdentifier("myPlaylistDetail.meta")
-            }
-            Spacer(minLength: 0)
+            HeaderCollapseTextBlock(
+                collapse: collapse,
+                compactHeight: DiscoverListMetrics.compactTextHeight,
+                estimatedExpandedHeight: CGFloat(DiscoverLimits.myPlaylistCoverSide),
+                expanded: { expandedText },
+                compact: { compactLine }
+            )
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var expandedText: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(name)
+                .font(Typography.title)
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(2)
+                .accessibilityIdentifier(collapse < 0.5 ? "screen.myPlaylistDetail"
+                                                          : "screen.myPlaylistDetail.expanded")
+            Text(metaText)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(2)
+                .accessibilityIdentifier(collapse < 0.5 ? "myPlaylistDetail.meta"
+                                                          : "myPlaylistDetail.meta.expanded")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var compactLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            Text(name)
+                .font(Typography.subtitle.weight(.semibold))
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .layoutPriority(1)
+                .accessibilityIdentifier(collapse >= 0.5 ? "screen.myPlaylistDetail"
+                                                           : "screen.myPlaylistDetail.compact")
+            Text("·")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            Text(metaText)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+                .accessibilityIdentifier(collapse >= 0.5 ? "myPlaylistDetail.meta"
+                                                           : "myPlaylistDetail.meta.compact")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

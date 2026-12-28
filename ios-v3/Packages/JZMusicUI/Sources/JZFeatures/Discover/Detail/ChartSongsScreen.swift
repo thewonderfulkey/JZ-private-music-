@@ -28,9 +28,12 @@ public struct ChartSongsScreen: View {
 
     public var body: some View {
         DiscoverListScaffold(
-            hero: DiscoverListTitleHeader(title: source.title,
-                                          screenIdentifier: source.screenIdentifier,
-                                          meta: metaText),
+            hero: { collapse in
+                DiscoverListTitleHeader(title: source.title,
+                                        screenIdentifier: source.screenIdentifier,
+                                        meta: metaText,
+                                        collapse: collapse)
+            },
             phase: model.phase,
             tracks: model.tracks,
             ranks: model.ranks,

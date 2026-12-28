@@ -36,14 +36,17 @@ public struct NeteasePlaylistDetailScreen: View {
 
     public var body: some View {
         DiscoverListScaffold(
-            hero: PlaylistDetailHero(name: model.title,
-                                     metaText: model.metaText,
-                                     coverURL: model.coverURL,
-                                     playCountText: model.playCountText,
-                                     loadedNote: model.loadedNote,
-                                     screenIdentifier: "screen.neteasePlaylist",
-                                     playCountIdentifier: "discover.neteasePlaylist.playCount",
-                                     loadedIdentifier: "discover.neteasePlaylist.loaded"),
+            hero: { collapse in
+                PlaylistDetailHero(name: model.title,
+                                   metaText: model.metaText,
+                                   coverURL: model.coverURL,
+                                   playCountText: model.playCountText,
+                                   loadedNote: model.loadedNote,
+                                   screenIdentifier: "screen.neteasePlaylist",
+                                   playCountIdentifier: "discover.neteasePlaylist.playCount",
+                                   loadedIdentifier: "discover.neteasePlaylist.loaded",
+                                   collapse: collapse)
+            },
             phase: model.phase,
             tracks: model.tracks,
             notice: model.notice,

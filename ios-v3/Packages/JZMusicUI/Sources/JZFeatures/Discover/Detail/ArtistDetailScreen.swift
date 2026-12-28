@@ -37,11 +37,14 @@ public struct ArtistDetailScreen: View {
 
     public var body: some View {
         DiscoverListScaffold(
-            hero: ArtistDetailHero(artist: artist,
-                                   meta: DiscoverCopy.artistMeta(fans: artist.fans,
-                                                                 songCount: artist.songCount,
-                                                                 albumCount: artist.albumCount),
-                                   titleIdentifier: titleIdentifier),
+            hero: { collapse in
+                ArtistDetailHero(artist: artist,
+                                 meta: DiscoverCopy.artistMeta(fans: artist.fans,
+                                                               songCount: artist.songCount,
+                                                               albumCount: artist.albumCount),
+                                 titleIdentifier: titleIdentifier,
+                                 collapse: collapse)
+            },
             phase: model.phase,
             tracks: model.tracks,
             notice: model.notice,

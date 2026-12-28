@@ -9,6 +9,9 @@ public enum DiscoverListMetrics {
     public static let artworkSide: CGFloat = 44
     public static let artistAvatarSide: CGFloat = 88
     public static let playlistCoverSide: CGFloat = 112
+    /// T54：滚动收缩后的紧凑封面/头像边长（与下载页紧凑头图 28 同一口径）与紧凑单行高度。
+    public static let compactArtworkSide: CGFloat = 28
+    public static let compactTextHeight: CGFloat = 26
     public static let skeletonRowCount = 6
     public static let skeletonGridCount = 9
     public static let skeletonSubtitleWidth: CGFloat = 120
@@ -29,25 +32,41 @@ public enum DiscoverGridLayout {
     )
 }
 
-/// 固定 header 的标题 + 元信息（酷我热歌整页 / 最新单曲整页共用）。
+/// 固定 header 的标题 + 元信息（酷我热歌/网易热歌/B 站榜/最新单曲整页共用）。
+/// T54：`collapse`（0...1，来自共享 `HeaderScrollCollapseState`）驱动标题块连续收缩：
+/// 展开两行（标题 + 元信息）随进度缩小/淡出，紧凑单行（标题 · 元信息）交叉淡入；
+/// 高度由实测展开高度连续插值到紧凑高度（不靠阈值跳变）。
 public struct DiscoverListTitleHeader: View {
     private let title: String
     private let screenIdentifier: String
     private let meta: String
+    private let collapse: CGFloat
 
-    public init(title: String, screenIdentifier: String, meta: String) {
+    public init(title: String, screenIdentifier: String, meta: String, collapse: CGFloat = 0) {
         self.title = title
         self.screenIdentifier = screenIdentifier
         self.meta = meta
+        self.collapse = min(max(collapse, 0), 1)
     }
 
     public var body: some View {
+        HeaderCollapseTextBlock(
+            collapse: collapse,
+            compactHeight: DiscoverListTitleMetrics.compactHeight,
+            estimatedExpandedHeight: DiscoverListTitleMetrics.expandedHeight,
+            expanded: { expandedHeader },
+            compact: { compactHeader }
+        )
+    }
+
+    private var expandedHeader: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(title)
                 .font(Typography.title)
                 .foregroundStyle(Palette.primaryText)
                 .lineLimit(1)
-                .accessibilityIdentifier(screenIdentifier)
+                .accessibilityIdentifier(collapse < 0.5 ? screenIdentifier
+                                                          : "\(screenIdentifier).expanded")
             Text(meta)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
@@ -55,6 +74,33 @@ public struct DiscoverListTitleHeader: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    private var compactHeader: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            Text(title)
+                .font(Typography.subtitle.weight(.semibold))
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .layoutPriority(1)
+                .accessibilityIdentifier(collapse >= 0.5 ? screenIdentifier
+                                                           : "\(screenIdentifier).compact")
+            Text("·")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            Text(meta)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 标题块高度参数（展开态估计值；实际高度由 `HeaderCollapseTextBlock` 实测并连续插值）。
+private enum DiscoverListTitleMetrics {
+    static let compactHeight: CGFloat = 26
+    static let expandedHeight: CGFloat = 60
 }
 
 /// 列表头部动作按钮：`播放全部` 是唯一实心强调（primary），`随机` / `定位` 为次按钮（secondary）。

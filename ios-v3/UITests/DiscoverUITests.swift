@@ -123,6 +123,40 @@ final class DiscoverUITests: XCTestCase {
                       "随机起播后没有 MiniPlayer（没真正起播？）")
     }
 
+    // MARK: - T54：发现榜单头部随滚动逐帧收缩（240pt + ease-out；标题/头图缩、操作行/搜索框保留）
+
+    func testChartHeaderCollapsesWithScroll() {
+        launch()
+        openChartPage()
+        let title = element("screen.chart")
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "酷我热歌榜整页没打开")
+        let search = app.textFields["discover.list.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "榜单页没有本页搜索框")
+        let expandedSearchY = search.frame.minY
+
+        // 小幅慢滚：标题仍在、搜索框已上移（连续收缩，不是阈值切换）。
+        dragHeaderList(up: true, distance: 40)
+        XCTAssertTrue(waitUntil(timeout: 4) {
+            self.element("discover.list.search").frame.minY < expandedSearchY - 5
+        }, "小幅滚动后头部应已开始缩小（搜索框上移）")
+        XCTAssertTrue(title.exists, "小幅滚动时标题不应瞬间消失（连续收缩）")
+
+        // 滚到 240pt 行程之外：标题并入紧凑单行（标识仍在），搜索框明显上移且可用。
+        dragHeaderList(up: true, distance: 240)
+        dragHeaderList(up: true, distance: 240)
+        XCTAssertTrue(waitUntil(timeout: 4) {
+            self.element("discover.list.search").frame.minY < expandedSearchY - 20
+        }, "继续滚动后头部应明显收缩")
+        XCTAssertTrue(title.waitForExistence(timeout: 4), "收缩后仍应显示紧凑标题")
+        XCTAssertTrue(search.isHittable, "收缩后搜索框仍应可输入")
+
+        // 滚回顶部：头部恢复展开（搜索框回到原位置）。
+        for _ in 0..<4 { dragHeaderList(up: false, distance: 200) }
+        XCTAssertTrue(waitUntil(timeout: 6) {
+            self.element("discover.list.search").frame.minY >= expandedSearchY - 4
+        }, "滚回顶部后头部应恢复展开")
+    }
+
     // MARK: - 6. 最新单曲：排序 + 点卡 12 首队列（S1-7/S1-8；FR-HOME-008/007）
 
 
@@ -982,6 +1016,19 @@ final class DiscoverUITests: XCTestCase {
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.54 : 0.66))
         start.press(forDuration: 0.05, thenDragTo: end)
         settle(0.35)
+    }
+
+    /// T54：慢速定距拖动（终点按住，避免惯性把滚动量放大），用于验证榜单头部逐帧收缩的中间态。
+    private func dragHeaderList(up: Bool, distance: CGFloat) {
+        let x = app.frame.midX
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let startY = app.frame.height * (up ? 0.72 : 0.5)
+        let endY = up ? startY - distance : startY + distance
+        let start = origin.withOffset(CGVector(dx: x, dy: startY))
+        let end = origin.withOffset(CGVector(dx: x, dy: endY))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: XCUIGestureVelocity(180), thenHoldForDuration: 0.3)
+        settle(0.4)
     }
 
     /// 把目标滚进可见区域（不要求可点；用于断言/取 label）。

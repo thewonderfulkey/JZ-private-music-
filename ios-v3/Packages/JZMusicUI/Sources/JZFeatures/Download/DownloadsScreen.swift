@@ -8,7 +8,8 @@ import JZUI
 /// 下载页（FR-DL-008）：固定头部（「下载」标题 → 头图卡片/摘要 → 收藏页同款胶囊操作行（播放全部/随机/定位）→ 搜索框）+
 /// 三组列表 + 行 + 空态 + 编辑删除栏；三点菜单在导航栏左上角、「多选/完成」在右上角同一行，保存位置只在设置页展示。
 /// 头部随列表滚动逐帧连续收缩（T50：标题/头图卡片随偏移插值变小，末段并入单行摘要条；操作行与搜索框保留可用；
-/// T52：行程 120→240pt + ease-out，每帧更新经 `DownloadHeaderScrollState` 只驱动头部子视图重算，不重算整页/列表）。
+/// T52：行程 120→240pt + ease-out，每帧更新经共享 `HeaderScrollCollapseState`（T54 起与探索/收藏列表共用）
+/// 只驱动头部子视图重算，不重算整页/列表）。
 /// 导入（T49 恢复 T31 前口径）：三点菜单/空态 → 导入页 → 页内点「选择文件」才弹系统选择器 → 进度/结果页。
 @MainActor
 public struct DownloadsScreen: View {
@@ -31,7 +32,7 @@ public struct DownloadsScreen: View {
     @State private var locator = JZListLocator()
     /// 列表滚动驱动的收缩状态（T52：`collapse` 0 展开 / 1 单行摘要条；只被头部容器读取，
     /// 每帧滚动不会让 `DownloadsScreen` 的 body 与 680 行 List 跟着重算）。
-    @State private var headerScroll = DownloadHeaderScrollState()
+    @State private var headerScroll = HeaderScrollCollapseState()
     /// 搜索框聚焦时折叠头图与按钮行（搜索框本体保留在固定头部、不进条件块，G07 焦点不丢）：
     /// 键盘弹起后列表可视区有限，页头留着会把结果挤到屏幕外（U55 老问题）。
     @FocusState private var searchFocused: Bool
@@ -288,7 +289,7 @@ extension DownloadsScreen {
         }
         .listStyle(.plain)
         .jzListBackground()
-        .modifier(DownloadsScrollCollapseObserver { offset in
+        .modifier(HeaderScrollCollapseObserver { offset in
             headerScroll.update(offset: offset)
         })
     }
@@ -407,41 +408,6 @@ extension DownloadsScreen {
     }
 }
 
-/// 列表滚动偏移观察（iOS 18+ `onScrollGeometryChange`；iOS 17 无该 API 时保持展开态）。
-private struct DownloadsScrollCollapseObserver: ViewModifier {
-    let onOffset: (CGFloat) -> Void
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(iOS 18.0, *) {
-            content.onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top
-            } action: { _, offset in
-                onOffset(offset)
-            }
-        } else {
-            content
-        }
-    }
-}
-
-/// 头部收缩的每帧状态（T52）：`@Observable` 让每帧滚动偏移只让读取 `collapse` 的头部子视图重算；
-/// `DownloadsScreen` 的 body 不读 `collapse`，所以 680 行列表的 `sections` 不会随每帧滚动重算
-/// （T50 时是 `@State headerCollapse`，每帧整页 body 重新求值）。
-/// 唯一进度真源仍是 `DownloadHeaderScrollPolicy.progress`。
-@MainActor
-@Observable
-final class DownloadHeaderScrollState {
-    private(set) var collapse: CGFloat = 0
-
-    func update(offset: CGFloat) {
-        let next = CGFloat(DownloadHeaderScrollPolicy.progress(offset: Double(offset)))
-        if next != collapse {
-            collapse = next
-        }
-    }
-}
-
 /// 下载页固定头部容器（T52）：只在这里读 `state.collapse`，逐帧滚动只重算这一个子视图。
 /// 结构（T49/T50/T51 不变）：大标题「下载」→ `DownloadHeader` 头图卡片 → 收藏页同款胶囊操作行
 /// → 搜索框；搜索聚焦时折叠头图与操作行（搜索框本体不进 if 块，G07 焦点不丢）；空库同样保留头图。
@@ -450,7 +416,7 @@ final class DownloadHeaderScrollState {
 @MainActor
 private struct DownloadHeaderContainer: View {
     private let model: DownloadModel
-    private let state: DownloadHeaderScrollState
+    private let state: HeaderScrollCollapseState
     private let focus: FocusState<Bool>.Binding
     private let onPlayAll: () -> Void
     private let onShuffle: () -> Void
@@ -459,7 +425,7 @@ private struct DownloadHeaderContainer: View {
     @ScaledMetric(relativeTo: .largeTitle) private var pageTitleHeight: CGFloat = 41
 
     init(model: DownloadModel,
-         state: DownloadHeaderScrollState,
+         state: HeaderScrollCollapseState,
          focus: FocusState<Bool>.Binding,
          onPlayAll: @escaping () -> Void,
          onShuffle: @escaping () -> Void,

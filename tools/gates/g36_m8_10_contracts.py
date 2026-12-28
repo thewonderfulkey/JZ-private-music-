@@ -99,6 +99,20 @@ IMPORT_SHEET = f"{FEATURES}/Download/ImportSheet.swift"
 LOCAL_LIBRARY_MODEL = f"{FEATURES}/Download/LocalLibraryModel.swift"
 # M8-18（2026-12-28 晚 T52/T53）：滚动手感（240pt + ease-out + 只重算头部）与导入即时反馈（等待/取消/连续进度）。
 DOWNLOAD_POLICY = f"{CORE}/Policies/DownloadHeaderScrollPolicy.swift"
+# M8-19（2026-12-28 晚 T54）：同一套头部滚动收缩移植到发现榜单/详情与收藏页（共享状态/观察器/文字块）。
+HEADER_COLLAPSE = f"{FEATURES}/Discover/Shared/HeaderScrollCollapse.swift"
+DISCOVER_SCAFFOLD = f"{FEATURES}/Discover/Shared/DiscoverListScaffold.swift"
+DISCOVER_CONTROLS = f"{FEATURES}/Discover/Shared/DiscoverListControls.swift"
+CHART_SCREEN = f"{FEATURES}/Discover/Detail/ChartSongsScreen.swift"
+NEW_SONGS_SCREEN = f"{FEATURES}/Discover/Detail/NewSongsScreen.swift"
+BILI_SCREEN = f"{FEATURES}/Discover/Detail/BiliChartScreen.swift"
+PLAYLIST_DETAIL_SCREEN = f"{FEATURES}/Discover/Detail/PlaylistDetailScreen.swift"
+NETEASE_PLAYLIST_DETAIL_SCREEN = f"{FEATURES}/Discover/Detail/NeteasePlaylistDetailScreen.swift"
+ARTIST_DETAIL_SCREEN = f"{FEATURES}/Discover/Detail/ArtistDetailScreen.swift"
+PLAYLIST_DETAIL_HERO = f"{FEATURES}/Discover/Detail/PlaylistDetailHero.swift"
+ARTIST_DETAIL_HERO = f"{FEATURES}/Discover/Detail/ArtistDetailHero.swift"
+IMPORTED_PLAYLIST_SCREEN = f"{FEATURES}/Library/MyPlaylists/ImportedPlaylistDetailScreen.swift"
+FAVORITES_SCREEN = f"{FEATURES}/Library/FavoritesScreen.swift"
 LOCAL_IMPORT_MODELS = f"{DOMAIN}/LocalLibrary/LocalImportModels.swift"
 LOCAL_IMPORT_COPY = f"{CORE}/LocalImportCopy.swift"
 RETRY_POLICIES = f"{CORE}/Policies/RetryPolicies.swift"
@@ -674,27 +688,37 @@ def scan(root: Path, _opts) -> ScanResult:
            "多选必须在导航栏右上角、与三点同一行（T51）")
     c.need_raw(DOWNLOADS_SCREEN, (r"downloads\.edit",),
                "导航栏右上按钮必须保留 downloads.edit 标识（T51）")
-    c.need(DOWNLOADS_SCREEN, (r"onScrollGeometryChange", r"headerCollapse",
-                              r"DownloadHeaderScrollPolicy\.progress",
+    # T54：滚动观察/状态收敛到共享文件（原在 DownloadsScreen 的 onScrollGeometryChange/progress 锚点
+    # 移到 HEADER_COLLAPSE）；下载页只保留 collapse → DownloadHeader 的消费链。
+    c.need(DOWNLOADS_SCREEN, (r"headerCollapse",
                               r"DownloadHeader\(model: model, collapse: headerCollapse\)"),
-           "下载页头部必须由列表滚动偏移逐帧连续驱动（T50：progress → headerCollapse → collapse）")
+           "下载页头部必须由滚动进度逐帧连续驱动（T50：progress → headerCollapse → collapse）")
     c.forbid(DOWNLOADS_SCREEN, (r"headerCollapsed", r"collapseAt", r"expandAt",
                                 r"withAnimation[\s\S]{0,120}headerCollapse"),
              "头部收缩不得再用阈值布尔开关/withAnimation 跳变（T50）")
     # T52（2026-12-28 晚）：滚动手感 —— 240pt 行程 + ease-out + 每帧只重算头部子视图（不是“补帧”，
     # 也不让整页 body / 680 行列表随每帧滚动重算）。
-    c.need(DOWNLOADS_SCREEN, (r"@State private var headerScroll = DownloadHeaderScrollState\(\)",
-                              r"@Observable\s+final class DownloadHeaderScrollState",
-                              r"private\(set\) var collapse: CGFloat = 0",
-                              r"func update\(offset: CGFloat\)",
+    # T54：状态/观察器单源共享（下载/发现/收藏共用；下载页仍只让头部容器重算）。
+    c.need(HEADER_COLLAPSE, (r"@Observable\s+final class HeaderScrollCollapseState",
+                             r"private\(set\) var collapse: CGFloat = 0",
+                             r"func update\(offset: CGFloat\)",
+                             r"DownloadHeaderScrollPolicy\.progress\(offset: Double\(offset\)\)",
+                             r"struct HeaderScrollCollapseObserver",
+                             r"onScrollGeometryChange",
+                             r"geometry\.contentOffset\.y \+ geometry\.contentInsets\.top"),
+           "滚动收缩状态/观察器必须单源共享（T54：下载/发现/收藏共用 HeaderScrollCollapseState + HeaderScrollCollapseObserver）")
+    c.need(DOWNLOADS_SCREEN, (r"@State private var headerScroll = HeaderScrollCollapseState\(\)",
                               r"headerScroll\.update\(offset: offset\)",
+                              r"HeaderScrollCollapseObserver",
                               r"DownloadHeaderContainer\(",
                               r"private var headerCollapse: CGFloat\s*\{\s*state\.collapse\s*\}",
                               r"DownloadHeader\(model: model, collapse: headerCollapse\)"),
-           "下载页滚动收缩必须经可观察 DownloadHeaderScrollState 只驱动头部容器重算（T52：禁止 @State headerCollapse 整页每帧重算）")
+           "下载页滚动收缩必须经共享可观察 HeaderScrollCollapseState 只驱动头部容器重算（T52/T54：禁止 @State headerCollapse 整页每帧重算）")
     c.forbid(DOWNLOADS_SCREEN, (r"@State private var headerCollapse",
-                                r"func updateHeaderCollapse\("),
-             "下载页不得回退 @State headerCollapse / updateHeaderCollapse 整页每帧重算（T52）")
+                                r"func updateHeaderCollapse\(",
+                                r"final class DownloadHeaderScrollState",
+                                r"struct DownloadsScrollCollapseObserver"),
+             "下载页不得回退 @State headerCollapse / 自带第二套状态/观察器（T52/T54）")
     c.need(DOWNLOAD_POLICY, (r"public static let collapseDistance: Double = 240",
                              r"public static func easeOut\(",
                              r"return t \* \(2 - t\)"),
@@ -741,9 +765,68 @@ def scan(root: Path, _opts) -> ScanResult:
            "展开/紧凑两套文字必须按进度二选一暴露无障碍，避免重复 screen.downloads/downloads.count（T50）")
     c.forbid(DOWNLOAD_MORE_MENU, (r"downloads\.importAppFolder", r"appFolderMenuTitle"),
              "三点菜单不得恢复 App 内文件夹导入项（T49 去重复入口）")
-    c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
-                             r"finish\(\.picked\(picked\)\)"),
-           "选中文件后必须等系统选择器退场完成再回调 .picked，避免结果页撞退场动画（T36）")
+    # T54（2026-12-28 晚）：下载页头部收缩同套移植到发现榜单/详情与收藏页。
+    c.need(HEADER_COLLAPSE, (r"struct HeaderCollapseTextBlock",
+                             r"onGeometryChange",
+                             r"DownloadHeaderScrollPolicy\.lerp",
+                             r"DownloadHeaderScrollPolicy\.smoothstep"),
+           "共享头部收缩文字块必须实测高度连续插值 + 两态交叉淡变（T54）")
+    c.need(DISCOVER_SCAFFOLD, (r"private let hero: \(CGFloat\) -> Hero",
+                               r"hero: @escaping \(CGFloat\) -> Hero",
+                               r"@State private var headerScroll = HeaderScrollCollapseState\(\)",
+                               r"HeaderScrollCollapseObserver",
+                               r"headerScroll\.update\(offset: offset\)",
+                               r"CollapsingHero\(state: headerScroll, builder: hero\)",
+                               r"builder\(state\.collapse\)"),
+           "发现列表骨架必须用共享状态只驱动 hero 收缩（T54：列表/行不随每帧滚动重算）")
+    c.forbid(DISCOVER_SCAFFOLD, (r"@State private var headerCollapse", r"hero\(state\.collapse\)"),
+             "发现列表骨架不得整页读 collapse 或自持收缩状态（T54）")
+    c.need(DISCOVER_CONTROLS, (r"struct DiscoverListTitleHeader", r"collapse: CGFloat = 0",
+                               r"HeaderCollapseTextBlock\(",
+                               r"collapse < 0\.5 \? screenIdentifier",
+                               r"collapse >= 0\.5 \? screenIdentifier"),
+           "标题头部（酷我/网易/B站/最新单曲）必须随 collapse 两态交叉淡变且 AX 单标识（T54）")
+    c.need(CHART_SCREEN, (r"DiscoverListTitleHeader\([\s\S]*collapse: collapse",),
+           "酷我/网易热歌榜必须把 collapse 传给标题头部（T54）")
+    c.need(NEW_SONGS_SCREEN, (r"DiscoverListTitleHeader\([\s\S]*collapse: collapse",),
+           "最新单曲页必须把 collapse 传给标题头部（T54）")
+    c.need(BILI_SCREEN, (r"DiscoverListTitleHeader\([\s\S]*collapse: collapse",
+                         r"kindTabs", r"periodRow"),
+           "B 站榜必须收缩标题块且保留固定可点的榜 tabs / 期数 pill（T54）")
+    c.need(PLAYLIST_DETAIL_SCREEN, (r"PlaylistDetailHero\([\s\S]*collapse: collapse",),
+           "酷我歌单详情必须把 collapse 传给头图 hero（T54）")
+    c.need(NETEASE_PLAYLIST_DETAIL_SCREEN, (r"PlaylistDetailHero\([\s\S]*collapse: collapse",),
+           "网易歌单详情必须把 collapse 传给头图 hero（T54）")
+    c.need(ARTIST_DETAIL_SCREEN, (r"ArtistDetailHero\([\s\S]*collapse: collapse",),
+           "歌手页必须把 collapse 传给头像 hero（T54）")
+    c.need(IMPORTED_PLAYLIST_SCREEN, (r"ImportedPlaylistHero\([^)]*collapse: collapse",),
+           "已导入歌单详情必须把 collapse 传给封面 hero（T54）")
+    c.need(PLAYLIST_DETAIL_HERO, (r"let collapse: CGFloat", r"HeaderCollapseTextBlock\(",
+                                  r"compactArtworkSide", r"DownloadHeaderScrollPolicy\.lerp"),
+           "歌单头图 hero 必须随 collapse 缩封面且两态文字交叉淡变（T54）")
+    c.need_raw(PLAYLIST_DETAIL_HERO, (r"\.expanded", r"\.compact"),
+               "歌单头图 hero 两态文字必须暴露唯一 AX 标识（T54）")
+    c.need(ARTIST_DETAIL_HERO, (r"let collapse: CGFloat", r"HeaderCollapseTextBlock\(",
+                                r"compactArtworkSide", r"DownloadHeaderScrollPolicy\.lerp"),
+           "歌手头像 hero 必须随 collapse 缩头像且两态文字交叉淡变（T54）")
+    c.need_raw(ARTIST_DETAIL_HERO, (r"\.expanded", r"\.compact"),
+               "歌手头像 hero 两态文字必须暴露唯一 AX 标识（T54）")
+    c.need(IMPORTED_PLAYLIST_SCREEN, (r"private struct ImportedPlaylistHero", r"let collapse: CGFloat",
+                                      r"HeaderCollapseTextBlock\(", r"compactArtworkSide"),
+           "已导入歌单 hero 必须随 collapse 缩封面且两态文字交叉淡变（T54）")
+    c.need_raw(IMPORTED_PLAYLIST_SCREEN, (r"\.expanded", r"\.compact"),
+               "已导入歌单 hero 两态文字必须暴露唯一 AX 标识（T54）")
+    c.need(FAVORITES_SCREEN, (r"@State private var headerScroll = HeaderScrollCollapseState\(\)",
+                              r"HeaderScrollCollapseObserver",
+                              r"headerScroll\.update\(offset: offset\)",
+                              r"FavoritesHeaderContainer\(",
+                              r"private var headerCollapse: CGFloat\s*\{\s*state\.collapse\s*\}",
+                              r"HeaderCollapseTextBlock\(",
+                              r"compactArtworkSide",
+                              r"DownloadHeaderScrollPolicy\.smoothstep"),
+           "收藏页头部必须走共享状态逐帧收缩（大标题 + 头图卡片；T54）")
+    c.forbid(FAVORITES_SCREEN, (r"@State private var headerCollapse",),
+             "收藏页不得回退 @State headerCollapse 整页每帧重算（T54）")
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
                              r"finish\(\.picked\(picked\)\)"),
            "选中文件后必须等系统选择器退场完成再回调 .picked，避免结果页撞退场动画（T36）")

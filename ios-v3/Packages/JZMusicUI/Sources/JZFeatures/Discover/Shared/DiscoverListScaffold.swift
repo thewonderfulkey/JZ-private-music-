@@ -6,6 +6,11 @@ import JZUI
 /// 发现页详情列表的共享骨架（酷我热歌整页 / 最新单曲整页 / 歌单详情 / 歌手页共用一套）：
 /// 固定 header（hero + 播放全部/随机/定位 + 本页搜索 + 计数 + 提示）→ 内容（骨架 / 失败 / 空 / 无匹配 / 行列表）。
 ///
+/// T54：`hero` 是 `(collapse) -> Hero` builder——列表滚动经共享 `HeaderScrollCollapseObserver`
+/// → `HeaderScrollCollapseState`（240pt + ease-out，与下载页同一策略）只驱动 hero 连续收缩；
+/// 播放全部/随机/定位、搜索框、计数与提示保持固定大小可用；`CollapsingHero` 是唯一读
+/// `collapse` 的子视图，本骨架 body 与列表不随每帧滚动重算。
+///
 /// 约定：
 /// - 输入框只在固定 header 里（`searchField` 是 header 的直接子视图，不进 List / 条件块 / Section header，G07）；
 /// - 本页搜索只走 `DiscoverListFilter`（底层 `DiscoverListSearchPolicy`），不发请求；
@@ -24,7 +29,7 @@ public typealias DiscoverListCountBuilder = (_ shown: Int, _ total: Int, _ isFil
 
 @MainActor
 public struct DiscoverListScaffold<Hero: View>: View {
-    private let hero: Hero
+    private let hero: (CGFloat) -> Hero
     private let phase: DiscoverListPhase
     private let tracks: [DisplayedTrack]
     private let ranks: [TrackID: Int]
@@ -46,8 +51,11 @@ public struct DiscoverListScaffold<Hero: View>: View {
 
     @State private var query = ""
     @State private var locator = JZListLocator()
+    /// T54：列表滚动驱动的头部收缩状态（与下载页同一 `HeaderScrollCollapseState` 与策略）。
+    /// 只有 `CollapsingHero` 读 `collapse`；本页 body 不读，列表/行不随每帧滚动重算。
+    @State private var headerScroll = HeaderScrollCollapseState()
 
-    public init(hero: Hero,
+    public init(hero: @escaping (CGFloat) -> Hero,
                 phase: DiscoverListPhase,
                 tracks: [DisplayedTrack],
                 ranks: [TrackID: Int] = [:],
@@ -104,7 +112,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
 
     private func header(proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            hero
+            CollapsingHero(state: headerScroll, builder: hero)
             actionRow(proxy: proxy)
             searchField
             countRow
@@ -264,6 +272,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
         .listStyle(.plain)
         .jzListBackground()
         .refreshable { await onRefresh() }
+        .modifier(HeaderScrollCollapseObserver { offset in
+            headerScroll.update(offset: offset)
+        })
     }
 
     private var loadingSkeleton: some View {
@@ -291,6 +302,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
         }
         .listStyle(.plain)
         .jzListBackground()
+        .modifier(HeaderScrollCollapseObserver { offset in
+            headerScroll.update(offset: offset)
+        })
     }
 
     /// 骨架块填充：与 Home 骨架同一观感（secondaryText 16%），浅/深色都可见。
@@ -359,5 +373,17 @@ public struct DiscoverListScaffold<Hero: View>: View {
         let target = visible
         guard !target.isEmpty else { return }
         Task { await player.shuffleAll(target, origin: origin) }
+    }
+}
+
+/// T54：唯一读取 `HeaderScrollCollapseState.collapse` 的头部子视图。
+/// `DiscoverListScaffold` body 只把状态对象和 hero builder 传进来（不读 collapse），
+/// 所以每帧滚动只重算 hero 本身；列表和行不跟着重算。
+private struct CollapsingHero<Hero: View>: View {
+    let state: HeaderScrollCollapseState
+    let builder: (CGFloat) -> Hero
+
+    var body: some View {
+        builder(state.collapse)
     }
 }

@@ -28,7 +28,7 @@ public struct BiliChartScreen: View {
 
     public var body: some View {
         DiscoverListScaffold(
-            hero: hero,
+            hero: { collapse in hero(collapse: collapse) },
             phase: model.phase,
             tracks: model.tracks,
             ranks: model.ranks,
@@ -71,12 +71,14 @@ public struct BiliChartScreen: View {
     }
 
     // MARK: - 固定 hero（标题 + 两等宽榜 tabs + 期数 pill）
+    /// T54：只收缩标题块（标题 + meta）；榜 tabs 与期数 pill 是控件，保持固定大小可点。
 
-    private var hero: some View {
+    private func hero(collapse: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             DiscoverListTitleHeader(title: DiscoverCopy.bilibiliTitle,
                                     screenIdentifier: "screen.biliChart",
-                                    meta: model.metaText)
+                                    meta: model.metaText,
+                                    collapse: collapse)
             kindTabs
             periodRow
         }

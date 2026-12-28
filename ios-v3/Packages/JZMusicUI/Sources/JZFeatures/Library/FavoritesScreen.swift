@@ -19,6 +19,9 @@ public struct FavoritesScreen: View {
 
     @State private var query = ""
     @State private var locator = JZListLocator()
+    /// T54：列表滚动驱动的头部收缩状态（与下载页/发现列表同一 `HeaderScrollCollapseState` 与策略）。
+    /// 只有 `FavoritesHeaderContainer` 读 `collapse`；本页 body 不读，列表不随每帧滚动重算。
+    @State private var headerScroll = HeaderScrollCollapseState()
     /// U52：滚动位置记忆（旧版 `LibraryView` 同款 `favorites.scroll.anchor` + `scrollPosition(id:)`）。
     @State private var scrollTarget: String?
     @SceneStorage("favorites.scroll.anchor") private var savedAnchor: String = ""
@@ -53,102 +56,18 @@ public struct FavoritesScreen: View {
     }
 
     // MARK: - 固定 header（U51：大标题「我的收藏」+ 96 渐变头图内「我喜欢的音乐」+ 首数；旧版 LibraryView.header 同款）
+    /// T54：头部收进 `FavoritesHeaderContainer`，只有它读 `headerScroll.collapse`；
+    /// 大标题与头图卡片像下载 tab 一样随列表滚动逐帧收缩（240pt + ease-out），按钮行/搜索框保持可用。
 
     private func header(proxy: ScrollViewProxy) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("我的收藏")
-                .font(Typography.pageTitle)
-                .foregroundStyle(Palette.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityIdentifier("screen.favorites")
-
-            HStack(spacing: Spacing.m) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                        .fill(
-                            LinearGradient(colors: [Palette.accent.opacity(0.85),
-                                                    Palette.accent.opacity(0.45)],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing)
-                        )
-                    Image(systemName: "heart.fill")
-                        .font(Typography.largeSymbol)
-                        .foregroundStyle(Color.white)
-                }
-                .frame(width: FavoritesHeaderMetrics.artworkSide,
-                       height: FavoritesHeaderMetrics.artworkSide)
-                .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("我喜欢的音乐")
-                        .font(Typography.sectionTitle.weight(.bold))
-                        .foregroundStyle(Palette.primaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .accessibilityIdentifier("favorites.banner.title")
-                    Text("\(model.entries.count) 首 · 收藏即得")
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .accessibilityIdentifier("favorites.count")
-                }
-                Spacer(minLength: 0)
-            }
-
-            HStack(spacing: Spacing.s) {
-                headerButton("播放全部", symbol: "play.fill",
-                             identifier: "favorites.playAll") {
-                    onPlayAll(filtered)
-                }
-                headerButton("随机", symbol: "shuffle",
-                             identifier: "favorites.shuffle") {
-                    onShuffle(filtered)
-                }
-                Spacer(minLength: Spacing.s)
-                headerButton("定位", symbol: "location.fill",
-                             identifier: "favorites.locate") {
-                    locate(in: proxy)
-                }
-            }
-
-            searchField
-        }
-        .padding(.horizontal, Spacing.l)
-        .padding(.vertical, Spacing.s)
-        .background(Palette.background)
-    }
-
-    private func headerButton(_ title: String, symbol: String, identifier: String,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: Spacing.xs) {
-                Image(systemName: symbol)
-                Text(title)
-            }
-            .font(Typography.caption)
-            .foregroundStyle(Palette.primaryText)
-            .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.s)
-            .background(Palette.surface)
-            .clipShape(Capsule())
-        }
-        .buttonStyle(.jzPress)
-        .accessibilityIdentifier(identifier)
-    }
-
-    private var searchField: some View {
-        HStack(spacing: Spacing.s) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(Palette.secondaryText)
-            TextField("搜歌名、歌手、专辑", text: $query)
-                .font(Typography.body)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier("favorites.search")
-        }
-        .padding(.horizontal, Spacing.m)
-        .padding(.vertical, Spacing.s)
-        .background(Palette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+        FavoritesHeaderContainer(
+            model: model,
+            state: headerScroll,
+            query: $query,
+            onPlayAll: { onPlayAll(filtered) },
+            onShuffle: { onShuffle(filtered) },
+            onLocate: { locate(in: proxy) }
+        )
     }
 
     // MARK: - 列表 / 空态
@@ -190,6 +109,9 @@ public struct FavoritesScreen: View {
         }
         .scrollIndicators(.hidden)
         .scrollPosition(id: $scrollTarget, anchor: .top)
+        .modifier(HeaderScrollCollapseObserver { offset in
+            headerScroll.update(offset: offset)
+        })
         .onAppear { restoreScroll(in: visible, proxy: proxy) }
         .onChange(of: scrollTarget) { _, newValue in
             guard let newValue, !newValue.isEmpty else { return }
@@ -276,4 +198,223 @@ public struct FavoritesScreen: View {
 /// 收藏页 96 渐变头图（旧版 LibraryView.header：96×96、圆角 12、heart.fill 34pt 白）。
 private enum FavoritesHeaderMetrics {
     static let artworkSide: CGFloat = 96
+    /// T54：滚动收缩后的紧凑头图边长/单行高度（与下载页、发现列表同口径）。
+    static let compactArtworkSide: CGFloat = 28
+    static let compactTextHeight: CGFloat = 26
+}
+
+/// 收藏页固定头部容器（T54）：只在这里读 `state.collapse`，逐帧滚动只重算头部子视图。
+/// 结构同 T49/T51：大标题「我的收藏」→ 96 头图卡片（我喜欢的音乐 + 首数）→ 胶囊按钮行 → 搜索框。
+@MainActor
+private struct FavoritesHeaderContainer: View {
+    private let model: FavoriteModel
+    private let state: HeaderScrollCollapseState
+    @Binding private var query: String
+    private let onPlayAll: () -> Void
+    private let onShuffle: () -> Void
+    private let onLocate: () -> Void
+    /// 大标题「我的收藏」的自然行高（随动态字体缩放；用于随进度连续压缩其布局高度）。
+    @ScaledMetric(relativeTo: .largeTitle) private var pageTitleHeight: CGFloat = 41
+
+    init(model: FavoriteModel,
+         state: HeaderScrollCollapseState,
+         query: Binding<String>,
+         onPlayAll: @escaping () -> Void,
+         onShuffle: @escaping () -> Void,
+         onLocate: @escaping () -> Void) {
+        self.model = model
+        self.state = state
+        self._query = query
+        self.onPlayAll = onPlayAll
+        self.onShuffle = onShuffle
+        self.onLocate = onLocate
+    }
+
+    private var headerCollapse: CGFloat {
+        state.collapse
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if headerCollapse < 1 {
+                collapsingPageTitle
+            }
+            FavoritesBanner(model: model, collapse: headerCollapse)
+                .padding(.bottom, collapseSpacing(expanded: Spacing.s, compact: Spacing.xs))
+            actionRow
+                .padding(.bottom, Spacing.s)
+            searchField
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.top, Spacing.s)
+        .padding(.bottom, Spacing.s)
+        .background(Palette.background)
+    }
+
+    /// 大标题随进度逐帧变小（高度按自然行高连续压缩、字号等比缩小、末段淡出）；到 1 时由外层移除。
+    private var collapsingPageTitle: some View {
+        Text("我的收藏")
+            .font(Typography.pageTitle)
+            .foregroundStyle(Palette.primaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .fixedSize(horizontal: true, vertical: true)
+            .scaleEffect(1 - headerCollapse, anchor: .bottomLeading)
+            .opacity(1 - CGFloat(DownloadHeaderScrollPolicy.smoothstep(Double(headerCollapse),
+                                                                     from: 0.7, to: 1.0)))
+            .frame(height: pageTitleHeight * (1 - headerCollapse), alignment: .bottomLeading)
+            .clipped()
+            .padding(.bottom, collapseSpacing(expanded: Spacing.s, compact: 0))
+            .accessibilityIdentifier("screen.favorites")
+    }
+
+    private func collapseSpacing(expanded: CGFloat, compact: CGFloat) -> CGFloat {
+        CGFloat(DownloadHeaderScrollPolicy.lerp(Double(expanded), Double(compact), Double(headerCollapse)))
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: Spacing.s) {
+            headerButton("播放全部", symbol: "play.fill",
+                         identifier: "favorites.playAll", action: onPlayAll)
+            headerButton("随机", symbol: "shuffle",
+                         identifier: "favorites.shuffle", action: onShuffle)
+            Spacer(minLength: Spacing.s)
+            headerButton("定位", symbol: "location.fill",
+                         identifier: "favorites.locate", action: onLocate)
+        }
+    }
+
+    private func headerButton(_ title: String, symbol: String, identifier: String,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: symbol)
+                Text(title)
+            }
+            .font(Typography.caption)
+            .foregroundStyle(Palette.primaryText)
+            .padding(.horizontal, Spacing.m)
+            .padding(.vertical, Spacing.s)
+            .background(Palette.surface)
+            .clipShape(Capsule())
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private var searchField: some View {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Palette.secondaryText)
+            TextField("搜歌名、歌手、专辑", text: $query)
+                .font(Typography.body)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("favorites.search")
+        }
+        .padding(.horizontal, Spacing.m)
+        .padding(.vertical, Spacing.s)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+    }
+}
+
+/// 收藏页头图卡片（T54）：96 渐变头图随进度缩到 28、圆角 12→8；
+/// 文字两态交叉淡变（展开两行 / 紧凑「我喜欢的音乐 · N 首 · 收藏即得」单行）。
+/// 两套文字同时渲染，标识只在激活层暴露正式 id（另一层带 `.expanded`/`.compact` 后缀）。
+@MainActor
+private struct FavoritesBanner: View {
+    private let model: FavoriteModel
+    private let collapse: CGFloat
+
+    init(model: FavoriteModel, collapse: CGFloat) {
+        self.model = model
+        self.collapse = min(max(collapse, 0), 1)
+    }
+
+    private func lerp(_ from: CGFloat, _ to: CGFloat) -> CGFloat {
+        CGFloat(DownloadHeaderScrollPolicy.lerp(Double(from), Double(to), Double(collapse)))
+    }
+
+    private var artworkSide: CGFloat {
+        lerp(FavoritesHeaderMetrics.artworkSide, FavoritesHeaderMetrics.compactArtworkSide)
+    }
+
+    private var artworkRadius: CGFloat {
+        lerp(Radius.card, Radius.artwork)
+    }
+
+    private var countText: String {
+        "\(model.entries.count) 首 · 收藏即得"
+    }
+
+    var body: some View {
+        HStack(spacing: lerp(Spacing.m, Spacing.s)) {
+            ZStack {
+                RoundedRectangle(cornerRadius: artworkRadius, style: .continuous)
+                    .fill(
+                        LinearGradient(colors: [Palette.accent.opacity(0.85),
+                                                Palette.accent.opacity(0.45)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
+                Image(systemName: "heart.fill")
+                    .font(Typography.largeSymbol)
+                    .foregroundStyle(Color.white)
+                    .scaleEffect(artworkSide / FavoritesHeaderMetrics.artworkSide)
+            }
+            .frame(width: artworkSide, height: artworkSide)
+            .accessibilityHidden(true)
+
+            HeaderCollapseTextBlock(
+                collapse: collapse,
+                compactHeight: FavoritesHeaderMetrics.compactTextHeight,
+                estimatedExpandedHeight: FavoritesHeaderMetrics.artworkSide,
+                expanded: { expandedText },
+                compact: { compactLine }
+            )
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var expandedText: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("我喜欢的音乐")
+                .font(Typography.sectionTitle.weight(.bold))
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityIdentifier(collapse < 0.5 ? "favorites.banner.title"
+                                                          : "favorites.banner.title.expanded")
+            Text(countText)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+                .accessibilityIdentifier(collapse < 0.5 ? "favorites.count"
+                                                          : "favorites.count.expanded")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var compactLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            Text("我喜欢的音乐")
+                .font(Typography.subtitle.weight(.semibold))
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .layoutPriority(1)
+                .accessibilityIdentifier(collapse >= 0.5 ? "favorites.banner.title"
+                                                           : "favorites.banner.title.compact")
+            Text("·")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            Text(countText)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+                .accessibilityIdentifier(collapse >= 0.5 ? "favorites.count"
+                                                           : "favorites.count.compact")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 }

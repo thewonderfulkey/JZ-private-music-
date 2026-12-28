@@ -110,6 +110,150 @@ struct Square: View {
 struct DiscoverSortSegmentedControl: View {
     var body: some View { RoundedRectangle(cornerRadius: 12).matchedGeometryEffect(id: "x", in: ns) }
 }
+struct DiscoverListTitleHeader: View {
+    let collapse: CGFloat
+    init(title: String, screenIdentifier: String, meta: String, collapse: CGFloat = 0) {}
+    var body: some View {
+        HeaderCollapseTextBlock(collapse: collapse, compactHeight: 26, estimatedExpandedHeight: 60) {
+            Text(title).accessibilityIdentifier(collapse < 0.5 ? screenIdentifier : "\\(screenIdentifier).expanded")
+        } compact: {
+            Text(title).accessibilityIdentifier(collapse >= 0.5 ? screenIdentifier : "\\(screenIdentifier).compact")
+        }
+    }
+}
+enum DiscoverListMetrics { static let compactArtworkSide: CGFloat = 28 }
+""",
+    f"{FEATURES}/Discover/Detail/ChartSongsScreen.swift": """
+struct ChartSongsScreen: View {
+    var body: some View {
+        DiscoverListScaffold(hero: { collapse in
+            DiscoverListTitleHeader(title: source.title, screenIdentifier: source.screenIdentifier,
+                                    meta: metaText, collapse: collapse)
+        })
+    }
+}
+""",
+    f"{FEATURES}/Discover/Detail/NewSongsScreen.swift": """
+struct NewSongsScreen: View {
+    var body: some View {
+        DiscoverListScaffold(hero: { collapse in
+            DiscoverListTitleHeader(title: t, screenIdentifier: "screen.newSongs", meta: m, collapse: collapse)
+        })
+    }
+}
+""",
+    f"{FEATURES}/Discover/Detail/BiliChartScreen.swift": """
+struct BiliChartScreen: View {
+    var body: some View {
+        DiscoverListScaffold(hero: { collapse in hero(collapse: collapse) })
+    }
+    func hero(collapse: CGFloat) -> some View {
+        DiscoverListTitleHeader(title: t, screenIdentifier: "screen.biliChart", meta: m, collapse: collapse)
+        let _ = kindTabs
+        let _ = periodRow
+    }
+}
+""",
+    f"{FEATURES}/Discover/Detail/PlaylistDetailScreen.swift": """
+struct PlaylistDetailScreen: View {
+    var body: some View {
+        DiscoverListScaffold(hero: { collapse in
+            PlaylistDetailHero(name: n, metaText: m, collapse: collapse)
+        })
+    }
+}
+""",
+    f"{FEATURES}/Discover/Detail/NeteasePlaylistDetailScreen.swift": """
+struct NeteasePlaylistDetailScreen: View {
+    var body: some View {
+        DiscoverListScaffold(hero: { collapse in
+            PlaylistDetailHero(name: n, metaText: m, collapse: collapse)
+        })
+    }
+}
+""",
+    f"{FEATURES}/Discover/Detail/ArtistDetailScreen.swift": """
+struct ArtistDetailScreen: View {
+    var body: some View {
+        DiscoverListScaffold(hero: { collapse in
+            ArtistDetailHero(artist: a, meta: m, collapse: collapse)
+        })
+    }
+}
+""",
+    f"{FEATURES}/Discover/Detail/PlaylistDetailHero.swift": """
+struct PlaylistDetailHero: View {
+    let collapse: CGFloat
+    var body: some View {
+        HeaderCollapseTextBlock(collapse: collapse, compactHeight: 26, estimatedExpandedHeight: 112) {
+            Text("e").accessibilityIdentifier(collapse < 0.5 ? "a" : "\\("a").expanded")
+        } compact: {
+            Text("c").accessibilityIdentifier(collapse >= 0.5 ? "a" : "\\(a).compact")
+        }
+        let _ = DiscoverListMetrics.compactArtworkSide
+        let _ = DownloadHeaderScrollPolicy.lerp(0, 1, collapse)
+    }
+}
+""",
+    f"{FEATURES}/Discover/Detail/ArtistDetailHero.swift": """
+struct ArtistDetailHero: View {
+    let collapse: CGFloat
+    var body: some View {
+        HeaderCollapseTextBlock(collapse: collapse, compactHeight: 26, estimatedExpandedHeight: 88) {
+            Text("e").accessibilityIdentifier(collapse < 0.5 ? "a" : "\\(a).expanded")
+        } compact: {
+            Text("c").accessibilityIdentifier(collapse >= 0.5 ? "a" : "\\(a).compact")
+        }
+        let _ = DiscoverListMetrics.compactArtworkSide
+        let _ = DownloadHeaderScrollPolicy.lerp(0, 1, collapse)
+    }
+}
+""",
+    f"{FEATURES}/Library/MyPlaylists/ImportedPlaylistDetailScreen.swift": """
+struct ImportedPlaylistDetailScreen: View {
+    var body: some View {
+        DiscoverListScaffold(hero: { collapse in
+            ImportedPlaylistHero(name: n, metaText: m, coverURL: u, collapse: collapse)
+        })
+    }
+}
+private struct ImportedPlaylistHero: View {
+    let collapse: CGFloat
+    var body: some View {
+        HeaderCollapseTextBlock(collapse: collapse, compactHeight: 26, estimatedExpandedHeight: 96) {
+            Text("e").accessibilityIdentifier(collapse < 0.5 ? "a" : "\\(a).expanded")
+        } compact: {
+            Text("c").accessibilityIdentifier(collapse >= 0.5 ? "a" : "\\(a).compact")
+        }
+        let _ = DiscoverListMetrics.compactArtworkSide
+        let _ = DownloadHeaderScrollPolicy.lerp(0, 1, collapse)
+    }
+}
+""",
+    f"{FEATURES}/Library/FavoritesScreen.swift": """
+struct FavoritesScreen: View {
+    @State private var headerScroll = HeaderScrollCollapseState()
+    var body: some View {
+        FavoritesHeaderContainer(model: model, state: headerScroll)
+        list.modifier(HeaderScrollCollapseObserver { offset in headerScroll.update(offset: offset) })
+    }
+}
+private struct FavoritesHeaderContainer: View {
+    private let state: HeaderScrollCollapseState
+    private var headerCollapse: CGFloat { state.collapse }
+    var body: some View {
+        Text("我的收藏").accessibilityIdentifier("screen.favorites")
+        let _ = DownloadHeaderScrollPolicy.smoothstep(headerCollapse, from: 0.7, to: 1.0)
+        FavoritesBanner(model: model, collapse: headerCollapse)
+        HeaderCollapseTextBlock(collapse: headerCollapse, compactHeight: 26, estimatedExpandedHeight: 96) {
+            Text("e")
+        } compact: {
+            Text("c")
+        }
+        let _ = FavoritesHeaderMetrics.compactArtworkSide
+    }
+}
+private enum FavoritesHeaderMetrics { static let compactArtworkSide: CGFloat = 28 }
 """,
     f"{FEATURES}/Discover/Detail/NeteasePlaylistSquareModel.swift": """
 final class NeteasePlaylistSquareModel {
@@ -175,11 +319,62 @@ struct SongRow: View {
     f"{FEATURES}/Discover/Detail/BiliPeriodSheet.swift": "struct BiliPeriodSheet: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift": "struct DiscoverHomeSections: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift": "struct DiscoverHomeBilibiliSection: View { var body: some View { EmptyView() } }\n",
+    f"{FEATURES}/Discover/Shared/HeaderScrollCollapse.swift": """
+enum HeaderCollapseMetrics { static let compactArtworkSide: CGFloat = 28 }
+@MainActor
+@Observable
+final class HeaderScrollCollapseState {
+    private(set) var collapse: CGFloat = 0
+    func update(offset: CGFloat) {
+        let next = CGFloat(DownloadHeaderScrollPolicy.progress(offset: Double(offset)))
+        if next != collapse { collapse = next }
+    }
+}
+struct HeaderScrollCollapseObserver: ViewModifier {
+    let onOffset: (CGFloat) -> Void
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top
+            } action: { _, offset in onOffset(offset) }
+        } else {
+            content
+        }
+    }
+}
+struct HeaderCollapseTextBlock<Expanded: View, Compact: View>: View {
+    let collapse: CGFloat
+    let compactHeight: CGFloat
+    let estimatedExpandedHeight: CGFloat
+    var body: some View {
+        expanded.onGeometryChange(for: CGFloat.self) { proxy in proxy.size.height } action: { _ in }
+        let _ = DownloadHeaderScrollPolicy.lerp(0, 1, collapse)
+        let _ = DownloadHeaderScrollPolicy.smoothstep(collapse, from: 0.5, to: 1)
+    }
+}
+""",
+    f"{FEATURES}/Discover/Shared/DiscoverListScaffold.swift": """
+struct DiscoverListScaffold<Hero: View>: View {
+    private let hero: (CGFloat) -> Hero
+    @State private var headerScroll = HeaderScrollCollapseState()
+    init(hero: @escaping (CGFloat) -> Hero) { self.hero = hero }
+    var body: some View {
+        CollapsingHero(state: headerScroll, builder: hero)
+        list.modifier(HeaderScrollCollapseObserver { offset in headerScroll.update(offset: offset) })
+    }
+}
+private struct CollapsingHero<Hero: View>: View {
+    let state: HeaderScrollCollapseState
+    let builder: (CGFloat) -> Hero
+    var body: some View { builder(state.collapse) }
+}
+""",
     f"{FEATURES}/Download/DownloadsScreen.swift": """
 struct DownloadsScreen: View {
     @State private var showsMoreMenu = false
     @State private var showsImport = false
-    @State private var headerScroll = DownloadHeaderScrollState()
+    @State private var headerScroll = HeaderScrollCollapseState()
     var body: some View {
         Button { showsMoreMenu.toggle() } label: { Image(systemName: "ellipsis") }
             .accessibilityIdentifier("downloads.more")
@@ -198,23 +393,15 @@ struct DownloadsScreen: View {
             Task { await model.deleteSelected() }
         }
         func feed(_ offset: CGFloat) { headerScroll.update(offset: offset) }
+        list.modifier(HeaderScrollCollapseObserver { offset in headerScroll.update(offset: offset) })
         DownloadHeaderContainer(model: model)
     }
     private var editButton: some View {
         Button {}.accessibilityIdentifier("downloads.edit")
     }
 }
-@MainActor
-@Observable
-final class DownloadHeaderScrollState {
-    private(set) var collapse: CGFloat = 0
-    func update(offset: CGFloat) {
-        let next = CGFloat(DownloadHeaderScrollPolicy.progress(offset: Double(offset)))
-        if next != collapse { collapse = next }
-    }
-}
 private struct DownloadHeaderContainer: View {
-    private let state: DownloadHeaderScrollState
+    private let state: HeaderScrollCollapseState
     private var headerCollapse: CGFloat {
         state.collapse
     }
@@ -1224,7 +1411,7 @@ def main() -> int:
         "DownloadActionBar(", "DownloadButtons("))
     _case("R15/T50 头部不再随滚动驱动", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
-        "onScrollGeometryChange", "onScroll"))
+        "HeaderScrollCollapseObserver", "LegacyObserver"))
     _case("R15/T50 头部收缩写死（不随滚动）", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadHeader(model: model, collapse: headerCollapse)", "DownloadHeader(model: model, collapse: 1)"))
@@ -1243,8 +1430,8 @@ def main() -> int:
     _case("R15/T50 展开/紧凑两套文字重复暴露无障碍", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadHeader.swift",
         "accessibilityHidden(collapse < 0.5)", "accessibilityHidden(false)"))
-    _case("R15/T50 丢掉滚动进度策略", lambda r: _replace_all(
-        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+    _case("R15/T50 丢掉滚动进度策略", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Shared/HeaderScrollCollapse.swift",
         "DownloadHeaderScrollPolicy.progress", "legacyProgress"))
     _case("R15/T52 回退整页 @State headerCollapse 每帧重算", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
@@ -1254,10 +1441,54 @@ def main() -> int:
         "public static let collapseDistance: Double = 240",
         "public static let collapseDistance: Double = 120"))
     _case("R15/T52 丢掉可观察状态（退回普通类）", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Shared/HeaderScrollCollapse.swift",
+        "@Observable\nfinal class HeaderScrollCollapseState",
+        "final class HeaderScrollCollapseState"))
+    _case("R15/T54 下载页回退自带第二套观察器", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
-        "@Observable\nfinal class DownloadHeaderScrollState",
-        "final class DownloadHeaderScrollState"))
-    _case("R15/T52 滚动更新不再走状态对象", lambda r: _replace(
+        "\nprivate struct DownloadsScrollCollapseObserver: ViewModifier {}\n"))
+    _case("R15/T54 发现列表骨架回退整页 @State headerCollapse", lambda r: _append(
+        r, f"{FEATURES}/Discover/Shared/DiscoverListScaffold.swift",
+        "\n@State private var headerCollapse: CGFloat = 0\n"))
+    _case("R15/T54 发现列表骨架在 body 直接读 collapse（整页重算）", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Shared/DiscoverListScaffold.swift",
+        "CollapsingHero(state: headerScroll, builder: hero)",
+        "hero(state.collapse)"))
+    _case("R15/T54 榜单页不再把 collapse 传给标题", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Detail/ChartSongsScreen.swift",
+        "collapse: collapse", "collapse: 0"))
+    _case("R15/T54 网易歌单详情不再把 collapse 传给 hero", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Detail/NeteasePlaylistDetailScreen.swift",
+        "collapse: collapse", "collapse: 0"))
+    _case("R15/T54 B 站页不再把 collapse 传给标题", lambda r: _replace_all(
+        r, f"{FEATURES}/Discover/Detail/BiliChartScreen.swift",
+        "collapse: collapse", "collapse: 0"))
+    _case("R15/T54 最新单曲页不再把 collapse 传给标题", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Detail/NewSongsScreen.swift",
+        "collapse: collapse", "collapse: 0"))
+    _case("R15/T54 酷我歌单详情不再把 collapse 传给 hero", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Detail/PlaylistDetailScreen.swift",
+        "collapse: collapse", "collapse: 0"))
+    _case("R15/T54 歌手页不再把 collapse 传给 hero", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Detail/ArtistDetailScreen.swift",
+        "collapse: collapse", "collapse: 0"))
+    _case("R15/T54 已导入歌单详情不再把 collapse 传给 hero", lambda r: _replace(
+        r, f"{FEATURES}/Library/MyPlaylists/ImportedPlaylistDetailScreen.swift",
+        "collapse: collapse", "collapse: 0"))
+    _case("R15/T54 歌单详情头图不再缩封面", lambda r: _replace_all(
+        r, f"{FEATURES}/Discover/Detail/PlaylistDetailHero.swift",
+        "compactArtworkSide", "playlistCoverSide"))
+    _case("R15/T54 歌手页头像不再缩", lambda r: _replace_all(
+        r, f"{FEATURES}/Discover/Detail/ArtistDetailHero.swift",
+        "compactArtworkSide", "artistAvatarSide"))
+    _case("R15/T54 收藏页回退整页 @State headerCollapse", lambda r: _replace(
+        r, f"{FEATURES}/Library/FavoritesScreen.swift",
+        "@State private var headerScroll = HeaderScrollCollapseState()",
+        "@State private var headerCollapse: CGFloat = 0\n    @State private var headerScroll = HeaderScrollCollapseState()"))
+    _case("R15/T54 收藏页不再走共享观察器", lambda r: _replace(
+        r, f"{FEATURES}/Library/FavoritesScreen.swift",
+        "HeaderScrollCollapseObserver", "LegacyObserver"))
+    _case("R15/T52 滚动更新不再走状态对象", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "headerScroll.update(offset: offset)", "legacyOffset(offset)"))
     _case("R15/T52 滚动策略去掉 ease-out", lambda r: _replace(

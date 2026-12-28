@@ -22,15 +22,18 @@ public struct PlaylistDetailScreen: View {
 
     public var body: some View {
         DiscoverListScaffold(
-            hero: PlaylistDetailHero(name: model.title,
-                                     metaText: DiscoverCopy.playlistMeta(songCount: model.totalSongCount,
-                                                                        creator: model.creator),
-                                     coverURL: model.coverURL,
-                                     playCountText: "\(DiscoverCopy.shortCount(model.playCount)) 次播放",
-                                     loadedNote: model.loadedNote,
-                                     screenIdentifier: "screen.playlist",
-                                     playCountIdentifier: "discover.playlist.playCount",
-                                     loadedIdentifier: "discover.playlist.loaded"),
+            hero: { collapse in
+                PlaylistDetailHero(name: model.title,
+                                   metaText: DiscoverCopy.playlistMeta(songCount: model.totalSongCount,
+                                                                      creator: model.creator),
+                                   coverURL: model.coverURL,
+                                   playCountText: "\(DiscoverCopy.shortCount(model.playCount)) 次播放",
+                                   loadedNote: model.loadedNote,
+                                   screenIdentifier: "screen.playlist",
+                                   playCountIdentifier: "discover.playlist.playCount",
+                                   loadedIdentifier: "discover.playlist.loaded",
+                                   collapse: collapse)
+            },
             phase: model.phase,
             tracks: model.tracks,
             notice: model.notice,
