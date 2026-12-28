@@ -40,13 +40,13 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
             return .failed(.unknown("import-picker-no-presenter"))
         }
         let controller = UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item],
-                                                        asCopy: true)
+                                                        asCopy: false)
         controller.allowsMultipleSelection = true
         controller.shouldShowFileExtensions = true
         controller.delegate = self
         picker = controller
         finished = false
-        await importLog.record("picker.presented types=audio,item asCopy=true multiple=true")
+        await importLog.record("picker.presented types=audio,item asCopy=false multiple=true")
 
         let outcome: FilePickOutcome = await withCheckedContinuation { continuation in
             self.continuation = continuation
