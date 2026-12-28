@@ -134,8 +134,8 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 10), "榜单页没有本页搜索框")
         let expandedSearchY = search.frame.minY
 
-        // 小幅慢滚：标题仍在、搜索框已上移（连续收缩，不是阈值切换）。
-        dragHeaderList(up: true, distance: 40)
+        // 小幅慢滚（80pt，仍在 240pt 行程内）：标题仍在、搜索框已上移（连续收缩，不是阈值切换）。
+        dragHeaderList(up: true, distance: 80)
         XCTAssertTrue(waitUntil(timeout: 4) {
             self.element("discover.list.search").frame.minY < expandedSearchY - 5
         }, "小幅滚动后头部应已开始缩小（搜索框上移）")
