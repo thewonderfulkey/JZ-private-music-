@@ -651,26 +651,41 @@ def scan(root: Path, _opts) -> ScanResult:
                                  r"func finishImport\(",
                                  r"service\.importFiles\(urls\)"),
            "导入必须有 pickFiles/pickAndBeginImport/beginImport 与唯一 prepare/finish 状态机（T49）")
-    # T49 头部排版（参考收藏页固定头部）：标题/头图 → 定位/多选按钮行 → 搜索框 → 列表；
-    # 三点留导航栏左上角，定位/多选不得回到右上 toolbar。
-    c.forbid(DOWNLOADS_SCREEN, (r"ToolbarItemGroup\(placement: \.topBarTrailing\)",),
-             "定位/多选不得留在右上 toolbar（T49 移到头图下方按钮行）")
+    # T49/T51 头部排版（参考收藏页固定头部）：大标题 → 头图卡片 → 收藏页同款胶囊操作行
+    # （播放全部/随机靠左、定位靠右）→ 搜索框 → 列表；三点在导航栏左上、多选（多选/完成）在导航栏右上同一行。
+    # 不得回退为四等宽统一操作条，也不得把多选塞回头图下方。
     c.need(DOWNLOADS_SCREEN, (r"header\(proxy: proxy\)", r"DownloadHeader\(",
                               r"DownloadActionBar\(", r"DownloadSearchRow\("),
            "下载页固定头部必须保留 标题→DownloadHeader→DownloadActionBar→DownloadSearchRow（T49）")
-    c.need(DOWNLOAD_HEADER, (r"struct DownloadActionBar", r"DownloadHeaderMetrics\.actionBarHeight"),
-           "DownloadActionBar 必须存在并保持 44pt 命中高度（T49）")
-    c.need_raw(DOWNLOAD_HEADER, (r"downloads\.playAll", r"downloads\.shuffle",
-                                 r"downloads\.locate", r"downloads\.edit"),
-               "DownloadActionBar 必须保留播放全部/随机/定位/多选四个动作标识（T49 四等宽操作条）")
-    c.need(DOWNLOAD_HEADER, (r"compact: Bool", r"compactBar", r"summaryLine"),
-           "DownloadHeader 必须支持 compact 单行摘要条（滚动后仍显示我的下载/摘要；T49 追加）")
-    c.need(DOWNLOADS_SCREEN, (r"onScrollGeometryChange", r"headerCollapsed",
-                              r"DownloadHeader\(model: model, compact: headerCollapsed\)",
-                              r"headerCollapsed \? Spacing\.s : Spacing\.m"),
-           "下载页头部必须随列表滚动自动收缩为紧凑条并可回顶恢复（T49 追加）")
-    c.forbid(DOWNLOADS_SCREEN, (r"offSetCollapsed", r"onAppear \{ headerCollapsed = true"),
-             "头部收缩只能由列表滚动偏移驱动，不得写死/无条件折叠（T49 追加）")
+    c.need(DOWNLOAD_HEADER, (r"struct DownloadActionBar", r"Capsule\(\)", r"Typography\.caption",
+                             r"Spacer\(minLength: Spacing\.s\)"),
+           "DownloadActionBar 必须是收藏页同款胶囊行：播放全部/随机靠左、定位靠右（T51）")
+    c.need_raw(DOWNLOAD_HEADER, (r"downloads\.playAll", r"downloads\.shuffle", r"downloads\.locate"),
+               "DownloadActionBar 必须保留播放全部/随机/定位三个动作标识（T51）")
+    c.forbid_raw(DOWNLOAD_HEADER, (r"downloads\.edit",),
+                 "多选不得留在头图下方操作行（T51 移到导航栏右上）")
+    c.need(DOWNLOADS_SCREEN, (r"ToolbarItemGroup\(placement: \.topBarLeading\)",
+                              r"ToolbarItemGroup\(placement: \.topBarTrailing\)",
+                              r"private var editButton"),
+           "多选必须在导航栏右上角、与三点同一行（T51）")
+    c.need_raw(DOWNLOADS_SCREEN, (r"downloads\.edit",),
+               "导航栏右上按钮必须保留 downloads.edit 标识（T51）")
+    c.need(DOWNLOADS_SCREEN, (r"onScrollGeometryChange", r"headerCollapse",
+                              r"DownloadHeaderScrollPolicy\.progress",
+                              r"DownloadHeader\(model: model, collapse: headerCollapse\)"),
+           "下载页头部必须由列表滚动偏移逐帧连续驱动（T50：progress → headerCollapse → collapse）")
+    c.forbid(DOWNLOADS_SCREEN, (r"headerCollapsed", r"collapseAt", r"expandAt",
+                                r"withAnimation[\s\S]{0,120}headerCollapse"),
+             "头部收缩不得再用阈值布尔开关/withAnimation 跳变（T50）")
+    c.need(DOWNLOAD_HEADER, (r"collapse: CGFloat", r"compactLine", r"summaryLine",
+                             r"DownloadHeaderScrollPolicy\.lerp",
+                             r"DownloadHeaderScrollPolicy\.smoothstep"),
+           "DownloadHeader 必须按连续 collapse 进度插值并保留紧凑单行摘要条（T50）")
+    c.forbid(DOWNLOAD_HEADER, (r"compact: Bool", r"\bif compact\b"),
+             "DownloadHeader 不得回退为布尔 compact 开关（T50 连续进度）")
+    c.need(DOWNLOAD_HEADER, (r"accessibilityHidden\(collapse < 0\.5\)",
+                             r"accessibilityHidden\(collapse >= 0\.5\)"),
+           "展开/紧凑两套文字必须按进度二选一暴露无障碍，避免重复 screen.downloads/downloads.count（T50）")
     c.forbid(DOWNLOAD_MORE_MENU, (r"downloads\.importAppFolder", r"appFolderMenuTitle"),
              "三点菜单不得恢复 App 内文件夹导入项（T49 去重复入口）")
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",

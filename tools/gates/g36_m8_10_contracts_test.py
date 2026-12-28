@@ -136,16 +136,27 @@ struct Artists: View {
 """,
     f"{FEATURES}/Download/DownloadHeader.swift": """
 struct DownloadHeader: View {
-    var body: some View { DownloadSearchRow(model: model, focus: focus) }
+    let collapse: CGFloat
+    var body: some View {
+        compactLine
+        summaryLine
+        expanded.accessibilityHidden(collapse >= 0.5)
+        compactAccessibility.accessibilityHidden(collapse < 0.5)
+        let _ = DownloadHeaderScrollPolicy.lerp(80, 28, collapse)
+        let _ = DownloadHeaderScrollPolicy.smoothstep(collapse, from: 0.5, to: 1)
+    }
 }
 struct DownloadActionBar: View {
-    let a = DownloadHeaderMetrics.actionBarHeight
-    let ids = "downloads.playAll downloads.shuffle downloads.locate downloads.edit"
-}
-struct CompactHeader {
-    let compact: Bool
-    var compactBar: Int { 0 }
-    var summaryLine: Int { 0 }
+    var body: some View {
+        HStack(spacing: Spacing.s) {
+            Button {} label: { Text("播放全部") }.accessibilityIdentifier("downloads.playAll")
+            Button {} label: { Text("随机") }.accessibilityIdentifier("downloads.shuffle")
+            Spacer(minLength: Spacing.s)
+            Button {} label: { Text("定位") }.accessibilityIdentifier("downloads.locate")
+        }
+        .font(Typography.caption)
+        let shape = Capsule()
+    }
 }
 struct DownloadSearchRow: View {
     var body: some View {
@@ -168,22 +179,27 @@ struct SongRow: View {
 struct DownloadsScreen: View {
     @State private var showsMoreMenu = false
     @State private var showsImport = false
+    @State private var headerCollapse: CGFloat = 0
     var body: some View {
         Button { showsMoreMenu.toggle() } label: { Image(systemName: "ellipsis") }
             .accessibilityIdentifier("downloads.more")
         if showsMoreMenu { DownloadMoreMenu(writebackCount: 0, onImport: { showsImport = true }, onWriteback: {}, onDismiss: {}) }
         ImportSheet(model: library) { }
-        let headerCollapsed = false
-        let spacing = headerCollapsed ? Spacing.s : Spacing.m
+        let _ = ToolbarItemGroup(placement: .topBarLeading) { }
+        let _ = ToolbarItemGroup(placement: .topBarTrailing) { }
+        let _ = DownloadHeaderScrollPolicy.progress(offset: offset)
         header(proxy: proxy)
-        DownloadHeader(model: model, compact: headerCollapsed)
-        DownloadActionBar(isEditing: model.isEditing, onPlayAll: {}, onShuffle: {}, onLocate: {}, onEdit: {})
+        DownloadHeader(model: model, collapse: headerCollapse)
+        DownloadActionBar(onPlayAll: {}, onShuffle: {}, onLocate: {})
         DownloadSearchRow(model: model, focus: $searchFocused)
         if #available(iOS 18.0, *) { let _ = onScrollGeometryChange }
         func confirm() {
             asksDelete = false
             Task { await model.deleteSelected() }
         }
+    }
+    private var editButton: some View {
+        Button {}.accessibilityIdentifier("downloads.edit")
     }
 }
 """,
@@ -1102,24 +1118,45 @@ def main() -> int:
     _case("R15/T49 头部搜索框不在固定头部", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadSearchRow(model: model, focus: $searchFocused)", ""))
-    _case("R15/T49 操作条丢定位/多选标识", lambda r: _replace(
+    _case("R15/T51 胶囊行丢定位标识", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadHeader.swift",
         "downloads.locate", "downloads.jump"))
-    _case("R15/T49 操作条丢掉统一容器", lambda r: _replace(
+    _case("R15/T51 胶囊行回退成非收藏页样式", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadHeader.swift",
+        "Capsule()", "RoundedRectangle(cornerRadius: 12)"))
+    _case("R15/T51 多选塞回头图下方操作行", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadHeader.swift",
+        '\nlet legacyEdit = "downloads.edit"\n'))
+    _case("R15/T51 多选不在导航栏右上", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "ToolbarItemGroup(placement: .topBarTrailing)", "ToolbarItemGroup(placement: .topBarLeading)"))
+    _case("R15/T51 丢掉操作行容器", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadActionBar(", "DownloadButtons("))
-    _case("R15/T49 头部不再随滚动收缩", lambda r: _replace(
+    _case("R15/T50 头部不再随滚动驱动", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "onScrollGeometryChange", "onScroll"))
-    _case("R15/T49 头部收缩写死（不随滚动）", lambda r: _replace(
+    _case("R15/T50 头部收缩写死（不随滚动）", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
-        "DownloadHeader(model: model, compact: headerCollapsed)", "DownloadHeader(model: model, compact: true)"))
-    _case("R15/T49 紧凑头丢摘要条", lambda r: _replace(
+        "DownloadHeader(model: model, collapse: headerCollapse)", "DownloadHeader(model: model, collapse: 1)"))
+    _case("R15/T50 头部退回阈值布尔开关", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\nlet headerCollapsed = false\n"))
+    _case("R15/T50 头部用 withAnimation 跳变", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\nfunc legacyJump() { withAnimation { headerCollapse = 1 } }\n"))
+    _case("R15/T50 DownloadHeader 退回布尔 compact", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadHeader.swift",
-        "compactBar", "hiddenBar"))
-    _case("R15/T49 定位/多选回右上 toolbar", lambda r: _append(
+        "collapse: CGFloat", "compact: Bool"))
+    _case("R15/T50 紧凑摘要条丢失", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadHeader.swift",
+        "compactLine", "hiddenBar"))
+    _case("R15/T50 展开/紧凑两套文字重复暴露无障碍", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadHeader.swift",
+        "accessibilityHidden(collapse < 0.5)", "accessibilityHidden(false)"))
+    _case("R15/T50 丢掉滚动进度策略", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
-        "\nfunc legacyPlacement() { ToolbarItemGroup(placement: .topBarTrailing) { } }\n"))
+        "DownloadHeaderScrollPolicy.progress", "legacyProgress"))
     _case("R15/T36 选择器退场前就回调 picked", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
         "self.finish(.picked(picked))", "self.finish(.cancelled)"))

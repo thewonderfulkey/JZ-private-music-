@@ -91,7 +91,7 @@ min_adapter_tests=39
 # M8-14（2026-12-27）四项反馈：Core 1792 → 1797（WSL 实测 1797 / 0 failures；+5：
 # T34 ArtistMoreWindow 10s 可见窗口 1 + ArtistDetailModel 迁 JZDomain 后的模型行为 2（窗口内保持加载、成功不等待）
 # + T37 双重转义/真实夹具断言 2；0 skip）；适配器仍 37（T34 策略时长变短但用例数不变）。
-min_tests=1817
+min_tests=1820
 
 # M8-15（2026-12-27）第四轮反馈：Core 1797 → 1807（WSL 实测 1807 / 0 failures；+10：
 # 显示更多限流节流 RequestPacingGate 4（间隔/空闲/并发/取消传播）+ 适配器节流/默认重试改写
@@ -101,3 +101,6 @@ min_tests=1817
 # M8-15（2026-12-27 晚）老板追加 T46/T47：Core 1807 → 1817（WSL 实测 1817 / 0 failures；+10：
 # T46 装载失败同曲换源/预取直载回退/离线网恢复 7（Reducer 3 + Engine 4）+ T47 补源时长排序/来源身份 2
 # + StreamEngine 黑名单排除 1；0 skip）；适配器仍 39（未改 JZNetwork 适配器）。
+# M8-17（2026-12-28 晚）老板追加 T50：Core 1817 → 1820（WSL 实测 1820 / 0 failures；+3：
+# DownloadHeaderScrollPolicyTests（progress 连续/夹紧、lerp 几何插值、smoothstep 交叉淡变区间）；
+# 0 skip）；适配器不变（未改 JZNetwork）。固定类下载页头部由阈值开关改为逐帧连续进度。

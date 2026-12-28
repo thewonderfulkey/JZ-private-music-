@@ -27,6 +27,9 @@ selftest() {
   printf "error: cannot find x in scope\n** TEST BUILD FAILED **\n" > "$tmp/build.log"
   printf "Lost connection to test manager services\n** TEST EXECUTE FAILED **\n" > "$tmp/env.log"
   printf "Test Suite 'OtherUITests' started at x\nExecuted 1 test, with 0 failures (0 unexpected) in 1.0 (1.0) seconds\n** TEST SUCCEEDED **\n" > "$tmp/sel.log"
+  # 2026-12-28 M8-17 #53/#54：XCUITest 无障碍动作层断连（未到断言）→ 环境失败，自动重试。
+  printf "Test Case '-[JZMusicHelperUITests.DownloadsUITests testFoo]' failed (1.0 seconds).\n/Users/runner/work/x/DownloadsUITests.swift:68: error: -[JZMusicHelperUITests.DownloadsUITests testFoo] : Failed to failed to scroll to visible (by AX action) TextField, {{56.3, 340.0}, {317.7, 22.0}}, identifier: 'downloads.search', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 64165\nExecuted 1 test, with 1 failure (0 unexpected) in 1.0 (1.0) seconds\n** TEST FAILED **\n" > "$tmp/axenv.log"
+  printf "Test Case '-[JZMusicHelperUITests.DownloadsUITests testFoo]' failed (1.0 seconds).\n/Users/runner/work/x/DownloadsUITests.swift:68: error: -[JZMusicHelperUITests.DownloadsUITests testFoo] : XCTAssertEqual failed: (\"a\") is not equal to (\"b\")\nExecuted 1 test, with 1 failure (0 unexpected) in 1.0 (1.0) seconds\n** TEST FAILED **\n" > "$tmp/assert.log"
   CLASSES="DownloadsUITests"; MIN_TESTS=1
   [ "$(classify "$tmp/pass.log" 0)" = "pass" ] || { echo "✘ selftest pass"; return 1; }
   [ "$(classify "$tmp/fail.log" 65)" = "test_failed" ] || { echo "✘ selftest fail"; return 1; }
@@ -34,10 +37,12 @@ selftest() {
   [ "$(classify "$tmp/build.log" 65)" = "build_failed" ] || { echo "✘ selftest build"; return 1; }
   [ "$(classify "$tmp/sel.log" 0)" = "selection_error" ] || { echo "✘ selftest selection"; return 1; }
   [ "$(classify "$tmp/env.log" 65)" = "env_failed" ] || { echo "✘ selftest env"; return 1; }
+  [ "$(classify "$tmp/axenv.log" 65)" = "env_failed" ] || { echo "✘ selftest axenv"; return 1; }
+  [ "$(classify "$tmp/assert.log" 65)" = "test_failed" ] || { echo "✘ selftest assert"; return 1; }
   CLASSES="DownloadsUITests"; MIN_TESTS=3
   [ "$(classify "$tmp/pass.log" 0)" = "selection_error" ] || { echo "✘ selftest min_tests"; return 1; }
   rm -rf "$tmp"
-  echo "run_ui_tests selftest: PASS (7 cases)"
+  echo "run_ui_tests selftest: PASS (9 cases)"
   return 0
 }
 if [ "${1:-}" = "--selftest" ]; then
@@ -76,8 +81,23 @@ run_xcode() {
 }
 
 # 输出 pass / test_failed / test_skipped / build_failed / selection_error / env_failed
+# 仅当全部 error 行都是 XCUITest 无障碍动作层失败（Failed to scroll to visible + kAXErrorCannotComplete，
+# 或 Timed out while evaluating UI query）且没有任何断言失败时，才算环境失败可重试（M8-17 #53/#54）。
+ax_environment_only() {
+  local log="$1" errors
+  grep -qE "kAXErrorCannotComplete|Timed out while evaluating UI query" "$log" || return 1
+  if grep -qE "XCTAssert" "$log"; then return 1; fi
+  errors=$(grep -E "error: -\[JZMusicHelperUITests\." "$log" || true)
+  [ -n "$errors" ] || return 1
+  if printf '%s\n' "$errors" | grep -vqE "Failed to (failed to scroll to visible|scroll to visible).*kAXErrorCannotComplete|Timed out while evaluating UI query"; then
+    return 1
+  fi
+  return 0
+}
+
 classify() {
   local log="$1"; local code="$2"; local executed summary
+  if ax_environment_only "$log"; then echo env_failed; return; fi
   if grep -qE "Test Case '.*' failed" "$log"; then echo test_failed; return; fi
   if grep -qE "Executed [0-9]+ tests?, with [1-9][0-9]* failures" "$log"; then echo test_failed; return; fi
   if grep -qE "Test Case '.*' skipped" "$log"; then echo test_skipped; return; fi

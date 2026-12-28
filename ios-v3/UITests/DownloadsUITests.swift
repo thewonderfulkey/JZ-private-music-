@@ -82,42 +82,47 @@ final class DownloadsUITests: XCTestCase {
     // MARK: - 页头随列表滚走（大标题自动折叠，页头不再固定占上半屏）
 
 
-    // MARK: - T49：头部控件都在「我的下载」头图下方（参考收藏页固定头部）
+    // MARK: - T49/T51：头图、收藏页同款胶囊操作行、搜索框顺序；多选与三点同在导航栏一行
 
     func testHeaderActionsAndSearchSitBelowBanner() {
         openDownloads()
         let banner = app.staticTexts["screen.downloads"]
         XCTAssertTrue(banner.waitForExistence(timeout: 10), "下载页没有头图标题 screen.downloads")
         let more = app.buttons["downloads.more"]
+        let edit = app.buttons["downloads.edit"]
         let playAll = app.buttons["downloads.playAll"]
         let shuffle = app.buttons["downloads.shuffle"]
         let locate = app.buttons["downloads.locate"]
-        let edit = app.buttons["downloads.edit"]
         let search = app.textFields["downloads.search"]
         XCTAssertTrue(more.waitForExistence(timeout: 10), "下载页没有三点菜单")
+        XCTAssertTrue(edit.waitForExistence(timeout: 8), "导航栏右上没有多选按钮 downloads.edit")
         XCTAssertTrue(playAll.waitForExistence(timeout: 8), "下载页没有播放全部按钮 downloads.playAll")
         XCTAssertTrue(shuffle.waitForExistence(timeout: 8), "下载页没有随机按钮 downloads.shuffle")
         XCTAssertTrue(locate.waitForExistence(timeout: 8), "下载页没有定位按钮 downloads.locate")
-        XCTAssertTrue(edit.waitForExistence(timeout: 8), "下载页没有多选按钮 downloads.edit")
         XCTAssertTrue(search.waitForExistence(timeout: 8), "下载页没有搜索框 downloads.search")
+        // T51：多选移到导航栏右上角，与左上三点同一行（都在头图卡片上方），不再是操作行的一员。
         XCTAssertLessThan(more.frame.maxY, banner.frame.minY,
                           "三点菜单应留在顶部导航栏（在头图上方）")
-        for (title, button) in [("播放全部", playAll), ("随机", shuffle),
-                                ("定位", locate), ("多选", edit)] {
+        XCTAssertLessThan(edit.frame.maxY, banner.frame.minY,
+                          "多选应在顶部导航栏右上（在头图上方）")
+        XCTAssertEqual(more.frame.midY, edit.frame.midY, accuracy: 8,
+                       "多选应与三点保持在同一行")
+        // T51：播放全部/随机/定位为收藏页同款胶囊行：头图下方同一行，定位靠右。
+        for (title, button) in [("播放全部", playAll), ("随机", shuffle), ("定位", locate)] {
             XCTAssertGreaterThan(button.frame.minY, banner.frame.maxY,
                                  "\(title)应在「我的下载」头图卡片下方")
         }
-        XCTAssertEqual(playAll.frame.midY, locate.frame.midY, accuracy: 2,
-                       "播放全部/随机/定位/多选应在同一操作条")
-        XCTAssertEqual(shuffle.frame.midY, edit.frame.midY, accuracy: 2,
-                       "播放全部/随机/定位/多选应在同一操作条")
+        XCTAssertEqual(playAll.frame.midY, shuffle.frame.midY, accuracy: 2,
+                       "播放全部/随机应在同一行")
+        XCTAssertEqual(shuffle.frame.midY, locate.frame.midY, accuracy: 2,
+                       "播放全部/随机/定位应在同一行")
+        XCTAssertLessThan(playAll.frame.midX, shuffle.frame.midX, "播放全部应在随机左侧")
+        XCTAssertGreaterThan(locate.frame.midX, shuffle.frame.midX, "定位应靠右")
         XCTAssertGreaterThan(search.frame.minY, locate.frame.maxY - 1,
-                             "搜索框应在操作条下方")
-        XCTAssertGreaterThan(search.frame.minY, edit.frame.maxY - 1,
-                             "搜索框应在操作条下方")
+                             "搜索框应在操作行下方")
     }
 
-    // MARK: - T49 追加：列表向下滚动后头部自动收缩为紧凑条，操作条/搜索框仍可用；回顶恢复
+    // MARK: - T49/T50：头部随列表滚动逐帧收缩（先渐进、后并入紧凑条），操作行/搜索框仍可用；回顶恢复
 
     func testHeaderCollapsesWhileScrollingAndKeepsControls() {
         openDownloads()
@@ -126,6 +131,13 @@ final class DownloadsUITests: XCTestCase {
         let search = app.textFields["downloads.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 8), "下载页没有搜索框")
         let expandedSearchY = search.frame.minY
+        // T50：小幅慢滚（未到收起距离）→ 大标题仍在、搜索框已经上移：
+        // 证明收缩是随滚动逐帧连续进行的，而不是“超过阈值瞬间切换”。
+        dragListSteady(up: true, distance: 40)
+        XCTAssertTrue(title.exists, "小幅滚动时大标题不应瞬间消失（T50 连续收缩）")
+        XCTAssertLessThan(search.frame.minY, expandedSearchY - 5,
+                          "小幅滚动后头部应已开始缩小（搜索框上移）")
+        // 继续滚到紧凑摘要条。
         dragList(up: true, distance: 240)
         dragList(up: true, distance: 240)
         XCTAssertTrue(waitUntil(timeout: 6) { !title.exists },
@@ -135,10 +147,10 @@ final class DownloadsUITests: XCTestCase {
         let edit = app.buttons["downloads.edit"]
         XCTAssertTrue(banner.waitForExistence(timeout: 5), "收缩后仍应显示「我的下载」摘要条")
         XCTAssertTrue(locate.waitForExistence(timeout: 5), "收缩后定位按钮仍在")
-        XCTAssertTrue(edit.waitForExistence(timeout: 5), "收缩后多选按钮仍在")
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "收缩后导航栏多选按钮仍在")
         XCTAssertTrue(search.waitForExistence(timeout: 5), "收缩后搜索框仍在")
         XCTAssertTrue(locate.isHittable, "收缩后定位按钮仍可点")
-        XCTAssertTrue(edit.isHittable, "收缩后多选按钮仍可点")
+        XCTAssertTrue(edit.isHittable, "收缩后导航栏多选按钮仍可点")
         XCTAssertTrue(search.isHittable, "收缩后搜索框仍可输入")
         XCTAssertLessThan(search.frame.minY, expandedSearchY - 40,
                           "收缩后搜索框应明显上移，给列表让出空间")
@@ -442,6 +454,22 @@ final class DownloadsUITests: XCTestCase {
         let end = origin.withOffset(CGVector(dx: x, dy: endY))
         start.press(forDuration: 0.05, thenDragTo: end)
         _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+    }
+
+    /// T50：慢速拖动并在终点按住，避免惯性把滚动量放大；用于验证头部“逐帧连续收缩”的中间态。
+    private func dragListSteady(up: Bool, distance: CGFloat) {
+        let band = listBand()
+        let x = app.frame.midX
+        let startY = up ? min(band.upperBound - 12, band.lowerBound + distance + 12)
+                        : max(band.lowerBound + 12, band.upperBound - distance - 12)
+        let endY = up ? max(band.lowerBound + 12, startY - distance)
+                      : min(band.upperBound - 12, startY + distance)
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let start = origin.withOffset(CGVector(dx: x, dy: startY))
+        let end = origin.withOffset(CGVector(dx: x, dy: endY))
+        start.press(forDuration: 0.1, thenDragTo: end,
+                    withVelocity: XCUIGestureVelocity(200), thenHoldForDuration: 0.35)
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
     }
 
     /// 把目标行滚进**可点/可左滑的可见带**。
