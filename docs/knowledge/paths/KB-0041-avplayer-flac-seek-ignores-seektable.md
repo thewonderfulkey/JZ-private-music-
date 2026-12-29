@@ -1,0 +1,57 @@
+# KB-0041 · AVPlayer/CoreMedia 播 FLAC 的 seek 落点与 currentTime 不一致（忽略 SEEKTABLE、按码率估算）；加密 seektable/精确 seek 都不修，AVAudioFile 采样级准确
+
+- **类型**：bug（平台行为 / 根因更正）
+- **领域**：播放 / 本地文件 / FLAC / seek
+- **关键词**：拖进度对不上, 进度条对不上, 歌词对不上, seek 落点, FLAC, AVPlayer, CoreMedia, SEEKTABLE, seektable, 稀疏, 落点偏差, 拖动音频跳错, 别离开, 眉南边, AVAudioFile, AVAudioPlayerNode, AVAssetReader, currentTime 不准, 进度条和声音不一致, 无损 seek
+- **状态**：active
+- **首次发现**：2026-12-29
+- **取代**：KB-0040（原判「FLAC seektable 稀疏导致落点偏差、加密 seektable 可修」已被真机受控复测推翻）
+- **关联**：`evidence/v3-M8-23/t78-seek/controlled-2026-12-29.md`（受控复测数字）；`seektable_rewrite.py`、`flac_frames.c`、`ui_content_probe.py`、`analyze_probe.py`；`docs/dev/v3-M8-23-plan.md` §9；KB-0009（seek 单一真源）
+
+## 现象（用户可观察）
+
+- 播放本地 FLAC 时，拖动进度条后进度条/歌词按目标时间走，耳朵听到的音频却落在别的秒数；偏差方向、大小会随目标位置和入口（加载续播 / 播放中拖动）变化（本次实测 -12.1s ~ +7.5s）。
+- 同一台设备上《眉南边》（96k/24bit，202 个 seekpoint）实测基本对齐（-0.7s），《别离开》（96k/16bit，25 个 seekpoint）偏差数秒到十余秒；MP3 表现正常。
+
+## 取证（怎么确认为真）
+
+- 真机 iPhone 15 / iOS 27.2.1 / r38；系统音频通过 pymobiledevice3 `start-audio-stream`（AAC-ELD 48k）采集；在**同一条采集时间轴**上同时截屏并记录截屏时刻（`ui_content_probe.py`），把采集 PCM 与同一 FLAC 的 16k 单声道参考做原始波形互相关（`corr ≈ 0.98–1.00`）。截屏里的 UI 进度（0:45 / 1:09 / 1:12…）与同一时刻音频内容位置直接对比，不依赖点击到出声的延迟假设。
+- 受控实验（同一首《别离开》，只改字节、音频帧逐字节不变；`seektable_rewrite.py` 生成，`ffmpeg` 解码 PCM 哈希一致）：
+  - 原始稀疏（25 点）：seek 到 0:37 后播放，UI 0:45 时音频内容 **39.91s**（另有 3s 后一帧 42.89s，偏差同为 −5.1s）；即音频比 UI 慢约 5.1s。
+  - 换成密 seektable（1s/点、249 点，`audio sha256` 不变、ffmpeg fast/accurate `-ss 37` 都精确返回 37.0s）：同路径 seek 到 0:37，UI 0:45 时音频内容 **39.85s**（偏差 −5.1s，**与稀疏完全一样**）。
+  - 密的文件在播放中拖到 1:07：UI 1:09 时音频内容 **76.52s**（音频比 UI 快约 **+7.5s**）。
+  - 密的文件从快照位置 0:37 恢复播放（走 `AudioPortLive.load(at:37)` → `seek(exactly: true)` 零容差）：UI 0:45 时音频内容 **32.92s**（偏差约 −12.1s）。
+  - 对照《眉南边》（202 点、24bit）：UI 2:13 时音频内容 132.27s（约 −0.7s，基本对齐）；两帧间隔 3s 的偏差一致。
+- 结论：**seektable 密度不是决定因素**，精确 seek（零容差）也不修；`AVFoundation` 的 `AVPlayer.currentTime` 会报目标时间，实际解码从错误帧开始。与公开报告一致：CoreMedia 忽略 FLAC 的 SEEKTABLE、按平均码率估算落点；`AVAssetReader` 同样错，而 `AVAudioFile` 能在指定帧精确读（见检索提示里的上游 issue）。
+- 原 KB-0040 的录屏 +10s 现象本身为真，但把它归因到 seektable 稀疏是错误推断（没有做受控实验前）；加密 seektable 后偏差不变，已证伪。
+
+## 根因（为什么）
+
+- iOS 的 AVPlayer/CoreMedia 对 FLAC 的随机定位不按 SEEKTABLE/帧表精确取样：它按码率/字节估算目标位置，然后把请求的时间直接当作时钟（`currentTime`），于是出现「进度/歌词走 UI 时间、声音在别处」且偏差随目标位置变化。
+- App 层 `AudioPortLive` 用 AVPlayer 的 `currentTime()` 作为落点确认（`seek(to:)` 返回 currentTime；`applyInitialPosition` 精确 seek 也只影响 AVPlayer 自己的时间线），无法识别真实解码落点。容差 `0.4s` 只约束 AVPlayer 返回的时间值，不能约束真实声音。
+- 写入密集 seektable 只是改了容器元数据，无法改变 CoreMedia 忽略 seektable 的事实；把误差归因于 seektable 属于把相关性当因果。
+
+## 无效/错误尝试（避免重走）
+
+- 不要给 FLAC 重写/加密 seektable 期望修好 seek（本次已实测：加密前后偏差相同，且 ffmpeg 验证 seektable 文件本身是正确合法的）。
+- 不要把 `AVPlayer.seek(..., toleranceBefore: .zero, toleranceAfter: .zero)` 当成修复（`load(at:)` 走的零容差路径仍 −12.1s）。
+- 不要按歌名/文件特判加歌词偏移、不要换 MP3/降档、不要加重试/等待（症状掩盖）。
+- 不要用 `AVAssetReader` + timeRange 证明落点正确（同样会从错误位置开始）。
+
+## 有效解法（待落码，需真机验证）
+
+- 本地 FLAC（至少 96k/16bit 这类 AVPlayer 不可靠的文件；建议所有本地无损）改为 **AVAudioFile/AVAudioPlayerNode（AVAudioEngine）** 播放：`AVAudioFile.framePosition`/`scheduleSegment(from:)` 按采样帧定位，`playerTime` 作为真实播放时钟；`AVAudioFile` 支持 FLAC 且被公开实测为采样级准确（注意大文件 seek 可能有阻塞，需真机测拖动延迟）。
+- 其它来源（在线流、MP3/M4A）继续用 AVPlayer；`AudioPortLive` 保持唯一音频入口，按文件类型选择后端，不另造第二套播放引擎/状态机（KB-0009 的单一真源不变）。
+- 用同一套 `ui_content_probe.py` + `analyze_probe.py` 在真机复验：本地 FLAC 拖动 0:37 / 1:07 后 UI 与音频内容误差 ≤ 0.5s；同时回归在线 MP3/无网/后台/锁屏/定时。
+
+## 防再犯（闸 / 结构约束）
+
+- 落码时给 `AudioPortLive` 的本地 FLAC 后端补单测/接口测试：seek 返回的是采样帧换算的实际位置；`playerTime` 时钟与目标一致；AVPlayer 分支与本地分支共用 `AudioPlayerEvent` 出口。
+- G 闸/文档把「AVPlayer 播 FLAC 的 currentTime 不是真实落点」写成约定；`KB-0040` 标 superseded。
+- 测试基线只增不减；真机证据必须同时有 UI 时间与音频内容位置（本卡的 `ui_content_probe` 方法）。
+
+## 检索提示（下次遇到什么先看这张）
+
+- 「拖进度后歌不是那个时间点」「进度/歌词对但声音不对」「本地 FLAC 拖动偏差」「下载无损拖动错位」「AVPlayer FLAC seek」「seektable 加密没用」→ 先看这张；不要先改 seektable。
+- 上游参考（公开 issue，仅作旁证）：`https://github.com/lklynet/aurral/issues/2505`、`https://github.com/nsgo-dev/nsgo/pull/28`、`https://github.com/krisfur/flackbird/pull/57`、`https://github.com/superuser404notfound/AetherEngine/issues/946`。
+- 相关：KB-0009（seek 单一真源）、KB-0040（已取代）、KB-0039（歌词坏词）。

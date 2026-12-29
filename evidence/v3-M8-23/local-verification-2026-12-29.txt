@@ -1,0 +1,8 @@
+2026-12-29 local verification (WSL Swift 6.0.3 / Windows Python 3.14)
+
+	 Executed 1854 tests, with 0 failures (0 unexpected) in 33.678 (33.678) seconds
+	 Executed 1854 tests, with 0 failures (0 unexpected) in 33.678 (33.678) seconds
+
+  G37  G37 考试                                    ✅ PASS
+
+✅ 全绿：33 道闸 + 33 场考试，共 66 项；用时 604.7s
