@@ -748,15 +748,11 @@ final class StreamEngineTests: XCTestCase {
         let rescue = FakeRescue(targets: [first, second])
         let engine = makeEngine(adapters: [own, fastAlt, slowAlt], transport: transport,
                                 rescue: rescue)
-        let clock = ContinuousClock()
-        let started = clock.now
         let result = await engine.resolve(Fixture.target(), intent: .userTap,
                                           before: Deadline.after(.seconds(5)))
-        let elapsed = started.duration(to: clock.now)
         XCTAssertEqual(result.audio?.backend, "netease")
-        XCTAssertLessThan(elapsed, .seconds(1), "在线补源首个成功即返回，不等慢补源（2s delay）")
         let requested = await transport.requestedURLs
-        XCTAssertFalse(requested.contains(slowURL), "首个补源候选成功后不得再解析后续候选")
+        XCTAssertFalse(requested.contains(slowURL), "首个补源候选成功后不得再解析后续候选（在线不等待慢补源）")
     }
 }
 

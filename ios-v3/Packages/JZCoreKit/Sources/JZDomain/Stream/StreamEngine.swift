@@ -192,40 +192,6 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
         return .failed(.noSource)
     }
 
-    /// 补源候选并行取流/验真（单个平台仍复用 `resolveParallel`：前 3 条 + 兜底验剩余）。
-    /// 返回顺序保持 `SearchRescue` 给的候选顺序（时长差小在前），同分时保留更接近的那条。
-    private func resolveRescue(_ targets: [PlaybackTarget], quality: QualityTier,
-                               before deadline: Deadline, intent: UserIntentKind,
-                               excluding: Set<URL>) async -> [ResolvedAudio] {
-        let allAdapters = adapters
-        return await withTaskGroup(of: (Int, ResolvedAudio?).self) { group in
-            for (index, alternate) in targets.enumerated() {
-                let alternateAdapters = allAdapters.filter {
-                    $0.capabilities.platforms.contains(alternate.seed.platform)
-                }
-                guard !alternateAdapters.isEmpty else { continue }
-                group.addTask {
-                    guard let audio = await self.resolveParallel(alternate,
-                                                                 adapters: alternateAdapters,
-                                                                 quality: quality,
-                                                                 before: deadline,
-                                                                 intent: intent,
-                                                                 excluding: excluding,
-                                                                 requireSatisfying: true) else {
-                        return (index, nil)
-                    }
-                    return (index, audio.withSource(recording: alternate.seed.recordingRef,
-                                                    track: alternate.seed.trackID))
-                }
-            }
-            var out: [(Int, ResolvedAudio)] = []
-            for await (index, audio) in group {
-                if let audio { out.append((index, audio)) }
-            }
-            return out.sorted { $0.0 < $1.0 }.map(\.1)
-        }
-    }
-
     private func isBetter(_ candidate: ResolvedAudio, than current: ResolvedAudio?,
                           want: QualityTier) -> Bool {
         guard let current else { return true }
@@ -426,4 +392,44 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
             return []
         }
     }
+}
+
+
+// MARK: - 补源解析（G06：从 actor 主体拆出；仅下载选档等全部补源候选择优，在线播放不走这里）
+
+extension StreamEngine {
+    /// 补源候选并行取流/验真（单个平台仍复用 `resolveParallel`：前 3 条 + 兜底验剩余）。
+    /// 返回顺序保持 `SearchRescue` 给的候选顺序（时长差小在前），同分时保留更接近的那条。
+    fileprivate func resolveRescue(_ targets: [PlaybackTarget], quality: QualityTier,
+                               before deadline: Deadline, intent: UserIntentKind,
+                               excluding: Set<URL>) async -> [ResolvedAudio] {
+        let allAdapters = adapters
+        return await withTaskGroup(of: (Int, ResolvedAudio?).self) { group in
+            for (index, alternate) in targets.enumerated() {
+                let alternateAdapters = allAdapters.filter {
+                    $0.capabilities.platforms.contains(alternate.seed.platform)
+                }
+                guard !alternateAdapters.isEmpty else { continue }
+                group.addTask {
+                    guard let audio = await self.resolveParallel(alternate,
+                                                                 adapters: alternateAdapters,
+                                                                 quality: quality,
+                                                                 before: deadline,
+                                                                 intent: intent,
+                                                                 excluding: excluding,
+                                                                 requireSatisfying: true) else {
+                        return (index, nil)
+                    }
+                    return (index, audio.withSource(recording: alternate.seed.recordingRef,
+                                                    track: alternate.seed.trackID))
+                }
+            }
+            var out: [(Int, ResolvedAudio)] = []
+            for await (index, audio) in group {
+                if let audio { out.append((index, audio)) }
+            }
+            return out.sorted { $0.0 < $1.0 }.map(\.1)
+        }
+    }
+
 }
