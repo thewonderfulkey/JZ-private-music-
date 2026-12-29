@@ -48,6 +48,7 @@ PLAYBACK = f"{CORE}/Playback.swift"
 REDUCER = f"{CORE}/PlaybackReducer.swift"
 ENGINE = f"{DOMAIN}/Playback/PlaybackEngine.swift"
 AUDIO_LIVE = f"{AUDIO}/AudioPortLive.swift"
+LOCAL_LOSSLESS = f"{AUDIO}/LocalLosslessAudioPlayer.swift"
 PLAYER_MODEL = f"{FEATURES}/Player/PlayerModel.swift"
 PROGRESS = f"{FEATURES}/Player/ProgressPane.swift"
 LYRICS = f"{FEATURES}/Player/LyricsList.swift"
@@ -157,6 +158,35 @@ def _check_playhead(c: Ctx) -> None:
            "歌词行必须为当前行字号预留行高并做当前行缩放动画（邻行渐隐/换行不抖）")
 
 
+def _check_local_flac_backend(c: Ctx) -> None:
+    """R6 本地 FLAC 帧精确后端（KB-0041）：AVPlayer 播 FLAC 的 currentTime 不是真实落点。"""
+    raw = c.raw(AUDIO_LIVE)
+    if raw is not None:
+        code = _code(raw)
+        route = re.search(r"LocalLosslessPlaybackPolicy\.usesFrameAccurateBackend\(url:\s*url\)", code)
+        load = re.search(r"loadLocalLossless\(url:\s*url,\s*at:\s*position\)", code)
+        if route is None or load is None:
+            c.v.append(Violation(
+                path=AUDIO_LIVE, line=1, rule=GATE_ID,
+                message="AudioPortLive.load 必须先按 LocalLosslessPlaybackPolicy 分流本地 FLAC 到帧精确后端（KB-0041）",
+            ))
+        else:
+            avplayer = re.search(r"AVPlayerItem\(url:\s*url\)", code)
+            if avplayer is not None and avplayer.start() < route.start():
+                c.v.append(Violation(
+                    path=AUDIO_LIVE, line=line_of(code, route.start()), rule=GATE_ID,
+                    message="本地 FLAC 必须在构造 AVPlayerItem 之前分流（不得先走 AVPlayer，KB-0041）",
+                ))
+    c.need(LOCAL_LOSSLESS, (
+        r"AVAudioFile\(forReading:\s*url\)",
+        r"AVAudioPlayerNode\(\)",
+        r"scheduleSegment\(",
+        r"playerTime\(forNodeTime:",
+    ), "本地 FLAC 帧精确后端必须用 AVAudioFile+AVAudioPlayerNode 按采样帧定位（KB-0041）")
+    c.forbid(LOCAL_LOSSLESS, (r"\bAVPlayer\b", r"\bAVPlayerItem\b"),
+             "本地 FLAC 帧精确后端不得回退 AVPlayer（KB-0041）")
+
+
 def _check_rows(c: Ctx) -> None:
     c.need(DOWNLOAD_ROW, (
         r"SongRow\(",
@@ -240,6 +270,7 @@ def scan(root: Path, _opts) -> ScanResult:
         return ScanResult(detail="未发现 ios-v3（跳过）")
     c = Ctx(root)
     _check_playhead(c)
+    _check_local_flac_backend(c)
     _check_rows(c)
     _check_square(c)
     _check_tests(c)

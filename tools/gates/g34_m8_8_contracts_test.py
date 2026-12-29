@@ -24,6 +24,7 @@ PLAYBACK = f"{CORE}/Playback.swift"
 REDUCER = f"{CORE}/PlaybackReducer.swift"
 ENGINE = f"{DOMAIN}/Playback/PlaybackEngine.swift"
 AUDIO_LIVE = f"{AUDIO}/AudioPortLive.swift"
+LOCAL_LOSSLESS = f"{AUDIO}/LocalLosslessAudioPlayer.swift"
 PLAYER_MODEL = f"{FEATURES}/Player/PlayerModel.swift"
 PROGRESS = f"{FEATURES}/Player/ProgressPane.swift"
 LYRICS = f"{FEATURES}/Player/LyricsList.swift"
@@ -41,7 +42,22 @@ RECOGNIZE_UITESTS = f"{UITESTS}/RecognizeUITests.swift"
 
 BASE: dict[str, str] = {
     PORTS: "protocol AudioPlayerPort { func seek(to position: TimeInterval) async -> TimeInterval }\n",
-    AUDIO_LIVE: "final class AudioPortLive { func seek(to position: TimeInterval) async -> TimeInterval { return current } }\n",
+    AUDIO_LIVE: """final class AudioPortLive {
+    func seek(to position: TimeInterval) async -> TimeInterval { return current }
+    func load(_ url: URL, at position: TimeInterval) {
+        if LocalLosslessPlaybackPolicy.usesFrameAccurateBackend(url: url) {
+            loadLocalLossless(url: url, at: position)
+            return
+        }
+        _ = AVPlayerItem(url: url)
+    }
+}
+""",
+    LOCAL_LOSSLESS: """final class LocalLosslessAudioPlayer {
+    init(url: URL) throws { _ = try AVAudioFile(forReading: url); _ = AVAudioPlayerNode() }
+    func schedule() { node.scheduleSegment(f); _ = node.playerTime(forNodeTime: t) }
+}
+""",
     ENGINE: "func performSeek() { await send(.seekSettled(generation: g, token: t, position: landed)) }\n",
     PLAYBACK: """enum PlaybackEvent { case seekSettled(generation: UInt64, token: UInt64, position: TimeInterval) }
 struct PlaybackState {
@@ -185,6 +201,17 @@ def main() -> int:
         r, REDUCER, "state.settleSeek(position: position)", "state.position = position"))
     _case("R1 Playback 在途 tick 也能结算", lambda r: _replace(
         r, PLAYBACK, "guard pendingSeekToken == nil else { return false }", "if pendingSeekToken == nil { }"))
+
+    # R6 本地 FLAC 帧精确后端（KB-0041）
+    _case("R6 AudioPortLive 丢本地 FLAC 分流", lambda r: _replace(
+        r, AUDIO_LIVE, "if LocalLosslessPlaybackPolicy.usesFrameAccurateBackend(url: url) {",
+        "if false {"))
+    _case("R6 本地 FLAC 后端丢 scheduleSegment", lambda r: _replace(
+        r, LOCAL_LOSSLESS, "scheduleSegment(", "scheduleBuffer("))
+    _case("R6 本地 FLAC 后端丢 playerTime 时钟", lambda r: _replace(
+        r, LOCAL_LOSSLESS, "playerTime(forNodeTime: t)", "currentTime()"))
+    _case("R6 本地 FLAC 后端回退 AVPlayer", lambda r: _append(
+        r, LOCAL_LOSSLESS, "\nlet p = AVPlayer()\n"))
 
     # R2 单一显示位置 / 歌词动效
     _case("R2 PlayerModel 自存 seekRevision", lambda r: _append(

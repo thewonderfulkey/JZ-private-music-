@@ -117,4 +117,6 @@ min_adapter_tests=40
 # M8-23（2026-12-29 深夜）T78 歌词质量闸/时长闸 + T77/T79 自动元数据补全：Core 1846 → 1854
 # （WSL 实测 1854 / 0 failures；+8：LyricsPolicy 内容/时长闸/缓存复核 净 +2、LyricsEngine 时长闸 2（替换旧拉伸 1）、
 #  LyricsParsing.lrcText 1、WritebackBatchTests 自动补全/坏词闸/只补缺 4；0 skip）；适配器不变（未改 JZNetwork）。
-min_tests=1854
+# M8-23 T78 seek 修复（KB-0041）：本地 FLAC 走 AVAudioFile+AVAudioPlayerNode 采样帧后端：
+# Core 1854 → 1861（WSL 实测 1861 / 0 failures；+7：LocalLosslessPlaybackPolicyTests 帧/秒换算、夹紧、剩余帧、本地 FLAC 分流；0 skip）。
+min_tests=1861
