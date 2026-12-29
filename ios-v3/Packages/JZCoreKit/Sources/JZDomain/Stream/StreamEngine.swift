@@ -311,18 +311,21 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                         before deadline: Deadline) async -> [ResolvedAudio] {
         let sniffDeadline = Deadline.after(timing.sniff).capped(by: deadline)
         let expected = expectedDuration(for: target)
-        return await withTaskGroup(of: ResolvedAudio?.self) { group in
-            for candidate in candidates {
+        // 保留候选顺序：并行完成先后不能决定同档候选的选择（否则同档时谁先返回选谁，
+        // 下载来源会在候选间抖动；QualityPicker.best 同分取先出现的那条）。
+        return await withTaskGroup(of: (Int, ResolvedAudio?).self) { group in
+            for (index, candidate) in candidates.enumerated() {
                 group.addTask {
-                    await self.sniff(candidate, expectedDuration: expected,
-                                     timing: timing, before: sniffDeadline)
+                    let audio = await self.sniff(candidate, expectedDuration: expected,
+                                                 timing: timing, before: sniffDeadline)
+                    return (index, audio)
                 }
             }
-            var out: [ResolvedAudio] = []
-            for await audio in group {
-                if let audio { out.append(audio) }
+            var out: [(Int, ResolvedAudio)] = []
+            for await (index, audio) in group {
+                if let audio { out.append((index, audio)) }
             }
-            return out
+            return out.sorted { $0.0 < $1.0 }.map(\.1)
         }
     }
 

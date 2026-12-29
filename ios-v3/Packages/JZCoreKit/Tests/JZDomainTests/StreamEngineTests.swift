@@ -583,6 +583,26 @@ final class StreamEngineTests: XCTestCase {
         XCTAssertFalse(requested.contains(flacURLs[3]), "满足所选档时不得额外验证第 4 条")
     }
 
+    /// 同档候选谁先返回不能决定选择：第 1 条人为更慢，结果仍应是候选顺序第 1 条
+    /// （2026-12-29 CI #80 / 本地 round6 偶发：verify 按完成顺序返回导致同分选错来源）。
+    func testDownloadQualityTieKeepsCandidateOrderWhenLaterCandidateFinishesFirst() async {
+        let flacURLs = (1...4).map { "https://x.example/t\($0).flac" }
+        let transport = FakeTransport()
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        for url in flacURLs {
+            await transport.set(url, status: 206, headers: flacHeaders, body: flacBody)
+        }
+        await transport.setDelay(.milliseconds(40), for: flacURLs[0])
+        let adapter = FakeAdapter(backend: "fake", platforms: [.qq]) { _ in
+            flacURLs.map { StreamCandidate(url: URL(string: $0)!, backend: "fake") }
+        }
+        let engine = makeEngine(adapters: [adapter], transport: transport)
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(15)))
+        XCTAssertEqual(result.audio?.url.absoluteString, flacURLs[0],
+                       "同档候选必须按候选顺序稳定择优，不随完成先后抖动")
+    }
+
     func testDownloadQualityKeepsBestLowerTierWhenNoCandidateMeetsRequestedTier() async {
         let urls = (1...4).map { "https://x.example/h\($0).mp3" }
         let transport = FakeTransport()

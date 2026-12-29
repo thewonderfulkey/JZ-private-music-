@@ -9,6 +9,7 @@ actor FakeTransport: HTTPTransport {
     private var responses: [String: HTTPResponse] = [:]
     private var failure: AppFailure?
     private var delay: Duration?
+    private var delaysByURL: [String: Duration] = [:]
     private(set) var requestedURLs: [String] = []
 
     func set(_ url: String, status: Int = 200, headers: [String: String] = [:],
@@ -18,10 +19,11 @@ actor FakeTransport: HTTPTransport {
 
     func setFailure(_ failure: AppFailure?) { self.failure = failure }
     func setDelay(_ delay: Duration?) { self.delay = delay }
+    func setDelay(_ delay: Duration?, for url: String) { delaysByURL[url] = delay }
 
     func send(_ request: HTTPRequest, before deadline: Deadline) async throws(AppFailure) -> HTTPResponse {
         requestedURLs.append(request.url.absoluteString)
-        if let delay {
+        if let delay = delaysByURL[request.url.absoluteString] ?? delay {
             do {
                 try await ContinuousClock().sleep(for: delay)
             } catch {
