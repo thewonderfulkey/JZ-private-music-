@@ -536,6 +536,104 @@ final class StreamEngineTests: XCTestCase {
         XCTAssertEqual(result.audio?.facts.container, .flac)
     }
 
+    /// 2026-12-29 真机实测发现的根因：播放过《别离开》后播放缓存里是 128k；下载选无损时
+    /// 第 2 步直接复用了这份缓存 → 弹「只有标准」。下载选档必须检查缓存是否达到所选档。
+    func testDownloadQualityResolveSkipsLowerTierPlaybackCacheAndFindsLossless() async throws {
+        let cached = try makeFile("cached-128.mp3", bytes: 3_000_000) // 200s → 120kbps（标准）
+        let cache = FakeCache()
+        let target = Fixture.target()
+        await cache.set(url: cached,
+                        identity: RecordingRef(title: target.display.title,
+                                               artists: target.display.artists,
+                                               duration: target.display.duration),
+                        for: target.trackID)
+        let ownURL = "https://x.example/qq-128.mp3"
+        let flacURL = "https://x.example/netease.flac"
+        let transport = FakeTransport()
+        let (mp3Body, mp3Headers) = remoteResponse(bytes: 3_000_000)
+        await transport.set(ownURL, status: 206, headers: mp3Headers, body: mp3Body)
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        await transport.set(flacURL, status: 206, headers: flacHeaders, body: flacBody)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: ownURL)!, backend: "qq")]
+        }
+        let netease = FakeAdapter(backend: "netease", platforms: [.netease]) { _ in
+            [StreamCandidate(url: URL(string: flacURL)!, backend: "netease")]
+        }
+        let alternate = Fixture.target("9", platform: .netease)
+        let rescue = FakeRescue(targets: [alternate])
+        let engine = makeEngine(adapters: [qq, netease], transport: transport,
+                                cache: cache, rescue: rescue)
+
+        let result = await engine.resolve(target, quality: .lossless,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.backend, "netease", "低于所选档的播放缓存不得复用，应继续找无损")
+        XCTAssertEqual(result.audio?.facts.container, .flac)
+        let calls = await rescue.calls
+        XCTAssertEqual(calls, 1)
+    }
+
+    /// 下载选档的补源搜索必须给足 8s（与 SearchEngine 自身总预算一致），不能 4s 就放弃。
+    func testDownloadQualityRescueSearchUsesEightSecondBudget() async {
+        let ownURL = "https://x.example/qq-128.mp3"
+        let transport = FakeTransport()
+        let (mp3Body, mp3Headers) = remoteResponse(bytes: 3_000_000)
+        await transport.set(ownURL, status: 206, headers: mp3Headers, body: mp3Body)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: ownURL)!, backend: "qq")]
+        }
+        let rescue = FakeRescue(targets: [])
+        let engine = makeEngine(adapters: [qq], transport: transport, rescue: rescue)
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(15)))
+        XCTAssertNotNil(result.audio)
+        let remaining = await rescue.remainingBudgets.first ?? .zero
+        XCTAssertGreaterThan(remaining.timeInterval, 6,
+                             "下载选档补源搜索预算应为 8s 量级（不是播放补源的 4s）")
+    }
+
+    func testDownloadQualityResolveReusesCacheWhenItMeetsRequestedTier() async throws {
+        var data = Data([0x66, 0x4C, 0x61, 0x43, 0x00, 0x00, 0x00, 0x22] + Array(repeating: UInt8(0), count: 24))
+        data.append(Data(repeating: 0, count: 30_000_000 - data.count))
+        let url = scratch.appendingPathComponent("cached-lossless.flac")
+        try data.write(to: url)
+        let cache = FakeCache()
+        let target = Fixture.target()
+        await cache.set(url: url,
+                        identity: RecordingRef(title: target.display.title,
+                                               artists: target.display.artists,
+                                               duration: target.display.duration),
+                        for: target.trackID)
+        let rescue = FakeRescue(targets: [Fixture.target("9", platform: .netease)])
+        let engine = makeEngine(adapters: [], transport: FakeTransport(), cache: cache,
+                                rescue: rescue)
+        let result = await engine.resolve(target, quality: .lossless,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.origin, .playbackCache, "缓存本身就满足所选无损档时可复用")
+        let calls = await rescue.calls
+        XCTAssertEqual(calls, 0)
+    }
+
+    func testPlaybackStillReusesLowerTierCache() async throws {
+        let cached = try makeFile("cached-128.mp3", bytes: 3_000_000)
+        let cache = FakeCache()
+        let target = Fixture.target()
+        await cache.set(url: cached,
+                        identity: RecordingRef(title: target.display.title,
+                                               artists: target.display.artists,
+                                               duration: target.display.duration),
+                        for: target.trackID)
+        let rescue = FakeRescue(targets: [Fixture.target("9", platform: .netease)])
+        let engine = makeEngine(adapters: [], transport: FakeTransport(), cache: cache,
+                                rescue: rescue)
+        let result = await engine.resolve(target, intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.origin, .playbackCache,
+                       "在线播放沿用旧口径：缓存命中即用，不为升档加等待")
+        let calls = await rescue.calls
+        XCTAssertEqual(calls, 0)
+    }
+
     func testPlaybackResolveDoesNotWaitForCrossPlatformQualityUpgrade() async {
         let ownURL = "https://x.example/qq-128.mp3"
         let flacURL = "https://x.example/netease.flac"

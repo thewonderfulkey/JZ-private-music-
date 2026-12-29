@@ -219,6 +219,10 @@ TEST_NAMES = (
     "testSatisfiesRequiresRequestedTier",
     "testLosslessBeatsHighForLosslessRequestInAnyOrder",
     "testIsActiveStillCoversPreStartStatesForStateMachine",
+    "testDownloadQualityResolveSkipsLowerTierPlaybackCacheAndFindsLossless",
+    "testDownloadQualityResolveReusesCacheWhenItMeetsRequestedTier",
+    "testPlaybackStillReusesLowerTierCache",
+    "testDownloadQualityRescueSearchUsesEightSecondBudget",
 )
 
 
@@ -941,13 +945,17 @@ def scan(root: Path, _opts) -> ScanResult:
            "选无损时真无损必须严格高于 320k（此前打平，先到的 320k 会被当无损档结果）；满足判定唯一入口（T68）")
     c.need(STREAM_ENGINE, (r"upgradeForRequestedQuality: true",
                            r"QualityPicker\.satisfies\(ownSourced, want: quality\)",
+                           r"QualityPicker\.satisfies\(localAudio, want: quality\)",
+                           r"QualityPicker\.satisfies\(cacheAudio, want: quality\)",
                            r"func resolveRescue\(",
+                           r"TimeBudget\.downloadRescueSearch",
                            r"QualityPicker\.best\(rescued, want: quality\)"),
-           "下载链本平台档位不足必须按同一身份跨平台补源并择优（T68 / FR-DL-003）")
-    c.need_raw(STREAM_ENGINE, (r"stream\.quality-below",),
-               "下载链本平台档位不足必须有诊断记录（T68）")
-    c.need(TIME_BUDGET, (r"downloadResolve = Duration\.seconds\(15\)",),
-           "下载解析预算必须用单独 15s（旧线 collectDeadline），不沿用播放首声 8s（T68）")
+           "下载链本平台档位不足必须按同一身份跨平台补源并择优；低于所选档的本地/播放缓存不得复用（T68 / FR-DL-003）")
+    c.need_raw(STREAM_ENGINE, (r"stream\.quality-below", r"stream\.cache-below-quality"),
+               "下载链本平台档位不足/缓存低于所选档必须有诊断记录（T68）")
+    c.need(TIME_BUDGET, (r"downloadResolve = Duration\.seconds\(15\)",
+                         r"downloadRescueSearch = Duration\.seconds\(8\)"),
+           "下载解析预算必须用单独 15s（旧线 collectDeadline），不沿用播放首声 8s；补源搜索给足 8s（T68）")
     c.need(DOWNLOAD_ENGINE, (r"TimeBudget\.downloadResolve",),
            "DownloadEngine 解析必须使用 TimeBudget.downloadResolve（T68）")
     # T69（2026-12-29 老板口径）：还没真正开始下载（queued/resolving/awaitingConfirmation）不在下载 Tab 展示；

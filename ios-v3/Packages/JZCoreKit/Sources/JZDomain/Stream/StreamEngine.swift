@@ -73,30 +73,42 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                          upgradeForRequestedQuality: Bool) async -> StreamResolution {
         let expected = expectedDuration(for: target)
         let excluded = rejectedURLs[target.trackID] ?? []
-        // 1) 本地文件（已下载）—— 断网也能播
+        // 1) 本地文件（已下载）—— 断网也能播；下载选档时低于所选档的本地文件不复用
+        // （2026-12-29：本地/播放缓存也属于「本平台旧档」，不能拿 128k 顶「无损」）。
         if let url = await local.localURL(for: target.trackID) {
-            if let resolved = audio(at: url, origin: .localFile, backend: "localFile",
-                                    duration: expected) {
-                diagnostics.record("stream.local \(target.trackID.key)", level: .info)
-                return .resolved(resolved)
+            if let localAudio = audio(at: url, origin: .localFile, backend: "localFile",
+                                      duration: expected) {
+                if !upgradeForRequestedQuality || QualityPicker.satisfies(localAudio, want: quality) {
+                    diagnostics.record("stream.local \(target.trackID.key)", level: .info)
+                    return .resolved(localAudio)
+                }
+                diagnostics.record("stream.local-below-quality \(target.trackID.key)"
+                                   + " want=\(quality.rawValue)", level: .info)
             }
         }
 
         // 2) 播放缓存 —— 复用前复核身份，错歌不播；sidecar 存的是实际来源身份（T47），
         // 旧版无 schema 的 sidecar 解码失败 → identity 为 nil → 不复用。
+        // 下载选档（upgrade=true）还要对照所选档位：播放缓存可能只是之前播过的 128k，
+        // 不能拿它顶「无损」（否则下载链根本走不到本平台/跨平台补源）。
         if let url = await cache.cachedURL(for: target.trackID) {
             let identity = await cache.cachedIdentity(for: target.trackID)
             let verdict = identity.map {
                 IdentityEngine.verdict(target.seed.recordingRef, $0)
             } ?? .different
             if verdict.isSame,
-               let resolved = audio(at: url, origin: .playbackCache, backend: "playbackCache",
-                                    duration: expected, identity: verdict) {
-                diagnostics.record("stream.cache \(target.trackID.key)", level: .info)
-                return .resolved(resolved)
+               let cacheAudio = audio(at: url, origin: .playbackCache, backend: "playbackCache",
+                                      duration: expected, identity: verdict) {
+                if !upgradeForRequestedQuality || QualityPicker.satisfies(cacheAudio, want: quality) {
+                    diagnostics.record("stream.cache \(target.trackID.key)", level: .info)
+                    return .resolved(cacheAudio)
+                }
+                diagnostics.record("stream.cache-below-quality \(target.trackID.key)"
+                                   + " want=\(quality.rawValue)", level: .info)
+            } else {
+                diagnostics.record("stream.cache-reject \(target.trackID.key) reason=identity",
+                                   level: .warning)
             }
-            diagnostics.record("stream.cache-reject \(target.trackID.key) reason=identity",
-                               level: .warning)
         }
 
         // 3) 离线短路：不进入换源循环、不跳歌（FR-SRC-008）
@@ -131,7 +143,11 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
         var best: (audio: ResolvedAudio, stage: String)? = ownSourced.map { ($0, "platform") }
         if let rescue {
             // 补源搜索只占它的子预算；候选取流/验真仍用总 deadline（搜索结束后还有时间验证）。
-            let rescueDeadline = Deadline.after(TimeBudget.crossPlatformRescue).capped(by: deadline)
+            // 下载选档（upgrade=true）给足 8s 搜索预算（与 SearchEngine 自身总预算一致）：
+            // 4s 时任一平台慢一点就整个放弃，等于没有跨平台补源（2026-12-29）。
+            let searchBudget = upgradeForRequestedQuality ? TimeBudget.downloadRescueSearch
+                                                          : TimeBudget.crossPlatformRescue
+            let rescueDeadline = Deadline.after(searchBudget).capped(by: deadline)
             let targets = await rescue.rescueTargets(for: target.seed, before: rescueDeadline)
             if !targets.isEmpty {
                 let rescued = await resolveRescue(targets, quality: quality, before: deadline,

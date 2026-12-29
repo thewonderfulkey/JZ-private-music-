@@ -139,9 +139,11 @@ struct FakeAdapter: StreamAdapting {
 actor FakeRescue: CrossPlatformRescuing {
     private var targets: [PlaybackTarget]
     private(set) var calls = 0
+    private(set) var remainingBudgets: [Duration] = []
     init(targets: [PlaybackTarget]) { self.targets = targets }
     func rescueTargets(for seed: TrackSeed, before deadline: Deadline) async -> [PlaybackTarget] {
         calls += 1
+        remainingBudgets.append(deadline.remaining)
         return targets
     }
 }

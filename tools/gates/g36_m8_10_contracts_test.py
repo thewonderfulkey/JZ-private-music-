@@ -943,6 +943,7 @@ enum TimeBudget {
     public static let artistMoreAttempt = Duration.seconds(6)
     public static let kuwoArtistMusicMinInterval = Duration.seconds(2)
     public static let downloadResolve = Duration.seconds(15)
+    public static let downloadRescueSearch = Duration.seconds(8)
 }
 """,
     f"{CORE}/Policies/RequestPacing.swift": """
@@ -1042,8 +1043,16 @@ actor StreamEngine {
         if !upgradeForRequestedQuality || QualityPicker.satisfies(ownSourced, want: quality) {
             return
         }
+        if !upgradeForRequestedQuality || QualityPicker.satisfies(localAudio, want: quality) {
+            return
+        }
+        if !upgradeForRequestedQuality || QualityPicker.satisfies(cacheAudio, want: quality) {
+            return
+        }
         diagnostics.record("stream.quality-below target=\\(target.trackID.key)")
+        diagnostics.record("stream.cache-below-quality target=\\(target.trackID.key)")
     }
+    func rescueSearchBudget() -> Duration { TimeBudget.downloadRescueSearch }
     func resolveRescue() async {}
     func resolveParallel() async {
         let limit = min(candidates.count, 3)
@@ -1251,6 +1260,10 @@ final class RetryAdaptersTests {
             "testSatisfiesRequiresRequestedTier",
             "testLosslessBeatsHighForLosslessRequestInAnyOrder",
             "testIsActiveStillCoversPreStartStatesForStateMachine",
+            "testDownloadQualityResolveSkipsLowerTierPlaybackCacheAndFindsLossless",
+            "testDownloadQualityResolveReusesCacheWhenItMeetsRequestedTier",
+            "testPlaybackStillReusesLowerTierCache",
+            "testDownloadQualityRescueSearchUsesEightSecondBudget",
         )
     ) + "\n",
 }
@@ -1722,6 +1735,9 @@ def main() -> int:
     _case("R16/T68 下载链不看是否满足所选档", lambda r: _replace(
         r, f"{DOMAIN}/Stream/StreamEngine.swift",
         "QualityPicker.satisfies(ownSourced, want: quality)", "true"))
+    _case("R16/T68 下载链复用低于所选档的播放缓存", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift",
+        "QualityPicker.satisfies(cacheAudio, want: quality)", "true"))
     _case("R16/T68 选无损时 320k 与无损打平", lambda r: _replace(
         r, f"{CORE}/StreamRules.swift",
         "want == .lossless ? StreamPolicies.tierBonus - StreamPolicies.losslessPenalty",

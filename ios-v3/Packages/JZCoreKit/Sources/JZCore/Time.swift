@@ -55,6 +55,9 @@ public enum TimeBudget {
     /// 下载解析（选档）总预算：本平台 + 跨平台补源 + 验真共用一个绝对截止（旧线 `DownloadResolver.collectDeadline = 15s`）。
     /// 比播放 `firstAudio`（8s）宽：下载选无损时要等跨平台搜索/换源把真无损找出来（2026-12-29《别离开》）。
     public static let downloadResolve = Duration.seconds(15)
+    /// 下载选档的跨平台补源搜索子预算：与 SearchEngine 自身总预算（`searchAllPlatforms` 8s）对齐，
+    /// 不能 4s 就放弃（四家搜索里任一平台慢一点就永远找不到别家的无损）。
+    public static let downloadRescueSearch = Duration.seconds(8)
     public static let discoverRequest = Duration.seconds(20)
     /// 发现页单次尝试预算（总 20s 内给自动重试留时间；T19）。
     public static let discoverAttempt = Duration.seconds(10)
