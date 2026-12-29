@@ -235,19 +235,29 @@ final class LyricsEngineTests: XCTestCase {
         XCTAssertEqual(outcome.document?.hasWordLevel, true)
     }
 
-    func testAlignmentRatioIsRecordedWhenDurationDiffers() async {
+    func testDurationMismatchRejectsLyricsInsteadOfStretching() async {
         let adapter = FakeLyricsAdapter(source: .qq, role: .official,
                                         result: .candidates([lyricsCandidate(lines: 8,
                                                                              declaredDuration: 200)]))
         let engine = LyricsEngine(adapters: [adapter], cache: FakeLyricsCache(),
                                   diagnostics: FakeLyricsDiagnostics())
         let outcome = await engine.lyrics(for: lyricsSong(duration: 269), audioDuration: 269)
-        let alignment = outcome.document?.alignment
-        XCTAssertNotNil(alignment, "来源 200s、实测 269s 必须有对齐记录")
-        XCTAssertEqual(alignment?.ratio ?? 0, 269.0 / 200.0, accuracy: 0.0001)
-        let expectedLast = Int((28_000.0 * 269.0 / 200.0).rounded())
-        XCTAssertEqual(outcome.document?.lines.last?.startMs, expectedLast,
-                       "最后一行 28s × 1.345 应换算成 \(expectedLast)ms")
+        XCTAssertEqual(outcome, .empty(.rejectedByDuration),
+                       "来源 200s、实测 269s = 不同版本，宁缺勿错，不再按比例拉伸")
+        XCTAssertNil(outcome.document)
+    }
+
+    func testDurationWithinToleranceLoadsWithoutStretch() async {
+        let sameSong = RecordingRef(title: "晴天", artists: ["周杰伦"], album: "叶惠美", duration: 202)
+        let adapter = FakeLyricsAdapter(source: .qq, role: .official,
+                                        result: .candidates([lyricsCandidate(
+                                            lines: 8, claimed: sameSong,
+                                            declaredDuration: 200)]))
+        let engine = LyricsEngine(adapters: [adapter], cache: FakeLyricsCache(),
+                                  diagnostics: FakeLyricsDiagnostics())
+        let outcome = await engine.lyrics(for: lyricsSong(duration: 202), audioDuration: 202)
+        XCTAssertNotNil(outcome.document, "4s 容差内视为同一录音，照常显示")
+        XCTAssertNil(outcome.document?.alignment, "同版本不拉伸")
     }
 
     func testNoStretchWithoutDeclaredDuration() async {

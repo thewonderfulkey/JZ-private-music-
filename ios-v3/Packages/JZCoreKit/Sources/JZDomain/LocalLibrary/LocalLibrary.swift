@@ -17,6 +17,11 @@ public actor LocalLibrary: LocalLibraryServing {
     let picker: any FilePicking
     let importLog: any ImportLogging
     let importer: ImportEngine
+    /// 自动元数据回填依赖（下载完成/回填只补缺；全部走唯一引擎，不另造取词取图）
+    let lyrics: (any LyricsServing)?
+    let coverResolver: (any CoverResolving)?
+    let images: (any RemoteImageLoading)?
+    var autoFillInFlight: Set<TrackID> = []
 
     var importContinuations: [UUID: AsyncStream<ImportProgress>.Continuation] = [:]
     var writebackContinuations: [UUID: AsyncStream<WritebackProgress>.Continuation] = [:]
@@ -38,7 +43,10 @@ public actor LocalLibrary: LocalLibraryServing {
                 storage: any LocalStorageAuditing,
                 diagnostics: any DiagnosticsPort,
                 picker: any FilePicking = UnavailableFilePicking(),
-                importLog: any ImportLogging = NoopImportLog()) {
+                importLog: any ImportLogging = NoopImportLog(),
+                lyrics: (any LyricsServing)? = nil,
+                coverResolver: (any CoverResolving)? = nil,
+                images: (any RemoteImageLoading)? = nil) {
         self.source = source
         self.tags = tags
         self.writer = writer
@@ -51,6 +59,9 @@ public actor LocalLibrary: LocalLibraryServing {
         self.diagnostics = diagnostics
         self.picker = picker
         self.importLog = importLog
+        self.lyrics = lyrics
+        self.coverResolver = coverResolver
+        self.images = images
         self.importer = ImportEngine(source: source, tags: tags, files: files,
                                      records: records, completion: queue,
                                      duplicates: duplicates, diagnostics: diagnostics,
@@ -177,27 +188,44 @@ public actor LocalLibrary: LocalLibraryServing {
 
     func tagFields(for item: DownloadItem) async -> TagFieldSet {
         var coverData: Data?
-        if let coverURL = item.track.coverURL, !coverURL.hasPrefix("http") {
+        // 封面真值优先取本地旁车（记录 coverURL 可能是远端 URL；旁车才是离线可用的那份）
+        if let fileName = item.fileName {
+            let sidecar = LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: fileName)
+            do {
+                coverData = try await store.read(at: sidecar)
+            } catch let failure {
+                diagnostics.record("local-cover-sidecar-read-\(failure)", level: .info)
+            }
+        }
+        if coverData == nil, let coverURL = item.track.coverURL, !coverURL.hasPrefix("http") {
             do {
                 coverData = try await store.read(at: coverURL)
             } catch let failure {
                 diagnostics.record("local-cover-sidecar-read-\(failure)", level: .info)
             }
         }
-        var lyrics: String?
+        var lyricsText: String?
         if let fileName = item.fileName {
             let path = LocalLibraryPolicies.Writeback.lyricsSidecarPath(forFileName: fileName)
             do {
                 let data = try await store.read(at: path)
-                lyrics = String(data: data, encoding: .utf8)
+                lyricsText = sanitizedLyrics(String(data: data, encoding: .utf8))
             } catch let failure {
                 diagnostics.record("local-lyrics-sidecar-read-\(failure)", level: .info)
             }
         }
         return TagFieldSet(title: item.track.title, artist: item.track.artistLine,
-                           album: item.track.album, lyrics: lyrics, coverData: coverData,
+                           album: item.track.album, lyrics: lyricsText, coverData: coverData,
                            container: item.container ?? .unknown,
                            duration: item.track.duration)
+    }
+
+    /// 写回前的唯一歌词质量闸：一字一行展开/大段同文的坏词不写进文件（宁缺勿错）。
+    func sanitizedLyrics(_ text: String?) -> String? {
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let document = LyricsParsing.lrc(text, source: .local),
+              LyricsPolicy.qualityIssue(document) == nil else { return nil }
+        return text
     }
 
     func writeSidecars(for item: DownloadItem, fields: TagFieldSet) async {

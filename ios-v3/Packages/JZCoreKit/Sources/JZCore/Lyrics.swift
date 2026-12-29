@@ -142,6 +142,20 @@ public enum LyricsEmptyReason: String, Codable, Sendable, Equatable, CaseIterabl
     case noCandidate
     case tooFewLines
     case rejectedByIdentity
+    /// 词源内容质量闸拦截（一字一行展开/大段同文/0.1s 级重复等坏词）
+    case rejectedByQuality
+    /// 词源声明的时长与实际音频相差超过同录音容差（版本对不上，宁缺勿错）
+    case rejectedByDuration
+}
+
+/// 歌词内容质量闸的拦截原因（纯函数判定，全部词源统一过闸）。
+public enum LyricsQualityIssue: String, Codable, Sendable, Equatable, CaseIterable {
+    /// 连续相同行过长（旧版逐字展开的坏 LRC：眉南边 70 行/平凡的一天 51 行/空壳 63 行）
+    case longRepeatedRun
+    /// 相邻同文行间隔 ≤300ms 的爆发重复（逐字展开的典型形态）
+    case rapidRepeatedLines
+    /// 非空行够多但不同文本极少（大段复读）
+    case tooFewDistinctLines
 }
 
 /// 取词结果（UI 只认这三态）。

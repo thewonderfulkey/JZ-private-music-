@@ -1,10 +1,11 @@
 import Foundation
 import JZCore
 
-/// 本地旁车歌词适配器：和网络词源共用 `LyricsEngine` 的身份闸、选词与对齐。
+/// 本地旁车歌词适配器：和网络词源共用 `LyricsEngine` 的身份闸、内容质量闸、时长闸与选词。
 ///
 /// 身份来自下载记录里的 TrackID（不是搜歌结果），等同于「按平台 id 精确取」的官方口径，
-/// 所以 `claimedIdentity == nil`；不搜歌、不猜歌、不另起一套歌词管道。
+/// 所以 `claimedIdentity == nil`；但本地旧文件里可能有逐字展开的坏词（KB-0039），
+/// 内容质量闸在 `LyricsPolicy.decide` 一视同仁，坏词被拒后回退网络词源，不显示错词。
 public struct LocalLyricsAdapter: LyricsAdapting {
     public let source: LyricsSourceID = .local
     public let role: LyricsSourceRole = .official

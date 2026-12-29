@@ -65,6 +65,7 @@ final class AppContainer {
     let downloadNotifications: DownloadNotificationCenter
     /// M5-S3：下载文件端口（下载与导入共用一份）+ 本地导入/写回唯一入口
     let downloadFiles: DownloadFileWriter
+    let downloadMetadataAutoFill: DownloadMetadataAutoFill
     let localLibraryService: any LocalLibraryServing
     let localLibrary: LocalLibraryModel
     /// M5：收藏域（唯一写入口是 library）+ 最近播放记录
@@ -349,9 +350,13 @@ final class AppContainer {
             duplicates: LocalDedupe(),
             matching: MetadataMatchingLive(search: search, diagnostics: diagnostics),
             storage: LocalStorageAuditLive(),
-            diagnostics: diagnostics, picker: DocumentPickerLive(importLog: importLog), importLog: importLog
+            diagnostics: diagnostics, picker: DocumentPickerLive(importLog: importLog), importLog: importLog,
+            lyrics: lyricsEngine, coverResolver: coverResolver, images: imageLoader
         )
         self.localLibraryService = localLibraryService
+        // T77/T79：下载完成自动内嵌/回填（只补缺；唯一 LyricsEngine/CoverResolver/TagWriteback）
+        self.downloadMetadataAutoFill = DownloadMetadataAutoFill(
+            downloads: downloadService, filler: localLibraryService, diagnostics: diagnostics)
         self.localLibrary = factory.makeLocalLibraryModel(serving: localLibraryService)
 
         // ── M5-S4 设置页（唯一 SettingsStore + 各域管理端口）──
@@ -413,14 +418,6 @@ final class AppContainer {
         Task { await recentRecorder.start() }
     }
 
-    /// 下载引擎启动：读回记录、把在途任务标中断、接后台会话、对账文件是否存在。
-    func startDownloadTasks() async {
-        await downloadService.start()
-        // 启动即订阅下载模型：底栏「下载进行中」角标冷启动就准（不必先进下载/设置页）；幂等。
-        await downloads.start()
-        await localLibraryService.start()
-    }
-
     /// M8-S1：订阅车机/蓝牙「新设备接入」事件（幂等；由 App 启动 task 在 playback.start() 后调用一次）。
     /// r2：同时建立混音路由观察会话（不占 owner/不播声音），保证重开暂停后连蓝牙/车机仍能收到事件。
     func startCarAudio() async {
@@ -440,6 +437,18 @@ final class AppContainer {
 
 // M7-S3：静态装配辅助移到同文件 extension，给 `AppContainer` 主类体（G06 ≤400 行）腾出 Sleep/arbiter 接线位置。
 extension AppContainer {
+
+/// 下载引擎启动：读回记录、把在途任务标中断、接后台会话、对账文件是否存在。
+func startDownloadTasks() async {
+    await downloadService.start()
+    // 启动即订阅下载模型：底栏「下载进行中」角标冷启动就准（不必先进下载/设置页）；幂等。
+    await downloads.start()
+    await localLibraryService.start()
+    if !isDemo {
+        // 启动只补缺回填 + 订阅新下载完成（不阻塞启动；demo 不碰真实元数据网络）
+        await downloadMetadataAutoFill.start()
+    }
+}
 
 /// M8-S1：App 启动任务完成（playback.start + 车机监听 + 库/下载/心动 + demo 种子 + 测试缝投递）。
 /// 与 `noteSplashFinished()` 两者都完成后才打开 `launchGate`，此后 Intent/深链才被 `AppIntentRouter` 消费

@@ -23,8 +23,11 @@ public actor LyricsEngine: LyricsServing {
         // 本地导入的曲目只认本地旁车：旁车随编辑/删除变化，不能拿 4 小时网络词缓存挡住它。
         let localTrack = song.platform == .local
         if !localTrack, let hit = await freshCachedDocument(for: song) {
-            diagnostics.record("lyrics.cache \(song.id.key)", level: .info)
-            return .loaded(hit)
+            if LyricsPolicy.isTrustworthy(hit, audioDuration: audioDuration) {
+                diagnostics.record("lyrics.cache \(song.id.key)", level: .info)
+                return .loaded(hit)
+            }
+            diagnostics.record("lyrics.cache-rejected-quality \(song.id.key)", level: .warning)
         }
         if let running = inFlight[key] {
             return await running.value

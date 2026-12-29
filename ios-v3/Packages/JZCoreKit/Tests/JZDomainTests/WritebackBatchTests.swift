@@ -39,6 +39,7 @@ private actor WBTags: TagReadingPort {
 /// 可卡住的写标签端口：证明「停止后不再开始下一首，已完成项保留」。
 private actor WBWriter: TagWritingPort {
     private var paths: [String] = []
+    private var fieldSets: [TagFieldSet] = []
     private var gate: CheckedContinuation<Void, Never>?
     private let gateOnFirst: Bool
 
@@ -47,9 +48,11 @@ private actor WBWriter: TagWritingPort {
     }
 
     var writtenPaths: [String] { paths }
+    var writtenFields: [TagFieldSet] { fieldSets }
 
     func write(_ fields: TagFieldSet, toPath path: String) async -> WritebackOutcome {
         paths.append(path)
+        fieldSets.append(fields)
         if gateOnFirst, paths.count == 1 {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
                 gate = continuation
@@ -212,10 +215,13 @@ private final class WBHarness {
     let writer: WBWriter
     let records: WBRecords
     let files: WBFiles
+    let store: WBFileStore
     let library: LocalLibrary
 
     init(writer: WBWriter, count: Int = 1, items: [DownloadItem]? = nil,
-         tags: WBTags = WBTags(), matching: any MetadataMatching = WBMatching()) async {
+         tags: WBTags = WBTags(), matching: any MetadataMatching = WBMatching(),
+         lyrics: (any LyricsServing)? = nil, cover: (any CoverResolving)? = nil,
+         images: (any RemoteImageLoading)? = nil) async {
         let store = WBFileStore()
         let records = WBRecords(items: items ?? (1...count).map(wbItem))
         let files = WBFiles()
@@ -223,13 +229,40 @@ private final class WBHarness {
         let library = LocalLibrary(
             source: WBImportSource(), tags: tags, writer: writer, store: store, files: files,
             records: records, queue: queue, duplicates: WBDuplicates(),
-            matching: matching, storage: WBStorage(), diagnostics: WBDiagnostics()
+            matching: matching, storage: WBStorage(), diagnostics: WBDiagnostics(),
+            lyrics: lyrics, coverResolver: cover, images: images
         )
         self.writer = writer
         self.records = records
         self.files = files
+        self.store = store
         self.library = library
     }
+}
+
+private struct WBLyrics: LyricsServing {
+    let document: LyricsDocument
+    func lyrics(for song: DisplayedTrack, audioDuration: TimeInterval) async -> LyricsOutcome {
+        .loaded(document)
+    }
+}
+
+private struct WBCover: CoverResolving {
+    let url: String
+    func cover(for query: CoverQuery) async -> CoverResolution { .remote(url) }
+}
+
+private struct WBImages: RemoteImageLoading {
+    let data: Data
+    func load(urlString: String, maxPixel: Int) async -> ImageLoadResult { .data(data) }
+}
+
+private func wbGoodLyrics() -> LyricsDocument {
+    LyricsDocument(lines: [
+        LyricLine(startMs: 1_000, text: "第一句"),
+        LyricLine(startMs: 5_000, text: "第二句"),
+        LyricLine(startMs: 9_000, text: "第三句"),
+    ], source: .qq)
 }
 
 final class WritebackBatchTests: XCTestCase {
@@ -374,5 +407,100 @@ final class WritebackBatchTests: XCTestCase {
         XCTAssertEqual(query?.duration, 3)
         let stored = await harness.records.item(for: item.track.id)
         XCTAssertEqual(stored?.track.title, "歌1")
+    }
+
+    // MARK: - T78 歌词质量闸进写回 / T77·T79 下载自动补全
+
+    func testWritebackSkipsBadLyricsSidecarButKeepsGoodOnes() async throws {
+        let harness = await WBHarness(writer: WBWriter(), count: 1)
+        let item = wbItem(1)
+        let path = LocalLibraryPolicies.Writeback.lyricsSidecarPath(forFileName: "歌手 - 歌1.mp3")
+        let bad = (0..<70).map { _ in "[00:01.50]人去眉南边" }.joined(separator: "\n")
+        try await harness.store.writeAtomically(Data(bad.utf8), to: path)
+
+        _ = await harness.library.writeback([item.track.id])
+
+        let badFields = await harness.writer.writtenFields
+        XCTAssertNil(badFields.first?.lyrics, "一字一行展开的坏词不得写进文件")
+
+        let good = "[00:01.00]第一句\n[00:05.00]第二句\n[00:09.00]第三句"
+        try await harness.store.writeAtomically(Data(good.utf8), to: path)
+        _ = await harness.library.writeback([item.track.id])
+        let goodFields = await harness.writer.writtenFields
+        XCTAssertEqual(goodFields.last?.lyrics, good, "正常多行词必须保留并写回")
+    }
+
+    func testAutoFillDownloadWritesLyricsCoverAndTags() async {
+        let cover = Data([0xFF, 0xD8, 0xFF, 0xD9])
+        let harness = await WBHarness(
+            writer: WBWriter(), count: 1,
+            lyrics: WBLyrics(document: wbGoodLyrics()),
+            cover: WBCover(url: "https://example.com/cover.jpg"),
+            images: WBImages(data: cover)
+        )
+        let item = wbItem(1)
+
+        await harness.library.autoFillMetadata(for: item.track.id)
+
+        let fields = await harness.writer.writtenFields
+        XCTAssertEqual(fields.count, 1, "下载完成应自动写回一次")
+        XCTAssertEqual(fields.first?.title, "歌1")
+        XCTAssertEqual(fields.first?.artist, "歌手")
+        XCTAssertEqual(fields.first?.album, "专辑")
+        XCTAssertEqual(fields.first?.lyrics,
+                       "[00:01.00]第一句\n[00:05.00]第二句\n[00:09.00]第三句")
+        XCTAssertEqual(fields.first?.coverData, cover)
+        let expectedCover = LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: "歌手 - 歌1.mp3")
+        let expectedLyrics = LocalLibraryPolicies.Writeback.lyricsSidecarPath(forFileName: "歌手 - 歌1.mp3")
+        let hasCover = await harness.files.exists(at: expectedCover)
+        let hasLyrics = await harness.files.exists(at: expectedLyrics)
+        XCTAssertTrue(hasCover)
+        XCTAssertTrue(hasLyrics)
+        let stored = await harness.records.item(for: item.track.id)
+        XCTAssertEqual(stored?.track.coverURL, expectedCover, "记录封面指向本地旁车，离线可见")
+    }
+
+    func testAutoFillRejectsBadLyricsAndStillWritesCover() async {
+        let cover = Data([0xFF, 0xD8, 0xFF, 0xD9])
+        let badDocument = LyricsDocument(
+            lines: (0..<70).map { LyricLine(startMs: 1_500 + $0 * 100, text: "人去眉南边") },
+            source: .local)
+        let harness = await WBHarness(
+            writer: WBWriter(), count: 1,
+            lyrics: WBLyrics(document: badDocument),
+            cover: WBCover(url: "https://example.com/cover.jpg"),
+            images: WBImages(data: cover)
+        )
+        let item = wbItem(1)
+
+        await harness.library.autoFillMetadata(for: item.track.id)
+
+        let fields = await harness.writer.writtenFields
+        XCTAssertEqual(fields.count, 1)
+        XCTAssertNil(fields.first?.lyrics, "坏词宁缺勿错，不得写进文件/标签")
+        XCTAssertEqual(fields.first?.coverData, cover, "歌词被拒不应拦住封面/歌手/专辑")
+    }
+
+    func testBackfillOnlyTouchesItemsMissingMetadata() async {
+        let harness = await WBHarness(
+            writer: WBWriter(), count: 1,
+            items: {
+                var complete = wbItem(2)
+                complete.fileFacts = LocalFileFacts(
+                    title: "歌2", artist: "歌手", album: "专辑",
+                    lyrics: "[00:01.00]第一句\n[00:05.00]第二句\n[00:09.00]第三句",
+                    duration: 3, hasCover: true, container: .mp3)
+                return [wbItem(1), complete]
+            }(),
+            lyrics: WBLyrics(document: wbGoodLyrics()),
+            cover: WBCover(url: "https://example.com/cover.jpg"),
+            images: WBImages(data: Data([0xFF, 0xD8, 0xFF, 0xD9]))
+        )
+
+        await harness.library.autoFillMissingMetadata()
+
+        let paths = await harness.writer.writtenPaths
+        XCTAssertEqual(paths.count, 1, "已有好词/好封面的文件不应被重写")
+        XCTAssertEqual(paths.first, "/tmp/wb/" + (wbItem(1).localPath ?? ""))
     }
 }

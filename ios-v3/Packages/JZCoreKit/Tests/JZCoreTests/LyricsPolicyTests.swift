@@ -126,57 +126,85 @@ final class LyricsPolicyTests: XCTestCase {
                        .empty(.tooFewLines))
     }
 
-    func testAlignmentScalesLineAndWordTimesByDeclaredRatio() throws {
-        let document = LyricsDocument(lines: [
-            LyricLine(startMs: 10_000, text: "句", words: [
-                LyricWord(text: "句", startMs: 10_000, durationMs: 500),
-            ]),
-        ], source: .kugou, declaredDuration: 200)
-        let aligned = LyricsPolicy.aligned(document, audioDuration: 300)
-        XCTAssertEqual(aligned.lines.first?.startMs, 15_000,
-                       "10s × 1.5 应为 15s，实际 \(aligned.lines.first?.startMs ?? -1)")
-        XCTAssertEqual(aligned.lines.first?.words.first?.startMs, 15_000)
-        XCTAssertEqual(aligned.lines.first?.words.first?.durationMs, 750,
-                       "500ms × 1.5 应为 750ms，实际 \(aligned.lines.first?.words.first?.durationMs ?? -1)")
-        let info = try XCTUnwrap(aligned.alignment)
-        XCTAssertEqual(info.ratio, 1.5, accuracy: 1e-9)
-        XCTAssertEqual(info.sourceDuration, 200)
-        XCTAssertEqual(info.audioDuration, 300)
-        XCTAssertTrue(info.isApplied)
-        XCTAssertEqual(aligned.declaredDuration, 200)
+    // MARK: - 宁缺勿错：时长不同版本不拉伸；坏词内容质量闸
+
+    private func makeBadCharExpandedDocument(lineCount: Int, text: String = "人去眉南边",
+                                             gapMs: Int = 100) -> LyricsDocument {
+        let lines = (0..<lineCount).map { index in
+            LyricLine(startMs: 1_500 + index * gapMs, text: text)
+        }
+        return LyricsDocument(lines: lines, source: .local)
     }
 
-    func testAlignmentIsSkippedWithinFourSecondTolerance() {
-        let document = makeDocument(lineCount: 3, declaredDuration: 200)
-        let aligned = LyricsPolicy.aligned(document, audioDuration: 202)
-        XCTAssertNil(aligned.alignment, "差 2s 在容差内不应换算")
-        XCTAssertEqual(aligned.lines.map(\.startMs), document.lines.map(\.startMs))
+    func testBadCharExpandedLocalLyricsAreRejectedByQualityGate() {
+        let bad = makeBadCharExpandedDocument(lineCount: 70)
+        XCTAssertEqual(LyricsPolicy.qualityIssue(bad), .longRepeatedRun)
+        let candidate = makeCandidate(bad, role: .official, claimedIdentity: nil)
+        XCTAssertEqual(LyricsPolicy.decide([candidate], song: song, audioDuration: 200),
+                       .empty(.rejectedByQuality), "本地坏词不能因 official 身份直接放行")
     }
 
-    func testAlignmentIsSkippedWhenRatioIsOutsideHalfToDouble() {
-        let document = makeDocument(lineCount: 3, declaredDuration: 200)
-        let tooLong = LyricsPolicy.aligned(document, audioDuration: 500)
-        XCTAssertNil(tooLong.alignment, "500/200 = 2.5 超出上限，不应换算")
-        XCTAssertEqual(tooLong.lines.map(\.startMs), document.lines.map(\.startMs))
-        let tooShort = LyricsPolicy.aligned(document, audioDuration: 50)
-        XCTAssertNil(tooShort.alignment, "50/200 = 0.25 低于下限，不应换算")
+    func testLongRepeatedTwoTextLyricsAreRejected() {
+        let lines = [LyricLine(startMs: 0, text: "空壳 - 周深")]
+            + (1..<64).map { index in LyricLine(startMs: index * 700, text: "也是你") }
+        let bad = LyricsDocument(lines: lines, source: .local)
+        XCTAssertEqual(LyricsPolicy.qualityIssue(bad), .longRepeatedRun)
     }
 
-    func testAlignmentAppliesAtBothRatioBoundaries() throws {
-        let document = makeDocument(lineCount: 2, declaredDuration: 200)
-        let doubled = LyricsPolicy.aligned(document, audioDuration: 400)
-        XCTAssertEqual(try XCTUnwrap(doubled.alignment).ratio, 2.0, accuracy: 1e-9)
-        XCTAssertEqual(doubled.lines.map(\.startMs), [0, 2_000])
-        let halved = LyricsPolicy.aligned(document, audioDuration: 100)
-        XCTAssertEqual(try XCTUnwrap(halved.alignment).ratio, 0.5, accuracy: 1e-9)
-        XCTAssertEqual(halved.lines.map(\.startMs), [0, 500])
+    func testNormalChorusRepeatsPassQualityGate() throws {
+        var lines: [LyricLine] = []
+        for loop in 0..<4 {
+            for (offset, text) in ["风花雪月有无边", "眉南是眼看人间", "去 同去 忙忙人间"].enumerated() {
+                lines.append(LyricLine(startMs: loop * 20_000 + offset * 4_000, text: text))
+            }
+        }
+        let good = LyricsDocument(lines: lines, source: .kugou)
+        XCTAssertNil(LyricsPolicy.qualityIssue(good))
+        let candidate = makeCandidate(good, role: .official, claimedIdentity: nil)
+        XCTAssertNotNil(LyricsPolicy.decide([candidate], song: song, audioDuration: 80).document)
     }
 
-    func testAlignmentIsSkippedWithoutDeclaredDuration() {
-        let document = makeDocument(lineCount: 3, declaredDuration: nil)
-        let aligned = LyricsPolicy.aligned(document, audioDuration: 999)
-        XCTAssertNil(aligned.alignment, "没有来源声明时长时没有换算依据")
-        XCTAssertEqual(aligned.lines.map(\.startMs), document.lines.map(\.startMs))
+    func testWordLevelLyricsPassQualityGate() {
+        let lines = (0..<8).map { index in
+            LyricLine(startMs: index * 3_000, text: "第\(index)句", words: [
+                LyricWord(text: "第", startMs: index * 3_000, durationMs: 300),
+                LyricWord(text: "\(index)", startMs: index * 3_000 + 300, durationMs: 300),
+            ])
+        }
+        let good = LyricsDocument(lines: lines, source: .kugou)
+        XCTAssertNil(LyricsPolicy.qualityIssue(good))
+    }
+
+    func testGoodNetworkLyricsBeatBadLocalLyrics() throws {
+        let badLocal = makeCandidate(makeBadCharExpandedDocument(lineCount: 70),
+                                     role: .official, claimedIdentity: nil)
+        let goodNetwork = makeCandidate(makeDocument(lineCount: 20, source: .qq),
+                                        role: .nameSearch, claimedIdentity: song)
+        let outcome = LyricsPolicy.decide([badLocal, goodNetwork], song: song, audioDuration: 200)
+        let loaded = try XCTUnwrap(outcome.document)
+        XCTAssertEqual(loaded.source, .qq, "本地坏词被质量闸拒后应回退网络好词")
+    }
+
+    func testDurationMismatchRejectsCandidateInsteadOfStretching() {
+        let document = makeDocument(lineCount: 20, declaredDuration: 200)
+        XCTAssertFalse(LyricsPolicy.isDurationCompatible(document, audioDuration: 300),
+                       "相差超过同录音容差 = 版本不同，宁缺勿错")
+        let candidate = makeCandidate(document, role: .nameSearch, claimedIdentity: song)
+        XCTAssertEqual(LyricsPolicy.decide([candidate], song: song, audioDuration: 300),
+                       .empty(.rejectedByDuration), "不再按比例拉伸行时间")
+        let within = LyricsPolicy.isDurationCompatible(document, audioDuration: 202.5)
+        XCTAssertTrue(within, "4s 容差内视为同一录音")
+        let outcome = LyricsPolicy.decide([candidate], song: song, audioDuration: 202.5)
+        let loaded = outcome.document
+        XCTAssertEqual(loaded?.lines.map(\.startMs), document.lines.map(\.startMs),
+                       "同版本不拉伸，原样使用词源时间")
+        XCTAssertNil(loaded?.alignment)
+    }
+
+    func testDurationCompatibilityWithoutDeclaredDuration() {
+        let document = makeDocument(lineCount: 20, declaredDuration: nil)
+        XCTAssertTrue(LyricsPolicy.isDurationCompatible(document, audioDuration: 999))
+        XCTAssertTrue(LyricsPolicy.isTrustworthy(document, audioDuration: 999))
     }
 
     func testCurrentLineIsNilBeforeTheFirstLine() {

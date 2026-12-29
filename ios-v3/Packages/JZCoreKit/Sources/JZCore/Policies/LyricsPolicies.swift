@@ -16,12 +16,26 @@ public enum LyricsPolicies {
     public static let cacheMinimumLimit = 50
     public static let cacheMaximumLimit = 1000
 
-    /// 对齐比例的可接受范围（超出说明来源根本不是这条录音）
-    public static let alignmentMinimumRatio = 0.5
-    public static let alignmentMaximumRatio = 2.0
+    /// 对齐信息展示用（旧缓存仍可能带 alignment 字段）
     public static let alignmentEpsilon = 1e-9
-    /// 对齐触发阈值：来源时长与实测差超过 4s 才换算（与身份闸同口径）
+    /// 同录音时长门：来源声明时长与实测差超过 4s（与身份闸同口径）→ 判版本不同、拒词（宁缺勿错，不拉伸）
     public static let alignmentTolerance = DurationTolerance.sameRecording
+
+    /// 内容质量闸阈值（2026-12-29 真机 662 首有词库实测：三条规则只命中 3 首坏词、0 首正常词误杀）
+    /// 连续相同非空行 ≥ 20 行 = 旧版逐字展开坏 LRC（空壳 63 行）
+    public static let qualityMaxRepeatedRun = 20
+    /// 相邻同文行间隔 ≤ 300ms 的重复 ≥ 5 次 = 逐字展开的爆发重复
+    public static let qualityRapidRepeatGapMs = 300
+    public static let qualityRapidRepeatCount = 5
+    /// 非空行 ≥ 16 且不同文本 ≤ max(3, 行数/8) = 大段复读
+    public static let qualityDistinctMinimumLines = 16
+    public static let qualityDistinctFloor = 3
+    public static let qualityDistinctDivisor = 8
+
+    /// 歌词写回文本的展示单位（ms/分钟；行级 LRC 渲染唯一口径）
+    public static let millisecondsPerMinute = 60_000
+    public static let millisecondsPerSecond = 1_000
+    public static let centisecondsPerSecond = 100
 
     /// 每条词源本轮的硬截止（并行取词，谁也不许拖住整轮）
     public static let perSource = Duration.milliseconds(2500)

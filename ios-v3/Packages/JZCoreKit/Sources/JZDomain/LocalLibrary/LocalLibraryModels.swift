@@ -323,6 +323,15 @@ public struct ImportedRecordDraft: Equatable, Sendable {
     }
 }
 
+/// 下载完成/启动回填的自动元数据补全（只补缺；由 `DownloadMetadataAutoFill` 唯一触发）。
+public protocol MetadataAutoFilling: Sendable {
+    /// 处理一首歌的缺失项：坏/缺歌词走唯一 LyricsEngine（过质量闸→宁缺勿错），缺封面走 CoverResolver + 图片管线；
+    /// 最后经唯一 TagWriteback 写入文件并更新旁车/记录。
+    func autoFillMetadata(for trackID: TrackID) async
+    /// 启动回填：只处理下载记录里确实缺项/坏词的歌，已有好词/好封面不动。
+    func autoFillMissingMetadata() async
+}
+
 /// 本地导入唯一入口（FR-LIB-001：UI 只许拿这一套，不许自己拷文件/自己写记录）。
 public protocol LocalLibraryServing: Sendable {
     // 导入

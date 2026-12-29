@@ -360,4 +360,16 @@ final class LyricsParsingTests: XCTestCase {
         let cipher = try LyricsCrypto.tripleDESEncrypt(Data(bytes), key: key)
         return LyricsTestVectors.hexString([UInt8](cipher))
     }
+
+    func testLrcTextRendersDocumentAndRoundTripsLineTimes() throws {
+        let document = LyricsDocument(lines: [
+            LyricLine(startMs: 61_230, text: "第二句"),
+            LyricLine(startMs: 1_500, text: "第一句"),
+        ], source: .kugou)
+        let text = LyricsParsing.lrcText(document)
+        XCTAssertEqual(text, "[00:01.50]第一句\n[01:01.23]第二句")
+        let parsed = try XCTUnwrap(LyricsParsing.lrc(text, source: .local))
+        XCTAssertEqual(parsed.lines.map(\.startMs), [1_500, 61_230])
+        XCTAssertEqual(parsed.lines.map(\.text), ["第一句", "第二句"])
+    }
 }

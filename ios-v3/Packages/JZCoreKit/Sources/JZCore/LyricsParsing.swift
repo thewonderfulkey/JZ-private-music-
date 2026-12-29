@@ -1,6 +1,26 @@
 import Foundation
 
 public enum LyricsParsing {
+    /// 已过闸的歌词文档 → 可写入旁车/标签的行级 LRC 文本（唯一渲染口径）。
+    /// 逐字时间不写入 LRC（LRC 只有行级时间戳）；行按时间升序，空文本行跳过。
+    public static func lrcText(_ document: LyricsDocument) -> String {
+        document.lines
+            .filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            .sorted { $0.startMs < $1.startMs }
+            .map { line in
+                let ms = max(0, line.startMs)
+                let minutes = ms / LyricsPolicies.millisecondsPerMinute
+                let seconds = (ms % LyricsPolicies.millisecondsPerMinute)
+                    / LyricsPolicies.millisecondsPerSecond
+                let centiseconds = (ms % LyricsPolicies.millisecondsPerSecond)
+                    / (LyricsPolicies.millisecondsPerSecond
+                       / LyricsPolicies.centisecondsPerSecond)
+                return String(format: "[%02d:%02d.%02d]%@",
+                              minutes, seconds, centiseconds, line.text)
+            }
+            .joined(separator: "\n")
+    }
+
     public static func lrc(_ text: String, source: LyricsSourceID) -> LyricsDocument? {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         let offset = lrcOffsetMilliseconds(text)

@@ -211,6 +211,9 @@ public enum LocalLibraryPolicies {
             inPlaceContainers.contains(container)
         }
 
+        /// 自动回填封面（写入旁车/内嵌）时的边长上限；走唯一图片管线 RemoteImageLoading
+        public static let autoFillCoverMaxPixel = 1024
+
         /// 写完回读：逐字段比较，任何一项不一致 = 失败（自报成功不算）
         public static let readBackFields: [String] = ["title", "artist", "album", "lyrics"]
 

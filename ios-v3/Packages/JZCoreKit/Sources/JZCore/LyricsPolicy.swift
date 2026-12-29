@@ -1,6 +1,7 @@
 import Foundation
 
-/// 取词流水线的唯一规则实现（§5.7）：身份闸 → 逐字优先 → 官方优先 → 行数阈值 → 对齐。
+/// 取词流水线的唯一规则实现（§5.7）：身份闸 → 内容质量闸 → 时长同版本闸 → 逐字优先 → 官方优先 → 行数阈值。
+/// 宁缺勿错：坏词/版本对不上的词直接拒，不再按比例拉伸行时间。
 /// 这里只有规则，没有网络、没有缓存、没有 UI。
 public enum LyricsPolicy {
     // MARK: - 身份闸（FR-LYR-002/009）
@@ -18,6 +19,58 @@ public enum LyricsPolicy {
         return backward.isSame
     }
 
+    // MARK: - 内容质量闸（KB-0039：本地坏词也统一过闸，宁缺勿错）
+
+    /// 一字一行展开的坏 LRC 检查（纯函数，全部词源含本地旁车统一过闸）。
+    /// 判据来自 2026-12-29 真机 662 首有词库实测：三条规则只命中 3 首坏词、0 首正常词误杀。
+    public static func qualityIssue(_ document: LyricsDocument) -> LyricsQualityIssue? {
+        let texts = document.lines.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        var maxRun = 0
+        var run = 0
+        var previous: String?
+        var rapidRepeats = 0
+        for (index, text) in texts.enumerated() {
+            if !text.isEmpty, text == previous {
+                run += 1
+            } else {
+                run = 1
+            }
+            if !text.isEmpty { maxRun = max(maxRun, run) }
+            if index > 0, !text.isEmpty, text == texts[index - 1],
+               document.lines[index].startMs - document.lines[index - 1].startMs
+                <= LyricsPolicies.qualityRapidRepeatGapMs {
+                rapidRepeats += 1
+            }
+            previous = text
+        }
+        if maxRun >= LyricsPolicies.qualityMaxRepeatedRun { return .longRepeatedRun }
+        if rapidRepeats >= LyricsPolicies.qualityRapidRepeatCount { return .rapidRepeatedLines }
+        let nonEmpty = texts.filter { !$0.isEmpty }
+        if nonEmpty.count >= LyricsPolicies.qualityDistinctMinimumLines,
+           Set(nonEmpty).count <= max(LyricsPolicies.qualityDistinctFloor,
+                                      nonEmpty.count / LyricsPolicies.qualityDistinctDivisor) {
+            return .tooFewDistinctLines
+        }
+        return nil
+    }
+
+    // MARK: - 时长同版本闸（FR-LYR-010：宁缺勿错，不做比例拉伸）
+
+    /// 词源声明时长与实际音频是否同一条录音（容差 = 身份引擎的同录音口径）。
+    /// nil = 没有时长依据，不因时长拒；超出容差 = 版本不同，拒绝而不是拉伸。
+    public static func isDurationCompatible(_ document: LyricsDocument,
+                                            audioDuration: TimeInterval) -> Bool {
+        guard let sourceDuration = document.declaredDuration,
+              sourceDuration > 0, audioDuration > 0 else { return true }
+        return abs(audioDuration - sourceDuration) <= LyricsPolicies.alignmentTolerance
+    }
+
+    /// 供写回/缓存等复用：内容质量过闸且时长同版本。
+    public static func isTrustworthy(_ document: LyricsDocument,
+                                     audioDuration: TimeInterval) -> Bool {
+        qualityIssue(document) == nil && isDurationCompatible(document, audioDuration: audioDuration)
+    }
+
     // MARK: - 选词（D-02）
 
     /// 从本轮所有候选里定一份词，或说清为什么没有。
@@ -27,13 +80,19 @@ public enum LyricsPolicy {
         let admitted = candidates.filter { admit($0, song: song) }
         guard !admitted.isEmpty else { return .empty(.rejectedByIdentity) }
 
-        let usable = admitted.filter {
+        let qualityPassed = admitted.filter { qualityIssue($0.document) == nil }
+        let durationPassed = qualityPassed.filter {
+            isDurationCompatible($0.document, audioDuration: audioDuration)
+        }
+        let usable = durationPassed.filter {
             $0.lineCount >= LyricsPolicies.minimumLines(for: $0.role)
         }
         guard let best = usable.sorted(by: preferred).first else {
+            if qualityPassed.count < admitted.count { return .empty(.rejectedByQuality) }
+            if durationPassed.count < qualityPassed.count { return .empty(.rejectedByDuration) }
             return .empty(.tooFewLines)
         }
-        return .loaded(aligned(best.document, audioDuration: audioDuration))
+        return .loaded(best.document)
     }
 
     /// 逐字 > 行级；同档下官方 > 名字搜 > 公益；再按行数多者优先。
@@ -48,33 +107,6 @@ public enum LyricsPolicy {
             return lhs.lineCount > rhs.lineCount
         }
         return lhs.source.rawValue < rhs.source.rawValue
-    }
-
-    // MARK: - 对齐（FR-LYR-010）
-
-    /// 只按「来源声明的时长」有依据地换算；比例超出合理范围 = 来源根本不是这条录音，不换算。
-    public static func aligned(_ document: LyricsDocument, audioDuration: TimeInterval) -> LyricsDocument {
-        guard let sourceDuration = document.declaredDuration,
-              sourceDuration > 0, audioDuration > 0 else { return document }
-        guard abs(audioDuration - sourceDuration) > LyricsPolicies.alignmentTolerance else {
-            return document
-        }
-        let ratio = audioDuration / sourceDuration
-        guard ratio >= LyricsPolicies.alignmentMinimumRatio,
-              ratio <= LyricsPolicies.alignmentMaximumRatio else { return document }
-        let lines = document.lines.map { line -> LyricLine in
-            let start = Int((Double(line.startMs) * ratio).rounded())
-            let words = line.words.map { word in
-                LyricWord(text: word.text,
-                          startMs: Int((Double(word.startMs) * ratio).rounded()),
-                          durationMs: Int((Double(word.durationMs) * ratio).rounded()))
-            }
-            return LyricLine(startMs: start, text: line.text, words: words)
-        }
-        let info = AlignmentInfo(sourceDuration: sourceDuration,
-                                 audioDuration: audioDuration, ratio: ratio)
-        return LyricsDocument(lines: lines, source: document.source,
-                              alignment: info, declaredDuration: sourceDuration)
     }
 
     // MARK: - 当前行（FR-LYR-004/005）

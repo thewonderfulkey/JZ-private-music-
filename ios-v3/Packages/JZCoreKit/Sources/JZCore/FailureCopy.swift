@@ -65,6 +65,8 @@ public enum FailureCopy {
         case .noCandidate: return "暂无歌词（词源没有收录）"
         case .tooFewLines: return "暂无歌词（词源行数太少）"
         case .rejectedByIdentity: return "暂无歌词（词源都不是这首歌）"
+        case .rejectedByQuality: return "暂无歌词（词源内容异常，已拦截）"
+        case .rejectedByDuration: return "暂无歌词（词源版本对不上）"
         }
     }
 
