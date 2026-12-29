@@ -422,10 +422,7 @@ extension StreamEngine {
                   adapters.contains(where: {
                       $0.capabilities.platforms.contains(platform) && $0.capabilities.searchesByMetadata
                   }) else { return nil }
-            let seed = TrackSeed(platform: platform, platformID: "",
-                                 title: target.seed.title, artists: target.seed.artists,
-                                 album: target.seed.album, duration: target.seed.duration,
-                                 coverURL: target.seed.coverURL)
+            let seed = target.seed.metadataSeed(on: platform)
             return PlaybackTarget(display: target.display, seed: seed)
         }
     }

@@ -176,6 +176,13 @@ public struct TrackSeed: Equatable, Hashable, Sendable {
     public var trackID: TrackID {
         TrackID(platform: platform.rawValue, raw: platformID)
     }
+
+    /// 同一录音身份的元数据种子（platformID 留空）：下载选档对「可按歌名+歌手元数据找歌」的平台补查用（T74）。
+    /// 唯一构造点留在本文件（G23：其它位置不得自行 `TrackSeed(...)`）。
+    public func metadataSeed(on platform: MusicPlatform) -> TrackSeed {
+        TrackSeed(platform: platform, platformID: "", title: title, artists: artists,
+                  album: album, duration: duration, coverURL: coverURL)
+    }
 }
 
 /// 取流种子来源端口（FR-HOME-009 / NFR-ARCH-004）：普通四平台记录 = 展示身份即种子；

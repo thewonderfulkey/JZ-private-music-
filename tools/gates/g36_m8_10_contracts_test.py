@@ -962,6 +962,12 @@ public struct StreamCapabilities {
         self.searchesByMetadata = searchesByMetadata
     }
 }
+public struct TrackSeed {
+    public func metadataSeed(on platform: MusicPlatform) -> TrackSeed {
+        TrackSeed(platform: platform, platformID: "", title: title, artists: artists,
+                  album: album, duration: duration, coverURL: coverURL)
+    }
+}
 public protocol StreamAdapting: Sendable {
     var backend: BackendID { get }
     var capabilities: StreamCapabilities { get }
@@ -1098,8 +1104,7 @@ actor StreamEngine {
     }
     func metadataSearchTargets(for target: PlaybackTarget, already: [PlaybackTarget]) -> [PlaybackTarget] {
         _ = adapters.contains(where: { $0.capabilities.searchesByMetadata })
-        let seed = TrackSeed(platform: platform, platformID: "", title: "", artists: [],
-                             album: "", duration: 0, coverURL: nil)
+        let seed = target.seed.metadataSeed(on: platform)
         _ = seed
         return []
     }
@@ -1845,6 +1850,9 @@ def main() -> int:
     _case("R17/T74 下载选档不再补查按元数据找歌的腿", lambda r: _replace(
         r, f"{DOMAIN}/Stream/StreamEngine.swift",
         "targets + metadataSearchTargets(for: target, already: targets)", "targets"))
+    _case("R17/T74 补查不走元数据空 id 种子工厂", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift",
+        "metadataSeed(on: platform)", "TrackSeed(platform: platform, platformID: \"\")"))
     _case("R17/T74 妖狐腿不再声明按元数据找歌", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift",
         "searchesByMetadata: true", "searchesByMetadata: false"))

@@ -995,11 +995,16 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(STREAM_ENGINE, (r"targets \+ metadataSearchTargets\(for: target, already: targets\)",
                            r"func metadataSearchTargets\(for target: PlaybackTarget,",
                            r"capabilities\.searchesByMetadata",
-                           r"TrackSeed\(platform: platform, platformID:",
+                           r"metadataSeed\(on: platform\)",
                            r"let timing: StreamTimingProfile = requireSatisfying \? \.download : \.playback",
                            r"attemptBudget: timing\.adapterAttempt",
                            r"attemptBudget: timing\.sniffAttempt"),
            "下载选档必须补查按元数据找歌的腿，并按 playback/download 两套时间档案取流（在线播放不变；T74）")
+    c.need(STREAM_CORE, (r"func metadataSeed\(on platform: MusicPlatform\) -> TrackSeed",
+                         r"TrackSeed\(platform: platform, platformID:"),
+           "元数据空 id 种子必须由 Stream.swift 的唯一工厂构造（G23：其它位置不得直接 TrackSeed(...)；T74）")
+    c.need_raw(STREAM_CORE, (r'platformID: ""',),
+               "元数据补查种子必须 platformID 为空（只有按歌名+歌手找歌的腿会命中；T74）")
     c.need(TIME_BUDGET, (r"downloadStreamPerBackend = Duration\.seconds\(5\)",
                          r"downloadStreamAdapterAttempt = Duration\.seconds\(4\)",
                          r"downloadStreamSniff = Duration\.seconds\(5\)",
