@@ -1,36 +1,49 @@
-# HANDOFF · v3-M8-21 已交付 · 2.5.21 (28) r34（2026-12-29 14:1x +08，产品提交 `4ce077c8`）
+# HANDOFF · M8-22 交付（2026-12-29，产品提交 a71f071d，HEAD 在 ed50161c 之上的终态回填提交）
 
 ## 0 一句话状态
-本轮（老板 12-29 群录屏三项 + 11:2x 追加）**已交付**：最终包 **r34 = 2.5.21 (28) `4ce077c8`**（6,983,910 B，sha256 `6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3`，audit 16/16，ipa #34 run `52457218287`；verify-fast #75 run `52457218435` success：gates 66/66、logic 1842/0、adapters 39/0；ui-targeted #77 run `52449424568` success：DownloadsUITests 15/0 + PlayerUITests/testEveryPanelOpens，16 条 `TEST SUCCEEDED`，head `c2712b01` UI 代码同 `4ce077c8`）。**双裁判 PASS**（功能 round4 `evidence/v3-M8-21/judge/verdict-functional.json`；证据 round2 `verdict-evidence.json`；历史 FAIL verdict 全部保留）。**已 push main**（docs/evidence 首提交 `b682366a` + 终态 docs-only 提交在其上）；**GitHub Release `v2.5.21`**（id `501947023`）仅 r34 IPA；**飞书群已发**消息 `om_x100b7c00a516c4a4dc255a9fb3d4483`（`lark_fetch_verified=true`）。
+- **本轮目标（老板 2026-12-29 14:26）**：全源连通性测试 + 下载选档按所有音乐源查找/下载（《别离开》）。
+- **已完成**：T74 全源连通性结论（仅 `kuwo.yaohu` 有真 FLAC）+ 下载选档查全所有可查音源（`searchesByMetadata` 补查 + 下载专用时间档案 + 妖狐 `name` 身份修正）；产品提交 `a62f3cab` → `a71f071d`（G23 工厂修正）；版本 **2.5.22 (29)**；最终包 **r38**（IPA 6,993,174 B / sha256 `4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e` / audit 16/16）；CI：verify-fast #78 run 52470907495 success（gates 66/66、logic 1846/0、adapters 40/0）、ipa #38 run 52470907540 success、ui-targeted run 52481100298 success（16/0 TEST SUCCEEDED）；真机 r38 已装（15:41:29）并验证《别离开》无损拿到 `kuwo.yaohu` FLAC 50,615,674 B（fLaC/48k/24bit/248.768s），测试条目已删（680 localFile）；GitHub Release **`v2.5.22`**（id 502140259，仅 r38 IPA）。
+- **收尾中（T75）**：双裁判盲审 + 飞书群最终包 + 最终回填提交（judge verdict / lark 记录 / HANDOFF 终态 / 台账 T74/T75 done）。
 
 ## 1 本轮目标与非目标
-- 目标：老板 12-29 10:17 群录屏三项 + 11:2x 追加：① 下载弹窗第二版（0.45 半遮盖 + 全宽贴底不透明面板 + 三档「选择音质」分组列表）；② 《别离开》无损取档（网易 gdstudio 真 FLAC，一类问题）；③ 下载 Tab 未真正开始下载不展示/不计角标；④ 功能裁判 F1（在线补源不得等全部候选）。
-- 不做：在线播放口径（D-03；F1 修复即恢复旧口径）、`DownloadStatus.isActive`、SearchRescue 身份/排序、旧线 `ios/`/Android/desktop、用户 681 条库。
+- 要做什么：先做全源连通性测试看《别离开》是否有无损；下载音质选项要按所有音乐源查找/下载；没有无损才返回无无损（音源对齐一致）。
+- 明确不做：不改在线播放口径（D-03 / FR-SRC-002 起播等待与首个成功即返回）、不改 `SearchRescue` 身份/排序、不改 `IdentityEngine`/`QualityPicker`、不改下载弹窗 v2/下载 Tab（T69/T70）、不碰旧线 `ios/`、`android/`、`desktop/`、不针对某首歌写特判、不把音频原文件入库。
 
-## 2 任务台账（全部完成）
-- [完成] T67 弹窗 v1（被老板否，被 T70 取代）。
-- [完成] T68 无损取档 — 三个根因链：跨平台补源（`78521f5e`）、不复用低档缓存（`78521f5e`）、`requireSatisfying` 前 3 候选不达所选档继续验剩余（`e1241f1b`）；r32 真机 FLAC 通过（`device/device-downloads-r32-lossless-completed.json`、`r32-flac-verify.txt`：fLaC 86,414,121 B sha256 `ac05a3ac…`、`r32-06-diag-viewer.png`）；r34 真机重验被上游 gdstudio HTTP 521 阻断（`device/r34-upstream-outage.txt`，如实 residual，未冒名）。
-- [完成] T69 下载 Tab — `DownloadGroup.group(for:)` 仅 downloading/verifying→active；唯一 `DownloadListQuery`；r30 真机 `r30-13/19/20/21/22`。
-- [完成] T70 弹窗 v2 — `891a33f2`；r30 真机 `r30-03..07`；KB-0026 v2 更正（旧段 SUPERSEDED）。
-- [完成] T71 真机验证 + 证据归档 — r30（A/C）、r32（B）、r34（521 记录 + 清理）归档 `evidence/v3-M8-21/device/`；CI 归档 `evidence/v3-M8-21/ci/`。
-- [完成] T72 证据包 + 文档 + KB + 双裁判 — `evidence/v3-M8-21/` README/manifest（283 files / 7 criteria）/judge（功能 PASS round4、证据 PASS round2；历史 FAIL 归档）；README/QUICKSTART/RELEASE/FAQ/ARCHITECTURE/CHANGELOG/plan/需求 切 2.5.21 (28) r34/4ce077c8；KB-0037/0038 新增 + KB-0026/KB-0024/KB-0017 更新（38 张；`local/kb-check.log` 已重跑 38 张）。
-- [完成] T73 最终交付 — Release `v2.5.21`（id `501947023`，仅 r34 IPA）；飞书群 `om_x100b7c00a516c4a4dc255a9fb3d4483`；main push；终态 HANDOFF/manifest。
+## 2 任务台账（逐项，不得省略）
+- [完成] T1–T73：历史已交付（见 `docs/dev/HANDOFF.md` 历史版与台账；上一交付 v2.5.21 (28) r34）。
+- [完成] **T74 全源连通性测试 + 下载选档查全所有可查音源** — 改动：`JZCore/Stream.swift`（`searchesByMetadata`、`TrackSeed.metadataSeed(on:)`、`StreamAdapting.candidates(attemptBudget:)`）、`JZCore/Time.swift`（`StreamTimingProfile.playback/.download`、下载预算 5s/4s/5s/4s、`downloadResolve` 25s）、`JZDomain/Stream/StreamEngine.swift`（下载 upgrade 分支 `targets + metadataSearchTargets`、时间档案、预算传递）、`JZMusicAdapters/.../{QQ,Netease,KuwoKugou,StreamAdapterSupport}.swift`（适配器转发 `attemptBudget`、妖狐能力 + `name` 身份字段）、测试（`StreamEngineTests` +3、`TimeTests` +1、`RetryAdaptersTests` +1）、`g36_m8_10_contracts(.py/_test.py)`（T74 锚点 + 红例）、`test_baseline.txt`（1846/40）、`Version.xcconfig` 2.5.22 (29)。验证：本地 66/66、1846/0、40/0、kb 38；CI 全绿；真机 r38 `Downloads.json` quality=lossless/actualQualityRaw=lossless/backendName=kuwo.yaohu/containerRaw=flac/receivedBytes=50615674；拉回 fLaC + STREAMINFO 48k/24bit/2ch/248.768s；诊断 `stream.resolved stage=rescue backend=kuwo.yaohu container=flac`。证据：`evidence/v3-M8-22/`（device/network/ci/local）、`evidence/v3-M8-21/network/`。
+- [进行中] **T75 M8-22 交付** — 已完成：Version/提交 push main、CI verify-fast/ipa/ui-targeted、真机 r38 安装+验证+清理、证据归档、文档/KB、manifest、GitHub Release v2.5.22；剩：双裁判 verdict 归档、飞书群发最终包 + lark_fetch 复核、最终回填提交（CHANGELOG/plan/HANDOFF/README 交付 ID）、台账 T74/T75 done。
 
-## 3 分支 / 提交 / CI / 设备
-- `fix/m811` = `origin/main` = 最终 docs 提交（首提交 `b682366a`，在其上追加终态 docs-only 提交）。产品提交 `4ce077c8` 已包含在其历史中；产品树零差异（工作区只剩历史未跟踪杂物）。
-- 候选链：r28 `cb23c00b`(24) → r29 `891a33f2`(25) → r30 `78521f5e`(26) → r31 `e1241f1b`(27, ipa #31 CRLF fail) → r32 `c2712b01`(27, 真机 FLAC 通过、被 F1 取代) → r33 `36b1613e`(28, gates G06 fail) → **r34 `4ce077c8`(28, 最终)**。
-- CI：verify-fast #75（52457218435，4ce077c8）success；ipa #34（52457218287）success；ui-targeted #77（52449424568，head c2712b01）success；r31/r33 失败历史如实。
-- 设备：iPhone 15 / iOS 27.2.1 / USB `00008120-0014286E36C2601E`；当前装 r34（13:39:41）；库 681 条（无《别离开》记录/文件）；全能签 http://192.168.2.241:8080。
+## 3 未完成 / 阻塞
+- T75 收尾（无阻塞）：① 双裁判（功能 + 证据对账，读 `tools/dev/judge-v3.md`）→ `evidence/v3-M8-22/judge/verdict-*.json`；② PASS 后发飞书群最终包（`tools/notify/lark.py`，一次只发最终包；`send_lark_record.py` + `lark_fetch` 复核）→ `delivery/lark-send.json`；③ 回填交付 ID/verdict 到 CHANGELOG/README/plan/需求/HANDOFF/evidence README，重建 manifest，docs-only 提交 push main `[skip ci]`；④ 台账 T74/T75 done（handoff_tasks，note 写验证+证据）。
 
-## 4 证据路径
-- `evidence/v3-M8-21/README.md`、`manifest.json`、`judge/*`（最终与历史 verdict）、`device/README.md` + 截图/JSON/录屏、`ci/`、`local/`、`network/`、`ipa/`（r28/r30/r32/r34 + audit）、`delivery/`（`github-release.json`、`lark-send.json`、`lark-fetch-after-send.txt`、`release-notes.md`、`lark-body.txt`）。
+## 4 当前分支 / worktree / 版本
+- 分支 `fix/m811` = main = `ed50161c`（docs/evidence 首提交，在 `a71f071d` 之上）；产品提交 `a71f071d`（`a62f3cab` T74 → `a71f071d` G23）。
+- 版本：`Version.xcconfig` 2.5.22 / 29（LF）；最终包 r38：`evidence/v3-M8-22/ipa/JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa` 6,993,174 B / sha256 `4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e` / audit 16/16。
+- 设备：iPhone 15 / iOS 27.2.1 / USB `00008120-0014286E36C2601E`；已装 r38（15:41:29 安装，全能签 192.168.2.241:8080，无线传输已开）；库 680 localFile（测试条目已删；重装 r38 后原 1 条 playbackCache 记录因容器 UUID 变化被 App 启动清理，缓存文件仍在；详见 `device/r38-flac-verify.txt`）。
 
-## 5 已验 / 未验 / 残余
-- 已验：三项真机（r30 A/C、r32 B）；r34 重验无损被上游 gdstudio 521 阻断（非代码回归；下载路径与 r32 逐行等价）；verify-fast #75；ipa #34；ui-targeted #77（UI 代码同 r34）；双裁判双 PASS。
-- 未验/残余：r34 真机无损成功未复现（上游 521；可待恢复后重试，不阻塞交付）；UI 未跑全量（按改动增量，UI #77 在 head c2712b01 上跑，UI 代码同 4ce077c8）；无损失败路径由单测覆盖；Android/Windows 不发布。
+## 5 已验证据 / 判据
+- 本地（head `a71f071d`）：`local/gates-a71f071d.log` 66/66（573.0s）；`local/core-tests-a71f071d.log` 1846/0；adapters 40/0；`kb.py check` 38 张。
+- CI（head `a71f071d`）：verify-fast #78 run `52470907495` success（gates 66/66、logic 1846/0、adapters 40/0、A-1）；ipa #38 run `52470907540` success；ui-targeted run `52481100298` success（`DownloadsUITests` 15 + `PlayerUITests/testEveryPanelOpens` = 16/0 TEST SUCCEEDED；推送 ALL run `52470907468` 已改派取消）。
+- 真机 r38：`install-r38-sign.log`（15:41:29 Installation succeed）；`device-downloads-r38-lossless-completed.json`；`r38-flac-verify.txt`（50,615,674 B / fLaC / STREAMINFO 48k 24bit 2ch 248.768s / sha256 `d4d94a37…`）；`r38-04/05/06`（正在解析→已下载，无「只有高品」）；`r38-10-diag-viewer.png`（stage=rescue backend=kuwo.yaohu kbps=1633 container=flac bytes=50615674）；清理 `device-downloads-r38-after-clean.json`（680 localFile、无 qq_002hwtIV2QWZNl）+ `r38-08/09`。
+- 交付：GitHub Release `v2.5.22` id `502140259`（仅 r38 IPA）已创建（`delivery/github-release.json`）；双裁判 verdict 与飞书群记录见收尾（进行中）。
 
-## 6 KB 判定
-- 本轮：已更新 **KB-0037**（新增 + F1 追加 + r34 521 追加）、**KB-0038**（新增）、**KB-0026**（弹窗 v2 更正、旧段 SUPERSEDED）、**KB-0024**（requireSatisfying 追加）、**KB-0017**（CRLF→工作流剥离 `\r`）；`kb.py check` 38 张通过。
+## 5b 本轮 KB
+- **KB 本轮：已更新 KB-0037（追加 T74：漏源根因 + 慢腿/嗅探预算 + `songtitle` 身份字段 + 修法 + G36 锚点/红例 + 单测 + r38 真机验证）**；`kb.py check` 38 张通过；开工查：`kb.py search 无损/补源/妖狐/元数据`（妖狐/元数据无命中，读 KB-0037/KB-0024）。
 
-## 7 旧会话 goal 状态
-- 未创建 goal（none）；无活跃 goal。
+## 6 允许改 / 未动文件 / 风险
+- 允许改：`Stream.swift`、`Time.swift`、`StreamEngine.swift`、取流适配器 4 文件、相关测试、G36 闸+考试、`test_baseline.txt`、`Version.xcconfig`、`docs/**`、`evidence/**`、`CHANGELOG.md`、README/QUICKSTART/RELEASE/FAQ。
+- 未动：在线播放口径/预算/补源首个成功即返回（D-03）、`SearchRescue` 身份排序、`IdentityEngine`/`QualityPicker`、下载弹窗 v2/下载 Tab（T69/T70）、下载状态机、旧线 `ios/`、`android/`、`desktop/`、用户库（680 localFile 不变）。
+- 风险/未知（每条给建议）：
+  1. 「所有源都没有所选档」真机路径未重测（单测覆盖；建议保留现有降档确认流程不变，后续如报障再用真机补）。
+  2. `ui-targeted` 只跑精确子集 16 条（未跑全量；UI 代码本轮未改；建议全量夜间跑继续兜底）。
+  3. 重装后 playbackCache 记录被启动清理属容器路径变化（缓存文件仍在；建议不作为产品问题，已在证据注明）。
+  4. 上游音源可用性会变（妖狐 API 3.49s / 其它腿 521/500/502 是 2026-12-29 实测；建议后续同类问题先跑 `network/` 探针再判断漏源）。
+
+## 7 新会话第一件事（≤3 条）
+1. 读 `evidence/v3-M8-22/README.md`、`docs/dev/v3-M8-22-plan.md`、`judge/`、`delivery/` 与台账 T74/T75；确认旧会话 goal 为无/已停。
+2. 若双裁判未完成：按 `tools/dev/judge-v3.md` 起功能裁判 + 证据对账裁判；FAIL 先修（文档/证据/代码），不得跳过。
+3. PASS 后：发飞书群最终包 + lark_fetch 复核（只发一次）；回填交付 ID/verdict；重建 `evidence/v3-M8-22/manifest.json`；docs-only 提交 push main `[skip ci]`；台账 T74/T75 标 done。
+
+## 8 旧会话 goal 状态
+- goal：无（本会话未创建 goal；上一会话 goal 为无/paused）；状态：none；旧会话已停，不自动续跑。

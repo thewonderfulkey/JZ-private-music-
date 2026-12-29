@@ -1,8 +1,8 @@
 {
  "round": "v3-M8-22-final",
- "generated_at": "2026-12-29T09:15:36Z",
+ "generated_at": "2026-12-29T09:22:08Z",
  "branch": "fix/m811",
- "head_at_build": "a71f071d",
+ "head_at_build": "ed50161c",
  "version": "2.5.22 (29)",
  "base_commit": "7ca7aa55",
  "product_commit": "a71f071d",
@@ -44,7 +44,6 @@
    "detail": "真机 r38（a71f071d / 2.5.22 (29)，15:41:29 安装）《别离开》选无损不再弹「只有高品」；Downloads.json quality=lossless/actualQualityRaw=lossless/backendName=kuwo.yaohu/containerRaw=flac/receivedBytes=50,615,674；拉回文件 fLaC + STREAMINFO 48kHz 24bit 2ch 248.768s + sha256 d4d94a37…；诊断 stage=rescue backend=kuwo.yaohu container=flac。",
    "evidence": [
     "evidence/v3-M8-22/device/device-downloads-r38-lossless-completed.json",
-    "evidence/v3-M8-22/device/HENRY刘宪华 - 别离开.flac",
     "evidence/v3-M8-22/device/r38-flac-verify.txt",
     "evidence/v3-M8-22/device/r38-04-lossless-2s.png",
     "evidence/v3-M8-22/device/r38-06-lossless-20s.png",
@@ -131,7 +130,43 @@
  "judge_history": [],
  "delivery": {
   "lark": null,
-  "github_release": null,
+  "github_release": {
+   "created_at": "2026-12-29T09:21:39+00:00",
+   "repo": "thewonderfulkey/JZ-private-music-",
+   "tag": "v2.5.22",
+   "target_commitish": "a71f071de8e0e3ac6d8b8452d5e3a8e62a34f5d3",
+   "release_id": 502140259,
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.22",
+   "upload_url": "https://uploads.github.com/repos/thewonderfulkey/JZ-private-music-/releases/502140259/assets{?name,label}",
+   "name": "JZ 音乐助手 v2.5.22（build 29）· iOS v3 重构版",
+   "assets": [
+    {
+     "id": 964079537,
+     "name": "JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa",
+     "size": 6993174,
+     "browser_download_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/download/v2.5.22/JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa",
+     "sha256": "4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e",
+     "bytes": 6993174
+    }
+   ],
+   "assets_after": [
+    "JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa"
+   ],
+   "repo_about": {
+    "description": "JZ 音乐助手 · iOS 重构版（v3）：QQ / 网易云 / 酷我 / 酷狗 四家曲库的搜索、身份闸、取流验真、播放、歌词、下载与本地库；Swift 6 + SwiftUI + SwiftPM 分层架构。",
+    "topics": [
+     "architecture",
+     "ios",
+     "ios-app",
+     "music-player",
+     "swift",
+     "swift6",
+     "swiftpm",
+     "swiftui"
+    ]
+   },
+   "repo_about_error": null
+  },
   "status": "pending"
  },
  "residuals": [
@@ -446,6 +481,16 @@
    "sha256": "de468e35f8882837e065697c39c6a7e206d8e0431c7b6a2b8f43c6deb95d4ab1"
   },
   {
+   "path": "evidence/v3-M8-22/delivery/github-release.json",
+   "bytes": 1456,
+   "sha256": "6b44fe508cc39ff00f8d20db10229a2e725e38ccfe8a82e95dae172e434e3996"
+  },
+  {
+   "path": "evidence/v3-M8-22/delivery/release-notes.md",
+   "bytes": 3361,
+   "sha256": "f57e1f5721ceb290cd2387d61a87c29fe8965eec6d2917b9a849c60d9b62e387"
+  },
+  {
    "path": "evidence/v3-M8-22/device/device-downloads-r38-after-clean.json",
    "bytes": 106,
    "sha256": "c904c906d07415d7ccba77ddfb42d97d24e535eb0f26a5a3ecd8a046512f3c04"
@@ -454,11 +499,6 @@
    "path": "evidence/v3-M8-22/device/device-downloads-r38-lossless-completed.json",
    "bytes": 1284,
    "sha256": "fe79c431fc5aa6cb959636fac05f812e539649c5f363e47229cd1305a1b4c0e0"
-  },
-  {
-   "path": "evidence/v3-M8-22/device/HENRY刘宪华 - 别离开.flac",
-   "bytes": 50615674,
-   "sha256": "d4d94a37522c1d0bc02621d696c5d86f4f0fab44c0905d518e87c12e1a82723f"
   },
   {
    "path": "evidence/v3-M8-22/device/install-r38-sign.log",
@@ -517,8 +557,8 @@
   },
   {
    "path": "evidence/v3-M8-22/device/r38-flac-verify.txt",
-   "bytes": 2544,
-   "sha256": "bf1809bf1a4693a6d282043373e769600e6faf6b715c5bdc1b4e69cf65471052"
+   "bytes": 2548,
+   "sha256": "86f7d0332ed67c0ee42dc55c183bc4aa244f1f9d3a2184bdf33915386abebd21"
   },
   {
    "path": "evidence/v3-M8-22/ipa/audit-ipa-r38.json",
@@ -572,13 +612,13 @@
   },
   {
    "path": "evidence/v3-M8-22/README.md",
-   "bytes": 7288,
-   "sha256": "100d00e1df803d3890015fb307e0bcd20a9d3a197739faa139e32d908b535add"
+   "bytes": 7780,
+   "sha256": "eccbb1fa2726e5e06fa805da113cf02a447ff738f49eaf0302471199253b46c3"
   },
   {
    "path": "evidence/v3-M8-22/scripts/build_manifest.py",
-   "bytes": 13966,
-   "sha256": "bfac0d447fc7d9cecc609973c4ce3c12ad3335d36c0a4a5ae96dce9384aa77e2"
+   "bytes": 13895,
+   "sha256": "bed10d0a6d7b686262f8d0a14fbaede81d8b08809b07d2064fa86366681ae89c"
   },
   {
    "path": "evidence/v3-M8-22/scripts/fetch_ci.py",
@@ -602,8 +642,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 728724,
-   "sha256": "d33888208ccab410a65a0e6316f236cd5d25007b2dceced135012ee916493af2"
+   "bytes": 728763,
+   "sha256": "d94e0f01e1d6523b7f5fb9881c2603a25f260736f71e8dcba69be2e7143f6aa4"
   },
   {
    "path": "docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md",
@@ -617,8 +657,8 @@
   },
   {
    "path": "docs/dev/HANDOFF.md",
-   "bytes": 20581,
-   "sha256": "666b6751d9171122ae62bf1325cb569a21ba7b3b51af6231700074c12e30c50e"
+   "bytes": 8466,
+   "sha256": "de84ff405510492f5ec068b91b9a88a5a71af28250bf735976417989168ef9d5"
   },
   {
    "path": "docs/QUICKSTART.md",

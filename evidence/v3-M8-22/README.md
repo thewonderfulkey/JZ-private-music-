@@ -39,8 +39,9 @@
 
 ## 6 双裁判与交付
 
-- 双裁判：`judge/verdict-functional.json`、`judge/verdict-evidence.json`（见 §7/交付记录；历史 FAIL 保留归档）。
-- 交付（记录在 `delivery/`）：GitHub Release **`v2.5.22`** 仅上传 r38 IPA（+ About）；飞书群发最终包 + `lark_fetch` 复核。Android / Windows 不发布；r34 / v2.5.21 不作为本轮最终包。
+- 双裁判（按 `tools/dev/judge-v3.md`）：`judge/verdict-functional.json`、`judge/verdict-evidence.json`（本文件提交时裁判尚在盲审；PASS 后 verdict 入库并在最终回填提交中登记）。
+- GitHub Release：**`v2.5.22`**（id `502140259`，https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.22）仅 v38 IPA（`delivery/github-release.json`，资产 `JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa` 6,993,174 B / sha256 `4c2d7e5b…`），About 已更新。
+- 飞书群最终包：待双裁判 PASS 后发送并复核（`delivery/lark-send.json` / `lark-fetch-after-send.txt`）。Android / Windows 不发布；r34 / v2.5.21 不作为本轮最终包。
 
 ## 7 未验 / 残余
 
