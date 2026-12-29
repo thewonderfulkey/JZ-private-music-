@@ -311,8 +311,7 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                         before deadline: Deadline) async -> [ResolvedAudio] {
         let sniffDeadline = Deadline.after(timing.sniff).capped(by: deadline)
         let expected = expectedDuration(for: target)
-        // 保留候选顺序：并行完成先后不能决定同档候选的选择（否则同档时谁先返回选谁，
-        // 下载来源会在候选间抖动；QualityPicker.best 同分取先出现的那条）。
+        // 保留候选顺序：并行完成先后不能决定同档候选的选择（QualityPicker.best 同分取先出现的那条）。
         return await withTaskGroup(of: (Int, ResolvedAudio?).self) { group in
             for (index, candidate) in candidates.enumerated() {
                 group.addTask {
