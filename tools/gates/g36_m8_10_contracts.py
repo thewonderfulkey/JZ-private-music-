@@ -965,6 +965,12 @@ def scan(root: Path, _opts) -> ScanResult:
                            r"requireSatisfying: upgradeForRequestedQuality",
                            r"QualityPicker\.best\(verified \+ fallback, want: quality\)"),
            "下载选档前 3 条未达所选档必须继续验剩余候选（不能被完成顺序截断；T68）")
+    # 功能裁判 F1（2026-12-29）：在线播放跨平台补源必须按候选顺序逐个解析、首个成功即返回；
+    # 只有下载选档链才并行取全部补源候选择优（不得让在线起播等最慢腿；D-03 / R2.4）。
+    c.need(STREAM_ENGINE, (r"if upgradeForRequestedQuality \{",
+                           r"for alternate in targets \{",
+                           r"requireSatisfying: false\)"),
+           "在线播放跨平台补源必须逐个候选首个成功即返回（不得等全部补源候选；D-03/R2.4；F1）")
     # T69（2026-12-29 老板口径）：还没真正开始下载（queued/resolving/awaitingConfirmation）不在下载 Tab 展示；
     # 角标与「进行中」同口径；空态看「有可展示记录」；失败仍保留可重试。
     c.need(DOWNLOAD_CORE, (r"case \.downloading, \.verifying:\s*\n\s*return \.active",

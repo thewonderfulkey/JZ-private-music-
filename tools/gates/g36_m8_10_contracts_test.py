@@ -1067,6 +1067,15 @@ actor StreamEngine {
         _ = await RetryRunner.run()
         if let chosen = QualityPicker.best(rescued, want: quality) { _ = chosen }
     }
+    func rescueBranch() async {
+        if upgradeForRequestedQuality {
+            _ = await resolveRescue()
+        } else {
+            for alternate in targets {
+                _ = await resolveParallel(requireSatisfying: false)
+            }
+        }
+    }
 }
 """,
     "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift": """
@@ -1757,6 +1766,9 @@ def main() -> int:
     _case("R16/T68 下载选档前 3 条未达所选档不再验剩余候选", lambda r: _replace_all(
         r, f"{DOMAIN}/Stream/StreamEngine.swift",
         "requireSatisfying: upgradeForRequestedQuality", "requireSatisfying: false"))
+    _case("R16/T68 在线播放补源改成等全部候选（F1 回退）", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift",
+        "if upgradeForRequestedQuality {", "if true {"))
     _case("R16/T69 等确认也算进行中", lambda r: _replace(
         r, f"{CORE}/Download.swift",
         "case .downloading, .verifying:", "case .downloading, .verifying, .awaitingConfirmation:"))

@@ -726,6 +726,38 @@ final class StreamEngineTests: XCTestCase {
         let calls = await rescue.calls
         XCTAssertEqual(calls, 0)
     }
+
+    /// 功能裁判 F1（2026-12-29）：在线播放跨平台补源必须按 SearchRescue 候选顺序逐个解析、
+    /// 首个成功即起播；不能为等其余补源候选（最慢腿）增加在线起播等待（D-03 / R2.4）。
+    func testPlaybackRescueReturnsFirstSuccessWithoutWaitingForOtherAlternates() async {
+        let fastURL = "https://x.example/netease-fast.mp3"
+        let slowURL = "https://x.example/kugou-slow.mp3"
+        let transport = FakeTransport()
+        let (body, headers) = remoteResponse(bytes: 8_000_000)
+        await transport.set(fastURL, status: 206, headers: headers, body: body)
+        await transport.set(slowURL, status: 206, headers: headers, body: body)
+        let own = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in [] }
+        let fastAlt = FakeAdapter(backend: "netease", platforms: [.netease]) { _ in
+            [StreamCandidate(url: URL(string: fastURL)!, backend: "netease")]
+        }
+        let slowAlt = FakeAdapter(backend: "kugou", platforms: [.kugou], delay: .seconds(2)) { _ in
+            [StreamCandidate(url: URL(string: slowURL)!, backend: "kugou")]
+        }
+        let first = Fixture.target("9", platform: .netease)
+        let second = Fixture.target("10", platform: .kugou)
+        let rescue = FakeRescue(targets: [first, second])
+        let engine = makeEngine(adapters: [own, fastAlt, slowAlt], transport: transport,
+                                rescue: rescue)
+        let clock = ContinuousClock()
+        let started = clock.now
+        let result = await engine.resolve(Fixture.target(), intent: .userTap,
+                                          before: Deadline.after(.seconds(5)))
+        let elapsed = started.duration(to: clock.now)
+        XCTAssertEqual(result.audio?.backend, "netease")
+        XCTAssertLessThan(elapsed, .seconds(1), "在线补源首个成功即返回，不等慢补源（2s delay）")
+        let requested = await transport.requestedURLs
+        XCTAssertFalse(requested.contains(slowURL), "首个补源候选成功后不得再解析后续候选")
+    }
 }
 
 private actor RetrySequenceTransport: HTTPTransport {

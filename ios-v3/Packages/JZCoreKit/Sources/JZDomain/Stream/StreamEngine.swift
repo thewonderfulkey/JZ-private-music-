@@ -150,16 +150,36 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                                                           : TimeBudget.crossPlatformRescue
             let rescueDeadline = Deadline.after(searchBudget).capped(by: deadline)
             let targets = await rescue.rescueTargets(for: target.seed, before: rescueDeadline)
-            if !targets.isEmpty {
-                let rescued = await resolveRescue(targets, quality: quality, before: deadline,
-                                                  intent: intent, excluding: excluded,
-                                                  requireSatisfying: upgradeForRequestedQuality)
-                // 补源候选按「时长更接近（SearchRescue 原序）」返回；择优仍走唯一 QualityPicker：
-                // 只有严格更优才替换本平台结果（同分保留本平台，避免白换记录/缓存身份）。
-                if let chosen = QualityPicker.best(rescued, want: quality),
-                   isBetter(chosen, than: best?.audio, want: quality) {
-                    // T47：来源必须是实际候选（alternate）的身份与 TrackID，而不是目标 seed。
-                    best = (chosen, "rescue")
+            if upgradeForRequestedQuality {
+                // 下载选档：并行解析全部补源候选并择优（可能拿到比本平台档位更高的真无损）。
+                if !targets.isEmpty {
+                    let rescued = await resolveRescue(targets, quality: quality, before: deadline,
+                                                      intent: intent, excluding: excluded)
+                    // 补源候选按「时长更接近（SearchRescue 原序）」返回；择优仍走唯一 QualityPicker：
+                    // 只有严格更优才替换本平台结果（同分保留本平台，避免白换记录/缓存身份）。
+                    if let chosen = QualityPicker.best(rescued, want: quality),
+                       isBetter(chosen, than: best?.audio, want: quality) {
+                        // T47：来源必须是实际候选（alternate）的身份与 TrackID，而不是目标 seed。
+                        best = (chosen, "rescue")
+                    }
+                }
+            } else {
+                // 在线播放（D-03 / R2.4）：沿用旧口径——按 SearchRescue 候选顺序逐个解析，
+                // 首个成功立即起播，不等其余补源候选（功能裁判 F1：不为升档让在线播放等最慢腿）。
+                for alternate in targets {
+                    let alternateAdapters = adapters.filter {
+                        $0.capabilities.platforms.contains(alternate.seed.platform)
+                    }
+                    if let audio = await resolveParallel(alternate, adapters: alternateAdapters,
+                                                         quality: quality, before: deadline,
+                                                         intent: intent, excluding: excluded,
+                                                         requireSatisfying: false) {
+                        // T47：来源必须是实际候选（alternate）的身份与 TrackID，而不是目标 seed。
+                        let sourced = audio.withSource(recording: alternate.seed.recordingRef,
+                                                       track: alternate.seed.trackID)
+                        return resolved(sourced, target: target, cacheAfterResolve: cacheAfterResolve,
+                                        stage: "rescue")
+                    }
                 }
             }
         }
@@ -176,8 +196,7 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     /// 返回顺序保持 `SearchRescue` 给的候选顺序（时长差小在前），同分时保留更接近的那条。
     private func resolveRescue(_ targets: [PlaybackTarget], quality: QualityTier,
                                before deadline: Deadline, intent: UserIntentKind,
-                               excluding: Set<URL>,
-                               requireSatisfying: Bool) async -> [ResolvedAudio] {
+                               excluding: Set<URL>) async -> [ResolvedAudio] {
         let allAdapters = adapters
         return await withTaskGroup(of: (Int, ResolvedAudio?).self) { group in
             for (index, alternate) in targets.enumerated() {
@@ -192,7 +211,7 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                                                                  before: deadline,
                                                                  intent: intent,
                                                                  excluding: excluding,
-                                                                 requireSatisfying: requireSatisfying) else {
+                                                                 requireSatisfying: true) else {
                         return (index, nil)
                     }
                     return (index, audio.withSource(recording: alternate.seed.recordingRef,
