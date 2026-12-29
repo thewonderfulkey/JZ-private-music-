@@ -108,23 +108,45 @@ actor FakeLocal: LocalAudioLocating {
     func localURL(for track: TrackID) async -> URL? { files[track.key] }
 }
 
+/// 记录适配器收到的种子与预算（T74：验证元数据种子 / 下载时间档案 / 播放不扫描）。
+actor FakeLegProbe {
+    private(set) var seeds: [TrackSeed] = []
+    private(set) var attemptBudgets: [Duration] = []
+    private(set) var deadlines: [Duration] = []
+
+    func record(seed: TrackSeed, attemptBudget: Duration, deadline: Deadline) {
+        seeds.append(seed)
+        attemptBudgets.append(attemptBudget)
+        deadlines.append(deadline.remaining)
+    }
+}
+
 struct FakeAdapter: StreamAdapting {
     let backend: BackendID
     let capabilities: StreamCapabilities
     let delay: Duration?
+    let probe: FakeLegProbe?
     let make: @Sendable (TrackSeed) -> [StreamCandidate]
 
     init(backend: BackendID = "fake", platforms: Set<MusicPlatform> = [.qq],
+         maxQuality: QualityTier = .high,
+         searchesByMetadata: Bool = false,
          delay: Duration? = nil,
+         probe: FakeLegProbe? = nil,
          make: @escaping @Sendable (TrackSeed) -> [StreamCandidate]) {
         self.backend = backend
-        self.capabilities = StreamCapabilities(platforms: platforms, maxQuality: .high)
+        self.capabilities = StreamCapabilities(platforms: platforms,
+                                               maxQuality: maxQuality,
+                                               searchesByMetadata: searchesByMetadata)
         self.delay = delay
+        self.probe = probe
         self.make = make
     }
 
     func candidates(for seed: TrackSeed, quality: QualityTier,
-                    before deadline: Deadline) async -> [StreamCandidate] {
+                    before deadline: Deadline,
+                    attemptBudget: Duration) async -> [StreamCandidate] {
+        await probe?.record(seed: seed, attemptBudget: attemptBudget, deadline: deadline)
         if let delay {
             do {
                 try await ContinuousClock().sleep(for: delay)

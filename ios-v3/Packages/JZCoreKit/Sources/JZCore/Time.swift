@@ -45,6 +45,15 @@ public enum TimeBudget {
     public static let streamSniff = Duration.seconds(2)
     /// 验真嗅探单次尝试预算（2s 内给自动重试留时间；T18）。
     public static let streamSniffAttempt = Duration.seconds(1)
+    /// 下载选档单腿取流预算：2026-12-29 实测 kuwo.yaohu API 3.35–3.49s（《别离开》），
+    /// 超过播放单腿 3s 会被提前砍掉 → 下载选档单独给 5s（在线播放预算不变，D-03/FR-SRC-002）。
+    public static let downloadStreamPerBackend = Duration.seconds(5)
+    /// 下载选档单腿单次尝试预算：覆盖 3.49s 实测；失败很快时仍在 5s 单腿预算内自动重试一次。
+    public static let downloadStreamAdapterAttempt = Duration.seconds(4)
+    /// 下载选档验真嗅探总预算：2026-12-29 实测 https FLAC Range 3.27s，播放 2s 会被砍掉。
+    public static let downloadStreamSniff = Duration.seconds(5)
+    /// 下载选档验真嗅探单次尝试预算（覆盖 3.27s 实测）。
+    public static let downloadStreamSniffAttempt = Duration.seconds(4)
     /// 识曲 6 秒早问（只问酷狗）的单次请求预算（FR-REC-003）。
     public static let recognizeChannel = Duration.seconds(6)
     /// 识曲录满后酷狗/网易并行请求的每通道预算（比早问宽：含网易首次 wasm 指纹编译）。
@@ -53,8 +62,9 @@ public enum TimeBudget {
     public static let recognizeResolve = Duration.seconds(10)
     public static let download = Duration.seconds(120)
     /// 下载解析（选档）总预算：本平台 + 跨平台补源 + 验真共用一个绝对截止（旧线 `DownloadResolver.collectDeadline = 15s`）。
-    /// 比播放 `firstAudio`（8s）宽：下载选无损时要等跨平台搜索/换源把真无损找出来（2026-12-29《别离开》）。
-    public static let downloadResolve = Duration.seconds(15)
+    /// 2026-12-29 实测：四家搜索各 3.3–3.6s、酷我妖狐 API 3.49s、FLAC Range 嗅探 3.27s；
+    /// 15s 不够「本平台 → 8s 补源搜索 → 5s 补源腿 → 5s 验真」走完，会把有真无损的源提前砍掉 → 放宽到 25s。
+    public static let downloadResolve = Duration.seconds(25)
     /// 下载选档的跨平台补源搜索子预算：与 SearchEngine 自身总预算（`searchAllPlatforms` 8s）对齐，
     /// 不能 4s 就放弃（四家搜索里任一平台慢一点就永远找不到别家的无损）。
     public static let downloadRescueSearch = Duration.seconds(8)
@@ -92,4 +102,26 @@ public extension Duration {
         let parts = components
         return TimeInterval(parts.seconds) + TimeInterval(parts.attoseconds) / 1e18
     }
+}
+
+/// 取流时间档案：把「在线播放」与「下载选档」两套预算收在一处（调用点不写数字，G01）。
+/// - playback：沿用 D-03 / FR-SRC-002 的起播预算（单腿 3s / 单次尝试 1.5s / 嗅探 2s / 嗅探尝试 1s），不增加在线等待；
+/// - download：下载选档要查全所有源，按 2026-12-29 实测放宽（单腿 5s / 单次尝试 4s / 嗅探 5s / 嗅探尝试 4s）。
+public struct StreamTimingProfile: Equatable, Sendable {
+    public let perBackend: Duration
+    public let adapterAttempt: Duration
+    public let sniff: Duration
+    public let sniffAttempt: Duration
+
+    public static let playback = StreamTimingProfile(
+        perBackend: TimeBudget.streamPerBackend,
+        adapterAttempt: TimeBudget.streamAdapterAttempt,
+        sniff: TimeBudget.streamSniff,
+        sniffAttempt: TimeBudget.streamSniffAttempt)
+
+    public static let download = StreamTimingProfile(
+        perBackend: TimeBudget.downloadStreamPerBackend,
+        adapterAttempt: TimeBudget.downloadStreamAdapterAttempt,
+        sniff: TimeBudget.downloadStreamSniff,
+        sniffAttempt: TimeBudget.downloadStreamSniffAttempt)
 }

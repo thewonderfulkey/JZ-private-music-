@@ -133,6 +133,7 @@ final class RetryAdaptersTests: XCTestCase {
     private func sendStream(_ transport: RetryScriptedTransport) async -> HTTPResponse? {
         let request = HTTPRequest(method: .get, url: retryTestURL)
         return await StreamAdapterSupport.send(request, before: Deadline.after(.seconds(3)),
+                                              attemptBudget: TimeBudget.streamAdapterAttempt,
                                               transport: transport)
     }
 
@@ -290,6 +291,34 @@ final class RetryAdaptersTests: XCTestCase {
         XCTAssertEqual(second, .failure(.httpStatus(429)))
         let count = await transport.requestCount()
         XCTAssertEqual(count, 2, "两次点击各 1 次尝试：节流不改变 429 不重试")
+    }
+
+    // MARK: - T74（2026-12-29）：kuwo.yaohu 按歌名+歌手元数据找歌
+
+    /// 真实妖狐返回的 songtitle 是「别离开 — HENRY刘宪华 * 别离开 * 《征途》电影主题曲」，
+    /// 身份闸复用唯一 IdentityEngine（containedTitle + 歌手匹配）应判 same；候选 URL 统一 https。
+    func testYaohuKuwoAdapterAcceptsSongTitleContainingTrackAndReturnsCandidate() async {
+        let body = Data("""
+        {"code":200,"data":{"name":"别离开","songname":"HENRY刘宪华","album":"别离开",
+         "songtitle":"别离开 — HENRY刘宪华 * 别离开 * 《征途》电影主题曲",
+         "vipmusic":{"level":"lossless","url":"http://car-lv.example/media/track.flac"}}}
+        """.utf8)
+        let transport = RetryScriptedTransport([.response(HTTPResponse(status: 200, body: body))])
+        let adapter = YaohuKuwoAdapter(transport: transport)
+        XCTAssertTrue(adapter.capabilities.searchesByMetadata,
+                      "妖狐腿按元数据找歌：下载选档补查平台能力必须声明")
+        let seed = TrackSeed(platform: .kuwo, platformID: "",
+                             title: "别离开", artists: ["HENRY刘宪华"], album: "别离开",
+                             duration: 248, coverURL: nil)
+        let candidates = await adapter.candidates(
+            for: seed, quality: .lossless,
+            before: Deadline.after(.seconds(5)),
+            attemptBudget: TimeBudget.downloadStreamAdapterAttempt)
+        XCTAssertEqual(candidates.count, 1)
+        XCTAssertEqual(candidates.first?.backend, "kuwo.yaohu")
+        XCTAssertEqual(candidates.first?.url.scheme, "https",
+                       "候选 URL 统一 https（StreamAdapterSupport.httpsURL）")
+        XCTAssertEqual(candidates.first?.url.host, "car-lv.example")
     }
 }
 

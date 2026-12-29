@@ -152,8 +152,12 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
             let targets = await rescue.rescueTargets(for: target.seed, before: rescueDeadline)
             if upgradeForRequestedQuality {
                 // 下载选档：并行解析全部补源候选并择优（可能拿到比本平台档位更高的真无损）。
-                if !targets.isEmpty {
-                    let rescued = await resolveRescue(targets, quality: quality, before: deadline,
+                // 搜索没命中的平台若存在「按元数据找歌」的腿（searchesByMetadata，如 kuwo.yaohu），
+                // 也要按同一录音身份补查（2026-12-29 全源连通性：《别离开》官方酷我搜索无原唱，
+                // 但 kuwo.yaohu 有真 FLAC）。在线播放不走这条（D-03）。
+                let rescueTargets = targets + metadataSearchTargets(for: target, already: targets)
+                if !rescueTargets.isEmpty {
+                    let rescued = await resolveRescue(rescueTargets, quality: quality, before: deadline,
                                                       intent: intent, excluding: excluded)
                     // 补源候选按「时长更接近（SearchRescue 原序）」返回；择优仍走唯一 QualityPicker：
                     // 只有严格更优才替换本平台结果（同分保留本平台，避免白换记录/缓存身份）。
@@ -227,9 +231,11 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                                  excluding: Set<URL>,
                                  requireSatisfying: Bool = false) async -> ResolvedAudio? {
         guard !adapters.isEmpty else { return nil }
+        // 下载选档（requireSatisfying）用 download 时间档案（慢腿/嗅探都更宽），在线播放沿用 playback（D-03）。
+        let timing: StreamTimingProfile = requireSatisfying ? .download : .playback
         let candidates = await gatherCandidates(target, adapters: adapters,
-                                                quality: quality, before: deadline,
-                                                excluding: excluding)
+                                                quality: quality, timing: timing,
+                                                before: deadline, excluding: excluding)
         guard !candidates.isEmpty else { return nil }
 
         // 同一首歌换源上限 3（FR-SRC-007）；并行验真，先到先得但保留择优机会。
@@ -239,14 +245,14 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
         // 同样兜底验剩余候选再统一择优；前 3 条已达所选档则仍只看前 3 条。
         let limit = min(candidates.count, StreamPolicies.maxSameSongSwitches)
         let first = Array(candidates.prefix(limit))
-        let verified = await verify(first, target: target, before: deadline)
+        let verified = await verify(first, target: target, timing: timing, before: deadline)
         let bestFirst = QualityPicker.best(verified, want: quality)
         if let bestFirst, !requireSatisfying || QualityPicker.satisfies(bestFirst, want: quality) {
             return bestFirst
         }
         let rest = Array(candidates.dropFirst(limit))
         guard !rest.isEmpty else { return bestFirst }
-        let fallback = await verify(rest, target: target, before: deadline)
+        let fallback = await verify(rest, target: target, timing: timing, before: deadline)
         guard !fallback.isEmpty else { return bestFirst }
         return QualityPicker.best(verified + fallback, want: quality)
     }
@@ -254,15 +260,17 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     private func gatherCandidates(_ target: PlaybackTarget,
                                   adapters: [any StreamAdapting],
                                   quality: QualityTier,
+                                  timing: StreamTimingProfile,
                                   before deadline: Deadline,
                                   excluding: Set<URL>) async -> [StreamCandidate] {
         let seed = target.seed
-        let perBackend = Deadline.after(TimeBudget.streamPerBackend).capped(by: deadline)
+        let perBackend = Deadline.after(timing.perBackend).capped(by: deadline)
         let collected = await withTaskGroup(of: [StreamCandidate].self) { group in
             for adapter in adapters {
                 group.addTask {
                     // 每腿都套一道硬截止：慢腿到点就丢，绝不让它拖住整轮（FR-SRC-002）
-                    await Self.race(adapter, seed: seed, quality: quality, deadline: perBackend)
+                    await Self.race(adapter, seed: seed, quality: quality,
+                                    deadline: perBackend, attemptBudget: timing.adapterAttempt)
                 }
             }
             var out: [StreamCandidate] = []
@@ -277,10 +285,12 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
 
     private static func race(_ adapter: any StreamAdapting, seed: TrackSeed,
                              quality: QualityTier,
-                             deadline: Deadline) async -> [StreamCandidate] {
+                             deadline: Deadline,
+                             attemptBudget: Duration) async -> [StreamCandidate] {
         await withTaskGroup(of: [StreamCandidate]?.self) { group in
             group.addTask {
-                await adapter.candidates(for: seed, quality: quality, before: deadline)
+                await adapter.candidates(for: seed, quality: quality, before: deadline,
+                                         attemptBudget: attemptBudget)
             }
             group.addTask {
                 do {
@@ -297,13 +307,15 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     }
 
     private func verify(_ candidates: [StreamCandidate], target: PlaybackTarget,
+                        timing: StreamTimingProfile,
                         before deadline: Deadline) async -> [ResolvedAudio] {
-        let sniffDeadline = Deadline.after(TimeBudget.streamSniff).capped(by: deadline)
+        let sniffDeadline = Deadline.after(timing.sniff).capped(by: deadline)
         let expected = expectedDuration(for: target)
         return await withTaskGroup(of: ResolvedAudio?.self) { group in
             for candidate in candidates {
                 group.addTask {
-                    await self.sniff(candidate, expectedDuration: expected, before: sniffDeadline)
+                    await self.sniff(candidate, expectedDuration: expected,
+                                     timing: timing, before: sniffDeadline)
                 }
             }
             var out: [ResolvedAudio] = []
@@ -315,6 +327,7 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     }
 
     private func sniff(_ candidate: StreamCandidate, expectedDuration: TimeInterval,
+                       timing: StreamTimingProfile,
                        before deadline: Deadline) async -> ResolvedAudio? {
         guard !StreamVerifier.isEncryptedPackage(url: candidate.url, head: []) else { return nil }
         var headers = candidate.headers
@@ -326,7 +339,7 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
         // 403/429/cancelled 永不重试；每次尝试按 TimeBudget.streamSniffAttempt 封顶。
         let outcome: Result<ResolvedAudio?, AppFailure> = await RetryRunner.run(
             before: deadline,
-            policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamSniffAttempt)
+            policy: RetryPolicies.policy(attemptBudget: timing.sniffAttempt)
         ) { attemptDeadline in
             do {
                 let response = try await transport.send(request, before: attemptDeadline)
@@ -398,6 +411,25 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
 // MARK: - 补源解析（G06：从 actor 主体拆出；仅下载选档等全部补源候选择优，在线播放不走这里）
 
 extension StreamEngine {
+    /// 下载选档的音源补全：SearchRescue 没搜到的平台，若有按元数据找歌的腿（`searchesByMetadata`，
+    /// 如 kuwo.yaohu：按歌名+歌手搜并过身份闸），按同一录音身份补一个元数据种子去试；
+    /// 种子 platformID 留空 → ID 型腿自动无候选，不会乱查；在线播放不走这里（D-03）。
+    fileprivate func metadataSearchTargets(for target: PlaybackTarget,
+                                          already: [PlaybackTarget]) -> [PlaybackTarget] {
+        let covered = Set(already.map(\.seed.platform)).union([target.seed.platform])
+        return MusicPlatform.onlineCases.compactMap { platform in
+            guard !covered.contains(platform),
+                  adapters.contains(where: {
+                      $0.capabilities.platforms.contains(platform) && $0.capabilities.searchesByMetadata
+                  }) else { return nil }
+            let seed = TrackSeed(platform: platform, platformID: "",
+                                 title: target.seed.title, artists: target.seed.artists,
+                                 album: target.seed.album, duration: target.seed.duration,
+                                 coverURL: target.seed.coverURL)
+            return PlaybackTarget(display: target.display, seed: seed)
+        }
+    }
+
     /// 补源候选并行取流/验真（单个平台仍复用 `resolveParallel`：前 3 条 + 兜底验剩余）。
     /// 返回顺序保持 `SearchRescue` 给的候选顺序（时长差小在前），同分时保留更接近的那条。
     fileprivate func resolveRescue(_ targets: [PlaybackTarget], quality: QualityTier,

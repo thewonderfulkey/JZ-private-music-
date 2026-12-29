@@ -49,7 +49,7 @@
 #   + SearchRescue 3 + StreamEngine 5 + 网易解析/仓库 playCount 与 10+20 补歌 2；0 skip）；
 # 适配器 14 → 31（实测 31 / 0 failures；+17：RetryAdaptersTests 11 + NeteaseDiscoverAdapterTests 6；0 skip）。
 # 适配器 runner 改为复制 JZNetworkTests 下全部 *.swift 并跑全部测试（不再只跑 PlaylistImportAdaptersTests）。
-min_adapter_tests=39
+min_adapter_tests=40
 
 # M8 片 1 系统面收尾 + 多人（Widget/Intents/深链/车载/通知/导出诊断/关于页/错误文案审计/冷启动执行闸）= 1495（实测 1495；S1 增量 120：
 # JZCore 82（IntentInbox 10 + LaunchGate 5 + AppLink 15 + WidgetPolicies 13 + CarAudioRules 15 + AboutCopy 8 + ExportPolicies 7 + ErrorCopyAudit 9）
@@ -111,4 +111,7 @@ min_adapter_tests=39
 # M8-21 追加（2026-12-29 真机发现）：下载链复用低档播放缓存 + 下载补源搜索预算 8s：Core 1834 → 1838（WSL 实测 1838 / 0 failures；+4：低于所选档缓存不复用/缓存满足复用/播放仍复用低档缓存/下载补源搜索 8s；0 skip）。
 # M8-21 追加（2026-12-29 r30 真机发现）：下载选档前 3 条不达所选档继续验剩余候选（网易 4 腿 gdstudio FLAC 第 4 条）：
 # Core 1838 → 1841（WSL 实测 89 条定向 0 failures；+3：前 3 高品→第 4 真无损 / 前 3 已达所选档仍只验前 3 / 全不高品时保留最佳高品；0 skip）。
-min_tests=1842
+# M8-22（2026-12-29）T74 下载选档查全所有可查音源：Core 1842 → 1846（WSL 实测 1846 / 0 failures；
+#   +4：下载选档补查按元数据找歌的腿/在线播放不扫描（StreamEngineTests 2）+ 下载专用每腿/尝试预算（StreamEngineTests 1）
+#   + 时间档案断言（TimeTests 1）；0 skip）；适配器 39 → 40（+1：妖狐腿身份闸与 https 候选）。
+min_tests=1846

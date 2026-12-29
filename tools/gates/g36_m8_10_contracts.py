@@ -86,6 +86,8 @@ SEARCH_RESCUE = f"{DOMAIN}/Stream/SearchRescue.swift"
 STREAM_ENGINE = f"{DOMAIN}/Stream/StreamEngine.swift"
 SEARCH_ADAPTERS = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift"
 STREAM_SUPPORT = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift"
+STREAM_CORE = f"{CORE}/Stream.swift"
+KUWO_KUGOU_STREAM_ADAPTERS = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift"
 # M8-13（2026-12-26 晚 9 项反馈）
 ARTIST_TEXT = f"{CORE}/ArtistText.swift"
 TIME_BUDGET = f"{CORE}/Time.swift"
@@ -223,6 +225,12 @@ TEST_NAMES = (
     "testDownloadQualityResolveReusesCacheWhenItMeetsRequestedTier",
     "testPlaybackStillReusesLowerTierCache",
     "testDownloadQualityRescueSearchUsesEightSecondBudget",
+    # M8-22（2026-12-29 老板 14:26）：下载选档查全所有可查音源（《别离开》酷我妖狐真 FLAC）
+    "testDownloadQualityRescueUsesMetadataSearchForPlatformsMissingFromSearch",
+    "testPlaybackRescueDoesNotScanMetadataOnlyLegs",
+    "testDownloadQualityLegUsesDownloadTimingProfileWhilePlaybackKeepsPlaybackProfile",
+    "testStreamTimingProfilesKeepPlaybackAndDownloadSeparate",
+    "testYaohuKuwoAdapterAcceptsSongTitleContainingTrackAndReturnsCandidate",
 )
 
 
@@ -585,8 +593,9 @@ def scan(root: Path, _opts) -> ScanResult:
            "发现页请求必须走共享 RetryRunner；歌手页显示更多先过节流闸再用默认策略（T40）")
     c.need(SEARCH_ADAPTERS, (r"RetryRunner\.run", r"TimeBudget\.searchAttempt"),
            "搜索请求必须走共享 RetryRunner（单次 4s + 总 8s 内重试 1 次）")
-    c.need(STREAM_SUPPORT, (r"RetryRunner\.run", r"TimeBudget\.streamAdapterAttempt"),
-           "取流腿请求必须走共享 RetryRunner（单次 1.5s + 总 3s 内重试 1 次）")
+    c.need(STREAM_SUPPORT, (r"RetryRunner\.run",
+                            r"RetryPolicies\.policy\(attemptBudget: attemptBudget\)"),
+           "取流腿请求必须走共享 RetryRunner，单次尝试预算由引擎时间档案传入（T74）")
 
     # R14 M8-13 九项反馈契约（2026-12-26 晚）
     # T28 全选移到底栏（删除所选左侧）+ T30 删除进度
@@ -953,9 +962,9 @@ def scan(root: Path, _opts) -> ScanResult:
            "下载链本平台档位不足必须按同一身份跨平台补源并择优；低于所选档的本地/播放缓存不得复用（T68 / FR-DL-003）")
     c.need_raw(STREAM_ENGINE, (r"stream\.quality-below", r"stream\.cache-below-quality"),
                "下载链本平台档位不足/缓存低于所选档必须有诊断记录（T68）")
-    c.need(TIME_BUDGET, (r"downloadResolve = Duration\.seconds\(15\)",
+    c.need(TIME_BUDGET, (r"downloadResolve = Duration\.seconds\(25\)",
                          r"downloadRescueSearch = Duration\.seconds\(8\)"),
-           "下载解析预算必须用单独 15s（旧线 collectDeadline），不沿用播放首声 8s；补源搜索给足 8s（T68）")
+           "下载解析预算必须用单独 25s（搜索/慢腿/嗅探实测各约 3.5s），不沿用播放首声 8s；补源搜索给足 8s（T68/T74）")
     c.need(DOWNLOAD_ENGINE, (r"TimeBudget\.downloadResolve",),
            "DownloadEngine 解析必须使用 TimeBudget.downloadResolve（T68）")
     # 2026-12-29 r30 真机：网易 4 条腿按完成顺序取前 3 条验真，gdstudio 真 FLAC 恰是第 4 条 → 只剩 320k。
@@ -971,6 +980,33 @@ def scan(root: Path, _opts) -> ScanResult:
                            r"for alternate in targets \{",
                            r"requireSatisfying: false\)"),
            "在线播放跨平台补源必须逐个候选首个成功即返回（不得等全部补源候选；D-03/R2.4；F1）")
+    # T74（2026-12-29 老板 14:26）：下载选档必须查全所有可查音源——《别离开》酷我官方搜索无原唱，
+    # SearchRescue 没给酷我目标，但 kuwo.yaohu 能按歌名+歌手元数据搜并过身份闸拿到真 FLAC。
+    c.need(STREAM_CORE, (r"public let searchesByMetadata: Bool",
+                         r"searchesByMetadata: Bool = false",
+                         r"attemptBudget: Duration\) async -> \[StreamCandidate\]"),
+           "下载选档查全所有可查音源：StreamCapabilities 必须声明 searchesByMetadata（默认 false）；"
+           "适配器候选接口必须接收引擎传下来的单次尝试预算（T74）")
+    c.need(KUWO_KUGOU_STREAM_ADAPTERS, (r"YaohuKuwoAdapter: StreamAdapting",
+                                        r"searchesByMetadata: true"),
+           "酷我妖狐腿必须声明 searchesByMetadata = true（按歌名+歌手元数据找歌；T74）")
+    c.need_raw(KUWO_KUGOU_STREAM_ADAPTERS, (r'string\(data, "name"\)',),
+               "妖狐腿身份标题必须取歌名 name（songtitle 是长展示串：实测《别离开》被判不同 → 返回 0 候选；T74）")
+    c.need(STREAM_ENGINE, (r"targets \+ metadataSearchTargets\(for: target, already: targets\)",
+                           r"func metadataSearchTargets\(for target: PlaybackTarget,",
+                           r"capabilities\.searchesByMetadata",
+                           r"TrackSeed\(platform: platform, platformID:",
+                           r"let timing: StreamTimingProfile = requireSatisfying \? \.download : \.playback",
+                           r"attemptBudget: timing\.adapterAttempt",
+                           r"attemptBudget: timing\.sniffAttempt"),
+           "下载选档必须补查按元数据找歌的腿，并按 playback/download 两套时间档案取流（在线播放不变；T74）")
+    c.need(TIME_BUDGET, (r"downloadStreamPerBackend = Duration\.seconds\(5\)",
+                         r"downloadStreamAdapterAttempt = Duration\.seconds\(4\)",
+                         r"downloadStreamSniff = Duration\.seconds\(5\)",
+                         r"downloadStreamSniffAttempt = Duration\.seconds\(4\)",
+                         r"static let playback = StreamTimingProfile\(",
+                         r"static let download = StreamTimingProfile\("),
+           "下载选档单腿 5s / 单次尝试 4s / 嗅探 5s / 嗅探尝试 4s（实测妖狐 API 3.49s、https Range 3.27s；T74）")
     # T69（2026-12-29 老板口径）：还没真正开始下载（queued/resolving/awaitingConfirmation）不在下载 Tab 展示；
     # 角标与「进行中」同口径；空态看「有可展示记录」；失败仍保留可重试。
     c.need(DOWNLOAD_CORE, (r"case \.downloading, \.verifying:\s*\n\s*return \.active",

@@ -942,8 +942,46 @@ enum TimeBudget {
     public static let artistMoreRequest = Duration.seconds(20)
     public static let artistMoreAttempt = Duration.seconds(6)
     public static let kuwoArtistMusicMinInterval = Duration.seconds(2)
-    public static let downloadResolve = Duration.seconds(15)
+    public static let downloadResolve = Duration.seconds(25)
     public static let downloadRescueSearch = Duration.seconds(8)
+    public static let downloadStreamPerBackend = Duration.seconds(5)
+    public static let downloadStreamAdapterAttempt = Duration.seconds(4)
+    public static let downloadStreamSniff = Duration.seconds(5)
+    public static let downloadStreamSniffAttempt = Duration.seconds(4)
+}
+public struct StreamTimingProfile {
+    public static let playback = StreamTimingProfile(perBackend: TimeBudget.streamPerBackend)
+    public static let download = StreamTimingProfile(perBackend: TimeBudget.downloadStreamPerBackend)
+}
+""",
+    f"{CORE}/Stream.swift": """
+public struct StreamCapabilities {
+    public let searchesByMetadata: Bool
+    public init(platforms: Set<MusicPlatform>, maxQuality: QualityTier,
+                searchesByMetadata: Bool = false) {
+        self.searchesByMetadata = searchesByMetadata
+    }
+}
+public protocol StreamAdapting: Sendable {
+    var backend: BackendID { get }
+    var capabilities: StreamCapabilities { get }
+    func candidates(for seed: TrackSeed, quality: QualityTier,
+                    before deadline: Deadline,
+                    attemptBudget: Duration) async -> [StreamCandidate]
+}
+""",
+    "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift": """
+public struct YaohuKuwoAdapter: StreamAdapting {
+    public let backend: BackendID = "kuwo.yaohu"
+    public let capabilities = StreamCapabilities(platforms: [.kuwo], maxQuality: .lossless,
+                                                 searchesByMetadata: true)
+    public func candidates(for seed: TrackSeed, quality: QualityTier,
+                           before deadline: Deadline,
+                           attemptBudget: Duration) async -> [StreamCandidate] {
+        let title = StreamAdapterSupport.string(data, "name") ?? ""
+        _ = title
+        return []
+    }
 }
 """,
     f"{CORE}/Policies/RequestPacing.swift": """
@@ -1054,6 +1092,24 @@ actor StreamEngine {
         await resolveParallel(requireSatisfying: upgradeForRequestedQuality)
     }
     func rescueSearchBudget() -> Duration { TimeBudget.downloadRescueSearch }
+    func rescueTargetsBuild() {
+        let rescueTargets = targets + metadataSearchTargets(for: target, already: targets)
+        _ = rescueTargets
+    }
+    func metadataSearchTargets(for target: PlaybackTarget, already: [PlaybackTarget]) -> [PlaybackTarget] {
+        _ = adapters.contains(where: { $0.capabilities.searchesByMetadata })
+        let seed = TrackSeed(platform: platform, platformID: "", title: "", artists: [],
+                             album: "", duration: 0, coverURL: nil)
+        _ = seed
+        return []
+    }
+    func parallelTiming() {
+        let timing: StreamTimingProfile = requireSatisfying ? .download : .playback
+        _ = Self.race(adapter, seed: seed, quality: quality,
+                      deadline: deadline, attemptBudget: timing.adapterAttempt)
+        _ = RetryPolicies.policy(attemptBudget: timing.sniffAttempt)
+        _ = timing
+    }
     func resolveRescue() async {}
     func resolveParallel(requireSatisfying: Bool = false) async {
         let limit = min(candidates.count, 3)
@@ -1087,8 +1143,8 @@ enum SearchAdapterRunner {
 """,
     "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift": """
 enum StreamAdapterSupport {
-    static func send() async {
-        _ = await RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt))
+    static func send(attemptBudget: Duration) async {
+        _ = await RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: attemptBudget))
     }
 }
 """,
@@ -1210,6 +1266,7 @@ enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.
 final class RetryAdaptersTests {
     func testArtistMoreRetries503OnceThenSucceeds() async {}
     func testArtistMoreDoesNotRetry429Or403() async {}
+    func testYaohuKuwoAdapterAcceptsSongTitleContainingTrackAndReturnsCandidate() async {}
 }
 """,
     "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AllM810Tests.swift": "\n".join(
@@ -1279,6 +1336,11 @@ final class RetryAdaptersTests {
             "testDownloadQualityResolveReusesCacheWhenItMeetsRequestedTier",
             "testPlaybackStillReusesLowerTierCache",
             "testDownloadQualityRescueSearchUsesEightSecondBudget",
+            "testDownloadQualityRescueUsesMetadataSearchForPlatformsMissingFromSearch",
+            "testPlaybackRescueDoesNotScanMetadataOnlyLegs",
+            "testDownloadQualityLegUsesDownloadTimingProfileWhilePlaybackKeepsPlaybackProfile",
+            "testStreamTimingProfilesKeepPlaybackAndDownloadSeparate",
+            "testYaohuKuwoAdapterAcceptsSongTitleContainingTrackAndReturnsCandidate",
         )
     ) + "\n",
 }
@@ -1485,7 +1547,7 @@ def main() -> int:
         "transport.send(request)"))
     _case("R13 取流腿绕过 RetryRunner", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift",
-        "RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt))",
+        "RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: attemptBudget))",
         "transport.send(request)"))
     _case("R14/T40 显示更多重新加档重试", lambda r: _append(
         r, f"{CORE}/Policies/RetryPolicies.swift",
@@ -1759,7 +1821,7 @@ def main() -> int:
         "StreamPolicies.tierBonus"))
     _case("R16/T68 下载解析退回播放 8s 预算", lambda r: _replace(
         r, f"{CORE}/Time.swift",
-        "downloadResolve = Duration.seconds(15)", "downloadResolve = Duration.seconds(8)"))
+        "downloadResolve = Duration.seconds(25)", "downloadResolve = Duration.seconds(8)"))
     _case("R16/T68 DownloadEngine 不用 downloadResolve", lambda r: _replace(
         r, f"{DOMAIN}/Download/DownloadEngine.swift",
         "TimeBudget.downloadResolve", "TimeBudget.firstAudio"))
@@ -1778,6 +1840,28 @@ def main() -> int:
     _case("R16/T69 下载页空态退回未过滤 items", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "if !model.hasListedItems", "if model.items.isEmpty"))
+
+    # R17 T74（2026-12-29 老板 14:26）：下载选档查全所有可查音源 + 下载专用时间档案
+    _case("R17/T74 下载选档不再补查按元数据找歌的腿", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift",
+        "targets + metadataSearchTargets(for: target, already: targets)", "targets"))
+    _case("R17/T74 妖狐腿不再声明按元数据找歌", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift",
+        "searchesByMetadata: true", "searchesByMetadata: false"))
+    _case("R17/T74 妖狐腿身份标题退回长展示串 songtitle", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift",
+        'string(data, "name")', 'string(data, "songtitle")'))
+    _case("R17/T74 下载选档退回播放的时间档案", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift",
+        "let timing: StreamTimingProfile = requireSatisfying ? .download : .playback",
+        "let timing: StreamTimingProfile = .playback"))
+    _case("R17/T74 下载选档单次尝试退回播放预算", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift",
+        "RetryPolicies.policy(attemptBudget: attemptBudget)",
+        "RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt)"))
+    _case("R17/T74 下载解析退回 15s", lambda r: _replace(
+        r, f"{CORE}/Time.swift",
+        "downloadResolve = Duration.seconds(25)", "downloadResolve = Duration.seconds(15)"))
 
     print("G36 考试：全部通过")
     return 0

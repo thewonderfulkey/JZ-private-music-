@@ -754,6 +754,102 @@ final class StreamEngineTests: XCTestCase {
         let requested = await transport.requestedURLs
         XCTAssertFalse(requested.contains(slowURL), "首个补源候选成功后不得再解析后续候选（在线不等待慢补源）")
     }
+
+    // MARK: - T74（2026-12-29 老板 14:26）：下载选档查全所有可查音源（《别离开》酷我妖狐有真 FLAC）
+
+    /// 下载选档要查全所有音源：《别离开》酷我官方搜索无原唱 → SearchRescue 没给酷我目标，
+    /// 但 kuwo.yaohu 能按歌名+歌手搜并过身份闸拿到真 FLAC → 引擎必须补查这条「按元数据找歌」的腿。
+    func testDownloadQualityRescueUsesMetadataSearchForPlatformsMissingFromSearch() async {
+        let ownURL = "https://x.example/qq-320.mp3"
+        let neteaseURL = "https://x.example/netease-320.mp3"
+        let kuwoFLAC = "https://x.example/kuwo.yaohu.flac"
+        let transport = FakeTransport()
+        let (highBody, highHeaders) = remoteResponse(bytes: 8_000_000) // 200s → 320k
+        await transport.set(ownURL, status: 206, headers: highHeaders, body: highBody)
+        await transport.set(neteaseURL, status: 206, headers: highHeaders, body: highBody)
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        await transport.set(kuwoFLAC, status: 206, headers: flacHeaders, body: flacBody)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: ownURL)!, backend: "qq")]
+        }
+        let netease = FakeAdapter(backend: "netease", platforms: [.netease]) { _ in
+            [StreamCandidate(url: URL(string: neteaseURL)!, backend: "netease")]
+        }
+        let kuwoProbe = FakeLegProbe()
+        let kuwo = FakeAdapter(backend: "kuwo.yaohu", platforms: [.kuwo], maxQuality: .lossless,
+                               searchesByMetadata: true, probe: kuwoProbe) { _ in
+            [StreamCandidate(url: URL(string: kuwoFLAC)!, backend: "kuwo.yaohu")]
+        }
+        let alternate = Fixture.target("9", platform: .netease)
+        let rescue = FakeRescue(targets: [alternate])
+        let engine = makeEngine(adapters: [qq, netease, kuwo], transport: transport, rescue: rescue)
+        let target = Fixture.target("1", platform: .qq, duration: 248)
+
+        let result = await engine.resolve(target, quality: .lossless,
+                                          before: Deadline.after(.seconds(25)))
+        XCTAssertEqual(result.audio?.backend, "kuwo.yaohu",
+                       "SearchRescue 没给酷我目标时，下载选档必须补查按元数据找歌的妖狐腿")
+        XCTAssertEqual(result.audio?.facts.container, .flac)
+        let seeds = await kuwoProbe.seeds
+        XCTAssertEqual(seeds.count, 1)
+        XCTAssertEqual(seeds.first?.platform, .kuwo)
+        XCTAssertEqual(seeds.first?.platformID, "", "补查种子用同一录音身份、platformID 为空")
+        XCTAssertEqual(seeds.first?.title, target.seed.title)
+        XCTAssertEqual(seeds.first?.artists, target.seed.artists)
+        let requested = await transport.requestedURLs
+        XCTAssertTrue(requested.contains(kuwoFLAC), "妖狐腿返回的 FLAC 必须被嗅探验真")
+    }
+
+    /// T74：在线播放口径不变（D-03）——不补查「按元数据找歌」的腿，本平台无源仍返回无源。
+    func testPlaybackRescueDoesNotScanMetadataOnlyLegs() async {
+        let kuwoFLAC = "https://x.example/kuwo.yaohu.flac"
+        let transport = FakeTransport()
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        await transport.set(kuwoFLAC, status: 206, headers: flacHeaders, body: flacBody)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in [] }
+        let kuwoProbe = FakeLegProbe()
+        let kuwo = FakeAdapter(backend: "kuwo.yaohu", platforms: [.kuwo], maxQuality: .lossless,
+                               searchesByMetadata: true, probe: kuwoProbe) { _ in
+            [StreamCandidate(url: URL(string: kuwoFLAC)!, backend: "kuwo.yaohu")]
+        }
+        let engine = makeEngine(adapters: [qq, kuwo], transport: transport,
+                                rescue: FakeRescue(targets: []))
+        let result = await engine.resolve(Fixture.target(), intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result, .failed(.noSource))
+        let seeds = await kuwoProbe.seeds
+        XCTAssertTrue(seeds.isEmpty, "在线播放不得扫描按元数据找歌的腿（只属于下载选档）")
+        let requested = await transport.requestedURLs
+        XCTAssertTrue(requested.isEmpty)
+    }
+
+    /// T74：下载选档的每腿/每尝试预算走 download 档案（实测妖狐 API 3.49s、https Range 3.27s）；
+    /// 在线播放沿用 playback 档案（D-03 不增加起播等待）。确定性断言：直接看适配器拿到的预算。
+    func testDownloadQualityLegUsesDownloadTimingProfileWhilePlaybackKeepsPlaybackProfile() async {
+        let url = "https://x.example/qq-320.mp3"
+        let transport = FakeTransport()
+        let (body, headers) = remoteResponse(bytes: 8_000_000) // 200s → 320k
+        await transport.set(url, status: 206, headers: headers, body: body)
+        let probe = FakeLegProbe()
+        let adapter = FakeAdapter(backend: "qq", platforms: [.qq], probe: probe) { _ in
+            [StreamCandidate(url: URL(string: url)!, backend: "qq")]
+        }
+        let engine = makeEngine(adapters: [adapter], transport: transport)
+
+        _ = await engine.resolve(Fixture.target(), intent: .userTap,
+                                 before: Deadline.after(.seconds(8)))
+        _ = await engine.resolve(Fixture.target(), quality: .high,
+                                 before: Deadline.after(.seconds(25)))
+        let budgets = await probe.attemptBudgets
+        XCTAssertEqual(budgets, [TimeBudget.streamAdapterAttempt,
+                                 TimeBudget.downloadStreamAdapterAttempt],
+                       "播放用 1.5s 单次尝试预算；下载选档用 4s（覆盖妖狐 API 3.49s 实测）")
+        let deadlines = await probe.deadlines
+        XCTAssertEqual(deadlines.count, 2)
+        XCTAssertGreaterThan(deadlines[1].timeInterval, 4,
+                             "下载选档单腿预算应宽于播放 3s（妖狐 API 3.49s）")
+        XCTAssertLessThanOrEqual(deadlines[0].timeInterval, 3.1)
+    }
 }
 
 private actor RetrySequenceTransport: HTTPTransport {
@@ -790,7 +886,8 @@ private struct DeadlineRecordingAdapter: StreamAdapting {
     let recorder: DeadlineRecorder
 
     func candidates(for seed: TrackSeed, quality: QualityTier,
-                    before deadline: Deadline) async -> [StreamCandidate] {
+                    before deadline: Deadline,
+                    attemptBudget: Duration) async -> [StreamCandidate] {
         await recorder.record(deadline.remaining)
         return [StreamCandidate(url: url, backend: "netease")]
     }

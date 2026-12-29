@@ -48,5 +48,24 @@ final class TimeTests: XCTestCase {
         XCTAssertEqual(TimeBudget.image, .seconds(10))
         XCTAssertEqual(TimeBudget.streamSniff, .seconds(2))
         XCTAssertEqual(TimeBudget.recognizeChannel, .seconds(6))
+        // 2026-12-29 T74：下载选档单独的慢腿/嗅探预算（实测妖狐 API 3.49s、https Range 3.27s）。
+        XCTAssertEqual(TimeBudget.downloadResolve, .seconds(25))
+        XCTAssertEqual(TimeBudget.downloadStreamPerBackend, .seconds(5))
+        XCTAssertEqual(TimeBudget.downloadStreamAdapterAttempt, .seconds(4))
+        XCTAssertEqual(TimeBudget.downloadStreamSniff, .seconds(5))
+        XCTAssertEqual(TimeBudget.downloadStreamSniffAttempt, .seconds(4))
+    }
+
+    func testStreamTimingProfilesKeepPlaybackAndDownloadSeparate() {
+        XCTAssertEqual(StreamTimingProfile.playback.perBackend, TimeBudget.streamPerBackend)
+        XCTAssertEqual(StreamTimingProfile.playback.adapterAttempt, TimeBudget.streamAdapterAttempt)
+        XCTAssertEqual(StreamTimingProfile.playback.sniff, TimeBudget.streamSniff)
+        XCTAssertEqual(StreamTimingProfile.playback.sniffAttempt, TimeBudget.streamSniffAttempt)
+        XCTAssertEqual(StreamTimingProfile.download.perBackend, TimeBudget.downloadStreamPerBackend)
+        XCTAssertEqual(StreamTimingProfile.download.adapterAttempt, TimeBudget.downloadStreamAdapterAttempt)
+        XCTAssertEqual(StreamTimingProfile.download.sniff, TimeBudget.downloadStreamSniff)
+        XCTAssertEqual(StreamTimingProfile.download.sniffAttempt, TimeBudget.downloadStreamSniffAttempt)
+        XCTAssertNotEqual(StreamTimingProfile.playback, StreamTimingProfile.download,
+                          "下载选档与在线播放不得共用一套预算（在线起播等待不变，D-03）")
     }
 }

@@ -14,7 +14,8 @@ public struct CyapiQQAdapter: StreamAdapting {
     }
 
     public func candidates(for seed: TrackSeed, quality: QualityTier,
-                           before deadline: Deadline) async -> [StreamCandidate] {
+                           before deadline: Deadline,
+                           attemptBudget: Duration) async -> [StreamCandidate] {
         guard let url = StreamEndpoints.cyapiQQ(mid: seed.platformID) else { return [] }
         let request = HTTPRequest(method: .get, url: url,
                                   headers: StreamEndpoints.jsonHeaders(
@@ -23,6 +24,7 @@ public struct CyapiQQAdapter: StreamAdapting {
         let referer = StreamEndpoints.qqReferer
         let duration = seed.duration
         return await StreamAdapterSupport.run(request, before: deadline,
+                                              attemptBudget: attemptBudget,
                                               transport: transport) { response in
             guard let json = StreamAdapterSupport.jsonObject(response.body),
                   let candidate = StreamAdapterSupport.candidate(
@@ -46,13 +48,15 @@ public struct LuoyueQQAdapter: StreamAdapting {
     }
 
     public func candidates(for seed: TrackSeed, quality: QualityTier,
-                           before deadline: Deadline) async -> [StreamCandidate] {
+                           before deadline: Deadline,
+                           attemptBudget: Duration) async -> [StreamCandidate] {
         guard let url = StreamEndpoints.luoyueQQ(mid: seed.platformID, quality: quality) else {
             return []
         }
         let request = HTTPRequest(method: .get, url: url,
                                   headers: StreamEndpoints.jsonHeaders())
         var json = await StreamAdapterSupport.fetchJSON(request, before: deadline,
+                                                        attemptBudget: attemptBudget,
                                                         transport: transport)
         // 110001 = 上游风控：旧版隔一下再取一次；额度在 StreamAdapterPolicies，不在适配器里写数。
         var extra = 0
@@ -63,6 +67,7 @@ public struct LuoyueQQAdapter: StreamAdapting {
                 return []
             }
             json = await StreamAdapterSupport.fetchJSON(request, before: deadline,
+                                                        attemptBudget: attemptBudget,
                                                         transport: transport)
         }
         guard let json,

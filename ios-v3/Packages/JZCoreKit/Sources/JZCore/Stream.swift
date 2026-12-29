@@ -128,10 +128,16 @@ public struct StreamCandidate: Equatable, Sendable {
 public struct StreamCapabilities: Equatable, Sendable {
     public let platforms: Set<MusicPlatform>
     public let maxQuality: QualityTier
+    /// 这条腿能否只凭「歌名 + 歌手」元数据找歌（不依赖平台 id）：如酷我妖狐（按关键词搜并过身份闸）。
+    /// 下载选档时，搜索没命中的平台若存在这种腿，引擎会按同一录音身份补一个元数据种子去试（查全音源）；
+    /// 在线播放不走这条（D-03）。
+    public let searchesByMetadata: Bool
 
-    public init(platforms: Set<MusicPlatform>, maxQuality: QualityTier) {
+    public init(platforms: Set<MusicPlatform>, maxQuality: QualityTier,
+                searchesByMetadata: Bool = false) {
         self.platforms = platforms
         self.maxQuality = maxQuality
+        self.searchesByMetadata = searchesByMetadata
     }
 }
 
@@ -257,11 +263,14 @@ public enum StreamResolution: Equatable, Sendable {
 }
 
 /// 一个取流后端（每个平台每家 1~N 个）。新增后端 = 新增一个实现 + 注册一行（FR-SRC-003）。
+/// `attemptBudget` 由引擎按 `StreamTimingProfile`（播放/下载）传入，适配器只把它交给共享请求工具，
+/// 不自带超时数字（2026-12-29 下载选档查全所有源：慢腿 3.49s 需要比播放 1.5s 更宽的尝试预算）。
 public protocol StreamAdapting: Sendable {
     var backend: BackendID { get }
     var capabilities: StreamCapabilities { get }
     func candidates(for seed: TrackSeed, quality: QualityTier,
-                    before deadline: Deadline) async -> [StreamCandidate]
+                    before deadline: Deadline,
+                    attemptBudget: Duration) async -> [StreamCandidate]
 }
 
 /// 取流唯一入口（顺序与规则写死在 StreamPolicy，不散落）。

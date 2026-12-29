@@ -13,10 +13,11 @@ enum StreamAdapterSupport {
     /// 发请求；失败或非 2xx → nil（本腿本轮无候选，不向上抛是 candidates 的签名决定的）。
     /// 瞬态失败在腿 deadline 内自动重试一次（共享 `RetryRunner`）；403/429/cancelled 永不重试。
     static func send(_ request: HTTPRequest, before deadline: Deadline,
+                     attemptBudget: Duration,
                      transport: any HTTPTransport) async -> HTTPResponse? {
         let outcome: Result<HTTPResponse, AppFailure> = await RetryRunner.run(
             before: deadline,
-            policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt)
+            policy: RetryPolicies.policy(attemptBudget: attemptBudget)
         ) { attemptDeadline in
             do {
                 let response = try await transport.send(request, before: attemptDeadline)
@@ -35,9 +36,11 @@ enum StreamAdapterSupport {
 
     /// 通用流程：请求成功才解析；失败 → 空数组。
     static func run(_ request: HTTPRequest, before deadline: Deadline,
+                    attemptBudget: Duration,
                     transport: any HTTPTransport,
                     parse: (HTTPResponse) -> [StreamCandidate]) async -> [StreamCandidate] {
-        guard let response = await send(request, before: deadline, transport: transport) else {
+        guard let response = await send(request, before: deadline,
+                                        attemptBudget: attemptBudget, transport: transport) else {
             return []
         }
         return parse(response)
@@ -45,8 +48,10 @@ enum StreamAdapterSupport {
 
     /// 需要先看字段再决定是否重试的接口（落月 110001）用这个。
     static func fetchJSON(_ request: HTTPRequest, before deadline: Deadline,
+                          attemptBudget: Duration,
                           transport: any HTTPTransport) async -> JSONObject? {
-        guard let response = await send(request, before: deadline, transport: transport) else {
+        guard let response = await send(request, before: deadline,
+                                        attemptBudget: attemptBudget, transport: transport) else {
             return nil
         }
         return jsonObject(response.body)
@@ -54,8 +59,10 @@ enum StreamAdapterSupport {
 
     /// 响应体是纯文本 URL 的接口（酷我官方 antiserver）用这个。
     static func fetchText(_ request: HTTPRequest, before deadline: Deadline,
+                          attemptBudget: Duration,
                           transport: any HTTPTransport) async -> String? {
-        guard let response = await send(request, before: deadline, transport: transport) else {
+        guard let response = await send(request, before: deadline,
+                                        attemptBudget: attemptBudget, transport: transport) else {
             return nil
         }
         let text = String(decoding: response.body, as: UTF8.self)

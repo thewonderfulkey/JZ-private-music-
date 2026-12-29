@@ -13,7 +13,8 @@ public struct GdstudioNeteaseAdapter: StreamAdapting {
     }
 
     public func candidates(for seed: TrackSeed, quality: QualityTier,
-                           before deadline: Deadline) async -> [StreamCandidate] {
+                           before deadline: Deadline,
+                           attemptBudget: Duration) async -> [StreamCandidate] {
         guard let id = StreamEndpoints.neteaseDigits(from: seed.platformID),
               let url = StreamEndpoints.gdstudioNetease(id: id, quality: quality) else {
             return []
@@ -24,6 +25,7 @@ public struct GdstudioNeteaseAdapter: StreamAdapting {
         let referer = StreamEndpoints.neteaseReferer
         let duration = seed.duration
         return await StreamAdapterSupport.run(request, before: deadline,
+                                              attemptBudget: attemptBudget,
                                               transport: transport) { response in
             guard let json = StreamAdapterSupport.jsonObject(response.body),
                   let candidate = StreamAdapterSupport.candidate(
@@ -47,7 +49,8 @@ public struct NeteasePlayerAdapter: StreamAdapting {
     }
 
     public func candidates(for seed: TrackSeed, quality: QualityTier,
-                           before deadline: Deadline) async -> [StreamCandidate] {
+                           before deadline: Deadline,
+                           attemptBudget: Duration) async -> [StreamCandidate] {
         guard let id = StreamEndpoints.neteaseDigits(from: seed.platformID),
               let url = StreamEndpoints.neteasePlayer(id: id, quality: quality) else {
             return []
@@ -59,6 +62,7 @@ public struct NeteasePlayerAdapter: StreamAdapting {
         let referer = StreamEndpoints.neteaseReferer
         let duration = seed.duration
         return await StreamAdapterSupport.run(request, before: deadline,
+                                              attemptBudget: attemptBudget,
                                               transport: transport) { response in
             guard let json = StreamAdapterSupport.jsonObject(response.body) else { return [] }
             if let code = StreamAdapterSupport.int(json, "code"), code != 200 {
@@ -86,7 +90,8 @@ public struct OiapiNeteaseAdapter: StreamAdapting {
     }
 
     public func candidates(for seed: TrackSeed, quality: QualityTier,
-                           before deadline: Deadline) async -> [StreamCandidate] {
+                           before deadline: Deadline,
+                           attemptBudget: Duration) async -> [StreamCandidate] {
         guard let id = StreamEndpoints.neteaseDigits(from: seed.platformID),
               let url = StreamEndpoints.oiapiNetease(id: id, quality: quality) else {
             return []
@@ -97,6 +102,7 @@ public struct OiapiNeteaseAdapter: StreamAdapting {
         let referer = StreamEndpoints.neteaseReferer
         let duration = seed.duration
         return await StreamAdapterSupport.run(request, before: deadline,
+                                              attemptBudget: attemptBudget,
                                               transport: transport) { response in
             guard let json = StreamAdapterSupport.jsonObject(response.body),
                   StreamAdapterSupport.int(json, "code") == 0 else {
@@ -138,7 +144,8 @@ public struct MetingNeteaseAdapter: StreamAdapting {
     }
 
     public func candidates(for seed: TrackSeed, quality: QualityTier,
-                           before deadline: Deadline) async -> [StreamCandidate] {
+                           before deadline: Deadline,
+                           attemptBudget: Duration) async -> [StreamCandidate] {
         guard let id = StreamEndpoints.neteaseDigits(from: seed.platformID),
               let url = StreamEndpoints.metingNetease(id: id),
               let candidate = StreamAdapterSupport.candidate(
