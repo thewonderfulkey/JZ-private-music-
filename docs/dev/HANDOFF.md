@@ -37,7 +37,7 @@
 
 ## 4 当前分支 / worktree / 版本
 
-- 分支 `fix/m811` @ HEAD **`892d943b`**（已 push）；本轮 docs/evidence/KB 提交见 `git log -3`（未推送则先 push）。此前提交链：`a39cc068` → `780240cd` → `5cb67bf9` → `1ccf496f` → `da96e048` → `f1d3eaa8` → `b483f112` → `ae145e7a` → `4b0a0ffc` → `892d943b`。
+- 分支 `fix/m811` @ HEAD **`0a81aba1`**（已 push）；本轮 docs/evidence/KB 提交即 `0a81aba1`。此前提交链：`a39cc068` → `780240cd` → `5cb67bf9` → `1ccf496f` → `da96e048` → `f1d3eaa8` → `b483f112` → `ae145e7a` → `4b0a0ffc` → `892d943b` → `0a81aba1`。
 - 版本/构建：`2.5.22 (29)` 未改；未出新候选包/Release。设备安装的是 fast-ipa #40（run 52565128653，head `b483f112`，`JZ-Music-v2.5.22-b483f11-r40-ios-unsigned.ipa`；签名包在 `.tmp_t78/signed_r40/`）。
 - 手机：iPhone 15 `00008120-0014286E36C2601E` 在线（USB，iOS 27.2.1）；App 已停止；库 681 条 completed。
 
