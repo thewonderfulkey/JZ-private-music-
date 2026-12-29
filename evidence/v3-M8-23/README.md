@@ -39,7 +39,7 @@
   - verify-fast #80（5cb67bf9）：gates/adapters success，logic failure = 已知偶发 `StreamEngineTests` l2≠l1 → 根因/修法见 KB-0042（提交 `1ccf496f`，G06 回 400 行 `f1d3eaa8`）。
   - verify-fast #81（f1d3eaa8）：全绿（Core 1880/0，基线 1880）。
   - fast-ipa #38（5cb67bf9，run 52560020786）：device Release 编译+出包闸 success（T78 seek 后端首次 Xcode 编译通过）。
-  - fast-ipa #39（f1d3eaa8）：failure = `AVMetadataKey.commonKeyGenre` 不存在 → 移除该兜底（`b483f112`）；verify-fast #82 / fast-ipa #40 复核中。
+  - fast-ipa #39（f1d3eaa8）：failure = `AVMetadataKey.commonKeyGenre` 不存在 → 移除该兜底（`b483f112`）；verify-fast #82（全绿：gates 66/66 + logic 1880/0 + adapters 40/0）与 fast-ipa #40（success）已通过（head b483f112）。
   - run/jobs JSON 归档 `ci/`。
 - 真机（iPhone 15 / iOS 27.2.1，安装 `5cb67bf9` 的 fast-ipa #38 签名包，00:29:51）：
   - **T78 seek 修复验证通过**（`t78-seek/device-verify-2026-12-30.md`）：同刻截屏+系统音频互相关（`ui_content_probe.py` + 新 `analyze_shots.py`，corr 0.998–0.999）：暂停 0:37 续播预期 38.74 ↔ 实测 38.58（−0.16s）；播放中点进度条到 1:07 落点 67.49 vs 目标 67.51（−0.02s）；旧 AVPlayer −5.1/+7.5/−12.1s 不再复现。

@@ -150,7 +150,7 @@
   - 修掉偶发的真因（**KB-0042**）：`StreamEngine.verify` 按任务完成顺序收集结果、`QualityPicker.best` 同分取先出现 → 同档候选随完成先后抖动；改为带索引收集并按候选顺序排序 + 新回归测试 `testDownloadQualityTieKeepsCandidateOrderWhenLaterCandidateFinishesFirst`（FakeTransport 支持按 URL 延迟）。提交 `1ccf496f` + G06 回 400 行 `f1d3eaa8`。
   - verify-fast #81（head f1d3eaa8）：gates/adapters/logic **全绿**（Core 1880/0，基线 1880）。
   - fast-ipa #38（head 5cb67bf9，run 52560020786）：device Release **编译成功**（T78 seek 后端 + T77/T79 + 歌词闸首经 Xcode 编译）。
-  - fast-ipa #39（head f1d3eaa8）**失败**：`AVMetadataKey.commonKeyGenre` 不存在（iOS SDK 无此 common key）→ 移除该兜底，GENRE 只走自有 FLAC/ID3/MP4 解析（提交 `b483f112`）；新 CI verify-fast #82 / fast-ipa #40 复核中。证据 JSON：`evidence/v3-M8-23/ci/`。
+  - fast-ipa #39（head f1d3eaa8）**失败**：`AVMetadataKey.commonKeyGenre` 不存在（iOS SDK 无此 common key）→ 移除该兜底，GENRE 只走自有 FLAC/ID3/MP4 解析（提交 `b483f112`）；**verify-fast #82（run 52565119226）全绿（gates 66/66 + logic 1880/0 + adapters 40/0）与 fast-ipa #40（run 52565128653）success**（head b483f112）。证据 JSON：`evidence/v3-M8-23/ci/`。
 
 - **T78 seek 真机验证（已做，包 `5cb67bf9` / fast-ipa #38，2026-12-30 00:29 安装）**
   - 同刻截屏+系统音频 RTP 互相关（`ui_content_probe.py` + 新 `analyze_shots.py`），参考 `.tmp_t78/bielikai_ref.flac`，corr 0.998–0.999：

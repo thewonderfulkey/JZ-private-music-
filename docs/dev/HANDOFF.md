@@ -2,7 +2,7 @@
 
 ## 0 一句话状态
 
-本轮目标：老板 2026-12-29 六项优化（T76–T81）继续落码，按 HANDOFF §3/§7 先跑 CI 编译验证本轮改动，再推进 T78 seek / T80 / T81 / T76。当前完成度：**T77/T79 自动补全已落码且真机启动只补缺观察到（《别离开》封面+歌词）；T78 歌词闸已落码，T78 seek 后端已落码 + 真机同刻复测通过（−0.16s / −0.02s，旧 AVPlayer −5.1/+7.5s 不再复现）；T80 A1 只读探测通过（网易/QQ 公开歌单均 200、无 token）；T81 第一切片已落码（受控词表+GenreStore+本地 GENRE 读取，Core 1880/0）；T76 仍未开始；T81 UI/外部补全与 T80 最小切片未做。** CI：verify-fast #79/#81 全绿，fast-ipa #38 编译成功；fast-ipa #39 因 `AVMetadataKey.commonKeyGenre` 不存在失败已修（`b483f112`），#82/#40 复核中。版本号/最终包/Release/双裁判未做。
+本轮目标：老板 2026-12-29 六项优化（T76–T81）继续落码，按 HANDOFF §3/§7 先跑 CI 编译验证本轮改动，再推进 T78 seek / T80 / T81 / T76。当前完成度：**T77/T79 自动补全已落码且真机启动只补缺观察到（《别离开》封面+歌词）；T78 歌词闸已落码，T78 seek 后端已落码 + 真机同刻复测通过（−0.16s / −0.02s，旧 AVPlayer −5.1/+7.5s 不再复现）；T80 A1 只读探测通过（网易/QQ 公开歌单均 200、无 token）；T81 第一切片已落码（受控词表+GenreStore+本地 GENRE 读取，Core 1880/0）；T76 仍未开始；T81 UI/外部补全与 T80 最小切片未做。** CI：verify-fast #79/#81/#82 全绿、fast-ipa #38/#40 编译成功（#39 的 `AVMetadataKey.commonKeyGenre` 失败已修，head `b483f112` 的 verify-fast #82（gates 66/66 + logic 1880/0 + adapters 40/0）与 fast-ipa #40 均 success）。版本号/最终包/Release/双裁判未做。
 
 ## 1 本轮目标与非目标
 
@@ -20,7 +20,7 @@
 
 ## 3 未完成 / 阻塞 / 半成品（新会话先做）
 
-1. **核对 CI（head `b483f112`）**：verify-fast #82（run 52565119226）与 fast-ipa #40（run 52565128653）刚触发，结果未取；用 `tools/dev/ci_status.ps1` 或 API 查，必须全绿才算本轮落码编译验证收口。失败先看 artifact（`v3-logic-log` / `v3-fast-ipa-build-log`）。
+1. **CI 已全绿（head `b483f112`）**：verify-fast #82（run 52565119226；gates 66/66 + logic 1880/0 + adapters 40/0）与 fast-ipa #40（run 52565128653）均 success；无需再复核（run/jobs JSON 在 `evidence/v3-M8-23/ci/`）。
 2. **提交本轮 docs/evidence/KB**：当前工作区有本轮未提交的 `docs/dev/HANDOFF.md`、`docs/dev/v3-M8-23-plan.md`、`docs/knowledge/**`（KB-0041/0042、index）、`evidence/v3-M8-23/**`（README、ci/、device/、t80-piano/、t78-seek 新增 md/脚本）；不要 `git add -A`（仓库有大量 `.tmp_*`/旧未跟踪项）。提交并 push `fix/m811`。
 3. **T78 残留真机回归**：24bit/96k FLAC（《眉南边》）播放/seek、大文件 seek 延时、后台/锁屏/静音/定时/来电打断/耳机路由切换；在线 MP3/AVPlayer 真机回归。需要新包（head ≥ `b483f112`）时按 CI fast-ipa artifact → `python tools/dev/qn_sign.py pipeline <ipa> --out .tmp_t78/signed` 签名安装；注意当前设备装的是 `5cb67bf9` 包（不是 `b483f112`）。
 4. **T77/T79 残留真机验收**：新下载完成即时写回触发（FLAC/MP3 标签/旁车/记录 coverURL 本地）、3 首坏词（眉南边/平凡的一天/空壳）界面不应显示坏词、手动“写回所选”仍可用、离线封面可见。
