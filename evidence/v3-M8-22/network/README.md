@@ -21,4 +21,4 @@
 ## 3 统计口径说明（功能裁判 FM3 更正）
 
 - `evidence/v3-M8-21/network/connectivity-2026-12-29-1426.json` 的 `summary.lossless_found=[]` **只统计脚本标记 `lossless_request=true` 的取流腿**；按歌名搜索的酷我妖狐腿（`kuwo.yaohu_search`）在该脚本里标为 `lossless_request=false`，因此未进入该 summary（不是“没有无损”）。
-- **结论依据**是该文件明细 `kuwo.yaohu_search`（`vipmusic.level=lossless`、url 指向 `.flac`、`api_elapsed_s=3.38`）以及 `verify-kuwo-yaohu-flac.json` / 本轮 `verify-kuwo-yaohu-https.json` 对 FLAC 字节的 Range 实测：`fLaC` 头 + STREAMINFO 48kHz/24bit/2ch/11,940,887 samples=248.768s + 总长 50,615,674 B。历史 JSON 保持原样不改。
+- **结论依据**是该文件明细 `kuwo.yaohu_search`（`vipmusic.level=lossless`、url 指向 `.flac`、`api_elapsed_s=3.38`）（connectivity 明细 `kuwo.yaohu_search` 的 `elapsed_s=4.18`）以及 `verify-kuwo-yaohu-flac.json`（`api_elapsed_s=3.38`、`vipmusic.level=lossless`、Range 206 `fLaC`）/ 本轮 `verify-kuwo-yaohu-https.json` 对 FLAC 字节的 Range 实测：`fLaC` 头 + STREAMINFO 48kHz/24bit/2ch/11,940,887 samples=248.768s + 总长 50,615,674 B。历史 JSON 保持原样不改。

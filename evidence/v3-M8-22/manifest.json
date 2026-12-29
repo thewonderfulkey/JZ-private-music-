@@ -1,6 +1,6 @@
 {
  "round": "v3-M8-22-final",
- "generated_at": "2026-12-29T09:34:46Z",
+ "generated_at": "2026-12-29T09:38:37Z",
  "branch": "fix/m811",
  "head_at_build": "a71f071d",
  "version": "2.5.22 (29)",
@@ -144,27 +144,22 @@
  },
  "judge_functional": {
   "role": "functional",
-  "round": "v3-M8-22-final",
+  "round": "v3-M8-22-final-round2",
   "verdict": "FAIL",
   "must_fix": [
-   "FM1 公开文档/测试规模口径仍过期：docs/ARCHITECTURE.md:165 写“当前 1,842 条”、:167 写“适配器：39 条”，docs/images/v3/architecture.svg:138 写“1,823 条逻辑断言”、:146 写“1,823 核心断言 · 39 适配器 · 64 UI 用例”（README.md:113-116 嵌入的 architecture.png 为其渲染图，同为旧值）；当前基线/实测为 Core 1,846、适配器 40、UI 66（tools/dev/test_baseline.txt min_tests=1846/min_adapter_tests=40；README/RELEASE 已写 1,846/40/66；verify-fast #78 logic=Executed 1846 tests, 0 failures、adapters=40/0）。请将 ARCHITECTURE.md 与架构图（含重渲染 architecture.png）同步为 1,846/40/66。",
-   "FM2 下载预算的旧 15s 口径仍留在两处“唯一真源”类文档且未标 superseded：docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md:45 的“防再犯”仍要求 TimeBudget 必须有 `downloadResolve = Duration.seconds(15)`，docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md:30 的 R2.2 仍写“15s 解析 / 8s 补源搜索预算”；二者与同文件 §8.4（总 25s）、Time.swift:65（downloadResolve=25s）及 G36 T74 锚点（25s）冲突。请更新为 25s 或在原文标 superseded（注明由 §8.4/T74 取代），否则后续 Agent 会按 15s 建闸/验收。",
-   "FM3 全源连通性的原始汇总与结论表面矛盾：evidence/v3-M8-21/network/connectivity-2026-12-29-1426.json:300 的 `summary.lossless_found` 为 []，而同文件 :256-272 的 `kuwo.yaohu_search` 已有 `candidate_sniff.container=fLaC`/bytes=50615674/total 50615674，且 evidence/v3-M8-21/network/verify-kuwo-yaohu-flac.json 完整证明 FLAC（STREAMINFO/歌词）；原因是 connectivity_all_sources.py:285 只统计 `lossless_request=true` 的腿，而 `kuwo.yaohu_search` 以 false 记录。请在 evidence/v3-M8-22/network/README.md 明确说明该统计口径并把 verify-kuwo-yaohu-flac.json 标为 R4.1 结论依据（或修正探针汇总），否则 R4.1 的交付结论与原始证据字段不一致。"
+   "FM1 残留：README.md:269 质量口径表仍写“适配器测试 | **39**（14 个适配器 + 假绿自检）”，当前基线为 min_adapter_tests=40、verify-fast #78 adapters=40/0、docs/RELEASE.md 与 docs/ARCHITECTURE.md 均已是 40；这是 round1 FM1“公开文档测试规模口径”的同类残留，lead 消息中“已 grep 主文档无 39 适配器残留”不成立。请把 39 改为 40（并复核同表其它数字）。",
+   "FM2 残留：docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md:50“§5 约束/假设”的未验证假设仍写“按 legacy collectDeadline=15s 给下载解析 15s 预算，真机需验证”，未标已被 §8.4/T74 的 25s 取代（同文件 R2.2:30 与 KB-0037 已标 SUPERSEDED/25s）。请在该行注明旧 15s 已作废、T74 起 25s（补源搜索仍 8s），保证需求文档单一口径；否则与 Time.swift:65=25s、G36 T74 锚点及 §8.4 冲突。"
   ],
   "checked": [
-   "用户路径（真机 r38 = 2.5.22 (29) a71f071d，15:41:29 `Installation succeed`）：播放页《别离开》HENRY刘宪华（QQ 002hwtIV2QWZNl）→ 下载 → 选“无损”；r38-04（15:48:07）显示“正在解析音源…”且无“只有高品”确认，r38-05（15:48:17）/r38-06（15:48:34）为“已下载”；r38-07 下载 Tab 已完成 681 首，r38-09 左滑删除后 680 首。",
-   "记录与拉回文件一致：device-downloads-r38-lossless-completed.json `status=completed`、`quality=lossless`、`actualQualityRaw=lossless`、`backendName=kuwo.yaohu`、`containerRaw=flac`、`receivedBytes=expectedBytes=totalBytes=50615674`、`confirmedLower=false`；r38-flac-verify.txt 50,615,674 B、头 664c6143=`fLaC`、STREAMINFO 48kHz/24bit/2ch/11,940,887 samples=248.768s、sha256 d4d94a37…；r38-10 诊断 15:48:12 `stream.resolved target=qq_002hwtIV2QWZNl stage=rescue backend=kuwo.yaohu source=kuwo_ kbps=1633 container=flac bytes=50615674`、15:48:01 `stream.cache-below-quality want=lossless`；`source=kuwo_` 证明选中结果来自空 platformID 的元数据补查种子，而非 SearchRescue 命中的酷我结果。",
-   "库计数口径：下载后 payload 681 = 680 localFile + 1 network；删除测试条目后 680 localFile/0 network/0 playbackCache、无 qq_002hwtIV2QWZNl（device-downloads-r38-after-clean.json）；重装 r38 后原 1 条 playbackCache 记录被启动清理、680 localFile 前后不变，与 device/README.md、r38-flac-verify.txt、HANDOFF 一致；用户 680 首库未动。",
-   "R4.1 连通性结论成立（当次样本）：4 平台搜索可达（QQ 002hwtIV2QWZNl 248s、网易 1462631921 248.768s、酷狗 9037dd… 248s、酷我官方搜索无原唱）；12 条取流腿中仅 kuwo.yaohu（经 kuwo.yaohu_search 关键字搜索）返回真 FLAC 50,615,674 B / 1633 kbps / 48kHz 24bit 2ch 248.768s / vipmusic.level=lossless / 歌词一致；gdstudio 当时 HTTP 521、qq.luoyue code 500、kugou.xinghai 502、QQ cyapi 98k、netease.player 320k、oiapi 98k、meting 音频流、酷我官方/ikun/xinghai 无原唱 rid。“存在真无损→App 返回只有高品是漏源 bug”成立；但“仅 kuwo.yaohu”是本次时刻可达结论（gdstudio 12:19 曾给 86,414,121 B FLAC，r32 真机证据），原始 summary 字段问题见 FM3。",
-   "R4.2 通用补查（非单曲特判）：StreamCapabilities.searchesByMetadata 默认 false、仅 YaohuKuwoAdapter 为 true（Stream.swift:128-140、KuwoKugouAdapters.swift:8-9）；StreamEngine 仅在下载 upgrade 分支 `targets + metadataSearchTargets`（StreamEngine.swift:153-169、417-428），对 SearchRescue 未覆盖平台用 `TrackSeed.metadataSeed(on:)` 空 platformID 种子（Stream.swift:183-188），Yaohu 用唯一 IdentityEngine.verdict 过身份闸后返回候选（KuwoKugouAdapters.swift:33-41）；covered = target 平台 ∪ SearchRescue 命中平台，故不重复；被覆盖平台解析时仍会调用该平台全部腿（含 Yaohu）。StreamEndpoints 中只有 yaohuKuwo 不需要平台 id，未发现其它可按元数据找歌的腿。StreamEngineTests 3 条（补查/在线不扫描/预算）+ RetryAdaptersTests 1 条在本地与 CI 日志中真实执行并 passed。",
-   "预算：Time.swift:48-65 download 档案 5s/4s/5s/4s、downloadResolve=25s；playback 档案 3s/1.5s/2s/1s 不变（Time.swift:110-125）；StreamEngine 按 `requireSatisfying ? .download : .playback` 选择（StreamEngine.swift:235）并传 attemptBudget（:273）；12 条腿中 11 条经 StreamAdapterSupport 转发 attemptBudget，Meting 不发请求（候选 URL 由 engine 按 download 嗅探档案验真）；在线路径 requireSatisfying 恒 false。r38 解析约 11s（15:48:01→15:48:12），25s 总预算够用。风险提示：4s 单次尝试相对妖狐实测 3.49s 仅 0.5s 余量（非本轮阻断，见 notes）。",
-   "D-03 在线播放不变：metadataSearchTargets 只在 upgradeForRequestedQuality 分支（StreamEngine.swift:153-188）；在线补源仍按 SearchRescue 候选顺序逐个 resolveParallel、首个成功即返回（:173-187）；testPlaybackRescueReturnsFirstSuccessWithoutWaitingForOtherAlternates、testPlaybackRescueDoesNotScanMetadataOnlyLegs、testDownloadQualityLegUsesDownloadTimingProfileWhilePlaybackKeepsPlaybackProfile、testStreamTimingProfilesKeepPlaybackAndDownloadSeparate 均在本地 1846/0 日志中 passed；在线预算值由 TimeTests 锁定。",
-   "未误改：git diff 7ca7aa55..a71f071d 仅 16 文件（Stream.swift、Time.swift、StreamEngine.swift、4 个适配器文件、相关测试、G36 gate/exam、test_baseline.txt、Version.xcconfig），无下载弹窗、DownloadGroup/DownloadListQuery/DownloadsScreen、SearchRescue、IdentityEngine、QualityPicker、下载状态机改动；r38-03 弹窗与 r38-07/09 下载 Tab 截图在，UI 回归 16/0 TEST SUCCEEDED。",
-   "闸/测试/CI：本地 gates 66/66（33 闸+33 考，573.0s）、Core 1846/0、adapters 40/0；CI head a71f071d：verify-fast #78 run 52470907495 success（gates 66/66、logic 1846/0、adapters 40/0、A-1）、ipa #38 run 52470907540 success（IPA 6,993,174 B / sha256 4c2d7e5b… / audit 16/16）、ui-targeted run 52481100298 success（DownloadsUITests 15 + PlayerUITests/testEveryPanelOpens = 16/0 TEST SUCCEEDED）；G36 T74 锚点+5 红例在 gate 文件与 66/66 日志中通过；基线 1842→1846、39→40 只增不减。",
-   "文档/证据：证据裁判 round1 E1–E5 已在 f3dbd52c 修复（plan r38/680、docs/README+ios-v3/README+RELEASE 版本与 1846、README 1,846、HANDOFF HEAD、device/README.md、CI 归档改名 r38、manifest 重建）；本轮复查仍余 FM1–FM3。CHANGELOG.md:8 有一处 markdown 反引号错位（非阻断）。评审期间 HEAD 由 4f516d26 前进到 f3dbd52c（证据裁判修复提交），本判决基于 f3dbd52c；产品提交仍 a71f071d。",
-   "未验/残余诚实性：无损失败（所有源都达不到所选档）真机路径未重测但已明示，现有确认分支（Download.swift:250-264）、既有 r30 证据与单测覆盖；在线播放/弹窗/下载 Tab 未单独重拍但 r38 截图覆盖（player/panel/Tab）且 UI 代码零改动；ui-targeted 只跑 16 条子集已明示；均属已披露残余，未把已知产品问题冒名成通过。"
+   "FM1 主体闭合：docs/ARCHITECTURE.md:165 已“当前 1,846 条”、:167 “40 条协议/验真用例”、:168 UI 66；docs/images/v3/architecture.svg:138 “1,846 条逻辑断言”、:146 “1,846 核心断言 · 40 适配器 · 66 UI 用例”；architecture.png 979,688 B、17:34:34 重渲染（晚于 svg 17:34:23），实看整图确认显示 1,846/40/66；主文档已无 1,823/1,842/64 UI 残留；唯一残留是 README.md:269 的适配器测试 39（见 must_fix）。",
+   "FM2 主体闭合：KB-0037:40 已注明“T74 起改为 25s”；:45“防再犯”锚点已改 `downloadResolve = Duration.seconds(25)` 并注旧 15s 被文末追加取代；需求 R2.2:30 已注明“原写 15s，已被 §8/T74 改为 25s、补源搜索仍 8s、旧 15s SUPERSEDED”；Time.swift:65=25s、G36 T74 锚点未变；KB:100 的“下载解析回 15s”是红例（防回退到 15s），正确；仅 §5:50 旧假设未标（见 must_fix）。",
+   "FM3 闭合：evidence/v3-M8-22/network/README.md §3 已明确 connectivity JSON 的 `summary.lossless_found=[]` 只统计脚本标 `lossless_request=true` 的腿，`kuwo.yaohu_search`（按元数据找歌）被标 false 未计入，不是“没有无损”；结论依据为明细 `kuwo.yaohu_search`（vipmusic.level=lossless、url 指向 .flac）与 verify-kuwo-yaohu-flac.json / verify-kuwo-yaohu-https.json 的 `fLaC` + STREAMINFO（48kHz/24bit/2ch/248.768s/50,615,674 B）；历史 JSON 保持原样。小瑕疵（非阻断）：§3 把 verify-kuwo-yaohu-flac.json 的 `api_elapsed_s=3.38` 写在该文件明细后，connectivity 明细实际是 `elapsed_s=4.18`，建议区分来源。",
+   "功能主体（round1 已验，仍成立）：HEAD 16494083 相对产品提交 a71f071d 的 `ios-v3` diff 为空（0 文件），本轮只改 docs/evidence；r38 真机证据/CI/闸/测试均未改——《别离开》下载无损拿到 kuwo.yaohu 真 FLAC（quality/actual=lossless、container=flac、50,615,674 B，拉回 fLaC+STREAMINFO 48k/24bit/2ch/248.768s，诊断 stage=rescue backend=kuwo.yaohu source=kuwo_）、D-03 在线播放不扫描元数据腿且预算/首个成功即返回不变、下载弹窗/Tab/SearchRescue/IdentityEngine/QualityPicker 未被本轮产品 diff 改动、库计数 681=680 localFile+1 network / 删除后 680 localFile 仍成立。",
+   "证据/状态：evidence round2 PASS 已归档（verdict-evidence.json，round=v3-M8-22-final-round2）；round1 功能裁判 FAIL 原文保留在 verdict-functional-round1.json；plan T75/HANDOFF/evidence README 均如实写“证据 round2 PASS、功能 round2 复核中、飞书群待双裁判 PASS 后发”；lark-send.json/lark-fetch-after-send.txt 不存在（lark-body 是草稿，虽含“双裁判 PASS”但未发送，未冒名交付）；manifest files=130、head_at_build/product_commit=a71f071d、version=2.5.22 (29)。",
+   "manifest/证据口径提示（非阻断，但建议终态回填处理）：当前 130 文件相对 f3dbd52c 的 128 文件只新增了 verdict-functional-round1.json 与 verdict-functional.json（两者目前同为 round1 副本），并没有新增 docs/ARCHITECTURE.md、docs/images/v3/architecture.svg/png，与 lead 消息“manifest 含 architecture.png”不符；evidence round2 verdict 的 checked 仍写 128 files / HEAD f3dbd52c，未覆盖 16494083 的新 manifest 与 FM 修复后的 KB/需求/network README 新哈希；终态回填重建 manifest 后请让证据裁判复核新哈希（或明确 manifest 只覆盖证据主件）。",
+   "其它文档核验：README.md:68/:294 的“最新 v3-M8-22 / 上一轮 v3-M8-21”链接已在 16494083 修正；CHANGELOG.md:8 仍有一处 markdown 反引号错位（`ui-targeted `run `...``，非阻断）；KB check 38 张通过；architecture.svg/png 已在 git 跟踪；docs/ARCHITECTURE.md、README、RELEASE、QUICKSTART、FAQ、ios-v3/README 版本 2.5.22 (29)、Core 1,846、UI 66 口径一致（除 README:269）。"
   ],
-  "notes": "功能链路本身 PASS：下载选档查全所有可查音源（能力标记 + 空 platformID 元数据种子 + 唯一 IdentityEngine）为通用实现、非《别离开》特判；r38 真机确实拿到 kuwo.yaohu 真 FLAC（记录、拉回文件 fLaC/STREAMINFO、诊断 source=kuwo_ 三者一致）；D-03 在线播放预算/首个成功即返回未变；弹窗/Tab/相邻面未误改；库计数 681=680 localFile+1 network、删除后 680 localFile 口径成立。判 FAIL 仅因 FM1–FM3 三处公开文档/知识库/证据汇总与事实不一致（与上一轮功能裁判 F4/F5 同类），须修后再判。风险提示（非阻断）：4s 单次尝试对妖狐实测 3.49s 仅约 0.5s 余量，网络稍慢可能再次漏掉该腿；全源连通性“仅 kuwo.yaohu”受当次 gdstudio 521 等上游故障限制，属样本时刻可达结论，非永久能力判断。"
+  "notes": "round1 的 FM1–FM3 主体均已闭合（架构图已实际看图确认为 1,846/40/66；KB/需求 R2.2 的 15s 已标 SUPERSEDED；network README 已解释 lossless_found=[] 的统计口径），产品代码与 r38 真机证据未变，功能链路本身仍 PASS：全源补查为通用实现、真机拿到 kuwo.yaohu 真 FLAC、D-03 在线不变、弹窗/Tab 未误改、库计数 681→680 口径成立。判 round2 FAIL 仅因两处文档事实残留：README.md:269 适配器测试仍写 39（应为 40），需求 §5:50 仍写 15s 预算且未标已被 T74 的 25s 取代；修完这两处并在终态回填时把 manifest/证据裁判状态对齐，即可判 round3 PASS。非阻断风险提示仍保留：4s 单次尝试对妖狐实测 3.49s 余量仅约 0.5s；“仅 kuwo.yaohu”是当次样本结论（gdstudio 当时 521，正常时可给 FLAC）。"
  },
  "judge_history": [
   {
@@ -207,6 +202,15 @@
     "FM1 公开文档/测试规模口径仍过期：docs/ARCHITECTURE.md:165 写“当前 1,842 条”、:167 写“适配器：39 条”，docs/images/v3/architecture.svg:138 写“1,823 条逻辑断言”、:146 写“1,823 核心断言 · 39 适配器 · 64 UI 用例”（README.md:113-116 嵌入的 architecture.png 为其渲染图，同为旧值）；当前基线/实测为 Core 1,846、适配器 40、UI 66（tools/dev/test_baseline.txt min_tests=1846/min_adapter_tests=40；README/RELEASE 已写 1,846/40/66；verify-fast #78 logic=Executed 1846 tests, 0 failures、adapters=40/0）。请将 ARCHITECTURE.md 与架构图（含重渲染 architecture.png）同步为 1,846/40/66。",
     "FM2 下载预算的旧 15s 口径仍留在两处“唯一真源”类文档且未标 superseded：docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md:45 的“防再犯”仍要求 TimeBudget 必须有 `downloadResolve = Duration.seconds(15)`，docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md:30 的 R2.2 仍写“15s 解析 / 8s 补源搜索预算”；二者与同文件 §8.4（总 25s）、Time.swift:65（downloadResolve=25s）及 G36 T74 锚点（25s）冲突。请更新为 25s 或在原文标 superseded（注明由 §8.4/T74 取代），否则后续 Agent 会按 15s 建闸/验收。",
     "FM3 全源连通性的原始汇总与结论表面矛盾：evidence/v3-M8-21/network/connectivity-2026-12-29-1426.json:300 的 `summary.lossless_found` 为 []，而同文件 :256-272 的 `kuwo.yaohu_search` 已有 `candidate_sniff.container=fLaC`/bytes=50615674/total 50615674，且 evidence/v3-M8-21/network/verify-kuwo-yaohu-flac.json 完整证明 FLAC（STREAMINFO/歌词）；原因是 connectivity_all_sources.py:285 只统计 `lossless_request=true` 的腿，而 `kuwo.yaohu_search` 以 false 记录。请在 evidence/v3-M8-22/network/README.md 明确说明该统计口径并把 verify-kuwo-yaohu-flac.json 标为 R4.1 结论依据（或修正探针汇总），否则 R4.1 的交付结论与原始证据字段不一致。"
+   ]
+  },
+  {
+   "role": "functional",
+   "file": "evidence/v3-M8-22/judge/verdict-functional-round2.json",
+   "verdict": "FAIL",
+   "must_fix": [
+    "FM1 残留：README.md:269 质量口径表仍写“适配器测试 | **39**（14 个适配器 + 假绿自检）”，当前基线为 min_adapter_tests=40、verify-fast #78 adapters=40/0、docs/RELEASE.md 与 docs/ARCHITECTURE.md 均已是 40；这是 round1 FM1“公开文档测试规模口径”的同类残留，lead 消息中“已 grep 主文档无 39 适配器残留”不成立。请把 39 改为 40（并复核同表其它数字）。",
+    "FM2 残留：docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md:50“§5 约束/假设”的未验证假设仍写“按 legacy collectDeadline=15s 给下载解析 15s 预算，真机需验证”，未标已被 §8.4/T74 的 25s 取代（同文件 R2.2:30 与 KB-0037 已标 SUPERSEDED/25s）。请在该行注明旧 15s 已作废、T74 起 25s（补源搜索仍 8s），保证需求文档单一口径；否则与 Time.swift:65=25s、G36 T74 锚点及 §8.4 冲突。"
    ]
   }
  ],
@@ -688,9 +692,14 @@
    "sha256": "ca30f07bbfcb32f5796aa87ca81ab8ae9de9fc7eadd5552c08651040eb343450"
   },
   {
+   "path": "evidence/v3-M8-22/judge/verdict-functional-round2.json",
+   "bytes": 5913,
+   "sha256": "b1c6d17929ea8d7d4e06b16b86132900d8380994be12d11b95b20389479f9aab"
+  },
+  {
    "path": "evidence/v3-M8-22/judge/verdict-functional.json",
-   "bytes": 9387,
-   "sha256": "ca30f07bbfcb32f5796aa87ca81ab8ae9de9fc7eadd5552c08651040eb343450"
+   "bytes": 5913,
+   "sha256": "b1c6d17929ea8d7d4e06b16b86132900d8380994be12d11b95b20389479f9aab"
   },
   {
    "path": "evidence/v3-M8-22/local/core-tests-a71f071d.log",
@@ -704,8 +713,8 @@
   },
   {
    "path": "evidence/v3-M8-22/network/README.md",
-   "bytes": 3039,
-   "sha256": "32ad7f9c4bcbe9ebd92d87e118e1a3358311b9ea64b0d11ab4c167c713524122"
+   "bytes": 3177,
+   "sha256": "f14918bd63711522bd745042d4e513b166f882e9f37fec785e41a6d2bc3df50c"
   },
   {
    "path": "evidence/v3-M8-22/network/verify-kuwo-yaohu-https.json",
@@ -724,13 +733,13 @@
   },
   {
    "path": "evidence/v3-M8-22/README.md",
-   "bytes": 8475,
-   "sha256": "51bf412b9249de5aaadda35ccbbf51fe588c2bf481b9123411e2d128488d61e2"
+   "bytes": 8586,
+   "sha256": "54315096dd47d3ed952cf00be3601e1d42d48c7c8e4dbfc64db4c501179f5022"
   },
   {
    "path": "evidence/v3-M8-22/scripts/build_manifest.py",
-   "bytes": 13964,
-   "sha256": "6e72f15103cfe79b4aeedfde4339256830efe177fc7d1ff7a86d8fc8f9872ea0"
+   "bytes": 14094,
+   "sha256": "3054e1dad189a902082aca2db60282f01a5d4a2af49badaee47034a537b2cb47"
   },
   {
    "path": "evidence/v3-M8-22/scripts/fetch_ci.py",
@@ -749,28 +758,28 @@
   },
   {
    "path": "README.md",
-   "bytes": 30123,
-   "sha256": "fe36bb247d1a31a35ea13decf7f49b478aa21ec1f6782acaa24cec9152a8932c"
+   "bytes": 30119,
+   "sha256": "616532ff120c00eee302e4ec31478ec8d6f6a3f6107cf4bee46ebbe4f2c448e5"
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 728763,
-   "sha256": "d94e0f01e1d6523b7f5fb9881c2603a25f260736f71e8dcba69be2e7143f6aa4"
+   "bytes": 728761,
+   "sha256": "6d9b2ddba0c11bed57194e7f39b715a667f33716d5f4228990d9ccd8a0c9e04c"
   },
   {
    "path": "docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md",
-   "bytes": 17011,
-   "sha256": "d2fe4fb5478cc9e99f40fed8d07aa154fb8f6ffd722e4ea2a96540a543f99c66"
+   "bytes": 17106,
+   "sha256": "ad188d16ae20a5119b20ffdd0ec385b9061cdc0384b60000ac8a986331762952"
   },
   {
    "path": "docs/dev/v3-M8-22-plan.md",
-   "bytes": 11042,
-   "sha256": "d3c80c7dda512e213f292b89763324cf77a6631e8e7d7643557ff3143dd31d33"
+   "bytes": 11083,
+   "sha256": "e9adcfffee947e5e93dabeedfb2222ffb246e23ce660f25f6827eb6e51c770e9"
   },
   {
    "path": "docs/dev/HANDOFF.md",
-   "bytes": 8793,
-   "sha256": "8a1d32f14e9c810b2eeb010c9c80ecb2a3ca4bbe28399327a05d8bd205834cb3"
+   "bytes": 8846,
+   "sha256": "886ea45c612187ddeed1a92833876dc8c5317a90f337e25ab0ba0150173403e2"
   },
   {
    "path": "docs/QUICKSTART.md",
@@ -791,6 +800,26 @@
    "path": "docs/README.md",
    "bytes": 2642,
    "sha256": "36153adfb8087fd24b84246ff0e80c5bad4db8d1fbb359f0b03bf3b7e75488fd"
+  },
+  {
+   "path": "docs/ARCHITECTURE.md",
+   "bytes": 11909,
+   "sha256": "2025ab2af516dcbf81d0ccf9cf09edb4c0b48b7a602e6a4f4218f157a728b2f3"
+  },
+  {
+   "path": "docs/images/v3/architecture.svg",
+   "bytes": 23802,
+   "sha256": "c5471ec9e39a659916810fde1eef8cf6e615489459305ffe92b94c9822a9c72c"
+  },
+  {
+   "path": "docs/images/v3/architecture.png",
+   "bytes": 979688,
+   "sha256": "330229943ef0e74761ec7ec8c2ec75b9c1f7a1eb4c67947d071c0e977e41cf50"
+  },
+  {
+   "path": "ios-v3/README.md",
+   "bytes": 2095,
+   "sha256": "d04c5cd46de03a132aab0648abf07a4aa19ed6b4e7e82c0f33cbc7f93aa1e092"
   },
   {
    "path": "ios-v3/App/Version.xcconfig",

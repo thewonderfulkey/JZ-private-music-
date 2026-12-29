@@ -65,6 +65,8 @@ def main() -> int:
         "docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md",
         "docs/dev/v3-M8-22-plan.md", "docs/dev/HANDOFF.md",
         "docs/QUICKSTART.md", "docs/RELEASE.md", "docs/FAQ.md", "docs/README.md",
+        "docs/ARCHITECTURE.md", "docs/images/v3/architecture.svg", "docs/images/v3/architecture.png",
+        "ios-v3/README.md",
         "ios-v3/App/Version.xcconfig",
         "ios-v3/Packages/JZCoreKit/Sources/JZCore/Stream.swift",
         "ios-v3/Packages/JZCoreKit/Sources/JZCore/Time.swift",
