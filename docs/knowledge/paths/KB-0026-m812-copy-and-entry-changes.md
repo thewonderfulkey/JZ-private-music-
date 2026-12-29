@@ -132,9 +132,16 @@
 - 再证：`asCopy:true` 选 App 内 `Download_backup` 690 个时，点打开后系统复制无进度；用户下滑取消留下 64 个 Inbox 半成品（`picker.dismissed` + `outcome cancelled`），17:16:07 再点「选择文件」写 `picker.presented` 但画面 4s+ 未出现选择器（5s 看门狗未到），用户切桌面重开 App（非崩溃）后恢复；17:16:19 presented → 17:16:29 `picker.callback 690` → 17:16:45 `import.done imported=0 dup=688 fail=2`（2 个 `.json` 非音频）。
 - T53 修的是 App 侧反馈缺口（等待态/取消提示/连续进度/首帧 acquiring），不改 `DocumentPickerLive` 参数/看门狗；系统复制等待与偶发不弹仍是 iOS 限制（见 KB-0012 追加）。
 
-## 追加（2026-12-29 · T67 下载弹窗形态口径：全宽贴底 + 整屏不透明背板）
+## 追加（2026-12-29 · T67 下载弹窗形态口径：全宽贴底 + 整屏不透明背板）— SUPERSEDED：被下方「2026-12-29 11:2x 第二次修订」取代（现行=0.45 半遮盖 + 面板不透明 + 三档分组列表）
 
 - 老板原话：「在播放页点击下载弹出来的 UI 小弹窗太丑了，还是要求和底部严丝合缝连接起来不要透明，要求就是下载弹窗弹出来之后不要让我还能看见后面的东西」。
 - **旧口径被体验推翻**：U60/U68（v2.5.2）把下载面板做成自绘底部浮卡（Radius.sheet 四周圆角 + 左右/底部 Spacing.l 留白 + Color.black.opacity(0.45) 半透明遮罩）；录屏 12-29_100003_2197953687.mov.mov 可见卡片悬空、背后播放页图标/播放键透出。T35/T41 的「全宽贴底 + 仅上圆角 + 完全不透明」口径扩展到下载面板。
 - 修法：DownloadPanelLayer 改 ZStack(alignment: .bottom)，背板用 Palette.background.ignoresSafeArea()（完全不透明，仍可点空白关闭）+ DownloadPanel(model:) 全宽无左右/底部留白；DownloadPanel 背景改 UnevenRoundedRectangle(topLeadingRadius: Radius.sheet, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: Radius.sheet) 填 Palette.background + 顶部 0.5pt 描边 + .ignoresSafeArea(edges: .bottom)；内部 Palette.surface 音质行不变。关闭/取消/下拉把手/点空白/1.8s 自动收起与 Reduce Motion 过渡不变。
 - 防再犯：G36 T67 锚点（DownloadEntry 必须 ZStack(alignment: .bottom) + 不透明 Palette.background.ignoresSafeArea() + 面板全宽；禁 Color.black.opacity( 与左右/底部 Spacing.l 留白；DownloadPanel 必须 UnevenRoundedRectangle 上下圆角/ignoresSafeArea(edges:.bottom)；禁 RoundedRectangle(cornerRadius: Radius.sheet）+ 3 条红例。
+
+## 追加（2026-12-29 11:2x · 第二次修订，取代上面 T67「整屏不透明背板」口径）
+
+- 老板追加原话（11:2x）：弹窗「还是太丑」——要求对齐播放页的多歌手选择弹层（`PlayerArtistSheet`）：「像那个多歌手选择一样的，半遮盖，然后底部严丝合缝的，然后面板本身是不透明的」；三档按钮「重新设计重新排版」。
+- 最终口径（**v2，现行**）：`DownloadEntry` 用 `ZStack(alignment:.bottom)` + `Color.black.opacity(0.45)` 半遮盖（上方页面仍可见但被压暗，点遮罩空白关闭；不再是整屏不透明盖住页面）；`DownloadPanel` 仍全宽贴底、仅上圆角 `Radius.sheet`、填 `Palette.background`、`ignoresSafeArea(edges:.bottom)`（面板区域内不透明）；三档由三块大按钮改为「选择音质」分组列表：`Palette.surface` 卡片 + 0.5pt 分隔线 + 每行 40pt 徽标（128K/320K/FLAC）+ 档位名 + `FailureCopy.qualityHint` 一句说明 + 下载箭头，整行可点，保留 `sheet.download.tier.<raw>` 与关闭/取消/下拉把手/点遮罩关闭。
+- 旧 U60/U68 浮卡仍被否；上面「整屏不透明背板」的写法与 G36 旧锚点已被本轮覆盖（G36 T67 锚点已按 v2 更新：要求 `Color.black.opacity(0.45)`，禁 `Palette.background.ignoresSafeArea()` 整屏背板）。
+- 真机证据：`evidence/v3-M8-21/device/r30-03-panel-v2.png`（v2 面板）、`r30-04/06/07`（遮罩/关闭按钮/下拉把手关闭）、`r30-05`（重开）；r30 = 2.5.21 (26) `78521f5e`，UI 代码与最终 r34 `4ce077c8` 相同（r30→r34 UI 未改）。

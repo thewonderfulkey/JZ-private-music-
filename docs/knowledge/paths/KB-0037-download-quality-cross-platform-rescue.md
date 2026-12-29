@@ -38,7 +38,7 @@
 - **本地/播放缓存也按所选档把关（仅下载链）**：`upgradeForRequestedQuality` 为真时，本地文件/播放缓存先过 `QualityPicker.satisfies`，低于所选档不复用（记 `stream.local-below-quality` / `stream.cache-below-quality`），继续走本平台 + 跨平台补源；在线播放（upgrade=false）保持原口径（缓存命中即用，不因升档加等待）。
 - `QualityPicker.score`：选无损时 320k 记 `tierBonus - losslessPenalty`（90）< 真无损 100；选高品保持 D-03（320k 100 > 无损 90）；新增 `QualityPicker.satisfies` 唯一满足判定。
 - 预算：`TimeBudget.downloadResolve = 15s`（旧线 `DownloadResolver.collectDeadline = 15`）；`DownloadEngine.runResolve` 改用它；下载选档的补源搜索子预算 `TimeBudget.downloadRescueSearch = 8s`（与 SearchEngine 自身总预算一致；原来所有补源都只用 4s，平台稍慢就放弃）。
-- 实测结论（`evidence/v3-M8-21/`）：真机下载《别离开》选无损拿到 FLAC（fLaC / 约 86MB），不再弹「只有标准」。
+- **更正（2026-12-29 12:1x）**：原文「真机下载《别离开》选无损拿到 FLAC」是未验证前的误写；r28 真机仍弹「只有标准」（缓存根因），r30 真机仍弹「只有高品」（候选截断根因，见下方追加）。最终真机结论：r32 `c2712b01` 真机取到 FLAC（见下）；r33 `36b1613e` gates G06 失败未产包；r34 `4ce077c8`（最终包）真机重验被上游 gdstudio HTTP 521 阻断（非代码回归，见文末追加）。
 
 ## 防再犯（闸 / 结构约束）
 
@@ -57,3 +57,28 @@
 
 - 「下载选无损却只有标准 / 某首歌是不是真的没无损 / 下载音质判定 / 换源平台顺序 / 下载解析太慢 / 320k 和无损打平」→ 先看这张；再查 `StreamEngine.resolve` 的 `upgradeForRequestedQuality`、`QualityPicker.satisfies/score`、`TimeBudget.downloadResolve`。
 - 核对某首歌有没有无损：按平台搜索拿 id/hash/rid，再对各家取流接口做 Range 嗅探看容器头（fLaC）+ 体积/时长算码率（见 `evidence/v3-M8-21/network/`）。
+
+## 追加（2026-12-29 12:0x · r30 真机复测：仍是「只有高品」→ 根因=前 3 候选被完成顺序截断）
+
+- **现象**：r30（2.5.21 (26)，`78521f5e`）真机《别离开》播放页点下载选「无损」→ 弹「只有高品，还要下载吗？」；`Downloads.json` 该条目 `quality=lossless`、`actualQualityRaw=high`、`backendName=netease.player`、`containerRaw=mp3`。
+- **真机诊断**（`evidence/v3-M8-21/device/r30-12-diag-viewer.png`）：`stream.cache-below-quality qq_002hwtIV2QWZNl want=lossless` → `stream.quality-below ... want=lossless got=standard backend=qq.cyapi` → `stream.resolved target=qq_002hwtIV2QWZNl stage=rescue backend=netease.player source=netease_1462631921 sourceDuration=249 kbps=320 container=mp3 bytes=9953325`（stage=rescue 说明已经走到网易补源，但拿到的是 320k）。
+- **本机精确探针**（`.tmp-m821/r30/probe_exact.py`，与 App 参数一致、同局域网）：gdstudio `br=740` 200 / 0.71s → FLAC URL（Range 头 `fLaC`，86,414,121 B）；netease.player `br=999000` 200 / 0.06s → 1 条 320k（9,953,325 B）；oiapi 200 / 0.07s → 1 条候选；meting 200 / 1.43s → 音频字节（mp3）。
+- **根因**：`resolveParallel` 把 `gatherCandidates` 按**完成顺序**返回的全部候选只取 `prefix(maxSameSongSwitches=3)` 验真；网易有 4 条腿，快的 meting/player/oiapi 占满前 3，慢 0.7s 的 gdstudio 真 FLAC 是第 4 条，永不被 sniff；前 3 条只要有任意一条验真成功就 `return QualityPicker.best(verified)`（即使都不达所选无损档）→ 只剩 320k，弹「只有高品」。单测只覆盖了「补源平台各 1 条候选」，没覆盖「同平台多腿 >3 候选、高档在第 4 条」。
+- **有效解法**：`resolveParallel` 新增 `requireSatisfying: Bool = false`；下载选档（`upgradeForRequestedQuality == true`）在本平台与补源解析都传 `requireSatisfying: true`：前 3 条验真后若最佳结果 `QualityPicker.satisfies(bestFirst, want: quality)` 不成立，则继续验真剩余候选（仍用同一总 deadline，`verify(rest)`），并把 `QualityPicker.best(verified + fallback)` 作为结果；前 3 条已达所选档时仍只看前 3 条（FR-SRC-007 换源上限口径保留）；在线播放不传该开关，行为不变。没有按歌/平台写特判，也没有改候选排序或扩大上限。
+- **防再犯**：G36 T68 新增锚点（`requireSatisfying: Bool = false` / `QualityPicker.satisfies(bestFirst, want: quality)` / `requireSatisfying: upgradeForRequestedQuality` / `QualityPicker.best(verified + fallback, want: quality)`）+ 红例「下载选档前 3 条未达所选档不再验剩余候选」；`StreamEngineTests` 新增 3 条（前 3 高品→第 4 真无损 / 前 3 已达所选档仍只验前 3 / 全不高品时保留最佳高品）；测试基线 1838 → 1841。
+- **检索提示**：「跨平台补源仍拿到低档 / gdstudio 有 FLAC 但只拿到 320k / 前 3 候选 / 完成顺序截断 / stage=rescue backend=netease.player」→ 看本小节；同类问题还要看 KB-0024 候选/换源上限。
+
+## 追加（2026-12-29 13:0x · 功能裁判 F1：在线播放补源不得等全部候选）
+
+- **判 FAIL**：独立功能裁判 round1 指出——`resolveRescue` 自 T68 改为并行解析全部补源 targets 并 `for await` 收齐结果；在线播放（`upgradeForRequestedQuality=false`，本平台无源）也走这条路径，若某个补源腿慢（最慢到总 deadline），即使已有可起播的补源结果也要等最慢腿，违反 R2.4/D-03「只改下载链，不增加在线播放起播等待」。
+- **根因**：下载选档「等全部候选择优」与在线播放「首个成功立即起播」两条不同口径共用了一条补源路径，没有按 `upgradeForRequestedQuality` 分流。
+- **有效解法**：`StreamEngine.resolve` 第 5 步按 `upgradeForRequestedQuality` 分流——下载选档用 `resolveRescue`（并行全量 + `QualityPicker.best` 择优）且内部 `requireSatisfying: true`；在线播放恢复旧口径，按 `SearchRescue` 候选顺序逐个 `resolveParallel`，首个成功立即 `return resolved(..., stage: "rescue")`（不再解析后续补源候选）。不按歌/平台特判。
+- **防再犯**：新单测 `testPlaybackRescueReturnsFirstSuccessWithoutWaitingForOtherAlternates`（首个补源快、第二个补源 delay 2s；断言 `backend=netease` 且第二个补源 URL 未被请求——确定性断言、不靠计时；`4ce077c8` 已删计时断言）；测试基线 1841→1842；G36 新增锚点 `if upgradeForRequestedQuality {` / `for alternate in targets {` / `requireSatisfying: false)` + 红例「在线播放补源改成等全部候选」（把 `if upgradeForRequestedQuality {` 改 `if true {` 必须红）；功能裁判 round1 FAIL verdict 归档在 `evidence/v3-M8-21/judge/verdict-functional-round1.json`。
+- **检索提示**：「在线播放补源变慢 / 本平台无源等很久 / resolveRescue 拖住起播 / 为无损拖慢在线」→ 看本小节：只有下载选档允许并行等全部补源候选。
+
+## 追加（2026-12-29 13:40 · 最终包 r34 真机重验被上游 gdstudio HTTP 521 阻断）
+
+- r34（2.5.21 (28) 4ce077c8）真机重验《别离开》无损：弹「只有高品」、`backendName=netease.player` 320k（`evidence/v3-M8-21/device/device-downloads-r34-upstream521-high.json`、`r34-04-diag-viewer.png`）。
+- 同参只读探针：13:46 gdstudio exact 返回 `HTTP Error 521: <none>`（0.95s），同时 netease.player/oiapi 200；12:19 同探针 gdstudio 200/0.71s → FLAC。判定为上游故障，不是代码回归。
+- r34 相对 r32（真机 FLAC 通过）的 diff 只改在线补源分流（F1）与 G06 文件组织，下载选档路径逐行等价。r32 证据：`device-downloads-r32-lossless-completed.json`、`r32-flac-verify.txt`、`r32-06-diag-viewer.png`。
+- 残余：gdstudio 恢复后可在 r34 真机重试无损；不把 r34 的 521 写成通过，也不把 r32 的 FLAC 冒名成 r34 的。

@@ -1,0 +1,26 @@
+{
+  "role": "functional",
+  "round": "v3-M8-21-final-round3",
+  "verdict": "FAIL",
+  "must_fix": [
+    {
+      "id": "F4",
+      "issue": "最终态公开文档仍存在旧测试数：docs/ARCHITECTURE.md 的「质量闸」段落写「swift test…当前 1,823 条，0 失败」，这与最终候选的 1,842 不符；README 和 FAQ 都链接引用该文档，因此 F3 已关闭的「测试规模口径」矛盾仍残留在这里。",
+      "evidence": "docs/ARCHITECTURE.md:165「当前 1,823 条，0 失败」对比 tools/dev/test_baseline.txt `min_tests=1842`、README.md:21/80/123/268（1,842）、docs/RELEASE.md:48（Core/Domain 1,842）、verify-fast #75 logic `Executed 1842 tests, with 0 failures`（evidence/v3-M8-21/ci/logs-52457218435）"
+    },
+    {
+      "id": "F5",
+      "issue": "KB-0037 的 F1「防再犯」段仍写「新单测…断言返回 <1s 且第二个补源 URL 未被请求」，但最终 4ce077c8 已删除该计时断言，改成确定性断言（仅断言 backend=netease 且慢补源 URL 未被请求）；这与 CHANGELOG/evidence README 的「F1 单测改确定性断言（不靠计时）」及最终代码矛盾，导致知识卡对最终测试的说明失真。",
+      "evidence": "docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md:76（「断言返回 <1s」）对比 `git show 4ce077c8:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift` 的 testPlaybackRescueReturnsFirstSuccessWithoutWaitingForOtherAlternates（仅 XCTAssertEqual(result.audio?.backend, \"netease\") + XCTAssertFalse(requested.contains(slowURL))，无计时断言）；CHANGELOG.md:7（「4ce077c8（… F1 单测改确定性断言）」）；evidence/v3-M8-21/README.md:21（4ce077c8 行「F1 单测改确定性断言（不靠计时）」）"
+    }
+  ],
+  "checked": [
+    "F2/F3 闭合：plan T71–T73、CHANGELOG 标题与交付行、KB-0037/KB-0026、需求 §7、manifest R7 均已切换到 r34 = 2.5.21 (28) 4ce077c8；README 四处测试数均 1,842，最新发布段写明 r34 真机无损重验被上游 gdstudio HTTP 521 阻断、r32 已取到 FLAC。",
+    "F1 保持闭合：HEAD=4ce077c8，StreamEngine.resolve 第 5 步分流；在线按 SearchRescue 顺序逐个解析、首个成功即 return（stage: rescue）；仅下载链调用 resolveRescue（requireSatisfying: true）；F1 单测确定性；G36 锚点/红例在；actor ≤400 行。",
+    "R1：r30-03-panel-v2.png + r30-04/05/06/07；DownloadEntry/DownloadPanel 自 891a33f2 起无改动；G36 T67 保留。",
+    "R2：r32 真机 FLAC 证据齐全；r34 521 记录如实归档；4ce077c8 相对 r32 只改在线补源分流与 G06 extension，下载选档路径逐行等价；接受为 residual。",
+    "R3：r30-13/19/20/21/22；DownloadGroup/DownloadListQuery/DownloadModel/DownloadsScreen 未改；isActive 未改；G36 T69 保留。",
+    "回归/结构：c2712b01..4ce077c8 仅改 Version/StreamEngine/StreamEngineTests/test_baseline/g36；无 UI/下载展示代码改动；无特判/第二套判断。"
+  ],
+  "notes": "F2/F3 已闭合、F1 保持闭合、R1–R3 无回归；阻断仅剩 F4（docs/ARCHITECTURE.md 仍 1,823）与 F5（KB-0037 仍描述已删除的 <1s 计时断言）。另建议同步 build_manifest.py docstring 的 r32/27 与 plan T72/HANDOFF 的裁判进行中文字。"
+}

@@ -1,0 +1,7 @@
+﻿2026-12-29T05:35:42.6726765Z ##[group]Run bash tools/dev/check_ios_frozen_selftest.sh
+2026-12-29T05:35:42.6727192Z [36;1mbash tools/dev/check_ios_frozen_selftest.sh[0m
+2026-12-29T05:35:42.6772356Z shell: /usr/bin/bash -e {0}
+2026-12-29T05:35:42.6772633Z ##[endgroup]
+2026-12-29T05:35:42.7070679Z ✔ ios/ 自冻结基线 ffb6ffb33ff89b6f51b9610dcd9ced49c70eca34 起（至 HEAD）没有改动（仅 FROZEN.md 可改）
+2026-12-29T05:35:42.7122683Z grep: write error: Broken pipe
+2026-12-29T05:35:42.7868437Z ✔ 旧线冻结自检：篡改 ios/ 后判定报红（抓得住）

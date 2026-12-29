@@ -1,0 +1,19 @@
+{
+  "role": "functional",
+  "round": "v3-M8-21-final",
+  "verdict": "FAIL",
+  "must_fix": [
+    {
+      "id": "F1",
+      "issue": "下载链的改动影响了在线播放的补源路径：在线播放主平台无源时，resolve(intent:) 也会进入新的 resolveRescue 方法；该方法会并行解析 SearchRescue 返回的全部候选，并等待所有候选解析都结束。旧实现逐个解析候选，遇到首个成功就立即返回。当补源返回多个候选时，即使已有可播放源，在线播放也要等最慢的候选解析完，最坏等到总 deadline，这违反 R2.4/D-03 的“只改下载链、不增加播放起播等待”。应恢复在线补源首个成功即返回，或分流为仅下载链全量并行，并补在线多补源慢候选回归测试。",
+      "evidence": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift:142-165 的补源调用没有区分 upgradeForRequestedQuality；:177-207 为全部 targets 建立 task group，并用 for-await 收齐所有结果；git diff 10c66fcb..c2712b01 显示旧代码在 for alternate 循环中首个成功即 return resolved(..., stage: \"rescue\")；现有 testPlaybackResolveDoesNotWaitForCrossPlatformQualityUpgrade（StreamEngineTests.swift:705-728）只覆盖本平台已成功、直接返回的路径，没有覆盖在线多补源等待。"
+    }
+  ],
+  "checked": [
+    "R1：r30-03/04/05/06/07 真机截图与 DownloadEntry.swift:77-92、DownloadPanel.swift:32-52/142-175 实现一致：0.45 遮罩、全宽贴底不透明面板、三档分组列表，以及遮罩、关闭和把手关闭三种方式；G36 T67 的锚点与失败示例通过；r32 相对 r30 的 UI 代码未变。",
+    "R2：r32-02/03/04/05/06 与 device-downloads-r32-lossless-completed.json、r32-flac-verify.txt 相互印证《别离开》quality/actualQualityRaw=lossless、netease.gdstudio、flac、86,414,121 B、fLaC、sha256；三个根因（无源才补源、低档缓存复用、前三候选截断）在 StreamRules/StreamEngine/Time/DownloadEngine 中有对应修复，未见按具体歌曲或平台特判。",
+    "R3：r30-13/19/20/21/22 真机显示 awaiting 状态不展示且无角标、继续下载后进入进行中并计角标 1、左滑删除；DownloadGroup.group(for:) 仅 downloading/verifying 映射为 active，DownloadListQuery.listed/hasListed/activeCount 同源，DownloadsScreen 空态使用 hasListedItems；单元测试覆盖 queued/resolving/awaiting/cancelled、失败保留与状态机 isActive 不变。",
+    "回归/文档：4 个入口共享 DownloadPanel/DownloadEntry；verify-fast #73 测试 1841 通过、0 失败，G36 66/66，r32 IPA 哈希与 681 条清理记录一致；README/CHANGELOG/plan/evidence 对 r32 与 r30 证据分工、UI-targeted 在途如实标注，未把 r32 未重验 UI 写成已验。"
+  ],
+  "notes": "R1/R2/R3 的直接路径与三根因修复成立；阻断项是共享 resolveRescue 改变在线补源等待与择优行为（F1）。ui-targeted run 52449424568 在途按 residual 处理：UI 代码与 r30 相同且真机已验 R1/R3，缺口是 CI 结果回填而非功能缺陷；CHANGELOG 的 @@UI_TARGETED@@ 占位和 KB-0037 仍写“以 r31 复验为准”属交付前文档收尾，r31 的 ipa #31 已失败，最终真机证据是 r32。"
+}

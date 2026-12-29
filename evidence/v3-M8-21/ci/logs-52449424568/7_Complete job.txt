@@ -1,0 +1,6 @@
+﻿2026-12-29T04:33:51.2318791Z Evaluate and set job outputs
+2026-12-29T04:33:51.2325134Z Set output 'classes'
+2026-12-29T04:33:51.2326853Z Set output 'run'
+2026-12-29T04:33:51.2327871Z Set output 'min_tests'
+2026-12-29T04:33:51.2328629Z Cleaning up orphan processes
+2026-12-29T04:33:51.2727928Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

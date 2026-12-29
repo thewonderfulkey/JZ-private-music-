@@ -1,6 +1,6 @@
 # 文档地图
 
-> 当前主端：`ios-v3/`（iOS 17+ · v2.5.20）。首页见 [根目录 README](../README.md)。
+> 当前主端：`ios-v3/`（iOS 17+ · v2.5.21）。首页见 [根目录 README](../README.md)。
 > Android / Windows 旧端与本仓库 v2.4 旧线只作历史存档，不参与本轮更新与发布。
 
 ## 开始读（当前 iOS v3）

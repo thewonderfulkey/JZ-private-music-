@@ -1,0 +1,78 @@
+﻿2026-12-29T04:06:10.3197187Z ##[group]Run actions/checkout@v4
+2026-12-29T04:06:10.3198416Z with:
+2026-12-29T04:06:10.3199310Z   fetch-depth: 1
+2026-12-29T04:06:10.3200109Z   filter: blob:none
+2026-12-29T04:06:10.3200925Z   sparse-checkout: ios-v3
+tools/dev
+
+2026-12-29T04:06:10.3202042Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-29T04:06:10.3209325Z   token: ***
+2026-12-29T04:06:10.3210109Z   ssh-strict: true
+2026-12-29T04:06:10.3210869Z   ssh-user: git
+2026-12-29T04:06:10.3211646Z   persist-credentials: true
+2026-12-29T04:06:10.3212504Z   clean: true
+2026-12-29T04:06:10.3213319Z   sparse-checkout-cone-mode: true
+2026-12-29T04:06:10.3214241Z   fetch-tags: false
+2026-12-29T04:06:10.3215160Z   show-progress: true
+2026-12-29T04:06:10.3215951Z   lfs: false
+2026-12-29T04:06:10.3216713Z   submodules: false
+2026-12-29T04:06:10.3217490Z   set-safe-directory: true
+2026-12-29T04:06:10.3218376Z   allow-unsafe-pr-checkout: false
+2026-12-29T04:06:10.3219489Z ##[endgroup]
+2026-12-29T04:06:10.4030490Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-29T04:06:10.4033499Z ##[group]Getting Git version info
+2026-12-29T04:06:10.4035323Z Working directory is '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-29T04:06:10.4037299Z [command]/usr/bin/git version
+2026-12-29T04:06:10.4038225Z git version 2.56.1
+2026-12-29T04:06:10.4042675Z ##[endgroup]
+2026-12-29T04:06:10.4049229Z Temporarily overriding HOME='/home/runner/work/_temp/4972f15e-b88c-4dd4-bf89-9ebf48282de2' before making global git config changes
+2026-12-29T04:06:10.4051761Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T04:06:10.4053828Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-29T04:06:10.4572044Z Deleting the contents of '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-29T04:06:10.4574992Z ##[group]Initializing the repository
+2026-12-29T04:06:10.4579991Z [command]/usr/bin/git init /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-29T04:06:10.5875389Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-29T04:06:10.5877537Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-29T04:06:10.5879429Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-29T04:06:10.5880715Z hint: call:
+2026-12-29T04:06:10.5881473Z hint:
+2026-12-29T04:06:10.5882345Z hint: 	git config --global init.defaultBranch <name>
+2026-12-29T04:06:10.5883475Z hint:
+2026-12-29T04:06:10.5884489Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-29T04:06:10.5886175Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-29T04:06:10.5887629Z hint:
+2026-12-29T04:06:10.5888415Z hint: 	git branch -m <name>
+2026-12-29T04:06:10.5889238Z hint:
+2026-12-29T04:06:10.5890319Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-29T04:06:10.5900636Z Initialized empty Git repository in /home/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-29T04:06:10.5913247Z [command]/usr/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-29T04:06:10.5984505Z ##[endgroup]
+2026-12-29T04:06:10.5986276Z ##[group]Disabling automatic garbage collection
+2026-12-29T04:06:10.5987694Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-29T04:06:10.6013264Z ##[endgroup]
+2026-12-29T04:06:10.6019433Z ##[group]Setting up auth
+2026-12-29T04:06:10.6021221Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T04:06:10.6042274Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T04:06:10.9142606Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T04:06:10.9166991Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T04:06:10.9379482Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T04:06:10.9404093Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T04:06:10.9611355Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-29T04:06:10.9642182Z ##[endgroup]
+2026-12-29T04:06:10.9643018Z ##[group]Fetching the repository
+2026-12-29T04:06:10.9651313Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +e1241f1bd5b98430f533046b5985d9d41421f112:refs/remotes/origin/main
+2026-12-29T04:06:11.3386296Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-29T04:06:11.3388005Z  * [new ref]         e1241f1bd5b98430f533046b5985d9d41421f112 -> origin/main
+2026-12-29T04:06:11.3391770Z ##[endgroup]
+2026-12-29T04:06:11.3392605Z ##[group]Determining the checkout info
+2026-12-29T04:06:11.3393344Z ##[endgroup]
+2026-12-29T04:06:11.3393881Z ##[group]Setting up sparse checkout
+2026-12-29T04:06:11.3397389Z [command]/usr/bin/git sparse-checkout set ios-v3 tools/dev
+2026-12-29T04:06:11.3458221Z ##[endgroup]
+2026-12-29T04:06:11.3458869Z ##[group]Checking out the ref
+2026-12-29T04:06:11.3461472Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-29T04:06:12.3033477Z Switched to a new branch 'main'
+2026-12-29T04:06:12.3041622Z branch 'main' set up to track 'origin/main'.
+2026-12-29T04:06:12.3104958Z ##[endgroup]
+2026-12-29T04:06:12.3107722Z [command]/usr/bin/git log -1 --format=%H
+2026-12-29T04:06:12.3127577Z e1241f1bd5b98430f533046b5985d9d41421f112

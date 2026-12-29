@@ -1,0 +1,46 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-21-final",
+  "verdict": "FAIL",
+  "must_fix": [
+    {
+      "id": "E1",
+      "issue": "manifest.files 中 docs/dev/HANDOFF.md 的字节数和 sha256 已与当前工作区不符，文件指纹过期，必须重建 manifest。",
+      "evidence": "evidence/v3-M8-21/manifest.json:3,1398-1400 记录 9,824 B / e25e62f3e2becb66bc3d86e56d5fce3562466ce9e62f320a65de63a35e10b8bd；当前 docs/dev/HANDOFF.md 为 7,784 B / fdebdeda080a773c937bc9cd09d85f4d4f14a14df45ac88d139160ec75a4aff8（manifest 13:47:07 +08 生成，文件 13:47:34 修改）。"
+    },
+    {
+      "id": "E2",
+      "issue": "manifest.criteria 的 R7 仍声称文档已切到 2.5.21 (27) r32/c2712b01，与最终候选 2.5.21 (28) r34/4ce077c8 冲突；build_manifest.py 也硬编码了同一旧文案，重建 manifest 会再次写入错误结论。",
+      "evidence": "evidence/v3-M8-21/manifest.json:101；evidence/v3-M8-21/scripts/build_manifest.py:2,140-141。"
+    },
+    {
+      "id": "E3",
+      "issue": "CHANGELOG 仍残留旧的 27/r32 交付信息：条目标题写 v2.5.21 / 27，交付行写 Release 仅 r32 IPA、未发群范围只到 r28–r31，与同条正文的 28/r34 最终包相矛盾。",
+      "evidence": "CHANGELOG.md:1,11（同条正文第 5、7、9 行已写最终 28/r34）。"
+    },
+    {
+      "id": "E4",
+      "issue": "v3-M8-21 计划 T71/T72/T73 仍以 2.5.21 (27) r32/c2712b01 为对象：T71 写 ipa #32 和 ui-targeted 在途，T72 称文档切到 27/r32，T73 写 Release 仅 r32 IPA；未切到最终 r34/28/4ce077c8/verify #75/ipa #34/UI #77。",
+      "evidence": "docs/dev/v3-M8-21-plan.md:50-52。"
+    },
+    {
+      "id": "E5",
+      "issue": "需求文档第 7 节把 r32（2.5.21 (27) c2712b01）标为最终包，且没有 r34 及上游 521 的记录，与最终候选和 manifest.residuals 不一致。",
+      "evidence": "docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md:67。"
+    },
+    {
+      "id": "E6",
+      "issue": "归档的 local/kb-check.log 实际写的是 36 张路径卡，但 evidence README、CHANGELOG、HANDOFF 及 manifest 却引用它声称 38 张；当前 kb.py check 实跑为 38 张通过，说明归档日志没有重跑落盘且引用声明不实。",
+      "evidence": "evidence/v3-M8-21/local/kb-check.log:1 为 36 张；evidence/v3-M8-21/README.md:34、CHANGELOG.md:8、docs/dev/HANDOFF.md:32 和 manifest R4/R7 均称 38 张。"
+    }
+  ],
+  "checked": [
+    "IPA：zipfile 重算 IPA 6,983,910 B / sha256 6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3；主二进制 23,145,488 B / 1153eddc05ad6be5c5d408973677924415f8d823f569913ddd8ddaecac3289ff；audit-ipa-r34.json 16/16 ok 且版本 2.5.21/28；Version.xcconfig 为 LF。",
+    "CI：verify-fast #75 run 52457218435、ipa #34 run 52457218287（head 4ce077c8）success；日志含 1842/0、66/66、39/0、A-1；UI #77 run 52449424568（head c2712b01）15+1/0 TEST SUCCEEDED；r31/r33 未被写成通过，r32 未被冒充最终包。",
+    "device：r30/r32/r34 install 日志均 Installation succeed；r32 JSON/FLAC 校验与诊断一致；r34 的 521/high/mp3 记录与截图一致；r30/r32/r34 after-clean 均 681 条且无 qq_002hwtIV2QWZNl，未发现 r34 真机无损冒名。",
+    "manifest：273 个 files 条目逐一重算，除 docs/dev/HANDOFF.md 外 bytes/sha256 全匹配；criteria R7 仍为 r32；judge_* 为 null、delivery 为 pending。",
+    "docs：README/QUICKSTART/RELEASE/FAQ/ios-v3 README/evidence README 已切 2.5.21 (28) r34 且 521 如实记录；CHANGELOG/plan/requirements 仍残留 r32/27。",
+    "KB：当前 kb.py check 38 张通过、index 38 条；KB-0037（含 F1 追加）、KB-0038、KB-0026 v2/SUPERSEDED、KB-0024、KB-0017 与证据一致；归档 local/kb-check.log 为 36 张。"
+  ],
+  "notes": "r34 真机无损因上游 gdstudio HTTP 521 被阻断，已如实写成 residual，r32 FLAC 未被冒名；但 manifest 中 HANDOFF 指纹 stale、manifest R7 及 CHANGELOG/plan/requirements 仍停在 r32/27、归档 kb 日志为 36 张而非声称的 38 张，故 FAIL。"
+}

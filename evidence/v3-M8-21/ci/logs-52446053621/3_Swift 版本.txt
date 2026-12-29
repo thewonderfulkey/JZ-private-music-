@@ -1,0 +1,7 @@
+﻿2026-12-29T04:06:07.6159850Z ##[group]Run swift --version
+2026-12-29T04:06:07.6160510Z [36;1mswift --version[0m
+2026-12-29T04:06:07.6253880Z shell: /bin/bash -e {0}
+2026-12-29T04:06:07.6254360Z ##[endgroup]
+2026-12-29T04:06:11.8948000Z Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+2026-12-29T04:06:11.8949210Z Target: x86_64-apple-macosx15.0
+2026-12-29T04:06:11.9043440Z swift-driver version: 1.120.5 

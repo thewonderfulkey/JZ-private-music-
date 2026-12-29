@@ -17,8 +17,8 @@
 只改 `ios-v3/App/Version.xcconfig`：
 
 ```text
-MARKETING_VERSION = 2.5.20
-CURRENT_PROJECT_VERSION = 23
+MARKETING_VERSION = 2.5.21
+CURRENT_PROJECT_VERSION = 28
 ```
 
 App、Widget、包名、审计脚本都读这一处；不要在多处手写版本号。（旧的 `android/app/build.gradle.kts` 已不参与 iOS 发布。）
@@ -45,7 +45,7 @@ bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITest
 bash tools/dev/run_ui_tests.sh "DiscoverUITests/testChartHeaderCollapsesWithScroll" 1
 ```
 
-当前基线（2026-12-28，v2.5.20）：33 道闸 + 33 场考试 = 66 项；Core/Domain 1,823 条；适配器 39 条；UI 66 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线直接判红。
+当前基线（2026-12-29，v2.5.21）：33 道闸 + 33 场考试 = 66 项；Core/Domain 1,842 条；适配器 39 条；UI 66 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线直接判红。
 
 ## 4. CI 五条线
 
@@ -82,20 +82,20 @@ python3 tools/dev/audit_ipa_v3.py --ipa <ipa> --out build/ipa-audit.json
 ## 6. 发布（当前口径）
 
 - **Release 只发 iOS IPA**：一个版本只上传一个未签名 IPA 资产，例如：
-  `JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa`。
+  `JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa`。
 - 发布前核对：版本、构建号、SHA-256、fast-ipa / ipa run 号、审计 JSON。
 - 飞书交付使用 `python tools/notify/lark.py --title … --file <ipa> --note`（一次只发最终包；发后用 `lark_fetch.py` 复核文件名、大小）。
 - 一个候选只出一次最终包。Android / Windows 本轮不发布。
 
-## 7. 当前版本（v2.5.20 / 23）
+## 7. 当前版本（v2.5.21 / 28）
 
 | 项 | 值 |
 |---|---|
-| 产品提交 | `6f58b89c` |
-| 构建 | fast-ipa #36（run 52329205376） |
-| IPA | `JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa` |
-| 大小 | 6,960,575 B |
-| SHA-256 | `7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df` |
+| 产品提交 | `4ce077c8` |
+| 构建 | ipa #34（run 52457218287） |
+| IPA | `JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa` |
+| 大小 | 6,983,910 B |
+| SHA-256 | `6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3` |
 | 审计 | 16/16 |
-| 证据 | `evidence/v3-M8-20/`（上一轮 `evidence/v3-M8-19/`） |
-| 说明 | T54 列表头部收缩共享化移植到发现榜单/详情/收藏页 + 收藏页紧凑态 `screen.favorites` 修复（1637fe5c）；T60 下载页搜索聚焦保留头图/图标与操作行（对齐收藏页）；T55 导入卡顿验证（保持现状 B，产品未改导入） |
+| 证据 | `evidence/v3-M8-21/`（上一轮 `evidence/v3-M8-20/`） |
+| 说明 | T70 下载弹窗 v2（0.45 半遮盖 + 全宽贴底不透明面板 + 三档分组列表）；T68 下载选档跨平台补源取所选档（不复用低档缓存 + 前 3 候选未达所选档继续验剩余 → 网易 gdstudio 真 FLAC）；T69 下载 Tab 只展示 downloading/verifying/completed/failed |

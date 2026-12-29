@@ -1,0 +1,16 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-21-final-round2",
+  "verdict": "PASS",
+  "must_fix": [],
+  "checked": [
+    "IPA：zipfile 重算 IPA 6,983,910 B / sha256 6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3；主二进制 23,145,488 B / 1153eddc05ad6be5c5d408973677924415f8d823f569913ddd8ddaecac3289ff；audit-ipa-r34.json 16 项全 ok、版本 2.5.21/28；Version.xcconfig CR=0 LF=2。",
+    "CI：verify-fast #75 run 52457218435 head 4ce077c8 success（1842/0、66/66、39/0、A-1）；ipa #34 run 52457218287 success；ui-targeted #77 run 52449424568 head c2712b01 success（DownloadsUITests 15/0 + PlayerUITests/testEveryPanelOpens，TEST SUCCEEDED）；r31（ipa #31 CRLF 失败）、r33（gates G06 失败）、r32（被 F1 取代）如实未被写成绿/最终包。",
+    "device：r30/r32/r34 install 日志均 Installation succeed；r32 FLAC 实测 86,414,121 B / sha256 ac05a3ac3419ab84fe2c052997da2ce8b18e67759e016f2cf84d42f97b5fede0 / 头 664c6143；r34 反证记录与 r34-upstream-outage.txt（13:46 gdstudio 521）一致；r30/r32/r34 after-clean 均 681 条无 qq_002hwtIV2QWZNl。",
+    "manifest：275 个 files 条目逐项重算 bytes/sha256，0 缺失 0 不匹配；criteria R1–R7 全 ok；R7 已切 2.5.21 (28) r34/4ce077c8 并写 kb-check.log 重跑 38 张；judge_history 含 evidence-round1 与 functional-round1/2/3；judge_* 为 null、delivery 为 pending（PASS 前正常）。",
+    "docs：README（1,842 一致、r34 521 写明、无 r34 真机无损通过）、QUICKSTART/RELEASE/FAQ 均 2.5.21 (28)/4ce077c8；CHANGELOG 标题 v2.5.21 / 28、交付行仅 r34 IPA；plan T71–T73、需求 §7、HANDOFF 切 r34/28/4ce077c8 并如实写 r31/r33 失败与 r34 521；git HEAD=4ce077c8，diff c2712b01..4ce077c8 仅 Version/StreamEngine/测试/闸/基线。",
+    "KB：kb.py check 38 张通过；local/kb-check.log 重跑为 38 张；KB-0037（含 r34 521 追加）、KB-0038、KB-0026（v2 现行、旧段 SUPERSEDED）、KB-0024、KB-0017 与证据一致；local/gates-cb23c00b.log 66/66（568.2s）、core-tests-final-1838.log 1838/0、g36 gate/exam 重跑通过、test_baseline min_tests=1842。",
+    "round1：verdict-evidence-round1.json 与 manifest.judge_history 一致，E1–E6 全部独立重算确认已关闭。"
+  ],
+  "notes": "E1–E6 已全部核实修复，275 项指纹全部匹配、IPA/主二进制/audit/CI/真机/文档/KB 口径一致，判 PASS；judge_* 仍 null、delivery 仍 pending 属裁判 PASS 后正常状态；提示 docs/dev/HANDOFF.md §2 T72 的 manifest '273 files'（当前 275）在终态更新时顺手改正。"
+}

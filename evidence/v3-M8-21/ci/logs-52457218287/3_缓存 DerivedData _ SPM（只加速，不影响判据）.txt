@@ -1,0 +1,24 @@
+﻿2026-12-29T05:32:39.6765450Z ##[group]Run actions/cache@v4
+2026-12-29T05:32:39.6766870Z with:
+2026-12-29T05:32:39.6767880Z   path: build/products
+build/obj
+~/Library/Caches/org.swift.swiftpm
+
+2026-12-29T05:32:39.6769820Z   key: ipa-macOS-d285f20e79ed58facfb9eaa57d93edf495553161c209f76467eecf7f67fd27af
+2026-12-29T05:32:39.6771060Z   restore-keys: ipa-macOS-
+
+2026-12-29T05:32:39.6772350Z   enableCrossOsArchive: false
+2026-12-29T05:32:39.6773990Z   fail-on-cache-miss: false
+2026-12-29T05:32:39.6775360Z   lookup-only: false
+2026-12-29T05:32:39.6776170Z   save-always: false
+2026-12-29T05:32:39.6776920Z ##[endgroup]
+2026-12-29T05:32:39.8655110Z (node:1121) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-29T05:32:39.8656970Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-29T05:32:40.1337430Z Cache hit for: ipa-macOS-d285f20e79ed58facfb9eaa57d93edf495553161c209f76467eecf7f67fd27af
+2026-12-29T05:32:40.1489650Z (node:1121) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-29T05:32:41.4367220Z Received 0 of 51276343 (0.0%), 0.0 MBs/sec
+2026-12-29T05:32:42.3009440Z Received 51276343 of 51276343 (100.0%), 26.2 MBs/sec
+2026-12-29T05:32:42.3037920Z Cache Size: ~49 MB (51276343 B)
+2026-12-29T05:32:42.3194810Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/c72dfa71-9f2b-4f1c-9c20-b225fe696382/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-29T05:32:44.0241270Z Cache restored successfully
+2026-12-29T05:32:44.0452360Z Cache restored from key: ipa-macOS-d285f20e79ed58facfb9eaa57d93edf495553161c209f76467eecf7f67fd27af

@@ -17,13 +17,13 @@
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-B03A2E?style=flat-square&labelColor=FAF8F3">
   <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-1C1916?style=flat-square&labelColor=FAF8F3">
   <img alt="SwiftPM" src="https://img.shields.io/badge/PM-SwiftPM-1C1916?style=flat-square&labelColor=FAF8F3">
-  <img alt="v2.5.20 (23)" src="https://img.shields.io/badge/version-2.5.20%20(23)-2E7D32?style=flat-square&labelColor=FAF8F3">
-  <img alt="1,823 tests" src="https://img.shields.io/badge/tests-1%2C823-B03A2E?style=flat-square&labelColor=FAF8F3">
+  <img alt="v2.5.21 (28)" src="https://img.shields.io/badge/version-2.5.21%20(28)-2E7D32?style=flat-square&labelColor=FAF8F3">
+  <img alt="1,842 tests" src="https://img.shields.io/badge/tests-1%2C842-B03A2E?style=flat-square&labelColor=FAF8F3">
   <img alt="33 gates" src="https://img.shields.io/badge/gates-33-1C1916?style=flat-square&labelColor=FAF8F3">
 </p>
 
 <p align="center">
-  <a href="https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.20"><b>↓ 下载最新 iOS IPA</b></a> ·
+  <a href="https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.21"><b>↓ 下载最新 iOS IPA</b></a> ·
   <a href="#架构一张图">架构</a> ·
   <a href="#17-个功能模块">功能</a> ·
   <a href="#质量不是口号">质量</a> ·
@@ -39,22 +39,23 @@
 
 ## 最新发布
 
-**v2.5.20（build 23）· iOS 重构版 · 2026-12-28**
+**v2.5.21（build 28）· iOS 重构版 · 2026-12-29**
 
 | 项 | 值 |
 |---|---|
-| 安装包 | [`JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa`](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.20) |
-| 大小 | 6,960,575 B |
-| SHA-256 | `7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df` |
-| 产品提交 | `6f58b89c` |
-| 构建 | fast-ipa #36（CI run 52329205376）· 包内核验 16/16 |
+| 安装包 | [`JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa`](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.21) |
+| 大小 | 6,983,910 B |
+| SHA-256 | `6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3` |
+| 产品提交 | `4ce077c8` |
+| 构建 | ipa #34（CI run 52457218287）· 包内核验 16/16 |
 | 平台 | iPhone / iOS 17+（iPad 自适应仍是路线项，见 [路线与状态](#路线与状态)） |
 | 分发 | 未签名 IPA，需要自签（见 [QUICKSTART](docs/QUICKSTART.md)） |
 
 > **Release 资产只有这个 IPA。** 安装、续签、权限与首次使用说明都在 [docs/QUICKSTART.md](docs/QUICKSTART.md)。
 >
-> 本版在 2.5.19 候选（列表头部滚动收缩移植到发现榜单/详情/收藏页、收藏页紧凑态 `screen.favorites` 修复）基础上，
-> 修正下载 Tab 点搜索时头图/图标消失与卡顿：与收藏页一致，**搜索时保留大标题、头图卡片与操作行，直接搜**（T60）。
+> 本版修三项下载反馈（老板 2026-12-29 群录屏）：**下载弹窗第二版**（对齐多歌手选择弹层：0.45 半遮盖遮罩 + 全宽贴底不透明面板 + 三档「选择音质」分组列表，T70）；**下载无损取档**（选无损时跨平台补源取所选档，不再复用低于所选档的播放缓存，并按所选档补验剩余候选——《别离开》QQ 128k → 网易 gdstudio 真 FLAC 86,414,121 B，T68）；**下载 Tab 只展示真正开始下载/完成/失败**（等待确认的条目不出现、不计角标，T69）。
+>
+> 最终包 r34（2.5.21 (28) `4ce077c8`）相对 r32 只改在线播放补源分流（F1：首个成功即返回）与 G06 文件组织；r34 真机重验无损时上游 gdstudio 返回 HTTP 521（2026-12-29 13:46，非代码回归），r32 真机已取到 FLAC（证据见 `evidence/v3-M8-21/`）。
 
 ---
 
@@ -64,7 +65,7 @@
   <img src="docs/images/v3/gallery-1.png" alt="JZ 音乐助手真机界面：发现、搜索、播放、歌词" width="100%">
   <img src="docs/images/v3/gallery-2.png" alt="JZ 音乐助手真机界面：下载、收藏、助眠、识曲" width="100%">
   <br>
-  <sub>全部是 v3 真机证据包里的真实截图（非设计稿、非模拟器拼图）；最新 2.5.20 证据见 <a href="evidence/v3-M8-20/README.md">evidence/v3-M8-20</a>（上一轮见 <a href="evidence/v3-M8-19/README.md">evidence/v3-M8-19</a>）。</sub>
+  <sub>全部是 v3 真机证据包里的真实截图（非设计稿、非模拟器拼图）；最新 2.5.21 证据见 <a href="evidence/v3-M8-21/README.md">evidence/v3-M8-21</a>（上一轮见 <a href="evidence/v3-M8-20/README.md">evidence/v3-M8-20</a>）。</sub>
 </p>
 
 ---
@@ -76,7 +77,7 @@
 - **这次重写的答案**：不是再修一个 bug，而是把旧版反复复发的病，从**结构上**变成写不出来的代码 —— 一个能力只有一个入口，一个事实只有一个源。
 - **现在能做什么**：四家搜索、后台连播与锁屏控制、逐字/行级歌词、三档音质下载、本地导入/元数据写回、歌单导入、收藏/最近、识曲、心动模式、84 种环境音助眠、Widget 与 App Intents；旧数据只读迁移已实现（M9 真机迁移实跑待做）。
 
-| 612 | 129,500 | 17 | 15 | 1,823 | 33 |
+| 612 | 129,500 | 17 | 15 | 1,842 | 33 |
 |---:|---:|---:|---:|---:|---:|
 | Swift 文件（470 个产品文件） | 行 Swift（含测试；产品码 74,922 行） | 功能模块 | 唯一引擎 | Core 断言 | 静态闸（每道都有红/绿考试） |
 
@@ -119,7 +120,7 @@
 
 - **箭头只能向下**：`App → {Features, UI, Network, Platform, Audio} → Domain → Core`。`JZFeatures` / `JZUI` 只依赖协议，代码里不该出现 Network / Platform / Audio 或 AVFoundation —— 这条由 **G19 + G02** 守门（实测 Xcode 打包构建本身不拦 import，所以不能只靠编译器）。
 - **App 是唯一的组合根**：所有实现只在 `AppContainer` 组装一次；不许再出现第二个可写单例（G05）。
-- **Domain 有 15 个唯一引擎**，每个能力只有一个入口；**Core 不碰设备**，1,823 条逻辑断言可以在 Linux / macOS 直接跑。
+- **Domain 有 15 个唯一引擎**，每个能力只有一个入口；**Core 不碰设备**，1,842 条逻辑断言可以在 Linux / macOS 直接跑。
 - **右侧六个“写不出来”** 和 **底部三层防线**，是这次重写和旧版最本质的差别。
 
 ### 包与 target
@@ -264,7 +265,7 @@ Documents/JZ 音乐/
 
 | 层 | 规模 | 跑在哪 | 证明什么 |
 |---|---:|---|---|
-| Core / Domain 断言 | **1,823** | `swift test`（本地 Linux/WSL 与 macOS CI） | 身份、队列、取流规则、歌词、识曲、心动、助眠、迁移、设置… |
+| Core / Domain 断言 | **1,842** | `swift test`（本地 Linux/WSL 与 macOS CI） | 身份、队列、取流规则、歌词、识曲、心动、助眠、迁移、设置… |
 | 适配器测试 | **39**（14 个适配器 + 假绿自检） | ubuntu CI | 四家协议解析、验真规则、失败路径；测试数低于基线必红 |
 | UI 用例 | **66**（13 个测试类） | iOS 模拟器 CI + 真机走查 | 搜索焦点、列表收缩、下载/收藏/导入、播放页、设置、系统面 |
 | 静态闸 + 红/绿考试 | **33 + 33 = 66** | ubuntu CI / 本地 Python | 唯一引擎、依赖方向、禁止吞错、尺寸上限、设计令牌、需求追溯、知识库… |
@@ -375,7 +376,7 @@ bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITest
 
 ## 路线与状态
 
-- **当前版本**：2.5.20（build 23），产品提交 `6f58b89c`；最新证据见 [evidence/v3-M8-20](evidence/v3-M8-20/README.md)。
+- **当前版本**：2.5.21（build 28），产品提交 `4ce077c8`；最新证据见 [evidence/v3-M8-21](evidence/v3-M8-21/README.md)。
 - **已完成**：M0–M7 的功能与架构切片（骨架/数据、身份+搜索、取流+播放、歌词+播放页、收藏+下载+导入、发现、识曲+心动+助眠）已落地并按片验收。
 - **进行中**：M8（系统面收尾 + 连续真机小修）；近期主要在打磨列表头部滚动收缩（发现榜单/详情/收藏）、本地导入即时反馈、下载页排版、真机回归。
 - **尚未开始**：M8 片 2 **iPad 自适应**（`PadShell` / 侧栏两栏 / 键盘快捷键）；M9 **真机矩阵 + 旧数据迁移实跑 + V1 最终验收**。这些不会在 README 里写成“已支持”。

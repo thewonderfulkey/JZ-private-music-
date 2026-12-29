@@ -90,3 +90,9 @@
   - 歌手歌曲**每一页**按日缓存（`DiscoverRepository.loadArtistSongs`，读写 `artist-<id>-p<n>.json`）；记录诊断 `discover.artistSongs.ok/cache/fail`（含 `AppFailureCode`，真机可区分 429 与超时）。
 - 防再犯：G36 R15/T40 正向锚点（`kuwoArtistMusicMinInterval`、`RequestPacingGate`/`waitTurn()`、每页缓存、诊断）+ 反向禁回（`ArtistMoreWindow`、`sleepForWindow`、`artistMoreRetries`）；单测 `RequestPacingTests`、`RetryPoliciesTests`（默认 1 次重试、429/403 只 1 次）、`RetryAdaptersTests`（连点节流 + 429 不重试）、`ArtistDetailModelTests`（失败立即暴露、成功追加、retryMore）、`DiscoverRepositoryTests`（每页缓存）。
 - 检索提示：「显示更多又 10 秒才报错」「显示更多连点就失败」→ 看本小节：先查限流与请求节奏，别只加等待/重试次数。
+
+## 追加（2026-12-29 · 下载选档的「前 3 条有成功但未达所选档」兜底）
+
+- 现象：下载选无损时，同平台多条腿（网易 4 条）按完成顺序被 `prefix(3)` 截断，真无损在第 4 条永不被验真，只剩第 1~3 条里的 320k；与 2026-12-26「前 3 全失败」不同，这次前 3 是**成功但低于所选档**。
+- 解法：`StreamEngine.resolveParallel` 新增 `requireSatisfying`（仅下载选档链传 true）：前 3 条最佳结果不满足 `QualityPicker.satisfies` 时继续 `verify(rest)` 并 `QualityPicker.best(verified + fallback)`；前 3 条已达所选档仍只验前 3（FR-SRC-007 口径不变）；播放链不传，行为不变。
+- 闸/单测：G36 T68 锚点 + 红例；`StreamEngineTests` 3 条（第 4 条真无损 / 已满足仍只验前 3 / 全低档保留最佳低档）。详见 KB-0037 追加节。

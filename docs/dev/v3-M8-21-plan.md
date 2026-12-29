@@ -43,13 +43,13 @@
 
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 |
 |---|---|---|---|---|
-| T67 | 下载弹窗（v1，已被老板否）：整屏不透明背板 + 全宽贴底 + 原三块大按钮 | 被推翻 | DownloadEntry.swift、DownloadPanel.swift、FailureCopy.swift | 真机 r28（`evidence/v3-M8-21/device/r28-03-panel-tiers.png`）：老板 11:2x 反馈「依旧很丑」→ 见 T73 |
-| T73 | 下载弹窗 v2 + 三档重排：对齐多歌手选择弹层（0.45 半遮盖 + 全宽贴底不透明面板）+「选择音质」分组列表（128K/320K/FLAC 徽标 + 名称 + 说明 + 下载箭头） | 进行中 | DownloadEntry.swift、DownloadPanel.swift、FailureCopy.swift | G36 锚点+红例（已更新）；Core 测试；CI ipa；真机 r29 截图 |
-| T68 | 无损：下载档位不足时跨平台补源取所选档（复用 SearchRescue/IdentityEngine/QualityPicker；仅下载链；15s 预算） | 未开始 | StreamRules.swift、StreamEngine.swift、Time.swift、DownloadEngine.swift | 本机真实网络实测《别离开》无损；单测；真机下载 FLAC |
-| T69 | 下载 Tab：未开始下载不展示；角标同口径；空态不误报；失败仍可见 | 未开始 | Download.swift、DownloadQueries.swift、DownloadModel.swift、DownloadsScreen.swift | 新 DownloadQueriesTests；G36 锚点+红例；真机验证 |
-| T70 | 版本/闸/CI：2.5.21 (24)、G36 新锚点+红例、verify-fast / ui-targeted / fast-ipa | 未开始 | Version.xcconfig、g36*.py、UITests | 本地 gates+Core；CI 绿 |
-| T71 | 真机验证三项 + 证据包 + 双裁判 + CHANGELOG/HANDOFF/KB | 未开始 | evidence/v3-M8-21/**、docs/** | r37 安装/截图/录屏/文件头/双裁判 PASS |
-| T72 | 最终交付（发群/Release 按最终口径） | 未开始 | — | 见收尾 |
+| T67 | 下载弹窗（v1，已被老板否）：整屏不透明背板 + 全宽贴底 + 原三块大按钮 | 被推翻 | DownloadEntry.swift、DownloadPanel.swift、FailureCopy.swift | 真机 r28（`evidence/v3-M8-21/device/r28-03-panel-tiers.png`）：老板 11:2x 反馈「依旧很丑」→ 见 T70 |
+| T70 | 下载弹窗 v2 + 三档重排：对齐多歌手选择弹层（0.45 半遮盖 + 全宽贴底不透明面板）+「选择音质」分组列表（128K/320K/FLAC 徽标 + 名称 + 说明 + 下载箭头） | 完成（r30 真机） | DownloadEntry.swift、DownloadPanel.swift、FailureCopy.swift | 提交 `891a33f2`；G36 T67 锚点+红例；r30 真机 `r30-03-panel-v2.png`（0.45 半遮盖+贴底不透明+分组列表）、`r30-04/06/07` 三条关闭路径、`r30-05` 重开；KB-0026 v2 更正（旧整屏不透明段落 SUPERSEDED） |
+| T68 | 无损：下载选档取所选档（复用 SearchRescue/IdentityEngine/QualityPicker；仅下载链；15s 总预算、8s 补源搜索；不复用低档缓存；前 3 候选未达所选档继续验剩余） | 完成（r32 真机） | StreamRules.swift、StreamEngine.swift、Time.swift、DownloadEngine.swift、StreamEngineTests.swift | `78521f5e`（缓存档位+8s）→ `e1241f1b`（requireSatisfying + 3 单测 + G36 锚点/红例 + 基线 1841）；r30 真机仍「只有高品」→ 诊断/探针定位第 3 根因；r32 真机《别离开》无损完成（`device-downloads-r32-lossless-completed.json`：backend=netease.gdstudio、container=flac、86,414,121 B；`r32-flac-verify.txt`：fLaC + sha256 `ac05a3ac…`；`r32-06-diag-viewer.png`：stage=rescue backend=netease.gdstudio kbps=2779） |
+| T69 | 下载 Tab：未开始下载不展示；角标同口径；空态不误报；失败仍可见 | 完成（r30 真机） | Download.swift、DownloadQueries.swift、DownloadModel.swift、DownloadsScreen.swift | 提交 `cb23c00b`；新 DownloadQueriesTests 3 条；G36 T69 锚点+红例；r30 真机 `r30-13`（awaiting 不显示/无角标/681 首）、`r30-19/20`（继续下载→进行中+角标 1）、`r30-21/22`（左滑删除清理回 681） |
+| T71 | 版本/闸/CI：2.5.21 (28) r34；verify-fast / ipa / ui-targeted；真机三项验证 + 证据归档 | 完成（真机/verify/ipa/ui 完成） | Version.xcconfig、g36*.py、.github/workflows/ios-v3-ipa.yml、ios-v3-fast-ipa.yml、StreamEngine.swift、StreamEngineTests.swift、evidence/v3-M8-21/device/** | `4ce077c8`（最终）：verify-fast #75（run 52457218435）success（gates 66/66、logic 1842/0、adapters 39/0）；ipa #34（run 52457218287）success → r34（6,983,910 B / sha256 `6fc55871…` / audit 16/16 / main binary 23,145,488 B `1153eddc…`）；ui-targeted #77（run 52449424568，head `c2712b01`，UI 代码同 `4ce077c8`）success：DownloadsUITests 15/0 + PlayerUITests/testEveryPanelOpens = 16 条 TEST SUCCEEDED；历史 r31 ipa #31 CRLF 失败（已修）、r32 `c2712b01` verify #73/ipa #32（真机 FLAC 通过，被 F1 取代）、r33 `36b1613e` gates G06 失败（已修）；真机 r30（A/C）+ r32（B）+ r34（上游 521 记录 + 清理）齐 |
+| T72 | 证据包 + CHANGELOG/README/plan + KB + 双裁判 | 完成（双裁判 PASS） | evidence/v3-M8-21/**、docs/** | `evidence/v3-M8-21/README.md`/`manifest.json`（279 files）/`judge/*`；README/QUICKSTART/RELEASE/FAQ/CHANGELOG/plan/需求切 2.5.21 (28) r34/4ce077c8；KB-0037/0038 新增、KB-0026/KB-0024/KB-0017 更新（38 张；`local/kb-check.log` 重跑）；功能裁判 PASS round4（`judge/verdict-functional.json`，历史 round1 F1、round2 F2/F3、round3 F4/F5 均修并归档）；证据裁判 PASS round2（`judge/verdict-evidence.json`，历史 round1 E1–E6 已修并归档） |
+| T73 | 最终交付：docs/evidence 提交 push main → Release v2.5.21（仅 r34 IPA）→ 飞书群发最终包 + 复核 → 终态 HANDOFF | 未开始（双裁判 PASS 后执行） | — | Release v2.5.21（仅 `JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa`）+ 飞书群 message_id/复核记录（`delivery/`）；终态 HANDOFF |
 
 ## 3 验收判据
 
@@ -66,5 +66,6 @@
 
 ## 5 KB 判定
 
-- 开工查：KB-0024、KB-0032、KB-0034/0035、KB-0010、KB-0012。
-- 本轮预计更新/新增：KB-0032 追加「下载档位不足不补源」？→ 新卡更合适（不同根因：跨平台只在无源时触发；修法=下载链按档触发 + 择优）。KB 判定在证据确认后同轮写入；最终汇报给二选一结论。
+- 开工查：KB-0024、KB-0032、KB-0034/0035、KB-0010、KB-0012、KB-0031。
+- **本轮结论：已更新 KB-0037（新增：下载选档跨平台补源/缓存档位/前 3 候选截断）、KB-0038（新增：下载 Tab 只展示真正开始下载）；更新 KB-0026（弹窗 v2 口径，旧整屏不透明段落 SUPERSEDED）、KB-0024（下载选档「前 3 条成功但未达所选档」继续验剩余）、KB-0017（Version.xcconfig CRLF 同型第 2 次 → 工作流剥离 `\r`）。** `kb.py check` 38 张通过。
+- 真机复验发现的两个新根因（缓存低档复用、前 3 候选完成顺序截断）均已同轮入库，未留待下一轮。

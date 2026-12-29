@@ -1,6 +1,6 @@
 # 常见问题（iOS v3）
 
-> 安装步骤见 [QUICKSTART.md](QUICKSTART.md)；架构见 [ARCHITECTURE.md](ARCHITECTURE.md)；当前版本 2.5.20（23）。
+> 安装步骤见 [QUICKSTART.md](QUICKSTART.md)；架构见 [ARCHITECTURE.md](ARCHITECTURE.md)；当前版本 2.5.21（28）。
 
 **Q：为什么发布的是未签名 IPA？怎么装？**
 

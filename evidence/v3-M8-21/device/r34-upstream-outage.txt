@@ -1,0 +1,6 @@
+r34 = 2.5.21 (28) 4ce077c8（最终包）· 2026-12-29 13:40–13:46 真机验证《别离开》无损：未达预期（弹「只有高品」，actualQualityRaw=high / backendName=netease.player / containerRaw=mp3，见 device-downloads-r34-upstream521-high.json）
+- 重试：13:41 与 13:45 各重新解析一次（r34-05..16 截图/录屏），结果相同（netease.player 320k）。
+- 判定：上游 gdstudio API 故障，不是代码回归。13:46 本机只读探针（与 App 同参）：gdstudio exact 返回 `HTTP Error 521: <none>`（0.95s）；同时 netease.player 200/0.08s 给 320k、oiapi 200/0.08s 正常。12:19 同一探针 gdstudio 200/0.71s 返回 FLAC（见 ../network/README.md §3）。
+- 代码对比：c2712b01(r32) → 4ce077c8(r34) 的 diff 只改「在线播放补源分流（F1：首个成功即返回）」与把 resolveRescue 移到同文件 extension（G06）；下载选档路径（upgradeForRequestedQuality=true → resolveRescue(requireSatisfying: true) → resolveParallel 前 3 条不达所选档继续验剩余）与 r32 逐行等价；r32 真机已取到 FLAC（device-downloads-r32-lossless-completed.json、r32-flac-verify.txt）。
+- 设备已清理：取消 awaiting 记录（r34-17-after-decline.png），device-downloads-r34-after-clean.json 681 条、无 qq_002hwtIV2QWZNl。
+- 待补：gdstudio 恢复后可在 r34 真机重试无损；当前不把 r34 失败写成通过，也不把 r32 的 FLAC 证据冒名成 r34 的。

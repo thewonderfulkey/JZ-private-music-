@@ -48,3 +48,10 @@
 
 - “要不要发群/出包/要不要重跑全量/独立裁判怎么写/MUST_FIX 怎么闭合/manifest 怎么填/product-tree-check/CI-only 提交/测试改了算不算产品改动/版本号 bump 规则”。
 - 任何时候准备“交付”前先读这张 + `evidence/v3-M8-10/README.md` 与 `judge-request.md` 作为最新范本。
+
+## 追加（2026-12-29 · 出包闸版本解析对 CRLF 的复发（同型第 2 次）：工作流剥离 `\r`）
+
+- 现象：r31（2.5.21 (27)，`e1241f1b`）fast-ipa/ipa job 编译成功，但出包闸报 `包内构建号 27 != 27`（`evidence/v3-M8-21/ci` 归档前日志见 `.tmp-m821/r30/ci-fail/`；与 2026-12-25 fast-ipa #18 同一个坑）。
+- 根因：PowerShell `Set-Content` 写 `Version.xcconfig` 时第二行带 `\r`，工作流 `grep | cut -d= -f2 | tr -d ' '` 不剥 `\r` → `CODE=27\r`，与 Info.plist 的 `27` 比较失败。
+- 修法（结构上不让再犯）：`Version.xcconfig` 改回 LF；`.github/workflows/ios-v3-ipa.yml` 与 `ios-v3-fast-ipa.yml` 的 VERSION/CODE 解析都加 `| tr -d '\r'`（Windows 编辑器/脚本写成 CRLF 也不再炸）；提交 `c2712b01`。
+- 检索提示：看到 `包内构建号 N != N` 或 `包内版本 X != X` → 先查 `Version.xcconfig` 是否 CRLF / 工作流是否剥了 `\r`；不要再只靠"记住用 LF"。

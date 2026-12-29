@@ -1,0 +1,220 @@
+﻿2026-12-29T04:15:57.6299630Z ##[group]Run actions/checkout@v4
+2026-12-29T04:15:57.6300833Z with:
+2026-12-29T04:15:57.6301664Z   fetch-depth: 0
+2026-12-29T04:15:57.6302633Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-29T04:15:57.6309661Z   token: ***
+2026-12-29T04:15:57.6310446Z   ssh-strict: true
+2026-12-29T04:15:57.6311226Z   ssh-user: git
+2026-12-29T04:15:57.6312077Z   persist-credentials: true
+2026-12-29T04:15:57.6312946Z   clean: true
+2026-12-29T04:15:57.6313940Z   sparse-checkout-cone-mode: true
+2026-12-29T04:15:57.6314883Z   fetch-tags: false
+2026-12-29T04:15:57.6315668Z   show-progress: true
+2026-12-29T04:15:57.6316493Z   lfs: false
+2026-12-29T04:15:57.6317266Z   submodules: false
+2026-12-29T04:15:57.6318099Z   set-safe-directory: true
+2026-12-29T04:15:57.6319661Z   allow-unsafe-pr-checkout: false
+2026-12-29T04:15:57.6321249Z ##[endgroup]
+2026-12-29T04:15:57.7104452Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-29T04:15:57.7107195Z ##[group]Getting Git version info
+2026-12-29T04:15:57.7108550Z Working directory is '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-29T04:15:57.7110654Z [command]/usr/bin/git version
+2026-12-29T04:15:57.7111598Z git version 2.56.1
+2026-12-29T04:15:57.7122273Z ##[endgroup]
+2026-12-29T04:15:57.7133544Z Temporarily overriding HOME='/home/runner/work/_temp/f9f681b3-cfd1-4619-ae32-d72224d48bb9' before making global git config changes
+2026-12-29T04:15:57.7136070Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T04:15:57.7138605Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-29T04:15:57.7568621Z Deleting the contents of '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-29T04:15:57.7590102Z ##[group]Initializing the repository
+2026-12-29T04:15:57.7592706Z [command]/usr/bin/git init /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-29T04:15:57.8155550Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-29T04:15:57.8157681Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-29T04:15:57.8159612Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-29T04:15:57.8160913Z hint: call:
+2026-12-29T04:15:57.8161633Z hint:
+2026-12-29T04:15:57.8162560Z hint: 	git config --global init.defaultBranch <name>
+2026-12-29T04:15:57.8163914Z hint:
+2026-12-29T04:15:57.8164931Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-29T04:15:57.8166525Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-29T04:15:57.8167821Z hint:
+2026-12-29T04:15:57.8168557Z hint: 	git branch -m <name>
+2026-12-29T04:15:57.8169489Z hint:
+2026-12-29T04:15:57.8170555Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-29T04:15:57.8183701Z Initialized empty Git repository in /home/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-29T04:15:57.8191841Z [command]/usr/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-29T04:15:57.8260007Z ##[endgroup]
+2026-12-29T04:15:57.8262295Z ##[group]Disabling automatic garbage collection
+2026-12-29T04:15:57.8264375Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-29T04:15:57.8287919Z ##[endgroup]
+2026-12-29T04:15:57.8289856Z ##[group]Setting up auth
+2026-12-29T04:15:57.8291779Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T04:15:57.8314807Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T04:15:58.0991976Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T04:15:58.1019130Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T04:15:58.1208495Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T04:15:58.1232568Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T04:15:58.1409579Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-29T04:15:58.1434776Z ##[endgroup]
+2026-12-29T04:15:58.1436221Z ##[group]Fetching the repository
+2026-12-29T04:15:58.1442660Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-29T04:17:00.3287955Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-29T04:17:00.3289453Z  * [new branch]        audit-check            -> origin/audit-check
+2026-12-29T04:17:00.3290018Z  * [new branch]        ci/ui-gate             -> origin/ci/ui-gate
+2026-12-29T04:17:00.3290702Z  * [new branch]        ci/ui-gate-mutation    -> origin/ci/ui-gate-mutation
+2026-12-29T04:17:00.3291244Z  * [new branch]        ci/ui-walkthrough      -> origin/ci/ui-walkthrough
+2026-12-29T04:17:00.3291851Z  * [new branch]        diag/asCopy-inplace    -> origin/diag/asCopy-inplace
+2026-12-29T04:17:00.3292437Z  * [new branch]        diag/m810-ui           -> origin/diag/m810-ui
+2026-12-29T04:17:00.3293051Z  * [new branch]        fix/m810-discover-fixture -> origin/fix/m810-discover-fixture
+2026-12-29T04:17:00.3294032Z  * [new branch]        fix/m810-overlay       -> origin/fix/m810-overlay
+2026-12-29T04:17:00.3294604Z  * [new branch]        fix/m811               -> origin/fix/m811
+2026-12-29T04:17:00.3295141Z  * [new branch]        main                   -> origin/main
+2026-12-29T04:17:00.3295681Z  * [new branch]        probe/m8-7-fix         -> origin/probe/m8-7-fix
+2026-12-29T04:17:00.3296238Z  * [new branch]        probe/ui-stage1        -> origin/probe/ui-stage1
+2026-12-29T04:17:00.3296866Z  * [new branch]        probe/ui-stage2        -> origin/probe/ui-stage2
+2026-12-29T04:17:00.3297501Z  * [new branch]        probe/ui-stage2-nou21  -> origin/probe/ui-stage2-nou21
+2026-12-29T04:17:00.3298724Z  * [new branch]        probe/ui-stage2-search -> origin/probe/ui-stage2-search
+2026-12-29T04:17:00.3299307Z  * [new branch]        v3/m0-skeleton         -> origin/v3/m0-skeleton
+2026-12-29T04:17:00.3299793Z  * [new branch]        v3/m1-data             -> origin/v3/m1-data
+2026-12-29T04:17:00.3300355Z  * [new branch]        v3/m2-search           -> origin/v3/m2-search
+2026-12-29T04:17:00.3300776Z  * [new branch]        v3/m3-playback         -> origin/v3/m3-playback
+2026-12-29T04:17:00.3301174Z  * [new branch]        v3/m4-lyrics           -> origin/v3/m4-lyrics
+2026-12-29T04:17:00.3301603Z  * [new branch]        v3/m5-library          -> origin/v3/m5-library
+2026-12-29T04:17:00.3302050Z  * [new branch]        v3/ui-stage2           -> origin/v3/ui-stage2
+2026-12-29T04:17:00.3302481Z  * [new tag]           v1.5.11                -> v1.5.11
+2026-12-29T04:17:00.3302873Z  * [new tag]           v1.8.2                 -> v1.8.2
+2026-12-29T04:17:00.3303458Z  * [new tag]           v2.0.4                 -> v2.0.4
+2026-12-29T04:17:00.3303873Z  * [new tag]           v2.1.62                -> v2.1.62
+2026-12-29T04:17:00.3304275Z  * [new tag]           v2.1.63                -> v2.1.63
+2026-12-29T04:17:00.3304647Z  * [new tag]           v2.1.67                -> v2.1.67
+2026-12-29T04:17:00.3305114Z  * [new tag]           v2.1.72                -> v2.1.72
+2026-12-29T04:17:00.3305557Z  * [new tag]           v2.1.73                -> v2.1.73
+2026-12-29T04:17:00.3305957Z  * [new tag]           v2.1.79                -> v2.1.79
+2026-12-29T04:17:00.3306345Z  * [new tag]           v2.1.95                -> v2.1.95
+2026-12-29T04:17:00.3306742Z  * [new tag]           v2.4.111               -> v2.4.111
+2026-12-29T04:17:00.3307210Z  * [new tag]           v2.4.139               -> v2.4.139
+2026-12-29T04:17:00.3307565Z  * [new tag]           v2.4.140               -> v2.4.140
+2026-12-29T04:17:00.3308162Z  * [new tag]           v2.4.32                -> v2.4.32
+2026-12-29T04:17:00.3308535Z  * [new tag]           v2.4.33                -> v2.4.33
+2026-12-29T04:17:00.3308922Z  * [new tag]           v2.5.20                -> v2.5.20
+2026-12-29T04:17:00.3309981Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-29T04:17:00.3322988Z   origin/main
+2026-12-29T04:17:00.3330246Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-29T04:17:00.3349941Z c2712b01cd29785f74c18377f27c29a9888a67fd
+2026-12-29T04:17:00.3356921Z ##[endgroup]
+2026-12-29T04:17:00.3357588Z ##[group]Determining the checkout info
+2026-12-29T04:17:00.3358248Z ##[endgroup]
+2026-12-29T04:17:00.3364116Z [command]/usr/bin/git sparse-checkout disable
+2026-12-29T04:17:00.3390279Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-29T04:17:00.3409780Z ##[group]Checking out the ref
+2026-12-29T04:17:00.3411307Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-29T04:17:01.3977600Z Updating files:   9% (935/9687)
+2026-12-29T04:17:01.6065245Z Updating files:  10% (969/9687)
+2026-12-29T04:17:01.8040307Z Updating files:  11% (1066/9687)
+2026-12-29T04:17:01.9826139Z Updating files:  12% (1163/9687)
+2026-12-29T04:17:02.1697945Z Updating files:  13% (1260/9687)
+2026-12-29T04:17:02.3494799Z Updating files:  14% (1357/9687)
+2026-12-29T04:17:02.3513609Z Updating files:  15% (1454/9687)
+2026-12-29T04:17:02.5204108Z Updating files:  15% (1455/9687)
+2026-12-29T04:17:02.6366352Z Updating files:  16% (1550/9687)
+2026-12-29T04:17:02.6515531Z Updating files:  17% (1647/9687)
+2026-12-29T04:17:02.6663623Z Updating files:  18% (1744/9687)
+2026-12-29T04:17:02.6762920Z Updating files:  19% (1841/9687)
+2026-12-29T04:17:02.7256616Z Updating files:  20% (1938/9687)
+2026-12-29T04:17:02.8508144Z Updating files:  21% (2035/9687)
+2026-12-29T04:17:03.1335538Z Updating files:  22% (2132/9687)
+2026-12-29T04:17:03.3513998Z Updating files:  23% (2229/9687)
+2026-12-29T04:17:03.4854223Z Updating files:  23% (2294/9687)
+2026-12-29T04:17:03.8346788Z Updating files:  24% (2325/9687)
+2026-12-29T04:17:04.0265303Z Updating files:  25% (2422/9687)
+2026-12-29T04:17:04.1916862Z Updating files:  26% (2519/9687)
+2026-12-29T04:17:04.3524159Z Updating files:  27% (2616/9687)
+2026-12-29T04:17:04.4421083Z Updating files:  27% (2695/9687)
+2026-12-29T04:17:04.7649504Z Updating files:  28% (2713/9687)
+2026-12-29T04:17:04.9498542Z Updating files:  29% (2810/9687)
+2026-12-29T04:17:05.2666726Z Updating files:  30% (2907/9687)
+2026-12-29T04:17:05.3537101Z Updating files:  31% (3003/9687)
+2026-12-29T04:17:05.7351847Z Updating files:  31% (3022/9687)
+2026-12-29T04:17:05.8745902Z Updating files:  32% (3100/9687)
+2026-12-29T04:17:06.0626993Z Updating files:  33% (3197/9687)
+2026-12-29T04:17:06.2263043Z Updating files:  34% (3294/9687)
+2026-12-29T04:17:06.3520883Z Updating files:  35% (3391/9687)
+2026-12-29T04:17:06.4106524Z Updating files:  35% (3447/9687)
+2026-12-29T04:17:06.6173621Z Updating files:  36% (3488/9687)
+2026-12-29T04:17:06.8596458Z Updating files:  37% (3585/9687)
+2026-12-29T04:17:07.2387802Z Updating files:  38% (3682/9687)
+2026-12-29T04:17:07.3504807Z Updating files:  39% (3778/9687)
+2026-12-29T04:17:07.3757324Z Updating files:  39% (3857/9687)
+2026-12-29T04:17:07.8878589Z Updating files:  40% (3875/9687)
+2026-12-29T04:17:07.8952733Z Updating files:  41% (3972/9687)
+2026-12-29T04:17:07.8982939Z Updating files:  42% (4069/9687)
+2026-12-29T04:17:07.9794203Z Updating files:  43% (4166/9687)
+2026-12-29T04:17:08.0495596Z Updating files:  44% (4263/9687)
+2026-12-29T04:17:08.0658570Z Updating files:  45% (4360/9687)
+2026-12-29T04:17:08.1084949Z Updating files:  46% (4457/9687)
+2026-12-29T04:17:08.3203519Z Updating files:  47% (4553/9687)
+2026-12-29T04:17:08.3549156Z Updating files:  48% (4650/9687)
+2026-12-29T04:17:08.4722284Z Updating files:  48% (4660/9687)
+2026-12-29T04:17:08.6265184Z Updating files:  49% (4747/9687)
+2026-12-29T04:17:08.7787115Z Updating files:  50% (4844/9687)
+2026-12-29T04:17:08.8563091Z Updating files:  51% (4941/9687)
+2026-12-29T04:17:08.9838820Z Updating files:  52% (5038/9687)
+2026-12-29T04:17:09.0361795Z Updating files:  53% (5135/9687)
+2026-12-29T04:17:09.2380613Z Updating files:  54% (5231/9687)
+2026-12-29T04:17:09.3566336Z Updating files:  55% (5328/9687)
+2026-12-29T04:17:09.5889654Z Updating files:  55% (5341/9687)
+2026-12-29T04:17:09.8185101Z Updating files:  56% (5425/9687)
+2026-12-29T04:17:09.8832202Z Updating files:  57% (5522/9687)
+2026-12-29T04:17:09.8950473Z Updating files:  58% (5619/9687)
+2026-12-29T04:17:09.9058080Z Updating files:  59% (5716/9687)
+2026-12-29T04:17:09.9732044Z Updating files:  60% (5813/9687)
+2026-12-29T04:17:10.0451489Z Updating files:  61% (5910/9687)
+2026-12-29T04:17:10.1779953Z Updating files:  62% (6006/9687)
+2026-12-29T04:17:10.1878278Z Updating files:  63% (6103/9687)
+2026-12-29T04:17:10.2926569Z Updating files:  64% (6200/9687)
+2026-12-29T04:17:10.3010720Z Updating files:  65% (6297/9687)
+2026-12-29T04:17:10.3544508Z Updating files:  66% (6394/9687)
+2026-12-29T04:17:10.3815849Z Updating files:  66% (6456/9687)
+2026-12-29T04:17:10.4829335Z Updating files:  67% (6491/9687)
+2026-12-29T04:17:10.6271071Z Updating files:  68% (6588/9687)
+2026-12-29T04:17:10.9103865Z Updating files:  69% (6685/9687)
+2026-12-29T04:17:11.3366035Z Updating files:  70% (6781/9687)
+2026-12-29T04:17:11.3509777Z Updating files:  71% (6878/9687)
+2026-12-29T04:17:11.5417552Z Updating files:  71% (6883/9687)
+2026-12-29T04:17:12.0151899Z Updating files:  72% (6975/9687)
+2026-12-29T04:17:12.1153328Z Updating files:  73% (7072/9687)
+2026-12-29T04:17:12.3134425Z Updating files:  74% (7169/9687)
+2026-12-29T04:17:12.3507837Z Updating files:  75% (7266/9687)
+2026-12-29T04:17:12.4454547Z Updating files:  75% (7283/9687)
+2026-12-29T04:17:12.5005146Z Updating files:  76% (7363/9687)
+2026-12-29T04:17:12.5862132Z Updating files:  77% (7459/9687)
+2026-12-29T04:17:12.6410624Z Updating files:  78% (7556/9687)
+2026-12-29T04:17:12.7109295Z Updating files:  79% (7653/9687)
+2026-12-29T04:17:12.7473539Z Updating files:  80% (7750/9687)
+2026-12-29T04:17:12.7518155Z Updating files:  81% (7847/9687)
+2026-12-29T04:17:12.7553412Z Updating files:  82% (7944/9687)
+2026-12-29T04:17:12.7611550Z Updating files:  83% (8041/9687)
+2026-12-29T04:17:12.7669618Z Updating files:  84% (8138/9687)
+2026-12-29T04:17:12.7709663Z Updating files:  85% (8234/9687)
+2026-12-29T04:17:12.7751960Z Updating files:  86% (8331/9687)
+2026-12-29T04:17:12.7828247Z Updating files:  87% (8428/9687)
+2026-12-29T04:17:12.7996892Z Updating files:  88% (8525/9687)
+2026-12-29T04:17:13.3622069Z Updating files:  89% (8622/9687)
+2026-12-29T04:17:14.3600294Z Updating files:  89% (8655/9687)
+2026-12-29T04:17:14.4019554Z Updating files:  89% (8716/9687)
+2026-12-29T04:17:14.9983423Z Updating files:  90% (8719/9687)
+2026-12-29T04:17:15.0075842Z Updating files:  91% (8816/9687)
+2026-12-29T04:17:15.0097592Z Updating files:  92% (8913/9687)
+2026-12-29T04:17:15.0120231Z Updating files:  93% (9009/9687)
+2026-12-29T04:17:15.0161354Z Updating files:  94% (9106/9687)
+2026-12-29T04:17:15.0230440Z Updating files:  95% (9203/9687)
+2026-12-29T04:17:15.0257572Z Updating files:  96% (9300/9687)
+2026-12-29T04:17:15.0290011Z Updating files:  97% (9397/9687)
+2026-12-29T04:17:15.0323911Z Updating files:  98% (9494/9687)
+2026-12-29T04:17:15.0364837Z Updating files:  99% (9591/9687)
+2026-12-29T04:17:15.0365309Z Updating files: 100% (9687/9687)
+2026-12-29T04:17:15.0365826Z Updating files: 100% (9687/9687), done.
+2026-12-29T04:17:15.0974197Z Switched to a new branch 'main'
+2026-12-29T04:17:15.0974844Z branch 'main' set up to track 'origin/main'.
+2026-12-29T04:17:15.1323494Z ##[endgroup]
+2026-12-29T04:17:15.1364906Z [command]/usr/bin/git log -1 --format=%H
+2026-12-29T04:17:15.1379719Z c2712b01cd29785f74c18377f27c29a9888a67fd

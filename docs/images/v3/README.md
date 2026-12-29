@@ -10,6 +10,6 @@
 | `gallery-1.png` | 发现 / 搜索 / 播放 / 歌词 | `evidence/v3-M8-19/device/r32-01-discover.png`、`evidence/v3-M8-13/device/11-search-results-qianli.png`、`evidence/v3-M8-14/device/final-t35-01-player-duet.png`、`evidence/v3-M8-11/device/final/45-final-lyrics-auto.png` |
 | `gallery-2.png` | 下载 / 收藏 / 助眠 / 识曲 | `evidence/v3-M8-19/device/r32-downloads-expanded.png`、`evidence/v3-M8-19/device/r32-favorites.png`、`evidence/v3-M8-6/device/shots_r106/29-sleep.png`、`evidence/v3-M8/device/system/d_i/m8-i-07-recognize-cold.png` |
 
-- 当前产品版本：2.5.20（23）；最新真机证据见 `evidence/v3-M8-20/`（M8-19 真机截图见 `evidence/v3-M8-19/device/`）。
+- 当前产品版本：2.5.21（28）；最新真机证据见 `evidence/v3-M8-21/`（M8-20 真机截图见 `evidence/v3-M8-20/device/`）。
 - 图中的歌曲名、封面与列表数据来自真实设备演示库，仅用于展示界面。
 - 架构图源文件 `architecture.svg` 可编辑；`banner-*`、`gallery-*` 为位图拼图。

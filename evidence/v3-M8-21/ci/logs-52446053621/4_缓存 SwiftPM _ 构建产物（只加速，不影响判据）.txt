@@ -1,0 +1,24 @@
+﻿2026-12-29T04:06:12.8651870Z ##[group]Run actions/cache@v4
+2026-12-29T04:06:12.8653010Z with:
+2026-12-29T04:06:12.8654060Z   path: ios-v3/Packages/JZCoreKit/.build
+~/Library/Caches/org.swift.swiftpm
+~/.swiftpm
+
+2026-12-29T04:06:12.8656760Z   key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-af04a57cdb6ea037d12fd7b467c5b7a1a472505cf98f88f8355936998ea83b3f
+2026-12-29T04:06:12.8658760Z   restore-keys: spm-macOS-
+
+2026-12-29T04:06:12.8659530Z   enableCrossOsArchive: false
+2026-12-29T04:06:12.8660260Z   fail-on-cache-miss: false
+2026-12-29T04:06:12.8660950Z   lookup-only: false
+2026-12-29T04:06:12.8661610Z   save-always: false
+2026-12-29T04:06:12.8662530Z ##[endgroup]
+2026-12-29T04:06:13.0706720Z (node:1230) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-29T04:06:13.0708930Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-29T04:06:13.1669010Z Cache hit for restore-key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-62387ee3b9d915dd3cdff787dc393d930ed633aadb7812f91f0175046d776b08
+2026-12-29T04:06:13.1794320Z (node:1230) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-29T04:06:14.2973640Z Received 75497472 of 123446146 (61.2%), 67.1 MBs/sec
+2026-12-29T04:06:14.9763620Z Received 123446146 of 123446146 (100.0%), 67.2 MBs/sec
+2026-12-29T04:06:15.0012820Z Cache Size: ~118 MB (123446146 B)
+2026-12-29T04:06:15.0071560Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/ebfd87a9-3593-46c4-a476-bb7d1b686621/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-29T04:06:20.6826850Z Cache restored successfully
+2026-12-29T04:06:20.7168640Z Cache restored from key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-62387ee3b9d915dd3cdff787dc393d930ed633aadb7812f91f0175046d776b08

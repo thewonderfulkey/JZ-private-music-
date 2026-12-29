@@ -24,3 +24,12 @@
 | QQ luoyue / cyapi | `mid=002hwtIV2QWZNl` | 当次分别超时 / 连接被重置（与录屏时 QQ 只给 128kbps 一致） |
 
 **结论**：网易云 `1462631921` 存在真无损 FLAC（86,414,121 B / 2,778 kbps / `fLaC`）→ 录屏里「只有标准」是软件 bug（下载链未在平台档位不足时跨平台补源）。v3 修复后真机下载《别离开》选无损即取到 FLAC（见 `../device/`）。
+
+## 3 r30 真机复测后的精确探针（2026-12-29 12:19，与 App 完全同参、同局域网，顺序单次）
+
+- 脚本 `probe_exact_r30.py`（与 `StreamEndpoints` 的 App 参数一致）：
+  - 网易 gdstudio（`use_xbridge3=true&loader_name=forest&need_sec_link=1&sec_link_scene=im&theme=light&types=url&source=netease&id=1462631921&br=740`，UA `LX-Music-Mobile`）：200 / 0.71s → FLAC URL（另 Range 嗅探 `fLaC`、`Content-Range: bytes 0-15/86414121`）；
+  - 网易官方 player（`br=999000&ids=[1462631921]`）：200 / 0.06s → `data` 1 条，`br=320000`、`size=9953325`（320k mp3）；
+  - 网易 oiapi（`level=lossless`）：200 / 0.07s → `data.items` 1 条候选；
+  - 网易 meting：200 / 1.43s → mp3 字节（ID3）。
+- 含义：4 条网易腿里 gdstudio 最慢（0.71s），在 `resolveParallel` 的完成顺序候选里排第 4；前 3 条被 `prefix(3)` 验真并返回 320k → 真 FLAC 永不验真（r30 真机弹「只有高品」的根因，见 KB-0037 追加节）。

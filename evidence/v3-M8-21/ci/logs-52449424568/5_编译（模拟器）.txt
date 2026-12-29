@@ -1,0 +1,19 @@
+﻿2026-12-29T04:39:19.3285760Z ##[group]Run set -euo pipefail
+2026-12-29T04:39:19.3286470Z [36;1mset -euo pipefail[0m
+2026-12-29T04:39:19.3287550Z [36;1mmkdir -p build[0m
+2026-12-29T04:39:19.3288060Z [36;1mset +e[0m
+2026-12-29T04:39:19.3288530Z [36;1mxcodebuild build \[0m
+2026-12-29T04:39:19.3289290Z [36;1m  -project ios-v3/JZMusicHelper.xcodeproj \[0m
+2026-12-29T04:39:19.3290130Z [36;1m  -scheme JZMusicHelper \[0m
+2026-12-29T04:39:19.3290970Z [36;1m  -destination "platform=iOS Simulator,id=$DEV" \[0m
+2026-12-29T04:39:19.3291870Z [36;1m  -derivedDataPath build/DerivedData \[0m
+2026-12-29T04:39:19.3292600Z [36;1m  CODE_SIGNING_ALLOWED=NO \[0m
+2026-12-29T04:39:19.3293620Z [36;1m  2>&1 | tee build/v3-sim-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true[0m
+2026-12-29T04:39:19.3294690Z [36;1mset -e[0m
+2026-12-29T04:39:19.3295330Z [36;1mgrep -q "BUILD SUCCEEDED" build/v3-sim-build.log[0m
+2026-12-29T04:39:27.5523300Z shell: /bin/bash -e {0}
+2026-12-29T04:39:27.5526730Z env:
+2026-12-29T04:39:27.5528970Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-29T04:39:27.5535150Z ##[endgroup]
+2026-12-29T04:53:36.6985790Z 2026-12-29 04:53:29.868 appintentsnltrainingprocessor[36874:94914] error: Unable to parse extract.actionsdata
+2026-12-29T04:53:36.7922430Z ** BUILD SUCCEEDED **

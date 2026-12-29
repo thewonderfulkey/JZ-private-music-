@@ -1,0 +1,16 @@
+{
+  "role": "functional",
+  "round": "v3-M8-21-final-round4",
+  "verdict": "PASS",
+  "must_fix": [],
+  "checked": [
+    "F4 闭合：docs/ARCHITECTURE.md:165「质量闸」已改为「当前 1,842 条，0 失败」，与 tools/dev/test_baseline.txt min_tests=1842、README.md 四处 1,842、docs/RELEASE.md 的 1,842 一致；verify-fast #75（run 52457218435，head=4ce077c8）logic job 日志 Executed 1842 tests, with 0 failures。当前最终态文档已无「1,823」残留（仅 evidence/v3-M8-20 历史归档里出现）。",
+    "F5 闭合：KB-0037:76 的 F1「防再犯」段已改为确定性断言（断言 backend=netease 且慢补源 URL 未被请求，不靠计时，并写明 4ce077c8 已删计时断言）；与 4ce077c8 的测试 diff 一致（删掉 ContinuousClock/elapsed/XCTAssertLessThan，保留 backend=netease + XCTAssertFalse(requested.contains(slowURL))）。",
+    "F1 保持闭合：StreamEngine.swift 第 5 步按 upgradeForRequestedQuality 分流（在线 for alternate in targets 首个成功即返回、requireSatisfying: false；下载走 resolveRescue + requireSatisfying: true）；G36 锚点与红例 R16/T68 仍在；verify-fast #75 gates success。",
+    "R1：下载弹窗第二版（0.45 半遮盖/贴底不透明/三档列表）证据 r30-03..07 在，DownloadEntry、DownloadPanel 自 891a33f2 起未改；G36 T67 未动。",
+    "R2：r32 真机 FLAC 通过（fLaC/86,414,121 B/sha256 ac05a3ac…）证据齐；r34 真机重验被上游 gdstudio HTTP 521 阻断，已如实归档为 residual（未冒名成通过）；4ce077c8 相对 r32 只改在线补源分流与 G06 extension，下载选档路径逐行等价。",
+    "R3：下载 Tab 只展示已开始下载；r30-13/19/20/21/22 证据在；DownloadGroup、DownloadListQuery、DownloadModel、DownloadsScreen 与 isActive 未改，G36 T69 保留。",
+    "证据包与一致性：manifest 277 files，head_at_build=4ce077c8、version=2.5.21 (28)；5 份历史 verdict（evidence round1/2、functional round1/2/3）均在 manifest 且 sha256 与当前文件一致；build_manifest.py docstring 已同步 r34/2.5.21 (28)；judge_evidence/judge_functional 为 null、delivery=pending 属交付前正常态，不判 FAIL。"
+  ],
+  "notes": "F4/F5 均已闭合，无新矛盾或回归；F1 保持闭合，R1–R3 无回归。残留仍按 residual 接受：r34 真机无损重验被上游 gdstudio HTTP 521 阻断（r32 真机 FLAC 已通过，r34 与 r32 的下载选档路径等价）、UI #77 在 head c2712b01 上跑且 UI 代码同 4ce077c8。非阻断提示：docs/dev/HANDOFF.md 仍写 manifest「273 files」、plan T72 仍写「功能裁判/证据裁判 round1 待复判」，属上一轮进行中状态文字，T73 终态收尾时应同步，不构成产品/交付口径矛盾。"
+}
