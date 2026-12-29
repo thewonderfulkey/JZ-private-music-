@@ -1,0 +1,16 @@
+{
+  "sent_at": "2026-12-29T17:40:17+08:00",
+  "title": "JZ 音乐 2.5.22 (29) r38 最终包",
+  "file": "evidence/v3-M8-22/ipa/JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa",
+  "name": "JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa",
+  "bytes": 6993174,
+  "sha256": "4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e",
+  "message_id": "om_x100b7c03b17e2cb4b309486c68ca7d6",
+  "card_sent": false,
+  "lark_exit": 0,
+  "lark_fetch_verified": true,
+  "out_files": [
+    "lark-send.txt",
+    "lark-fetch-after-send.txt"
+  ]
+}

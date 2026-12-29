@@ -34,7 +34,7 @@
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 |
 |---|---|---|---|---|
 | T74 | 全源连通性测试 + 下载选档查全所有可查音源（《别离开》酷我妖狐有真 FLAC） | 完成（CI + 真机 r38 通过） | Stream.swift、Time.swift、StreamEngine.swift、4 个适配器文件、测试、G36、基线、Version.xcconfig | 代码提交 `a62f3cab`（branch `fix/m811` + main）；本地：core 1846/0（`build/verify-logic.log`）、adapters 40/0（`build/adapter-tests.log`）、G36 gate+exam、G06、G01 通过；`evidence/v3-M8-22/network/verify-kuwo-yaohu-https.json`；CI verify-fast / ipa / ui-targeted 见 §5 |
-| T75 | M8-22 交付：2.5.22 (29) 出包/真机《别离开》无损 FLAC/证据/双裁判/Release v2.5.22/飞书群/终态 | 进行中（CI/真机/证据/Release 完成；双裁判 round2 与飞书群/终态收尾） | evidence/**、docs/**、CHANGELOG/README 等 | 真机 r38（a71f071d，15:41:29 安装）：`quality=lossless`、`actualQualityRaw=lossless`、`backendName=kuwo.yaohu`、`containerRaw=flac`、`receivedBytes=50615674`；拉回文件 `fLaC` + STREAMINFO 48k/24bit/2ch/248.768s；清理后 680 条全 localFile（测试前 681=680 localFile+1 playbackCache，重装后该播放缓存记录被启动清理，详见 `evidence/v3-M8-22/device/r38-flac-verify.txt`）；GitHub Release v2.5.22（id 502140259，仅 r38 IPA）；双裁判：证据 round1 FAIL（E1–E5）已修 → round2 PASS；功能 round1 FAIL（FM1–FM3 文档/统计口径）已修（ARCHITECTURE/架构图 1,846/40/66、KB/需求 15s 标 SUPERSEDED→25s、network README 统计口径）→ round2 FAIL（FM4/FM5 残留已修）→ round3 复核中；飞书群待双裁判 PASS 后发（`delivery/`） |
+| T75 | M8-22 交付：2.5.22 (29) 出包/真机《别离开》无损 FLAC/证据/双裁判/Release v2.5.22/飞书群/终态 | 完成（CI/真机/证据/双裁判/Release/飞书群/终态） | evidence/**、docs/**、CHANGELOG/README 等 | 真机 r38（a71f071d，15:41:29 安装）：`quality=lossless`、`actualQualityRaw=lossless`、`backendName=kuwo.yaohu`、`containerRaw=flac`、`receivedBytes=50615674`；拉回文件 `fLaC` + STREAMINFO 48k/24bit/2ch/248.768s；清理后 680 条全 localFile（测试前 681=680 localFile+1 playbackCache，重装后该播放缓存记录被启动清理，详见 `evidence/v3-M8-22/device/r38-flac-verify.txt`）；GitHub Release v2.5.22（id 502140259，仅 r38 IPA）；双裁判 PASS（功能 round3 / 证据 round2；round1/2 FAIL 已修并归档）；飞书群消息 `om_x100b7c03b17e2cb4b309486c68ca7d6`、`lark_fetch_verified=true` |
 
 ## 3 验收判据（对应用户原话）
 
@@ -55,7 +55,9 @@
 - 代码提交：`a62f3cab`（T74）→ `a71f071d`（G23 元数据种子工厂修正，最终产品提交），均已 push `fix/m811` + `main`；docs/evidence `ed50161c` → `4f516d26`；Release `v2.5.22`（id `502140259`，target `a71f071d`）已创建（`evidence/v3-M8-22/delivery/github-release.json`）。
 - CI（head `a71f071d`）：verify-fast #78 run `52470907495` success（gates 66/66、logic 1846/0、adapters 40/0、A-1）；ipa #38 run `52470907540` success → r38（`audit-ipa-r38.json` 16/16）；ui-targeted run `52481100298` success（`DownloadsUITests` 15 + `PlayerUITests/testEveryPanelOpens`，16/0 `TEST SUCCEEDED`）。旧 head `a62f3cab` 的 verify-fast/ipa/ui（52468892230/293/323）被 G23 修复提交取代/取消；推送触发的 ALL ui run `52470907468` 已改派取消。
 - 最终包：**r38 / 2.5.22 (29)**，`JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa` 6,993,174 B / sha256 `4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e` / audit 16/16；真机 15:41:29 安装 r38，验证见 `evidence/v3-M8-22/device/`。
-- 真机/证据：`evidence/v3-M8-22/`（真机 r38 《别离开》`kuwo.yaohu` 真 FLAC 50,615,674 B / fLaC / 48kHz 24bit 248.768s；清理 680 条）；双裁判、Release v2.5.22、飞书群记录见 `evidence/v3-M8-22/judge/`、`delivery/`、`README.md`。
+- 真机/证据：`evidence/v3-M8-22/`（真机 r38 《别离开》`kuwo.yaohu` 真 FLAC 50,615,674 B / fLaC / 48kHz 24bit 248.768s；清理 680 条）；
+- 双裁判：功能 round3 PASS（round1 FM1–FM3、round2 FM4–FM5 已修并归档）、证据对账 round2 PASS（round1 E1–E5 已修并归档）；终态 manifest 已重建（含 verdict 与 delivery 记录）；
+- 飞书群：最终包消息 `om_x100b7c03b17e2cb4b309486c68ca7d6`、`lark_fetch_verified=true`（`evidence/v3-M8-22/delivery/lark-send.json`、`lark-fetch-after-send.txt`）；Release `v2.5.22`（id 502140259）仅 r38 IPA。
 
 ## 6 KB 判定
 
