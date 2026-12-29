@@ -34,8 +34,8 @@ jobs:
       - name: 版本号（唯一源 Version.xcconfig）
         run: |
           set -euo pipefail
-          VERSION=$(grep -E '^MARKETING_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ')
-          CODE=$(grep -E '^CURRENT_PROJECT_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ')
+          VERSION=$(grep -E '^MARKETING_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ' | tr -d '\r')
+          CODE=$(grep -E '^CURRENT_PROJECT_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ' | tr -d '\r')
           test -n "$VERSION"
           test -n "$CODE"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
