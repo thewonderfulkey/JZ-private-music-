@@ -38,17 +38,27 @@
 - 不要按歌名/文件特判加歌词偏移、不要换 MP3/降档、不要加重试/等待（症状掩盖）。
 - 不要用 `AVAssetReader` + timeRange 证明落点正确（同样会从错误位置开始）。
 
-## 有效解法（待落码，需真机验证）
+## 有效解法（已落码 2026-12-30，待真机复验）
 
-- 本地 FLAC（至少 96k/16bit 这类 AVPlayer 不可靠的文件；建议所有本地无损）改为 **AVAudioFile/AVAudioPlayerNode（AVAudioEngine）** 播放：`AVAudioFile.framePosition`/`scheduleSegment(from:)` 按采样帧定位，`playerTime` 作为真实播放时钟；`AVAudioFile` 支持 FLAC 且被公开实测为采样级准确（注意大文件 seek 可能有阻塞，需真机测拖动延迟）。
+- 本地 FLAC（至少 96k/16bit 这类 AVPlayer 不可靠的文件；建议所有本地无损）改为 **AVAudioFile/AVAudioPlayerNode（AVAudioEngine）** 播放：`scheduleSegment(startingFrame:frameCount:)` 按采样帧定位，`playerTime(forNodeTime:)` 作为真实播放时钟；`AVAudioFile` 支持 FLAC 且被公开实测为采样级准确（注意大文件 seek 可能有阻塞，需真机测拖动延迟）。
 - 其它来源（在线流、MP3/M4A）继续用 AVPlayer；`AudioPortLive` 保持唯一音频入口，按文件类型选择后端，不另造第二套播放引擎/状态机（KB-0009 的单一真源不变）。
+- **落码（提交 `5cb67bf9`，2026-12-30）**：
+  - 新增 `ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/LocalLosslessAudioPlayer.swift`：`AVAudioFile` + `AVAudioPlayerNode` + `AVAudioEngine`；`load` 在建 `AVPlayerItem` 之前分流本地 `.flac`（`LocalLosslessPlaybackPolicy.usesFrameAccurateBackend(url:)`）；`scheduleSegment` 分块（`UInt32.max` 帧上限）、采样帧 seek 返回换算落点、`playerTime` 计算位置、0.5s tick、播完 `.ended`、配置变化重建图并从最后位置恢复；引擎只在 `play` 时启动（FR-PLAY-014）。
+  - 帧/秒换算唯一口径：`JZCore/Policies/LocalLosslessPlaybackPolicies.swift`（夹紧/取整/位置/剩余帧；7 条单测 `LocalLosslessPlaybackPolicyTests`）。
+  - `AudioPortLive` 的本地路径事件仍经同一个 `EventBroadcaster<AudioPlayerEvent>`；`AudioPlayerPort` 仍只有一个实现；AVPlayer 分支（在线/MP3/M4A/本地非 FLAC）行为不变。
+  - 编译/测试：CI fast-ipa **#38**（run `52560020786`，head `5cb67bf9`）Xcode device Release 编译 + 出包闸通过；Core/Domain 全量 1880/0（WSL Swift 6.0.3，2026-12-30）；G34 新增 R6 锚点 + 4 条红例（本地 FLAC 必须先分流、后端必须含 AVAudioFile/AVAudioPlayerNode/scheduleSegment/playerTime 且不得回退 AVPlayer）。
+  - 真机复验（2026-12-30，`5cb67bf9` 包，iPhone 15/iOS 27.2.1，证据 `evidence/v3-M8-23/t78-seek/device-verify-2026-12-30.md`）：同刻截屏+系统音频 RTP 互相关（corr 0.998–0.999）——
+    - 暂停 0:37 续播（`load(at:37)`）：预期 38.74s ↔ 实测 38.58s（**−0.16s**）；
+    - 播放中点进度条到 1:07（轨道几何目标 67.51s）：落点 **67.49s**（**−0.02s**）；3s 内容推进与时间差一致；
+    - 旧 AVPlayer 的 −5.1s / +7.5s / −12.1s 不再复现。
+  - 残留未验：24bit/96k 其它 FLAC（《眉南边》）、大文件 seek 延时计时、后台/锁屏/定时/打断/路由回归、在线 MP3/AVPlayer 真机回归。
 - 用同一套 `ui_content_probe.py` + `analyze_probe.py` 在真机复验：本地 FLAC 拖动 0:37 / 1:07 后 UI 与音频内容误差 ≤ 0.5s；同时回归在线 MP3/无网/后台/锁屏/定时。
 
 ## 防再犯（闸 / 结构约束）
 
-- 落码时给 `AudioPortLive` 的本地 FLAC 后端补单测/接口测试：seek 返回的是采样帧换算的实际位置；`playerTime` 时钟与目标一致；AVPlayer 分支与本地分支共用 `AudioPlayerEvent` 出口。
-- G 闸/文档把「AVPlayer 播 FLAC 的 currentTime 不是真实落点」写成约定；`KB-0040` 标 superseded。
-- 测试基线只增不减；真机证据必须同时有 UI 时间与音频内容位置（本卡的 `ui_content_probe` 方法）。
+- 已落 G34 **R6**（`tools/gates/g34_m8_8_contracts.py` + `_test.py`）：`AudioPortLive` 必须在构造 `AVPlayerItem` 之前按 `LocalLosslessPlaybackPolicy` 分流本地 FLAC；`LocalLosslessAudioPlayer.swift` 必须含 `AVAudioFile(forReading:)`/`AVAudioPlayerNode()`/`scheduleSegment(`/`playerTime(forNodeTime:` 且禁止出现 `AVPlayer`/`AVPlayerItem`（4 条红例考试）。
+- `jzCore` 换算单测锁定夹紧/取整/位置/剩余帧；`test_baseline.txt` 只增不减（1880）。
+- 真机证据必须同时有 UI 时间与音频内容位置（本卡的 `ui_content_probe` 方法）。
 
 ## 检索提示（下次遇到什么先看这张）
 

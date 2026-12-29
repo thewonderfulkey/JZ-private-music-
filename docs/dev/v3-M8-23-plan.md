@@ -20,11 +20,11 @@
 | ID | 任务 | 状态 | 备注 |
 |---|---|---|---|
 | T76 | 下载库非无损文件替换为真无损 | pending | 设备实测 34 首 MP3；含 9 首 `SUNO V5` AI 生成与多首翻唱/R&B 版，不能盲删盲替 |
-| T77 | 下载完成自动内嵌歌词/封面/歌手/专辑（旧能力迁移），再考虑淘汰手动写回 | doing | 落码（2026-12-29 晚）：`LocalLibrary+AutoFill`（下载完成/启动只补缺、歌词过质量闸、封面走 CoverResolver+图片管线、唯一 TagWriteback、保留手动写回）+ `DownloadMetadataAutoFill` 观察器 + AppContainer 接线；待 Core 测试/构建/真机 |
-| T78 | 歌词错源/错位修复（坏词质量闸 + 选词/对齐 + seek 真机复现） | doing | 歌词：`LyricsPolicy.qualityIssue` 内容闸 + `isDurationCompatible` 宁缺勿错（不再拉伸）+ 缓存复核 + 坏词不进写回（已落码待测）；seek：受控复测推翻 seektable 归因（KB-0041），待 AVAudioFile 后端修复 |
-| T79 | 缺失封面修复 | doing | 与 T77 同一自动补全：缺封面→CoverResolver→图片管线→封面旁车→记录 coverURL 指向旁车（离线可见）；旧 680 只补缺；待验证 |
-| T80 | 助眠模式钢琴曲（设计） | pending（需求门已完成） | `docs/requirements/2026-12-29-助眠钢琴.md`（含老板追加 3 条）；下一步只读验证公开歌单 + 最小切片设计/落码 |
-| T81 | 播放页风格类别标签（设计） | pending（需求门已完成） | `docs/requirements/2026-12-29-播放页曲风标签.md`；下一步设计/落码（GenreStore+本地 GENRE+手改/iTunes+Last.fm 可选） |
+| T77 | 下载完成自动内嵌歌词/封面/歌手/专辑（旧能力迁移），再考虑淘汰手动写回 | 已实现待验 | 落码（2026-12-29 晚，提交 `a39cc068`）：`LocalLibrary+AutoFill`（下载完成/启动只补缺、歌词过质量闸、封面走 CoverResolver+图片管线、唯一 TagWriteback、保留手动写回）+ `DownloadMetadataAutoFill` 观察器 + AppContainer 接线；真机（2026-12-30，`5cb67bf9` 包）：启动只补缺跑通《别离开》封面+歌词（Cover 680→681 / Lyrics 662→663，coverURL 指本地旁车，lyrics 827 字，见 `evidence/v3-M8-23/device/backfill-2026-12-30.md`）；未验：新下载完成即时写回、3 首坏词界面拦截、全部旧缺项清单 |
+| T78 | 歌词错源/错位修复（坏词质量闸 + 选词/对齐 + seek 真机复现） | 已实现待验 | 歌词：`LyricsPolicy.qualityIssue` + `isDurationCompatible`（宁缺勿错，不再拉伸）+ 缓存复核 + 坏词不进写回（`a39cc068`）。seek：**已落码** `5cb67bf9`（`AVAudioFile`+`AVAudioPlayerNode` 采样帧后端 + `LocalLosslessPlaybackPolicy` 换算 + G34 R6 锚点/红例）；真机 2026-12-30 同刻复测：load(at:37) 偏差 −0.16s、播放中 seek 到 1:07 落点 −0.02s（旧 AVPlayer −5.1/+7.5s 不再复现，见 `evidence/v3-M8-23/t78-seek/device-verify-2026-12-30.md`）；未验：24bit/96k FLAC、后台/锁屏/定时/打断回归 |
+| T79 | 缺失封面修复 | 已实现待验 | 与 T77 同一自动补全：缺封面→CoverResolver→图片管线→封面旁车→记录 coverURL 指向旁车（离线可见）；真机启动回填已为《别离开》补上本地封面旁车（见 T77 证据）；未验：新下载即时补封面、全部旧缺项 |
+| T80 | 助眠模式钢琴曲（设计 + A1） | pending（需求门/设计完成；A1 只读通过） | `docs/requirements/2026-12-29-助眠钢琴.md`（含老板追加 3 条）+ 设计；**A1 实测**（2026-12-30，各 1 次匿名 GET）：网易 `12543759330`《【纯音乐】钢琴治愈助眠》200（trackCount 168）、QQ `7796524496`《舒缓助眠｜带您进入梦乡的钢琴曲》200（payload 30 首），无 token/无 Cookie，见 `evidence/v3-M8-23/t80-piano/summary.json`；代码未动 |
+| T81 | 播放页风格类别标签 | doing（第一切片已落码） | 需求/设计完成；**第一切片**（提交 `da96e048`）：`GenreVocabulary`（受控词表/别名/ID3 数字码/最多 3 个/未分类）、`GenreStore`（唯一真值：本地 GENRE/手改锁定/外部只补缺/落盘 `Data/GenreStore.json`）、`LocalFileFacts.genre` + FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；Core 1880/0；未做：播放页封面下曲风胶囊+“音源详情”挪技术事实、手改/锁定 UI、iTunes/Last.fm 适配器 |
 
 ## 2 设备只读取证（2026-12-29，iPhone 15 / r38）
 
@@ -142,3 +142,29 @@
   - T76 无损升级：需求/设计/落码均未做（需定触发方式/Wi-Fi 约束/持久化）。
   - T80/T81 实现未做（T80 需先只读验证公开歌单可达性；T81 先词表/标签读取）。
   - 设备状态：iPhone 15/r38 在线；《别离开.flac》已还原原始稀疏文件（sha256 `9bbf5af7…`）；参考音频/截图均在 `.tmp_t78/`（未入库）。
+## 11 2026-12-30 续做进度（承接 §10）
+
+- **CI 编译验证本轮落码**
+  - verify-fast #79（head 780240cd，gates 66/66 + logic 1854/0 + adapters 40/0）**success**（M8-23 落码首轮验证）。
+  - verify-fast #80（head 5cb67bf9）gates/adapters **success**、logic **failure**：复现已知偶发 `StreamEngineTests.testDownloadQualityKeepsThreeCandidateCapWhenFirstBatchMeetsRequestedTier`（l2≠l1）。
+  - 修掉偶发的真因（**KB-0042**）：`StreamEngine.verify` 按任务完成顺序收集结果、`QualityPicker.best` 同分取先出现 → 同档候选随完成先后抖动；改为带索引收集并按候选顺序排序 + 新回归测试 `testDownloadQualityTieKeepsCandidateOrderWhenLaterCandidateFinishesFirst`（FakeTransport 支持按 URL 延迟）。提交 `1ccf496f` + G06 回 400 行 `f1d3eaa8`。
+  - verify-fast #81（head f1d3eaa8）：gates/adapters/logic **全绿**（Core 1880/0，基线 1880）。
+  - fast-ipa #38（head 5cb67bf9，run 52560020786）：device Release **编译成功**（T78 seek 后端 + T77/T79 + 歌词闸首经 Xcode 编译）。
+  - fast-ipa #39（head f1d3eaa8）**失败**：`AVMetadataKey.commonKeyGenre` 不存在（iOS SDK 无此 common key）→ 移除该兜底，GENRE 只走自有 FLAC/ID3/MP4 解析（提交 `b483f112`）；新 CI verify-fast #82 / fast-ipa #40 复核中。证据 JSON：`evidence/v3-M8-23/ci/`。
+
+- **T78 seek 真机验证（已做，包 `5cb67bf9` / fast-ipa #38，2026-12-30 00:29 安装）**
+  - 同刻截屏+系统音频 RTP 互相关（`ui_content_probe.py` + 新 `analyze_shots.py`），参考 `.tmp_t78/bielikai_ref.flac`，corr 0.998–0.999：
+    - 暂停 0:37 续播（`load(at:37)` 零容差）：shot0 capture=2.480s，UI 0:38，音频内容 **38.58s**，预期 38.74 → **−0.16s**；
+    - 播放中点进度条到 1:07（tap x=0.290，轨道几何目标 **67.51s**）：tap 时内容推算 **67.49s** → **−0.02s**；shot1 与 shot0 间隔 2.883s，内容推进 2.88s；UI 1:08/1:11（1s 取整+0.5s tick）。
+  - 对照旧 AVPlayer：−5.1s（稀疏/密同）/ +7.5s / −12.1s；**旧偏差不再复现**。详细：`evidence/v3-M8-23/t78-seek/device-verify-2026-12-30.md`、`device/install-t78-sign.log`。
+  - 未验：24bit/96k《眉南边》、大文件 seek 延时、后台/锁屏/定时/打断/路由回归、在线 MP3/AVPlayer 真机回归。
+
+- **T77/T79 真机启动回填（已观察）**：安装后 ~1–3 分钟只读检查：Cover 680→681、Lyrics 662→663；《别离开》coverURL→本地旁车、hasCoverSidecar/hasLyricsSidecar=true、lyrics 827 字；见 `evidence/v3-M8-23/device/backfill-2026-12-30.md`。未验：下载完成即时写回/全部旧缺项/坏词界面。
+
+- **T80 A1 只读探测（已做，2 次顺序匿名 GET，无 token/Cookie）**：网易 `12543759330`《【纯音乐】钢琴治愈助眠》HTTP 200 / trackCount 168（v6 payload 仅 10 首+trackIds）；QQ `7796524496`《舒缓助眠｜带您进入梦乡的钢琴曲》HTTP 200 / payload 30 首。见 `evidence/v3-M8-23/t80-piano/`。完整曲目需按现有引擎补 song/detail 批量请求（未做）。T80 代码未动。
+
+- **T81 第一切片（已落码 `da96e048`）**：`GenreVocabulary`（JZCore）、`GenrePolicies`、`GenreStore`（JZDomain）、`LocalFileFacts.genre`、FLAC/ID3/MP4 GENRE 读取、测试 +18（词表 5 / Store 8 / 标签读取 5 + 修正后的断言）；文档/UI/外部来源未做。
+
+- **KB**：**新增 KB-0042**（verify 完成顺序→同档候选抖动）；**更新 KB-0041**（落码/CI 编译/真机复验数字，状态由“待落码”改“已落码，待部分回归”）；KB-0040 superseded；`kb.py check` 42 张通过。
+
+- **下一步（新会话优先）**：① 等/核对 verify-fast #82 + fast-ipa #40（head `b483f112`）全绿；② 重新出包并真机补验 T78 残留（24bit FLAC/后台/锁屏/定时/打断/路由）+ T77/T79 新下载即时写回与 3 首坏词界面；③ T81 播放页曲风胶囊 + “音源详情”技术事实 + 手改/锁定 UI（先报影响面）+ iTunes 兜底；④ T80 最小切片（`SleepCategoryID.piano` + 1 歌单源 TTL + 与白噪音叠加 + 缓存回退）；⑤ T76 需求/设计（触发方式/Wi-Fi/持久化/身份闸/替换原子性未定，需老板拍板或给默认）。

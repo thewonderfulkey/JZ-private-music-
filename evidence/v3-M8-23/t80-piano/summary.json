@@ -1,0 +1,182 @@
+{
+  "requestedAt": "2026-12-30T00:23:56.381105",
+  "policy": "one GET per platform, sequential, no retry, no login",
+  "platforms": {
+    "netease": {
+      "playlist_id": "12543759330",
+      "status": 200,
+      "bytes": 59186,
+      "summary": {
+        "name": "【纯音乐】钢琴治愈助眠",
+        "trackCount": 168,
+        "tracksInPayload": 10,
+        "code": 200,
+        "sample": [
+          {
+            "name": "toki",
+            "artist": "hideyuki hashimoto",
+            "duration_ms": 105749
+          },
+          {
+            "name": "opus",
+            "artist": "坂本龍一",
+            "duration_ms": 265960
+          },
+          {
+            "name": "aqua",
+            "artist": "坂本龍一",
+            "duration_ms": 270281
+          },
+          {
+            "name": "What if We Never Met",
+            "artist": "Dennis Kuo",
+            "duration_ms": 338703
+          },
+          {
+            "name": "A Broken Heart Heals with Time",
+            "artist": "Dennis Kuo",
+            "duration_ms": 272999
+          },
+          {
+            "name": "White Nostalgia",
+            "artist": "Dennis Kuo",
+            "duration_ms": 276000
+          },
+          {
+            "name": "Kaleidoscope Dreams",
+            "artist": "Dennis Kuo",
+            "duration_ms": 376822
+          },
+          {
+            "name": "My Lovely Lady",
+            "artist": "Dennis Kuo",
+            "duration_ms": 224721
+          },
+          {
+            "name": "Rideaux Lunaires",
+            "artist": "Chilly Gonzales",
+            "duration_ms": 159186
+          },
+          {
+            "name": "better day",
+            "artist": "Haruka Nakamura",
+            "duration_ms": 216744
+          }
+        ]
+      }
+    },
+    "qq": {
+      "playlist_id": "7796524496",
+      "status": 200,
+      "bytes": 50395,
+      "summary": {
+        "name": "舒缓助眠｜带您进入梦乡的钢琴曲",
+        "songCount": null,
+        "songsInPayload": 30,
+        "code": 0,
+        "sample": [
+          {
+            "name": null,
+            "artist": "Maria João Pires",
+            "duration_s": 265
+          },
+          {
+            "name": null,
+            "artist": "Jean-Joël Barbier",
+            "duration_s": 184
+          },
+          {
+            "name": null,
+            "artist": "Pascal Rogé",
+            "duration_s": 153
+          },
+          {
+            "name": null,
+            "artist": "Aldo Ciccolini",
+            "duration_s": 133
+          },
+          {
+            "name": null,
+            "artist": "Rudolf Serkin",
+            "duration_s": 388
+          },
+          {
+            "name": null,
+            "artist": "李云迪",
+            "duration_s": 213
+          },
+          {
+            "name": null,
+            "artist": "Annie Fischer",
+            "duration_s": 165
+          },
+          {
+            "name": null,
+            "artist": "Ingrid Haebler",
+            "duration_s": 337
+          },
+          {
+            "name": null,
+            "artist": "Arturo Benedetti Michelangeli",
+            "duration_s": 248
+          },
+          {
+            "name": null,
+            "artist": "Jörg Demus",
+            "duration_s": 333
+          },
+          {
+            "name": null,
+            "artist": "Nikita Magaloff",
+            "duration_s": 328
+          },
+          {
+            "name": null,
+            "artist": "Hélène Grimaud/Johannes Brahms",
+            "duration_s": 164
+          },
+          {
+            "name": null,
+            "artist": "Daniel Barenboim",
+            "duration_s": 254
+          },
+          {
+            "name": null,
+            "artist": "Clifford Curzon",
+            "duration_s": 392
+          },
+          {
+            "name": null,
+            "artist": "Ingrid Haebler",
+            "duration_s": 274
+          },
+          {
+            "name": null,
+            "artist": "Wilhelm Backhaus",
+            "duration_s": 262
+          },
+          {
+            "name": null,
+            "artist": "Emil Gilels",
+            "duration_s": 200
+          },
+          {
+            "name": null,
+            "artist": "Clara Haskil",
+            "duration_s": 276
+          },
+          {
+            "name": null,
+            "artist": "Artur Schnabel",
+            "duration_s": 311
+          },
+          {
+            "name": null,
+            "artist": "Grigory Sokolov",
+            "duration_s": 299
+          }
+        ]
+      }
+    }
+  }
+}

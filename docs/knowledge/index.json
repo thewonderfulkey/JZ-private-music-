@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "entries": [
     {
       "id": "KB-0001",
@@ -1815,15 +1815,55 @@
       "status": "active",
       "card": "docs/knowledge/paths/KB-0041-avplayer-flac-seek-ignores-seektable.md",
       "created": "2026-12-29",
-      "updated": "2026-12-29",
+      "updated": "2026-12-30",
       "links": [
         "file:evidence/v3-M8-23/t78-seek/controlled-2026-12-29.md",
         "file:docs/dev/v3-M8-23-plan.md",
         "kb:KB-0009",
         "kb:KB-0039",
-        "kb:KB-0040"
+        "kb:KB-0040",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/LocalLosslessAudioPlayer.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/LocalLosslessPlaybackPolicies.swift",
+        "file:tools/gates/g34_m8_8_contracts.py"
       ],
       "source": "真机受控复测（iPhone 15/r38，2026-12-29）：同刻截屏+系统音频 RTP 互相关；稀疏 vs 密 seektable 同文件对比"
+    },
+    {
+      "id": "KB-0042",
+      "title": "并行验真按完成顺序返回：下载同档候选谁先返回选谁（CI logic 偶发 l2 != l1）",
+      "type": "bug",
+      "areas": [
+        "取流",
+        "下载",
+        "并发"
+      ],
+      "keywords": [
+        "偶发失败",
+        "flaky",
+        "CI logic 红",
+        "StreamEngineTests",
+        "testDownloadQualityKeepsThreeCandidateCapWhenFirstBatchMeetsRequestedTier",
+        "l2 != l1",
+        "同档候选",
+        "候选顺序",
+        "withTaskGroup",
+        "完成顺序",
+        "QualityPicker.best",
+        "verify 保序",
+        "下载来源抖动"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0042-verify-taskgroup-completion-order-tiebreak.md",
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+        "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
+        "file:tools/dev/test_baseline.txt",
+        "kb:KB-0037",
+        "kb:KB-0024"
+      ],
+      "source": "CI verify-fast #80 logic 日志（52560013370）+ 本地复现"
     }
   ]
 }

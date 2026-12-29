@@ -1,0 +1,113 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 162634878811,
+      "run_id": 52562999316,
+      "workflow_name": "iOS v3 fast IPA",
+      "head_branch": "fix/m811",
+      "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/52562999316",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVckzQ88AAAAl3ctPWw",
+      "head_sha": "f1d3eaa8021b83c93a5a1d2821aabbf0e86a3562",
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/162634878811",
+      "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52562999316/job/162634878811",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-29T16:23:35Z",
+      "started_at": "2026-12-29T16:28:40Z",
+      "completed_at": null,
+      "name": "fast-ipa（device Release + 版本/嵌入闸）",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-29T16:28:41Z",
+          "completed_at": "2026-12-29T16:28:42Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-29T16:28:42Z",
+          "completed_at": "2026-12-29T16:28:46Z"
+        },
+        {
+          "name": "版本号（唯一源 Version.xcconfig）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-29T16:28:46Z",
+          "completed_at": "2026-12-29T16:28:46Z"
+        },
+        {
+          "name": "编译（device Release，未签名）",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 4,
+          "started_at": "2026-12-29T16:28:46Z",
+          "completed_at": null
+        },
+        {
+          "name": "出包闸（版本/Widget/URL scheme/无 App Group）",
+          "status": "pending",
+          "conclusion": null,
+          "number": 5,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "打 IPA",
+          "status": "pending",
+          "conclusion": null,
+          "number": 6,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "IPA 包内核验（audit_ipa_v3）",
+          "status": "pending",
+          "conclusion": null,
+          "number": 7,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "留存 artifact（仅真机走查用；不发群）",
+          "status": "pending",
+          "conclusion": null,
+          "number": 8,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "失败时附编译日志",
+          "status": "pending",
+          "conclusion": null,
+          "number": 9,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null,
+          "number": 18,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/162634878811",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "runner_id": 1000002498,
+      "runner_name": "GitHub Actions 1000002498",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

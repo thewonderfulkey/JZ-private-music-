@@ -31,3 +31,20 @@
 - App/CI 构建（verify-fast/fast-ipa）未跑；T77/T79/T78 歌词新功能未装真机验收；旧 680 回填未在真机实跑。
 - T78 seek 修复（AVAudioFile+AVAudioPlayerNode 后端）未落码；T76 未开始；T80/T81 实现未开始。
 - 本目录 `t78-seek/` 含可复跑的取证脚本（`seektable_rewrite.py`、`flac_frames.c`、`wsl_scan.sh`、`ui_content_probe.py`、`analyze_probe.py`、`device_flac_swap.py`、`rtp_audio_probe.py`、`seek_probe_driver.py`）与 `controlled-2026-12-29.md`；参考音频/截图/RTP 在 `.tmp_t78/`（未入库，含版权音频）。
+
+## 2026-12-30 续做（CI / 真机 / T80 / T81）
+
+- CI（commit `5cb67bf9` / `f1d3eaa8` / `b483f112`）：
+  - verify-fast #79（780240cd）success（gates 66/66 + logic 1854/0 + adapters 40/0）。
+  - verify-fast #80（5cb67bf9）：gates/adapters success，logic failure = 已知偶发 `StreamEngineTests` l2≠l1 → 根因/修法见 KB-0042（提交 `1ccf496f`，G06 回 400 行 `f1d3eaa8`）。
+  - verify-fast #81（f1d3eaa8）：全绿（Core 1880/0，基线 1880）。
+  - fast-ipa #38（5cb67bf9，run 52560020786）：device Release 编译+出包闸 success（T78 seek 后端首次 Xcode 编译通过）。
+  - fast-ipa #39（f1d3eaa8）：failure = `AVMetadataKey.commonKeyGenre` 不存在 → 移除该兜底（`b483f112`）；verify-fast #82 / fast-ipa #40 复核中。
+  - run/jobs JSON 归档 `ci/`。
+- 真机（iPhone 15 / iOS 27.2.1，安装 `5cb67bf9` 的 fast-ipa #38 签名包，00:29:51）：
+  - **T78 seek 修复验证通过**（`t78-seek/device-verify-2026-12-30.md`）：同刻截屏+系统音频互相关（`ui_content_probe.py` + 新 `analyze_shots.py`，corr 0.998–0.999）：暂停 0:37 续播预期 38.74 ↔ 实测 38.58（−0.16s）；播放中点进度条到 1:07 落点 67.49 vs 目标 67.51（−0.02s）；旧 AVPlayer −5.1/+7.5/−12.1s 不再复现。
+  - **T77/T79 启动只补缺回填**（`device/backfill-2026-12-30.md`）：Cover 680→681、Lyrics 662→663；《别离开》coverURL→本地旁车，hasCoverSidecar/hasLyricsSidecar=true，lyrics 827 字。
+- **T80 A1**（`t80-piano/README.md` + `summary.json`）：网易 `12543759330`、QQ `7796524496` 各 1 次匿名 GET 均 200（无 token/Cookie；共计 2 次外部请求）；完整曲目/公告名单未做。
+- **T81 第一切片**：`GenreVocabulary`（受控词表/别名/ID3 数字码/3 上限/未分类）+ `GenreStore`（本地 GENRE/手改锁定/外部只补缺/Data/GenreStore.json）+ `LocalFileFacts.genre` 与 FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；测试 +18，Core 1880/0。
+- **KB**：新增 KB-0042（verify 完成顺序→同档候选抖动）；更新 KB-0041（落码/CI 编译/真机复验）；42 张通过。
+- **未验/下一步**：fast-ipa #40 结果；真机 T78 残留（24bit/96k/后台/锁屏/定时/打断/路由）与 T77/T79 新下载即时写回/坏词界面；T81 UI/外部补全；T80 最小切片；T76 需求设计。
