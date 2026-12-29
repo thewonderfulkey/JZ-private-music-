@@ -1,0 +1,33 @@
+{
+  "rtp": ".tmp_t78\\timer_stopped_audio.rtp",
+  "audio_packets": 498,
+  "decoded_seconds": 4.98,
+  "overall_rms": 0.0,
+  "overall_peak": 0.0,
+  "windows": [
+    {
+      "from": 0.0,
+      "to": 1.0,
+      "rms": 0.0,
+      "peak": 0.0
+    },
+    {
+      "from": 1.0,
+      "to": 2.0,
+      "rms": 0.0,
+      "peak": 0.0
+    },
+    {
+      "from": 2.0,
+      "to": 3.0,
+      "rms": 0.0,
+      "peak": 0.0
+    },
+    {
+      "from": 3.0,
+      "to": 4.0,
+      "rms": 0.0,
+      "peak": 0.0
+    }
+  ]
+}
