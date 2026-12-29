@@ -1,4 +1,4 @@
-# HANDOFF · M8-23 落码与 T78 seek 真机复测（2026-12-30 00:40，HEAD b483f112 + 未提交 docs）
+# HANDOFF · M8-23 落码与 T78 seek 真机复测（2026-12-30 00:46，HEAD cb9b7c1a）
 
 ## 0 一句话状态
 
@@ -21,7 +21,7 @@
 ## 3 未完成 / 阻塞 / 半成品（新会话先做）
 
 1. **CI 已全绿（head `b483f112`）**：verify-fast #82（run 52565119226；gates 66/66 + logic 1880/0 + adapters 40/0）与 fast-ipa #40（run 52565128653）均 success；无需再复核（run/jobs JSON 在 `evidence/v3-M8-23/ci/`）。
-2. **提交本轮 docs/evidence/KB**：当前工作区有本轮未提交的 `docs/dev/HANDOFF.md`、`docs/dev/v3-M8-23-plan.md`、`docs/knowledge/**`（KB-0041/0042、index）、`evidence/v3-M8-23/**`（README、ci/、device/、t80-piano/、t78-seek 新增 md/脚本）；不要 `git add -A`（仓库有大量 `.tmp_*`/旧未跟踪项）。提交并 push `fix/m811`。
+2. **工作区状态**：本轮 docs/evidence/KB 已随 `cb9b7c1a` 提交并 push `fix/m811`（工作区无本轮未提交文件）；不要 `git add -A`（仓库有大量 `.tmp_*`/旧未跟踪项，`docs/decisions/2026-12-29-否决-双网聚合加速.md` 等旧文件不要混提交）。
 3. **T78 残留真机回归**：24bit/96k FLAC（《眉南边》）播放/seek、大文件 seek 延时、后台/锁屏/静音/定时/来电打断/耳机路由切换；在线 MP3/AVPlayer 真机回归。需要新包（head ≥ `b483f112`）时按 CI fast-ipa artifact → `python tools/dev/qn_sign.py pipeline <ipa> --out .tmp_t78/signed` 签名安装；注意当前设备装的是 `5cb67bf9` 包（不是 `b483f112`）。
 4. **T77/T79 残留真机验收**：新下载完成即时写回触发（FLAC/MP3 标签/旁车/记录 coverURL 本地）、3 首坏词（眉南边/平凡的一天/空壳）界面不应显示坏词、手动“写回所选”仍可用、离线封面可见。
 5. **T81 后续**：播放页曲风胶囊 + 技术事实挪“音源详情”（影响面 ≥2 模块，落码前先报影响面）；手改/锁定 UI；iTunes 兜底适配器（Last.fm 等 key）；`GenreStore` 装配进 AppContainer 与本地文件 GENRE 首次读取触发；测试/闸/真机。
@@ -31,15 +31,15 @@
 
 ## 4 当前分支 / worktree / 版本
 
-- 分支 `fix/m811` @ HEAD `b483f112`（已 push；origin/fix/m811 同步）。本轮提交：`a39cc068`（T77/T79/T78 歌词落码）→ `780240cd`（docs/evidence/KB）→ `5cb67bf9`（T78 seek 后端）→ `1ccf496f`（StreamEngine 保序修 CI 偶发）→ `da96e048`（T81 第一切片）→ `f1d3eaa8`（G06 回 400 行）→ `b483f112`（移除 commonKeyGenre）。
-- 未提交：本轮新写的 docs/evidence/KB（见 §3.2）。
+- 分支 `fix/m811` @ HEAD `cb9b7c1a`（已 push；origin/fix/m811 同步）。本轮提交：`a39cc068`（T77/T79/T78 歌词落码）→ `780240cd`（docs/evidence/KB）→ `5cb67bf9`（T78 seek 后端）→ `1ccf496f`（StreamEngine 保序修 CI 偶发）→ `da96e048`（T81 第一切片）→ `f1d3eaa8`（G06 回 400 行）→ `b483f112`（移除 commonKeyGenre）。
+- 未提交：无（本轮 docs/evidence/KB 已随 `cb9b7c1a` 提交；其它旧未跟踪项不动）。
 - 版本/构建：`2.5.22 (29)` 未改；未出新候选包/Release。已下载并签名安装到设备的临时包：fast-ipa #38（run 52560020786，head `5cb67bf9`，iPad/iPhone 未签名 IPA → 全能签签名 `JZ 音乐_2.5.22_20261230002931.ipa`，安装日志 `evidence/v3-M8-23/device/install-t78-sign.log`）。
 - 手机与真机状态：iPhone 15 `00008120-0014286E36C2601E` 在线（USB，iOS 27.2.1）；设备当前装的是 `5cb67bf9` 包（版本号仍 2.5.22 (29)，**不是** `b483f112`）；App 已 `device_kill_app.py` 停止；《别离开.flac》未被本会话改动（仍原始稀疏 FLAC 38,191,962 B，sha256 `9bbf5af7…`）；设备 `Downloads.json` 681 条（680 localFile + 1 network）、Cover 681、Lyrics 663（启动回填加 1 封面/1 歌词）。参考音频/截图/RTP 在 `.tmp_t78/`（未入库）。
 
 ## 5 已验证据 / 判据
 
 - 本地（WSL Swift 6.0.3）：Core/Domain **1880/0**（2026-12-30 00:08，含 7 条 LosslessPolicy + 18 条 Genre + 1 条 StreamEngine 保序回归；之后 `b483f112` 只改 `LocalLibraryLive.swift`（JZPlatform，不在 JZCoreKit 测试范围），未再跑 Core）；`tools/dev/test_baseline.txt` min_tests=1880；`python tools/dev/kb.py check` → 42 张通过；G01/G03/G06/G27/G34 + G34 考试通过（`b483f112` 前后已跑；全量 gates 66/66 见 CI #79/#81 gates）。
-- CI：verify-fast **#79**（780240cd）success（gates 66/66 + logic 1854/0 + adapters 40/0）；verify-fast **#80**（5cb67bf9）gates/adapters success、logic failure（StreamEngine 偶发，已修 KB-0042）；verify-fast **#81**（f1d3eaa8）**全绿**（Core 1880/0）；fast-ipa **#38**（5cb67bf9）**success**（Xcode device Release 编译 + 出包闸）；fast-ipa **#39**（f1d3eaa8）failure（`AVMetadataKey.commonKeyGenre` 不存在）→ `b483f112` 修；**verify-fast #82 / fast-ipa #40（b483f112）结果未取**。run/jobs JSON 在 `evidence/v3-M8-23/ci/`。
+- CI：verify-fast **#79**（780240cd）success（gates 66/66 + logic 1854/0 + adapters 40/0）；verify-fast **#80**（5cb67bf9）gates/adapters success、logic failure（StreamEngine 偶发，已修 KB-0042）；verify-fast **#81**（f1d3eaa8）**全绿**（Core 1880/0）；fast-ipa **#38**（5cb67bf9）**success**（Xcode device Release 编译 + 出包闸）；fast-ipa **#39**（f1d3eaa8）failure（`AVMetadataKey.commonKeyGenre` 不存在）→ `b483f112` 修；**verify-fast #82（b483f112）全绿（gates 66/66 + logic 1880/0 + adapters 40/0）、fast-ipa #40（b483f112）success**。run/jobs JSON 在 `evidence/v3-M8-23/ci/`。
 - 真机：`5cb67bf9` 包（2026-12-30 00:29:51 安装）——T78 seek 同刻复测（`t78-seek/device-verify-2026-12-30.md`）：load(at:37) −0.16s、播放中 seek 到 1:07 −0.02s（旧 AVPlayer −5.1/+7.5/−12.1s 不复现）；T77/T79 启动只补缺（`device/backfill-2026-12-30.md`）：Cover 680→681、Lyrics 662→663、《别离开》本地旁车+lyrics 827 字。
 - 独立裁判：未做（本轮无候选冻结/无最终包）。
 
@@ -53,7 +53,7 @@
 
 - 允许改：`ios-v3`（下载/本地库/歌词/封面/播放/助眠/播放页/曲风相关代码+测试+闸）、`tools/gates/g34*`、`tools/dev/test_baseline.txt`、`docs/**`、`evidence/v3-M8-23/**`。未动：旧线 `ios/`、`android/`、`desktop/`；旧 `changelog` 未改；未 `git add -A`。
 - 风险与未知（每条带建议）：
-  1. **fast-ipa #40 / verify-fast #82 结果未知** — 建议先核对全绿再开新功能；失败先看 artifact（`LocalLibraryLive.swift` 的 `commonKeyGenre` 已移除，其它 T81 代码未被 Xcode 编译验证过——T81 新增 Core/Domain 文件只在 Linux 编译，iOS 端 `GenreStore`/`GenreVocabulary` 尚未经 Xcode 编译）。
+  1. **设备装的是 `5cb67bf9` 包（不含 `b483f112`）** — CI 在 `b483f112` 已全绿（fast-ipa #40 含 T81 代码 Xcode 编译），但设备上未安装修正版；建议需补验 T78 残留/T81 时重新下载 fast-ipa #40 artifact 走 `qn_sign.py pipeline` 安装。
   2. **设备装的是 `5cb67bf9` 包**（不含 `b483f112` 的 commonKeyGenre 修正，也不含 T81 修正后的 JZPlatform 代码；T78/T77/T79 验证有效）— 建议后续新包重新签名安装再补验 T81/真机回归。
   3. T78 seek 残留：24bit/96k 其它 FLAC、大文件 seek 延时、后台/锁屏/定时/打断/路由、在线/MP3 未真机回归 — 建议按设备风险点逐条补验；AVAudioEngine 与 SleepMixerLive 同为 AVAudioEngine，睡眠混音仲裁下先后启动（arbiter 让位时 sleep mixer stopAll），并发同时运行的担忧需真机确认（本轮未验睡眠与本地 FLAC 同用）。
   4. T77/T79 启动回填在真机只看到《别离开》一个缺口被补（Cover/Lyrics +1）；19 首无词/3 首坏词/旧 680 的逐项结果未核对 — 建议只读比对修复前后记录/旁车清单；自动补全的网络请求预算/耗时尚无真机计时。
@@ -65,7 +65,7 @@
 ## 7 新会话第一件事（≤3 条，可直接执行）
 
 1. 读本文 §0/§3/§5 与 `docs/dev/v3-M8-23-plan.md` §11；`kb.py search` 查 KB-0041/0042；确认旧会话 goal 无/paused（本会话无 goal）。
-2. 先核对 CI（head `b483f112`）：verify-fast #82（run 52565119226）与 fast-ipa #40（run 52565128653）是否全绿；然后提交工作区未提交的本轮 docs/evidence/KB（按路径 add，不要 `git add -A`）并 push。
+2. CI 已全绿（head `b483f112`：verify-fast #82 + fast-ipa #40）；工作区本轮 docs 已提交。直接进入 §3 第 3 项（T78 残留真机回归/重新签名安装 fast-ipa #40 artifact）。
 3. 之后按 §3 顺序：T78 残留真机回归（需新包则 fast-ipa artifact + `qn_sign.py pipeline`）→ T77/T79 真机验收 → T81 UI/装配 → T80 最小切片 → T76 需求/设计。
 
 ## 8 旧会话 goal 状态
