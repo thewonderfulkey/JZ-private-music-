@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "entries": [
     {
       "id": "KB-0001",
@@ -1144,12 +1144,16 @@
         "isPicking",
         "取消选择",
         "等待态",
-        "5秒看门狗"
+        "5秒看门狗",
+        "下载弹窗",
+        "全宽贴底",
+        "不透明背板",
+        "DownloadPanelLayer"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",
       "created": "2026-12-26",
-      "updated": "2026-12-28",
+      "updated": "2026-12-29",
       "links": [
         "gate:G36",
         "gate:G33",
@@ -1158,7 +1162,9 @@
         "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchHeader.swift",
         "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
         "doc:docs/dev/v3-M8-14-plan.md",
-        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/ImportSheet.swift"
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/ImportSheet.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadEntry.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadPanel.swift"
       ]
     },
     {
@@ -1567,6 +1573,120 @@
         "kb:KB-0034",
         "kb:KB-0001",
         "doc:docs/requirements/2026-12-28-导入即时反馈与下载页滚动收缩手感.md"
+      ]
+    },
+    {
+      "id": "KB-0036",
+      "title": "需求门补「最小解预检」：借 Ponytail 阶梯先问要不要存在/能否复用，再写代码；只落项目规则",
+      "type": "process",
+      "areas": [
+        "需求评估门",
+        "流程",
+        "规则"
+      ],
+      "keywords": [
+        "需求门",
+        "最小解",
+        "最小解预检",
+        "最小切片",
+        "ponytail",
+        "YAGNI",
+        "过度设计",
+        "复用现成",
+        "一套引擎",
+        "需求文档",
+        "最小解与复用",
+        "shortcut 注释",
+        "ultra 删除优先",
+        "不砍清单"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0036-requirement-gate-minimal-solution-ladder.md",
+      "created": "2026-12-29",
+      "updated": "2026-12-29",
+      "links": [
+        "file:AGENTS.md",
+        "kb:KB-0007",
+        "kb:KB-0030"
+      ]
+    },
+    {
+      "id": "KB-0037",
+      "title": "下载选档只在「本平台无源」时才跨平台补源：选无损却被判只有标准（《别离开》QQ 128k / 网易真 FLAC）",
+      "type": "bug",
+      "areas": [
+        "下载",
+        "取流",
+        "跨平台补源",
+        "音质"
+      ],
+      "keywords": [
+        "只有标准，还要下载吗",
+        "没有无损",
+        "下载无损",
+        "FR-DL-003",
+        "跨平台补源",
+        "SearchRescue",
+        "档位不足",
+        "StreamEngine",
+        "QualityPicker",
+        "lossless 打平",
+        "downloadResolve",
+        "别离开",
+        "HENRY刘宪华",
+        "网易 1462631921",
+        "downloadPlatformRank"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md",
+      "created": "2026-12-29",
+      "updated": "2026-12-29",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/StreamRules.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Time.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift",
+        "gate:G36",
+        "kb:KB-0024",
+        "kb:KB-0032",
+        "kb:KB-0008"
+      ]
+    },
+    {
+      "id": "KB-0038",
+      "title": "下载 Tab 只展示真正开始下载/完成/失败：未开始下载（等确认/排队/解析）不展示、不计角标",
+      "type": "rule",
+      "areas": [
+        "下载页",
+        "展示口径",
+        "角标",
+        "空态"
+      ],
+      "keywords": [
+        "下载tab 进行中",
+        "还没下载就出现",
+        "只有标准 还要下载吗",
+        "awaitingConfirmation",
+        "queued",
+        "resolving",
+        "DownloadGroup",
+        "DownloadListQuery",
+        "activeCount",
+        "hasListed",
+        "空态 没有匹配的歌",
+        "角标 1"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0038-download-tab-shows-only-started.md",
+      "created": "2026-12-29",
+      "updated": "2026-12-29",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Download.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadModel.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+        "gate:G36",
+        "kb:KB-0026"
       ]
     }
   ]

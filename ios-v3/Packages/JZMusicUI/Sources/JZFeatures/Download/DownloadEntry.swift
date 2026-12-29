@@ -70,12 +70,13 @@ private struct DownloadPanelLayer: View {
     private var isShown: Bool { isEnabled && model.isPanelPresented }
 
     var body: some View {
-        // 2026-12-29 老板口径（取代 U60/U68 的浮卡 + 0.45 遮罩）：
-        // 弹窗打开后不能还看见后面的页面——背板整屏不透明（不是半透明遮罩）；
-        // 面板全宽贴底（不在左右/底部留空），点背板空白仍可关闭。
+        // 2026-12-29 老板口径（第二次修订，对齐多歌手选择弹层 PlayerArtistSheet）：
+        // 半遮盖——上方页面保留但被 0.45 遮罩压暗（仍有“这还是播放页”的上下文），
+        // 下方是全宽贴底、完全不透明的面板（面板区域内看不到后面的控件）；
+        // 面板不在左右/底部留空，点空白（遮罩）仍可关闭。
         ZStack(alignment: .bottom) {
             if isShown {
-                Palette.background
+                Color.black.opacity(0.45)
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
                     .onTapGesture { model.closePanel() }

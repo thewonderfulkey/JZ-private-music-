@@ -25,9 +25,10 @@ public struct DownloadPanel: View {
             .padding(.top, Spacing.m)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // 2026-12-29 老板口径（取代 U60 的浮卡）：全宽贴底、完全不透明——只留上圆角，
-        // 底色铺满底部安全区与屏幕底边严丝合缝；背景层与 DownloadPanelLayer 的整屏不透明背板同色。
-        // 内部音质行仍用 `Palette.surface` 抬起，和纸底分层。
+        // 2026-12-29 老板口径（第二次修订，对齐多歌手选择弹层）：半遮盖的底部面板——
+        // 上方页面由 DownloadPanelLayer 的 0.45 遮罩压暗；面板本身全宽贴底、完全不透明，只留上圆角，
+        // 底色铺满底部安全区与屏幕底边严丝合缝（面板区域内看不到后面的控件）。
+        // 内部音质分组用 `Palette.surface` 抬起，和纸底分层。
         .background {
             UnevenRoundedRectangle(
                 topLeadingRadius: Radius.sheet,
@@ -138,32 +139,82 @@ public struct DownloadPanel: View {
         }
     }
 
+    /// 三档选择（2026-12-29 第二次修订：老板反馈旧的三块大按钮太丑）。
+    /// 改成「选择音质」分组列表：三行同一张 surface 卡片 + 0.5pt 分隔线，每行 =
+    /// 档位徽标（128K/320K/FLAC）+ 档位名 + 一句说明 + 下载箭头；按压缩放沿用全局 `.jzPress`。
     private func tierList(for track: DisplayedTrack) -> some View {
-        VStack(spacing: Spacing.s) {
-            ForEach(QualityTier.allCases, id: \.rawValue) { tier in
-                Button {
-                    Task { await model.request(track: track, quality: tier) }
-                } label: {
-                    HStack(spacing: Spacing.s) {
-                        Text(tier.displayName)
-                            .font(Typography.body)
-                            .foregroundStyle(Palette.primaryText)
-                        Spacer(minLength: 0)
-                        Image(systemName: "arrow.down.circle")
-                            .font(Typography.caption)
-                            .foregroundStyle(Palette.accent)
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(FailureCopy.downloadChooseQuality)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .padding(.leading, Spacing.xs)
+            VStack(spacing: 0) {
+                ForEach(Array(QualityTier.allCases.enumerated()), id: \.element.rawValue) { index, tier in
+                    Button {
+                        Task { await model.request(track: track, quality: tier) }
+                    } label: {
+                        tierRow(tier)
                     }
-                    .padding(Spacing.m)
-                    .background(Palette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.row))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
-                            .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
-                    )
+                    .buttonStyle(.jzPress)
+                    .accessibilityIdentifier("sheet.download.tier.\(tier.rawValue)")
+                    if index < QualityTier.allCases.count - 1 {
+                        Rectangle()
+                            .fill(Palette.primaryText.opacity(0.08))
+                            .frame(height: 0.5)
+                            .padding(.leading, DownloadPanelMetrics.tierDividerInset)
+                    }
                 }
-                .buttonStyle(.jzPress)
-                .accessibilityIdentifier("sheet.download.tier.\(tier.rawValue)")
             }
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                    .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5)
+            )
+        }
+    }
+
+    private func tierRow(_ tier: QualityTier) -> some View {
+        HStack(spacing: Spacing.m) {
+            Text(tierBadge(tier))
+                .font(Typography.caption.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(Palette.accent)
+                .frame(width: DownloadPanelMetrics.tierBadgeSide,
+                       height: DownloadPanelMetrics.tierBadgeSide)
+                .background(
+                    RoundedRectangle(cornerRadius: DownloadPanelMetrics.tierBadgeRadius,
+                                     style: .continuous)
+                        .fill(Palette.accent.opacity(0.14))
+                )
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tier.displayName)
+                    .font(Typography.body.weight(.medium))
+                    .foregroundStyle(Palette.primaryText)
+                Text(FailureCopy.qualityHint(tier))
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: Spacing.s)
+            Image(systemName: "arrow.down.circle")
+                .font(Typography.body)
+                .foregroundStyle(Palette.accent)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, Spacing.m)
+        .frame(minHeight: DownloadPanelMetrics.tierRowHeight)
+        .contentShape(Rectangle())
+    }
+
+    /// 档位徽标短标签（与三档一一对应；不是音质判定，只是选项标识）。
+    private func tierBadge(_ tier: QualityTier) -> String {
+        switch tier {
+        case .standard: return "128K"
+        case .high: return "320K"
+        case .lossless: return "FLAC"
         }
     }
 
@@ -357,6 +408,11 @@ struct DownloadSaveLocationSheet: View {
 private enum DownloadPanelMetrics {
     static let handleWidth: CGFloat = 36
     static let handleHeight: CGFloat = 4
+    /// 三档选项行：单行最小高度 / 左侧档位徽标边长与圆角 / 分隔线左缩进（对齐文字起点）。
+    static let tierRowHeight: CGFloat = 64
+    static let tierBadgeSide: CGFloat = 40
+    static let tierBadgeRadius: CGFloat = 10
+    static let tierDividerInset: CGFloat = 64
     /// 把手触摸/拖拽热区高度（视觉短条 4pt 在热区内垂直居中）。
     static let handleHitHeight: CGFloat = 20
     /// 下拉关闭手势的最小识别位移。

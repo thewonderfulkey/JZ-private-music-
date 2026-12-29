@@ -128,6 +128,18 @@ public enum FailureCopy {
         "只有\(actual.displayName)，还要下载吗？"
     }
 
+    /// 下载面板的「选择音质」标题。
+    public static let downloadChooseQuality = "选择音质"
+
+    /// 下载面板三档说明（与旧版下载页口径一致，只描述档位特点，不承诺具体体积数字）。
+    public static func qualityHint(_ tier: QualityTier) -> String {
+        switch tier {
+        case .standard: return "兼容性最好，体积最小"
+        case .high: return "多数歌曲可获取，体积约无损的三分之一"
+        case .lossless: return "FLAC 原样保留，体积最大"
+        }
+    }
+
     // MARK: - 识曲（FR-REC-009；字面量只在 JZCore，Features 只引用）
 
     public static let recognizeOpenSettings = "去设置"

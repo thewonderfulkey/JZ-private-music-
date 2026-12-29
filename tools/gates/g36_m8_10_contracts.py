@@ -911,21 +911,28 @@ def scan(root: Path, _opts) -> ScanResult:
     c.forbid(ARTIST_TEXT, (r"isEscapeStart",),
              "ArtistText 不得回退只吃单层反斜杠的旧解码（T37）")
 
-    # T67（2026-12-29 老板口径）：下载弹窗整屏不透明背板 + 全宽贴底，弹窗打开后看不到后面的页面。
-    # 旧 U60/U68 的「四周圆角浮卡 + 左右/底部 16 留白 + 0.45 半透明遮罩」被老板否掉，不得回退。
+    # T67（2026-12-29 老板口径，第二次修订）：下载弹窗对齐多歌手选择弹层（PlayerArtistSheet）——
+    # 半遮盖（0.45 遮罩压暗、上方页面保留可见，点空白关闭）+ 全宽贴底、面板本身完全不透明；
+    # 三档选项重做成「选择音质」分组列表（128K/320K/FLAC 徽标 + 档位名 + 说明 + 下载箭头）。
+    # 旧 U60/U68 的「四周圆角浮卡 + 左右/底部 16 留白」与第一版的「整屏不透明盖住页面」都不得回退。
     c.need(DOWNLOAD_ENTRY, (r"ZStack\(alignment: \.bottom\)",
-                            r"Palette\.background\s*\n\s*\.ignoresSafeArea\(\)",
-                            r"Palette\.background\s*\n\s*\.ignoresSafeArea\(\)[\s\S]*?\.onTapGesture \{ model\.closePanel\(\) \}",
+                            r"Color\.black\.opacity\(0\.45\)",
+                            r"\.onTapGesture \{ model\.closePanel\(\) \}",
                             r"DownloadPanel\(model: model\)\s*\n\s*\.frame\(maxWidth: \.infinity\)"),
-           "下载弹窗必须整屏不透明背板（仍可点空白关闭）+ 面板全宽贴底（T67）")
-    c.forbid(DOWNLOAD_ENTRY, (r"Color\.black\.opacity\(", r"\.padding\(\.horizontal, Spacing\.l\)",
+           "下载弹窗必须半遮盖（0.45 遮罩压暗页面、仍可点空白关闭）+ 面板全宽贴底（T67）")
+    c.forbid(DOWNLOAD_ENTRY, (r"Palette\.background\s*\n\s*\.ignoresSafeArea\(\)",
+                              r"\.padding\(\.horizontal, Spacing\.l\)",
                               r"\.padding\(\.bottom, Spacing\.l\)"),
-             "下载弹窗不得回退半透明遮罩与左右/底部留白浮卡（T67）")
+             "下载弹窗不得回退整屏不透明盖住页面（老板要求半遮盖）或左右/底部留白浮卡（T67）")
     c.need(DOWNLOAD_PANEL, (r"UnevenRoundedRectangle\(", r"topLeadingRadius: Radius\.sheet",
                             r"bottomLeadingRadius: 0", r"bottomTrailingRadius: 0",
                             r"topTrailingRadius: Radius\.sheet",
-                            r"\.fill\(Palette\.background\)", r"\.ignoresSafeArea\(edges: \.bottom\)"),
-           "下载面板必须全宽贴底：仅上圆角、底色铺满底部安全区（T67）")
+                            r"\.fill\(Palette\.background\)", r"\.ignoresSafeArea\(edges: \.bottom\)",
+                            r"FailureCopy\.downloadChooseQuality",
+                            r"FailureCopy\.qualityHint\(tier\)", r"tierBadge\("),
+           "下载面板必须全宽贴底（仅上圆角、底色铺满底部安全区）+ 三档改为分组列表（徽标/名称/说明/箭头；T67）")
+    c.need_raw(DOWNLOAD_PANEL, (r"sheet\.download\.tier\.",),
+               "三档选项必须保留 sheet.download.tier.<raw> 标识（T67）")
     c.forbid(DOWNLOAD_PANEL, (r"RoundedRectangle\(cornerRadius: Radius\.sheet",),
              "下载面板不得回退四周圆角浮卡（T67）")
     # T68（2026-12-29）：下载选档跨平台补源（FR-DL-003）——《别离开》QQ 只有 128k、网易有真 FLAC。

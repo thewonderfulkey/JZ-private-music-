@@ -43,7 +43,8 @@
 
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 |
 |---|---|---|---|---|
-| T67 | 下载弹窗：整屏不透明背板 + 全宽贴底（仅上圆角、底色铺满底部安全区） | 未开始 | DownloadEntry.swift、DownloadPanel.swift | G36 锚点+红例；UI 用例；真机截图 |
+| T67 | 下载弹窗（v1，已被老板否）：整屏不透明背板 + 全宽贴底 + 原三块大按钮 | 被推翻 | DownloadEntry.swift、DownloadPanel.swift、FailureCopy.swift | 真机 r28（`evidence/v3-M8-21/device/r28-03-panel-tiers.png`）：老板 11:2x 反馈「依旧很丑」→ 见 T73 |
+| T73 | 下载弹窗 v2 + 三档重排：对齐多歌手选择弹层（0.45 半遮盖 + 全宽贴底不透明面板）+「选择音质」分组列表（128K/320K/FLAC 徽标 + 名称 + 说明 + 下载箭头） | 进行中 | DownloadEntry.swift、DownloadPanel.swift、FailureCopy.swift | G36 锚点+红例（已更新）；Core 测试；CI ipa；真机 r29 截图 |
 | T68 | 无损：下载档位不足时跨平台补源取所选档（复用 SearchRescue/IdentityEngine/QualityPicker；仅下载链；15s 预算） | 未开始 | StreamRules.swift、StreamEngine.swift、Time.swift、DownloadEngine.swift | 本机真实网络实测《别离开》无损；单测；真机下载 FLAC |
 | T69 | 下载 Tab：未开始下载不展示；角标同口径；空态不误报；失败仍可见 | 未开始 | Download.swift、DownloadQueries.swift、DownloadModel.swift、DownloadsScreen.swift | 新 DownloadQueriesTests；G36 锚点+红例；真机验证 |
 | T70 | 版本/闸/CI：2.5.21 (24)、G36 新锚点+红例、verify-fast / ui-targeted / fast-ipa | 未开始 | Version.xcconfig、g36*.py、UITests | 本地 gates+Core；CI 绿 |

@@ -457,7 +457,7 @@ struct DownloadEntry: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             if isShown {
-                Palette.background
+                Color.black.opacity(0.45)
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
                     .onTapGesture { model.closePanel() }
@@ -473,7 +473,7 @@ struct DownloadEntry: View {
     f"{FEATURES}/Download/DownloadPanel.swift": """
 struct DownloadPanel: View {
     var body: some View {
-        VStack { Text("下载") }
+        VStack { Text(FailureCopy.downloadChooseQuality) }
             .background {
                 UnevenRoundedRectangle(
                     topLeadingRadius: Radius.sheet,
@@ -488,6 +488,10 @@ struct DownloadPanel: View {
                 }
                 .ignoresSafeArea(edges: .bottom)
             }
+        Text(tierBadge(tier))
+        Text(FailureCopy.qualityHint(tier))
+        Button {} label: { Text(tier.displayName) }
+            .accessibilityIdentifier("sheet.download.tier.\\(tier.rawValue)")
     }
 }
 """,
@@ -1697,9 +1701,15 @@ def main() -> int:
         "testNeteaseSquareLoadsAllPages", "testNeteaseSquareOnly30"))
 
     # R16 T67/T68/T69（2026-12-29 下载三项反馈）
-    _case("R16/T67 下载弹窗回退半透明遮罩", lambda r: _replace(
+    _case("R16/T67 下载弹窗回退整屏不透明盖住页面", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadEntry.swift",
-        "                Palette.background\n", "                Color.black.opacity(0.45)\n"))
+        "                Color.black.opacity(0.45)\n", "                Palette.background\n"))
+    _case("R16/T67 下载弹窗回退左右/底部留白浮卡", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadEntry.swift",
+        ".frame(maxWidth: .infinity)", ".frame(maxWidth: .infinity).padding(.horizontal, Spacing.l)"))
+    _case("R16/T67 下载三档回退旧的三块大按钮", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadPanel.swift",
+        "Text(FailureCopy.qualityHint(tier))", "Text(tier.displayName)"))
     _case("R16/T67 下载面板回退四周圆角浮卡", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadPanel.swift",
         "bottomLeadingRadius: 0", "bottomLeadingRadius: Radius.sheet"))
