@@ -958,6 +958,13 @@ def scan(root: Path, _opts) -> ScanResult:
            "下载解析预算必须用单独 15s（旧线 collectDeadline），不沿用播放首声 8s；补源搜索给足 8s（T68）")
     c.need(DOWNLOAD_ENGINE, (r"TimeBudget\.downloadResolve",),
            "DownloadEngine 解析必须使用 TimeBudget.downloadResolve（T68）")
+    # 2026-12-29 r30 真机：网易 4 条腿按完成顺序取前 3 条验真，gdstudio 真 FLAC 恰是第 4 条 → 只剩 320k。
+    # 下载选档前 3 条未达所选档时必须继续验剩余候选（仍受同一 deadline，播放链不传 requireSatisfying）。
+    c.need(STREAM_ENGINE, (r"requireSatisfying: Bool = false",
+                           r"QualityPicker\.satisfies\(bestFirst, want: quality\)",
+                           r"requireSatisfying: upgradeForRequestedQuality",
+                           r"QualityPicker\.best\(verified \+ fallback, want: quality\)"),
+           "下载选档前 3 条未达所选档必须继续验剩余候选（不能被完成顺序截断；T68）")
     # T69（2026-12-29 老板口径）：还没真正开始下载（queued/resolving/awaitingConfirmation）不在下载 Tab 展示；
     # 角标与「进行中」同口径；空态看「有可展示记录」；失败仍保留可重试。
     c.need(DOWNLOAD_CORE, (r"case \.downloading, \.verifying:\s*\n\s*return \.active",

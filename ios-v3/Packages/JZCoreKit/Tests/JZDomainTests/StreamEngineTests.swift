@@ -536,6 +536,74 @@ final class StreamEngineTests: XCTestCase {
         XCTAssertEqual(result.audio?.facts.container, .flac)
     }
 
+    /// 2026-12-29 r30 真机根因：网易 4 条腿按完成顺序取前 3 条验真，gdstudio 的真 FLAC 恰是第 4 条；
+    /// 前 3 条都是 320k 时旧实现直接返回 320k（弹「只有高品」）。下载选档前 3 条不达所选档 → 必验剩余候选。
+    func testDownloadQualityVerifiesRemainingCandidatesWhenFirstBatchIsBelowRequestedTier() async {
+        let highURLs = (1...3).map { "https://x.example/high\($0).mp3" }
+        let flacURL = "https://x.example/lossless.flac"
+        let transport = FakeTransport()
+        let (highBody, highHeaders) = remoteResponse(bytes: 8_000_000) // 200s → 320kbps
+        for url in highURLs {
+            await transport.set(url, status: 206, headers: highHeaders, body: highBody)
+        }
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        await transport.set(flacURL, status: 206, headers: flacHeaders, body: flacBody)
+        let urls = highURLs + [flacURL]
+        let adapter = FakeAdapter(backend: "netease.player", platforms: [.qq]) { _ in
+            urls.map { StreamCandidate(url: URL(string: $0)!, backend: "fake") }
+        }
+        let engine = makeEngine(adapters: [adapter], transport: transport)
+
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(15)))
+        XCTAssertEqual(result.audio?.url.absoluteString, flacURL,
+                       "前 3 条只有 320k 时必须继续验第 4 条并取真无损")
+        XCTAssertEqual(result.audio?.facts.container, .flac)
+        let requested = await transport.requestedURLs
+        XCTAssertTrue(requested.contains(flacURL))
+    }
+
+    func testDownloadQualityKeepsThreeCandidateCapWhenFirstBatchMeetsRequestedTier() async {
+        let flacURLs = (1...4).map { "https://x.example/l\($0).flac" }
+        let transport = FakeTransport()
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        for url in flacURLs {
+            await transport.set(url, status: 206, headers: flacHeaders, body: flacBody)
+        }
+        let adapter = FakeAdapter(backend: "fake", platforms: [.qq]) { _ in
+            flacURLs.map { StreamCandidate(url: URL(string: $0)!, backend: "fake") }
+        }
+        let engine = makeEngine(adapters: [adapter], transport: transport)
+
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(15)))
+        XCTAssertEqual(result.audio?.url.absoluteString, flacURLs[0])
+        let requested = await transport.requestedURLs
+        XCTAssertEqual(requested.count, 3, "前 3 条已达所选档时保持只验前 3 条的换源上限")
+        XCTAssertFalse(requested.contains(flacURLs[3]), "满足所选档时不得额外验证第 4 条")
+    }
+
+    func testDownloadQualityKeepsBestLowerTierWhenNoCandidateMeetsRequestedTier() async {
+        let urls = (1...4).map { "https://x.example/h\($0).mp3" }
+        let transport = FakeTransport()
+        let (highBody, highHeaders) = remoteResponse(bytes: 8_000_000) // 200s → 320kbps
+        for url in urls {
+            await transport.set(url, status: 206, headers: highHeaders, body: highBody)
+        }
+        let adapter = FakeAdapter(backend: "fake", platforms: [.qq]) { _ in
+            urls.map { StreamCandidate(url: URL(string: $0)!, backend: "fake") }
+        }
+        let engine = makeEngine(adapters: [adapter], transport: transport)
+
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(15)))
+        XCTAssertEqual(result.audio?.facts.container, .mp3,
+                       "全部候选都只是高品时仍返回已有高品（走「只有高品」确认流程）")
+        guard let audio = result.audio else { return XCTFail("应返回高品候选") }
+        XCTAssertEqual(QualityPicker.tier(for: audio.facts.measuredKbps,
+                                          container: audio.facts.container), .high)
+    }
+
     /// 2026-12-29 真机实测发现的根因：播放过《别离开》后播放缓存里是 128k；下载选无损时
     /// 第 2 步直接复用了这份缓存 → 弹「只有标准」。下载选档必须检查缓存是否达到所选档。
     func testDownloadQualityResolveSkipsLowerTierPlaybackCacheAndFindsLossless() async throws {

@@ -109,4 +109,6 @@ min_adapter_tests=39
 #   + 下载解析预算 1（DownloadEngineTests） + 质量满足与择优 2（StreamRulesTests）
 #   + 下载展示口径 3（DownloadQueriesTests：未开始不展示/空态/角标、isActive 不变）；0 skip）。
 # M8-21 追加（2026-12-29 真机发现）：下载链复用低档播放缓存 + 下载补源搜索预算 8s：Core 1834 → 1838（WSL 实测 1838 / 0 failures；+4：低于所选档缓存不复用/缓存满足复用/播放仍复用低档缓存/下载补源搜索 8s；0 skip）。
-min_tests=1838
+# M8-21 追加（2026-12-29 r30 真机发现）：下载选档前 3 条不达所选档继续验剩余候选（网易 4 腿 gdstudio FLAC 第 4 条）：
+# Core 1838 → 1841（WSL 实测 89 条定向 0 failures；+3：前 3 高品→第 4 真无损 / 前 3 已达所选档仍只验前 3 / 全不高品时保留最佳高品；0 skip）。
+min_tests=1841

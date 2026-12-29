@@ -121,7 +121,8 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
         let platformAdapters = adapters.filter { $0.capabilities.platforms.contains(target.seed.platform) }
         let own = await resolveParallel(target, adapters: platformAdapters,
                                         quality: quality, before: deadline, intent: intent,
-                                        excluding: excluded)
+                                        excluding: excluded,
+                                        requireSatisfying: upgradeForRequestedQuality)
         let ownSourced = own?.withSource(recording: target.seed.recordingRef,
                                          track: target.seed.trackID)
         // 播放链（upgrade=false）沿用旧口径：本平台取到就返回；下载链（upgrade=true）要看是否达到所选档位。
@@ -151,7 +152,8 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
             let targets = await rescue.rescueTargets(for: target.seed, before: rescueDeadline)
             if !targets.isEmpty {
                 let rescued = await resolveRescue(targets, quality: quality, before: deadline,
-                                                  intent: intent, excluding: excluded)
+                                                  intent: intent, excluding: excluded,
+                                                  requireSatisfying: upgradeForRequestedQuality)
                 // 补源候选按「时长更接近（SearchRescue 原序）」返回；择优仍走唯一 QualityPicker：
                 // 只有严格更优才替换本平台结果（同分保留本平台，避免白换记录/缓存身份）。
                 if let chosen = QualityPicker.best(rescued, want: quality),
@@ -174,7 +176,8 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     /// 返回顺序保持 `SearchRescue` 给的候选顺序（时长差小在前），同分时保留更接近的那条。
     private func resolveRescue(_ targets: [PlaybackTarget], quality: QualityTier,
                                before deadline: Deadline, intent: UserIntentKind,
-                               excluding: Set<URL>) async -> [ResolvedAudio] {
+                               excluding: Set<URL>,
+                               requireSatisfying: Bool) async -> [ResolvedAudio] {
         let allAdapters = adapters
         return await withTaskGroup(of: (Int, ResolvedAudio?).self) { group in
             for (index, alternate) in targets.enumerated() {
@@ -188,7 +191,8 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                                                                  quality: quality,
                                                                  before: deadline,
                                                                  intent: intent,
-                                                                 excluding: excluding) else {
+                                                                 excluding: excluding,
+                                                                 requireSatisfying: requireSatisfying) else {
                         return (index, nil)
                     }
                     return (index, audio.withSource(recording: alternate.seed.recordingRef,
@@ -235,7 +239,8 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                                  quality: QualityTier,
                                  before deadline: Deadline,
                                  intent: UserIntentKind,
-                                 excluding: Set<URL>) async -> ResolvedAudio? {
+                                 excluding: Set<URL>,
+                                 requireSatisfying: Bool = false) async -> ResolvedAudio? {
         guard !adapters.isEmpty else { return nil }
         let candidates = await gatherCandidates(target, adapters: adapters,
                                                 quality: quality, before: deadline,
@@ -244,17 +249,21 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
 
         // 同一首歌换源上限 3（FR-SRC-007）；并行验真，先到先得但保留择优机会。
         // 正常口径只验前 3 条；前 3 条全部验真失败时兜底延长到剩余候选（确保第 4 条及以后能被验证）。
+        // 下载选档（requireSatisfying）：前 3 条有结果但都低于所选档时（2026-12-29 真机：
+        // 网易 4 条腿按完成顺序取前 3，gdstudio 的真 FLAC 恰是第 4 条，永不被验真 → 只剩 320k），
+        // 同样兜底验剩余候选再统一择优；前 3 条已达所选档则仍只看前 3 条。
         let limit = min(candidates.count, StreamPolicies.maxSameSongSwitches)
         let first = Array(candidates.prefix(limit))
         let verified = await verify(first, target: target, before: deadline)
-        if !verified.isEmpty {
-            return QualityPicker.best(verified, want: quality)
+        let bestFirst = QualityPicker.best(verified, want: quality)
+        if let bestFirst, !requireSatisfying || QualityPicker.satisfies(bestFirst, want: quality) {
+            return bestFirst
         }
         let rest = Array(candidates.dropFirst(limit))
-        guard !rest.isEmpty else { return nil }
+        guard !rest.isEmpty else { return bestFirst }
         let fallback = await verify(rest, target: target, before: deadline)
-        guard !fallback.isEmpty else { return nil }
-        return QualityPicker.best(fallback, want: quality)
+        guard !fallback.isEmpty else { return bestFirst }
+        return QualityPicker.best(verified + fallback, want: quality)
     }
 
     private func gatherCandidates(_ target: PlaybackTarget,

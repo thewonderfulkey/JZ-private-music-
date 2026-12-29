@@ -1051,13 +1051,19 @@ actor StreamEngine {
         }
         diagnostics.record("stream.quality-below target=\\(target.trackID.key)")
         diagnostics.record("stream.cache-below-quality target=\\(target.trackID.key)")
+        await resolveParallel(requireSatisfying: upgradeForRequestedQuality)
     }
     func rescueSearchBudget() -> Duration { TimeBudget.downloadRescueSearch }
     func resolveRescue() async {}
-    func resolveParallel() async {
+    func resolveParallel(requireSatisfying: Bool = false) async {
         let limit = min(candidates.count, 3)
         let rest = Array(candidates.dropFirst(limit))
         _ = await verify(rest)
+        if let bestFirst = QualityPicker.best(verified, want: quality),
+           !requireSatisfying || QualityPicker.satisfies(bestFirst, want: quality) {
+            _ = bestFirst
+        }
+        _ = QualityPicker.best(verified + fallback, want: quality)
         _ = await RetryRunner.run()
         if let chosen = QualityPicker.best(rescued, want: quality) { _ = chosen }
     }
@@ -1748,6 +1754,9 @@ def main() -> int:
     _case("R16/T68 DownloadEngine 不用 downloadResolve", lambda r: _replace(
         r, f"{DOMAIN}/Download/DownloadEngine.swift",
         "TimeBudget.downloadResolve", "TimeBudget.firstAudio"))
+    _case("R16/T68 下载选档前 3 条未达所选档不再验剩余候选", lambda r: _replace_all(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift",
+        "requireSatisfying: upgradeForRequestedQuality", "requireSatisfying: false"))
     _case("R16/T69 等确认也算进行中", lambda r: _replace(
         r, f"{CORE}/Download.swift",
         "case .downloading, .verifying:", "case .downloading, .verifying, .awaitingConfirmation:"))
