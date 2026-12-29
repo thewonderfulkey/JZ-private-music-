@@ -1,4 +1,4 @@
-# HANDOFF · M8-22 交付（2026-12-29，产品提交 a71f071d，HEAD 在 ed50161c 之上的终态回填提交）
+# HANDOFF · M8-22 交付（2026-12-29，产品提交 a71f071d；docs/evidence 提交链 ed50161c → 4f516d26 → 后续回填提交，HEAD 以 `git log -1 --oneline` 为准）
 
 ## 0 一句话状态
 - **本轮目标（老板 2026-12-29 14:26）**：全源连通性测试 + 下载选档按所有音乐源查找/下载（《别离开》）。
@@ -18,7 +18,7 @@
 - T75 收尾（无阻塞）：① 双裁判（功能 + 证据对账，读 `tools/dev/judge-v3.md`）→ `evidence/v3-M8-22/judge/verdict-*.json`；② PASS 后发飞书群最终包（`tools/notify/lark.py`，一次只发最终包；`send_lark_record.py` + `lark_fetch` 复核）→ `delivery/lark-send.json`；③ 回填交付 ID/verdict 到 CHANGELOG/README/plan/需求/HANDOFF/evidence README，重建 manifest，docs-only 提交 push main `[skip ci]`；④ 台账 T74/T75 done（handoff_tasks，note 写验证+证据）。
 
 ## 4 当前分支 / worktree / 版本
-- 分支 `fix/m811` = main = `ed50161c`（docs/evidence 首提交，在 `a71f071d` 之上）；产品提交 `a71f071d`（`a62f3cab` T74 → `a71f071d` G23）。
+- 分支 `fix/m811` = origin/main；产品提交 `a71f071d`（`a62f3cab` T74 → `a71f071d` G23）；docs/evidence 提交链 `ed50161c` → `4f516d26` → 后续回填提交（HEAD 以 `git log -1 --oneline` 为准）。
 - 版本：`Version.xcconfig` 2.5.22 / 29（LF）；最终包 r38：`evidence/v3-M8-22/ipa/JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa` 6,993,174 B / sha256 `4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e` / audit 16/16。
 - 设备：iPhone 15 / iOS 27.2.1 / USB `00008120-0014286E36C2601E`；已装 r38（15:41:29 安装，全能签 192.168.2.241:8080，无线传输已开）；库 680 localFile（测试条目已删；重装 r38 后原 1 条 playbackCache 记录因容器 UUID 变化被 App 启动清理，缓存文件仍在；详见 `device/r38-flac-verify.txt`）。
 

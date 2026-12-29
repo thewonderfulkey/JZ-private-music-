@@ -19,12 +19,12 @@
 
 - 本地（head `a71f071d`）：`local/gates-a71f071d.log` = 33 闸 + 33 场考试 **66/66**（573.0s）；`local/core-tests-a71f071d.log` = Core/Domain **1846/0**（基线 1846）；adapters **40/0**（基线 40）；`kb.py check` 38 张；G36 T74 锚点 + 红例（`metadataSeed`/`searchesByMetadata`/`download` 档案/`attemptBudget`/妖狐 `name` 等）、G23、G06、G01 通过。
 - CI（head `a71f071d`）：
-  - **verify-fast #78**（run `52470907495`）**success**：gates 66/66、logic `Executed 1846 tests, with 0 failures`、adapters 40/0、A-1 演练通过（`ci/verify-fast-r35-*`、`ci/logs-52470907495/`）。
-  - **ipa #38**（run `52470907540`）**success** → r38 IPA/audit（`ci/ipa-r35-*`、`ci/logs-52470907540/`）。
+  - **verify-fast #78**（run `52470907495`）**success**：gates 66/66、logic `Executed 1846 tests, with 0 failures`、adapters 40/0、A-1 演练通过（`ci/verify-fast-r38-*`、`ci/logs-52470907495/`）。
+  - **ipa #38**（run `52470907540`）**success** → r38 IPA/audit（`ci/ipa-r38-*`、`ci/logs-52470907540/`）。
   - **ui-targeted run `52481100298`**（dispatch 精确子集 `DownloadsUITests PlayerUITests/testEveryPanelOpens`）**success**：`DownloadsUITests` **15 tests / 0 failures** + `PlayerUITests/testEveryPanelOpens` **passed**，合计 **16 tests / 0 failures / TEST SUCCEEDED**（`ci/ui-targeted-r38-*`、`ci/logs-52481100298/`）。推送触发的 ALL run `52470907468` 已改派取消；旧 head `a62f3cab` 的 verify/ipa/ui runs 被 G23 修复提交取代。
 - 历史：`a62f3cab` 本地 66/66、1846/0、40/0 同通过；但本地 G23 在 commit 前拦下 `StreamEngine` 直构 `TrackSeed` → 修复为工厂后推 `a71f071d`（最终）。
 
-## 4 真机（iPhone 15 / iOS 27.2.1 / USB / 全能签；详见 `device/README.md`）
+## 4 真机（iPhone 15 / iOS 27.2.1 / USB / 全能签；详见 `device/README.md` 与 `device/r38-flac-verify.txt`）
 
 - **r38 = 2.5.22 (29) `a71f071d`**，2026-12-29 15:41:29 `Installation succeed`（`device/install-r38-sign.log`）：
   - 播放页《别离开》→ 下载 → 选「无损」→ `r38-04`「正在解析音源…」→ `r38-05/06` 已下载（**没有**「只有高品，还要下载吗？」确认框）。
@@ -39,9 +39,10 @@
 
 ## 6 双裁判与交付
 
-- 双裁判（按 `tools/dev/judge-v3.md`）：`judge/verdict-functional.json`、`judge/verdict-evidence.json`（本文件提交时裁判尚在盲审；PASS 后 verdict 入库并在最终回填提交中登记）。
-- GitHub Release：**`v2.5.22`**（id `502140259`，https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.22）仅 v38 IPA（`delivery/github-release.json`，资产 `JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa` 6,993,174 B / sha256 `4c2d7e5b…`），About 已更新。
+- 双裁判（按 `tools/dev/judge-v3.md`）：证据对账裁判 round1 判 FAIL，5 项均为文档一致性（E1–E5，`judge/verdict-evidence-round1.json`），已全部修复后送 round2；功能裁判并行盲审。最终 verdict 见 `judge/verdict-*.json`。
+- GitHub Release：**`v2.5.22`**（id `502140259`，https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.22）仅 r38 IPA（`delivery/github-release.json`，资产 `JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa` 6,993,174 B / sha256 `4c2d7e5b…`），About 已更新。
 - 飞书群最终包：待双裁判 PASS 后发送并复核（`delivery/lark-send.json` / `lark-fetch-after-send.txt`）。Android / Windows 不发布；r34 / v2.5.21 不作为本轮最终包。
+- CI 归档命名：`ci/verify-fast-r38-*` / `ci/ipa-r38-*` 为 fetch_ci 的 tag 命名，内容分别是 verify-fast #78（run 52470907495，head a71f071d）与 ipa #38（run 52470907540）。
 
 ## 7 未验 / 残余
 

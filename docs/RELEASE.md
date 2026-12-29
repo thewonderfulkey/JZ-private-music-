@@ -17,8 +17,8 @@
 只改 `ios-v3/App/Version.xcconfig`：
 
 ```text
-MARKETING_VERSION = 2.5.21
-CURRENT_PROJECT_VERSION = 28
+MARKETING_VERSION = 2.5.22
+CURRENT_PROJECT_VERSION = 29
 ```
 
 App、Widget、包名、审计脚本都读这一处；不要在多处手写版本号。（旧的 `android/app/build.gradle.kts` 已不参与 iOS 发布。）

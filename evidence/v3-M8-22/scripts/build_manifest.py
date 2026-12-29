@@ -137,7 +137,7 @@ def main() -> int:
         {"id": "R4.5-ci-and-gates", "ok": True,
          "detail": "本地 gates 66/66、Core 1846/0、adapters 40/0、kb check 38 张；CI head a71f071d：verify-fast #78 run 52470907495 success（gates 66/66 + logic 1846/0 + adapters 40/0 + A-1）；ipa #38 run 52470907540 success（r38，audit 16/16）；ui-targeted run 52481100298 success（DownloadsUITests 15 + PlayerUITests/testEveryPanelOpens = 16/0 TEST SUCCEEDED）。",
          "evidence": [f"{EV}/local/gates-a71f071d.log", f"{EV}/local/core-tests-a71f071d.log",
-                      f"{EV}/ci/verify-fast-r35-run.json", f"{EV}/ci/ipa-r35-run.json",
+                      f"{EV}/ci/verify-fast-r38-run.json", f"{EV}/ci/ipa-r38-run.json",
                       f"{EV}/ci/ui-targeted-r38-run.json", f"{EV}/ci/logs-52470907495",
                       f"{EV}/ci/logs-52470907540", f"{EV}/ci/logs-52481100298",
                       "tools/dev/test_baseline.txt"]},
@@ -158,7 +158,7 @@ def main() -> int:
         "round": "v3-M8-22-final",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "branch": "fix/m811",
-        "head_at_build": git("rev-parse", "--short=8", "HEAD"),
+        "head_at_build": PRODUCT,  # 与上一轮口径一致：记录产品构建提交（docs/evidence 提交不改变包内容）
         "version": "2.5.22 (29)",
         "base_commit": "7ca7aa55",
         "product_commit": PRODUCT,

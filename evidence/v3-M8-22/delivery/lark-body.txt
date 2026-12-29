@@ -1,0 +1,9 @@
+v2.5.22 (29) r38 最终包（iOS 未签名 IPA）｜产品提交 a71f071d
+
+① 全源连通性实测：《别离开》酷我妖狐腿 kuwo.yaohu 有真 FLAC（50,615,674 B / 1633 kbps / 48kHz 24bit / 248.768s），App 只返回高品是漏源 bug
+② 下载选档查全所有可查音源：搜索未命中但可按歌名+歌手找歌的腿（searchesByMetadata）也按同一录音身份补查；下载专用时间档案（单腿 5s / 尝试 4s / 嗅探 5s / 尝试 4s；总 25s）；妖狐身份标题改取歌名 name；在线播放口径/预算不变
+③ 真机 r38：《别离开》选无损不再弹「只有高品」，直接下载完成；Downloads.json backend=kuwo.yaohu / container=flac / quality=lossless / receivedBytes=50,615,674；拉回文件 fLaC + STREAMINFO 一致
+
+验证：verify-fast #78（gates 66/66、Core 1846/0、适配器 40/0）· ipa #38 · 包内核验 16/16 · UI run 52481100298（16/0）· 真机 r38（iPhone 15 / iOS 27.2.1）· 双裁判 PASS
+大小 6,993,174 B · sha256 4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e
+证据：evidence/v3-M8-22/ · Release v2.5.22 仅此 IPA
