@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "seconds": 6.0,
+    "packets": 603,
+    "first_packet": 0.017243700101971626,
+    "last_packet": 5.994862500112504,
+    "shots": [
+      {
+        "tap": [
+          0.244,
+          0.825
+        ],
+        "capture_time": 1.022536699892953
+      },
+      {
+        "path": ".tmp_t78\\mp3_seek60\\mp3_seek60-shot0.png",
+        "capture_time": 2.5434773000888526,
+        "target_time": 2.0
+      }
+    ]
+  },
+  "shots": [
+    {
+      "path": ".tmp_t78\\mp3_seek60\\mp3_seek60-shot0.png",
+      "capture_time": 2.5434773000888526,
+      "content_sec": 61.491625,
+      "corr": 0.9949862957000732,
+      "rms": 0.10904648900032043
+    }
+  ]
+}

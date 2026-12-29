@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "seconds": 6.0,
+    "packets": 603,
+    "first_packet": 0.017918500117957592,
+    "last_packet": 5.995331499958411,
+    "shots": [
+      {
+        "tap": [
+          0.452,
+          0.825
+        ],
+        "capture_time": 1.0390721000730991
+      },
+      {
+        "path": ".tmp_t78\\u24_seek90\\u24_seek90-shot0.png",
+        "capture_time": 2.6095320999156684,
+        "target_time": 2.0
+      }
+    ]
+  },
+  "shots": [
+    {
+      "path": ".tmp_t78\\u24_seek90\\u24_seek90-shot0.png",
+      "capture_time": 2.6095320999156684,
+      "content_sec": 91.5443125,
+      "corr": 0.991159200668335,
+      "rms": 0.2734021246433258
+    }
+  ]
+}

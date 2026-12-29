@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "seconds": 6.0,
+    "packets": 602,
+    "first_packet": 0.018937299959361553,
+    "last_packet": 5.99964279984124,
+    "shots": [
+      {
+        "tap": [
+          0.21,
+          0.825
+        ],
+        "capture_time": 1.191174800042063
+      },
+      {
+        "path": ".tmp_t78\\u24_seek37\\u24_seek37-shot0.png",
+        "capture_time": 2.6070508998818696,
+        "target_time": 2.0
+      },
+      {
+        "path": ".tmp_t78\\u24_seek37\\u24_seek37-shot1.png",
+        "capture_time": 5.669202399905771,
+        "target_time": 5.0
+      }
+    ]
+  },
+  "shots": [
+    {
+      "path": ".tmp_t78\\u24_seek37\\u24_seek37-shot0.png",
+      "capture_time": 2.6070508998818696,
+      "content_sec": 38.507,
+      "corr": 0.9947904944419861,
+      "rms": 0.3401765823364258
+    }
+  ]
+}

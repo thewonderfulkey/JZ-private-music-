@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-30",
+  "device": "iPhone 15 / iOS 27.2.1",
+  "package": "HEAD b483f112 / fast-ipa #40 (r40, signed 2.5.22 build 29)",
+  "method": "真机 UI 点击下载当前在线播放中的网易 Timber（选标准 128K），2.5s 后读取 Downloads.json、拉回文件用 mutagen 检查 ID3，再在 App 内左滑删除并复核。",
+  "before_records": 681,
+  "after_records": 682,
+  "cleanup_records": 681,
+  "new_record": {
+    "actualNote": "高品",
+    "actualQualityRaw": "high",
+    "backendName": "playbackCache",
+    "confirmedLower": false,
+    "containerRaw": "mp3",
+    "createdAt": 820257007.452052,
+    "expectedBytes": 8123080,
+    "fileDurationSec": 203,
+    "fileMissing": false,
+    "fileName": "netease_1340890767.mp3",
+    "finishedAt": 820257007.53247,
+    "id": "83C269CA-E9CE-4D0B-9B92-CB2580BBCD44",
+    "origin": "playbackCache",
+    "progress": 1,
+    "quality": "standard",
+    "receivedBytes": 8123080,
+    "status": "completed",
+    "totalBytes": 8123080,
+    "displayTrack": {
+      "album": "Timber",
+      "artists": [
+        "CDM Project"
+      ],
+      "coverURL": "Download/Cover/netease_1340890767.jpg",
+      "platform": "netease",
+      "title": "Timber"
+    },
+    "localPathBasename": "netease_1340890767.mp3",
+    "fileTruthSummary": {
+      "title": "Timber",
+      "artist": "CDM Project",
+      "album": "Timber",
+      "cover": "has",
+      "hasCoverSidecar": true,
+      "hasLyricsSidecar": true,
+      "lyricsLength": 3084
+    }
+  },
+  "pulled_file_bytes_with_tags": 8435707,
+  "embedded_tags": {
+    "frames": [
+      "APIC:",
+      "TALB",
+      "TIT2",
+      "TPE1",
+      "TSSE",
+      "USLT::zho"
+    ],
+    "title": [
+      "Timber"
+    ],
+    "artist": [
+      "CDM Project"
+    ],
+    "album": [
+      "Timber"
+    ],
+    "lyrics_length": 3084,
+    "cover_bytes": 306340,
+    "cover_mime": "image/jpeg"
+  },
+  "sidecars_after_download": [
+    "Download/Cover/netease_1340890767.jpg",
+    "Download/Lyrics/netease_1340890767.lrc"
+  ],
+  "cleanup": {
+    "residual_records": [],
+    "cache_file_exists_after_cleanup": false,
+    "sidecars_exist_after_cleanup": false,
+    "remaining_timber_records": [
+      [
+        "local",
+        "CDM Project - Timber.mp3",
+        "localFile"
+      ]
+    ]
+  },
+  "note": "T77/T79 新下载完成即时写回：旁车+记录 coverURL+ID3 内嵌（title/artist/album/USLT/APIC）均在下载完成后 2.5s 内观察到；测试记录已删除，库回到 681。该记录 origin=playbackCache，文件位于 Library/Caches/Media（下载当前播放缓存时复用），标签写回后文件 8,123,080 → 8,435,707 B。"
+}

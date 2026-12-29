@@ -54,6 +54,14 @@
   - 残留未验：24bit/96k 其它 FLAC（《眉南边》）、大文件 seek 延时计时、后台/锁屏/定时/打断/路由回归、在线 MP3/AVPlayer 真机回归。
 - 用同一套 `ui_content_probe.py` + `analyze_probe.py` 在真机复验：本地 FLAC 拖动 0:37 / 1:07 后 UI 与音频内容误差 ≤ 0.5s；同时回归在线 MP3/无网/后台/锁屏/定时。
 
+## 2026-12-30 01:00 真机补充回归（r40 / b483f112）
+
+- 24bit/96k《眉南边》本地 FLAC：seek 0:37 落点 **37.094s** vs 目标 37.066s（**+0.028s**，corr 0.995）；seek 1:30 落点 **89.970s** vs 90.054s（**−0.084s**，corr 0.991）。
+- 74.5MB 大文件 seek：tap 记录时刻后 0.05s 已有目标内容（corr 0.874）、0.10s corr 0.982（tap 记录含 0.06s 按压），≤0.10s 达高置信对齐，无卡顿。
+- 后台 9s：内容按 1s/s 推进（10.38→17.38s，corr 0.98–0.997）；静音键 6s：内容 16.46→23.46s（corr 1.000），静音键不中断本地 FLAC。
+- AVPlayer 分支：本地 MP3《同桌的你》seek 到 60s 落点 59.969s vs 59.962s（+0.008s，corr 0.995）；在线 MP3《Timber》网易 320k 落点 59.911s vs 59.968s（−0.056s，corr 0.998）——本地 FLAC 分流未带坏 AVPlayer。
+- 仍未验：锁屏、定时、来电/系统音频打断、耳机/蓝牙路由切换（需要机主/硬件条件，本轮不冒充）。证据：`evidence/v3-M8-23/t78-seek/device-regression-2026-12-30-r40.md`。
+
 ## 防再犯（闸 / 结构约束）
 
 - 已落 G34 **R6**（`tools/gates/g34_m8_8_contracts.py` + `_test.py`）：`AudioPortLive` 必须在构造 `AVPlayerItem` 之前按 `LocalLosslessPlaybackPolicy` 分流本地 FLAC；`LocalLosslessAudioPlayer.swift` 必须含 `AVAudioFile(forReading:)`/`AVAudioPlayerNode()`/`scheduleSegment(`/`playerTime(forNodeTime:` 且禁止出现 `AVPlayer`/`AVPlayerItem`（4 条红例考试）。

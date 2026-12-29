@@ -20,9 +20,9 @@
 | ID | 任务 | 状态 | 备注 |
 |---|---|---|---|
 | T76 | 下载库非无损文件替换为真无损 | pending | 设备实测 34 首 MP3；含 9 首 `SUNO V5` AI 生成与多首翻唱/R&B 版，不能盲删盲替 |
-| T77 | 下载完成自动内嵌歌词/封面/歌手/专辑（旧能力迁移），再考虑淘汰手动写回 | 已实现待验 | 落码（2026-12-29 晚，提交 `a39cc068`）：`LocalLibrary+AutoFill`（下载完成/启动只补缺、歌词过质量闸、封面走 CoverResolver+图片管线、唯一 TagWriteback、保留手动写回）+ `DownloadMetadataAutoFill` 观察器 + AppContainer 接线；真机（2026-12-30，`5cb67bf9` 包）：启动只补缺跑通《别离开》封面+歌词（Cover 680→681 / Lyrics 662→663，coverURL 指本地旁车，lyrics 827 字，见 `evidence/v3-M8-23/device/backfill-2026-12-30.md`）；未验：新下载完成即时写回、3 首坏词界面拦截、全部旧缺项清单 |
-| T78 | 歌词错源/错位修复（坏词质量闸 + 选词/对齐 + seek 真机复现） | 已实现待验 | 歌词：`LyricsPolicy.qualityIssue` + `isDurationCompatible`（宁缺勿错，不再拉伸）+ 缓存复核 + 坏词不进写回（`a39cc068`）。seek：**已落码** `5cb67bf9`（`AVAudioFile`+`AVAudioPlayerNode` 采样帧后端 + `LocalLosslessPlaybackPolicy` 换算 + G34 R6 锚点/红例）；真机 2026-12-30 同刻复测：load(at:37) 偏差 −0.16s、播放中 seek 到 1:07 落点 −0.02s（旧 AVPlayer −5.1/+7.5s 不再复现，见 `evidence/v3-M8-23/t78-seek/device-verify-2026-12-30.md`）；未验：24bit/96k FLAC、后台/锁屏/定时/打断回归 |
-| T79 | 缺失封面修复 | 已实现待验 | 与 T77 同一自动补全：缺封面→CoverResolver→图片管线→封面旁车→记录 coverURL 指向旁车（离线可见）；真机启动回填已为《别离开》补上本地封面旁车（见 T77 证据）；未验：新下载即时补封面、全部旧缺项 |
+| T77 | 下载完成自动内嵌歌词/封面/歌手/专辑（旧能力迁移），再考虑淘汰手动写回 | 已实现待验（新下载即时写回已过） | 落码（2026-12-29 晚，提交 `a39cc068`）：`LocalLibrary+AutoFill`（下载完成/启动只补缺、歌词过质量闸、封面走 CoverResolver+图片管线、唯一 TagWriteback、保留手动写回）+ `DownloadMetadataAutoFill` 观察器 + AppContainer 接线；真机（2026-12-30，`5cb67bf9` 包）：启动只补缺跑通《别离开》封面+歌词（Cover 680→681 / Lyrics 662→663，coverURL 指本地旁车，lyrics 827 字，见 `evidence/v3-M8-23/device/backfill-2026-12-30.md`）；本轮已验：新下载完成即时写回、坏词界面（眉南边正常多行/空壳拦截）、启动回填修复 2 首坏词；未验：全部旧缺项清单、手动“写回所选”入口 |
+| T78 | 歌词错源/错位修复（坏词质量闸 + 选词/对齐 + seek 真机复现） | 已实现待验（24bit/后台/静音/MP3 已过） | 歌词：`LyricsPolicy.qualityIssue` + `isDurationCompatible`（宁缺勿错，不再拉伸）+ 缓存复核 + 坏词不进写回（`a39cc068`）。seek：**已落码** `5cb67bf9`（`AVAudioFile`+`AVAudioPlayerNode` 采样帧后端 + `LocalLosslessPlaybackPolicy` 换算 + G34 R6 锚点/红例）；真机 2026-12-30 同刻复测：load(at:37) 偏差 −0.16s、播放中 seek 到 1:07 落点 −0.02s（旧 AVPlayer −5.1/+7.5s 不再复现，见 `evidence/v3-M8-23/t78-seek/device-verify-2026-12-30.md`）；本轮已验：24bit/96k FLAC、后台、静音、本地/在线 MP3（AVPlayer）；未验：锁屏/定时/打断/路由切换 |
+| T79 | 缺失封面修复 | 已实现待验（新下载即时补封面已过） | 与 T77 同一自动补全：缺封面→CoverResolver→图片管线→封面旁车→记录 coverURL 指向旁车（离线可见）；真机启动回填已为《别离开》补上本地封面旁车（见 T77 证据）；本轮已验：新下载即时补封面；未验：全部旧缺项逐项清单 |
 | T80 | 助眠模式钢琴曲（设计 + A1） | pending（需求门/设计完成；A1 只读通过） | `docs/requirements/2026-12-29-助眠钢琴.md`（含老板追加 3 条）+ 设计；**A1 实测**（2026-12-30，各 1 次匿名 GET）：网易 `12543759330`《【纯音乐】钢琴治愈助眠》200（trackCount 168）、QQ `7796524496`《舒缓助眠｜带您进入梦乡的钢琴曲》200（payload 30 首），无 token/无 Cookie，见 `evidence/v3-M8-23/t80-piano/summary.json`；代码未动 |
 | T81 | 播放页风格类别标签 | doing（第一切片已落码） | 需求/设计完成；**第一切片**（提交 `da96e048`）：`GenreVocabulary`（受控词表/别名/ID3 数字码/最多 3 个/未分类）、`GenreStore`（唯一真值：本地 GENRE/手改锁定/外部只补缺/落盘 `Data/GenreStore.json`）、`LocalFileFacts.genre` + FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；Core 1880/0；未做：播放页封面下曲风胶囊+“音源详情”挪技术事实、手改/锁定 UI、iTunes/Last.fm 适配器 |
 
@@ -168,3 +168,18 @@
 - **KB**：**新增 KB-0042**（verify 完成顺序→同档候选抖动）；**更新 KB-0041**（落码/CI 编译/真机复验数字，状态由“待落码”改“已落码，待部分回归”）；KB-0040 superseded；`kb.py check` 42 张通过。
 
 - **下一步（新会话优先）**：① 等/核对 verify-fast #82 + fast-ipa #40（head `b483f112`）全绿；② 重新出包并真机补验 T78 残留（24bit FLAC/后台/锁屏/定时/打断/路由）+ T77/T79 新下载即时写回与 3 首坏词界面；③ T81 播放页曲风胶囊 + “音源详情”技术事实 + 手改/锁定 UI（先报影响面）+ iTunes 兜底；④ T80 最小切片（`SleepCategoryID.piano` + 1 歌单源 TTL + 与白噪音叠加 + 缓存回退）；⑤ T76 需求/设计（触发方式/Wi-Fi/持久化/身份闸/替换原子性未定，需老板拍板或给默认）。
+
+## 12 2026-12-30 01:00 真机续测（r40 / b483f112）
+
+- **安装**：fast-ipa #40（run 52565128653，head `b483f112`，7,067,310 B）签名安装 00:51:41；日志 `evidence/v3-M8-23/device/install-r40-sign.log`。
+- **T78 残留（新增通过）**：
+  - 24bit/96k《眉南边》本地 FLAC：seek 0:37 落点 37.094 vs 37.066（**+0.028s**，corr 0.995）；seek 1:30 落点 89.970 vs 90.054（**−0.084s**，corr 0.991）。
+  - 大文件（74.5MB）seek：tap 记录时刻后 0.05s 见目标内容（corr 0.874），0.10s corr 0.982；tap 记录含 0.06s 按压，**≤0.10s 达高置信对齐**。
+  - 后台播放：Home 后台 9s，内容仍按 1s/s 推进（10.38→17.38s，corr 0.98–0.997）。
+  - 静音键：6s 期间内容仍按 1s/s 推进（16.46→23.46s，corr 1.000）。
+  - AVPlayer 分支：本地 MP3《同桌的你》seek 60s 落点 59.969 vs 59.962（+0.008s，corr 0.995）；在线 MP3《Timber》网易 320k 落点 59.911 vs 59.968（−0.056s，corr 0.998）。
+  - 仍未验：锁屏、定时、来电/系统音频打断、耳机/蓝牙路由切换。证据：`evidence/v3-M8-23/t78-seek/device-regression-2026-12-30-r40.md`。
+- **T77/T79 新下载即时写回（真机通过）**：下载当前播放的网易 Timber（标准 128K）→ Downloads 681→682，`netease_1340890767.mp3`，`origin=playbackCache`，`fileTruth.cover=has`、`hasCoverSidecar/hasLyricsSidecar=true`、`displayTrack.coverURL=Download/Cover/netease_1340890767.jpg`；拉回文件 `mutagen`：`TIT2/TALB=Timber`、`TPE1=CDM Project`、`USLT` 3,084 字、`APIC` 306,340 B；写回后文件 8,435,707 B（下载 8,123,080 B）。测试下载已删除，库回到 681，记录/旁车/缓存文件无残留。证据：`evidence/v3-M8-23/device/t77-t79-2026-12-30.md`。
+- **坏词（当前设备）**：眉南边旁车 70 行/62 种（mtime 00:30:26）、平凡的一天 32 行/25 种（mtime 00:30:00），均为 r38 启动回填期间替换（只数文件数会漏掉替换）；空壳仍为 64 行/2 种（mtime 12-27），UI 显示「暂无歌词（词源内容异常，已拦截）」。眉南边 UI 正常多行显示（70 行·本地）。
+- **KB**：更新 KB-0041（24bit/后台/静音/MP3 seek 真机证据）与 KB-0039（启动回填替换 2 首坏词 + 空壳 UI 拦截）；`kb.py check` 通过。
+- **未做**：锁屏/定时/打断/路由；T81 UI/外部补全；T80 最小切片；T76 需求设计；版本号/最终包/Release/双裁判。

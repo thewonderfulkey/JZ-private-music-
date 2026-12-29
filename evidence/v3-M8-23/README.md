@@ -48,3 +48,11 @@
 - **T81 第一切片**：`GenreVocabulary`（受控词表/别名/ID3 数字码/3 上限/未分类）+ `GenreStore`（本地 GENRE/手改锁定/外部只补缺/Data/GenreStore.json）+ `LocalFileFacts.genre` 与 FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；测试 +18，Core 1880/0。
 - **KB**：新增 KB-0042（verify 完成顺序→同档候选抖动）；更新 KB-0041（落码/CI 编译/真机复验）；42 张通过。
 - **未验/下一步**：fast-ipa #40 结果；真机 T78 残留（24bit/96k/后台/锁屏/定时/打断/路由）与 T77/T79 新下载即时写回/坏词界面；T81 UI/外部补全；T80 最小切片；T76 需求设计。
+
+## 2026-12-30 01:00 续测（r40 / b483f112）
+
+- 安装 fast-ipa #40 签名包（2026-12-30 00:51:41，日志 `device/install-r40-sign.log`）；设备数据保留。
+- **T78 残留回归**（`t78-seek/device-regression-2026-12-30-r40.md`）：24bit/96k《眉南边》seek 0:37 落点 +0.028s、1:30 −0.084s（corr 0.991–0.995）；74.5MB 大文件 seek ≤0.10s 达高置信对齐；后台 9s 连续播放；静音键 6s 仍播放（corr 1.000）；本地 MP3《同桌的你》seek +0.008s、在线 MP3《Timber》seek −0.056s（AVPlayer 分支）。
+- **T77/T79 新下载即时写回**（`device/t77-t79-2026-12-30.md`）：下载网易 Timber（标准 128K）后 681→682，记录 `coverURL` 本地旁车、`hasCoverSidecar/hasLyricsSidecar=true`；`mutagen` 读到 `TIT2/TPE1/TALB/USLT/APIC`（封面 306,340 B、歌词 3,084 字）；测试下载已删除，库回到 681、记录/旁车/缓存文件均无残留。
+- **坏词当前状态**：眉南边（70 行/62 种，旁车 00:30:26 替换）、平凡的一天（32 行/25 种，00:30:00 替换）为启动回填修复；空壳仍为 64 行/2 种，UI 显示「暂无歌词（词源内容异常，已拦截）」。
+- **未验**：锁屏、定时、来电/系统音频打断、耳机/路由切换；T81 UI/外部补全；T80 最小切片；T76 需求设计。KB：更新 KB-0041/KB-0039（本轮真机证据）；`kb.py check` 通过。
