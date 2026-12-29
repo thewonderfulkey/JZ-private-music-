@@ -242,7 +242,9 @@ extension DownloadsScreen {
                 .listRowSeparator(.hidden)
             }
 
-            if model.items.isEmpty {
+            // 空态看「有可展示记录」（真正开始下载/已完成/失败）；只有未开始下载（等待确认/解析/排队）
+            // 的记录时不能误报「没有匹配的歌」。
+            if !model.hasListedItems {
                 emptyState
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)

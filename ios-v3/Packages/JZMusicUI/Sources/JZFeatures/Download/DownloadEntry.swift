@@ -70,22 +70,21 @@ private struct DownloadPanelLayer: View {
     private var isShown: Bool { isEnabled && model.isPanelPresented }
 
     var body: some View {
-        ZStack {
+        // 2026-12-29 老板口径（取代 U60/U68 的浮卡 + 0.45 遮罩）：
+        // 弹窗打开后不能还看见后面的页面——背板整屏不透明（不是半透明遮罩）；
+        // 面板全宽贴底（不在左右/底部留空），点背板空白仍可关闭。
+        ZStack(alignment: .bottom) {
             if isShown {
-                // U68：遮罩统一 0.45。
-                Color.black.opacity(0.45)
+                Palette.background
                     .ignoresSafeArea()
+                    .contentShape(Rectangle())
                     .onTapGesture { model.closePanel() }
                     .transition(.opacity)
             }
             if isShown {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    DownloadPanel(model: model)
-                        .padding(.horizontal, Spacing.l)
-                        .padding(.bottom, Spacing.l)
-                }
-                .transition(cardTransition)
+                DownloadPanel(model: model)
+                    .frame(maxWidth: .infinity)
+                    .transition(cardTransition)
             }
         }
         .animation(reduceMotion ? reducedMotionAnimation : panelAnimation, value: isShown)

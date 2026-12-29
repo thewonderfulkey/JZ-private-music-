@@ -215,4 +215,30 @@ final class StreamRulesTests: XCTestCase {
         let remote = audio(kbps: 320, container: .mp3, origin: .network)
         XCTAssertEqual(QualityPicker.best([remote, local], want: .high), local)
     }
+
+    /// 下载档位满足判定（2026-12-29）：无损必须真无损容器+码率；高品允许高品或无损；标准任意可播。
+    func testSatisfiesRequiresRequestedTier() {
+        let lossless = audio(kbps: 900, container: .flac)
+        let high = audio(kbps: 320, container: .mp3)
+        let standard = audio(kbps: 128, container: .mp3)
+        XCTAssertTrue(QualityPicker.satisfies(lossless, want: .lossless))
+        XCTAssertFalse(QualityPicker.satisfies(high, want: .lossless),
+                       "320k mp3 不能满足无损档")
+        XCTAssertFalse(QualityPicker.satisfies(standard, want: .lossless))
+        XCTAssertTrue(QualityPicker.satisfies(lossless, want: .high), "只有无损源时允许高品用无损（D-03）")
+        XCTAssertTrue(QualityPicker.satisfies(high, want: .high))
+        XCTAssertFalse(QualityPicker.satisfies(standard, want: .high))
+        XCTAssertTrue(QualityPicker.satisfies(standard, want: .standard))
+    }
+
+    /// 选无损时真无损必须严格压过 320k（与候选顺序无关）；此前 100 打平，先到的 320k 会被当成无损。
+    func testLosslessBeatsHighForLosslessRequestInAnyOrder() {
+        let lossless = audio(kbps: 900, container: .flac)
+        let high = audio(kbps: 320, container: .mp3)
+        XCTAssertEqual(QualityPicker.best([high, lossless], want: .lossless), lossless)
+        XCTAssertEqual(QualityPicker.best([lossless, high], want: .lossless), lossless)
+        XCTAssertEqual(QualityPicker.best([lossless, high], want: .high), high,
+                       "选高品仍按 D-03：320k 优先、无损兜底")
+    }
+
 }

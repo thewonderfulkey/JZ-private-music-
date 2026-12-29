@@ -115,6 +115,20 @@ final class DownloadEngineTests: XCTestCase {
         XCTAssertEqual(asked, [.lossless], "只解用户选的那一档")
     }
 
+    /// 2026-12-29：下载选档要等跨平台补源把所选档找出来，解析预算用 `TimeBudget.downloadResolve`（15s），
+    /// 不能沿用播放首声 8s；否则搜索（最多 4s）后没有时间再去别家平台验真。
+    func testResolveBudgetUsesDownloadResolveWindow() async {
+        let stream = FakeQualityStream(audio: resolvedAudio(kbps: 900, container: .flac))
+        let (engine, _, _, _, _) = makeEngine(stream: stream)
+        guard case .queued = await engine.enqueue(downloadSong(), quality: .lossless) else {
+            return XCTFail("应入队")
+        }
+        await DownloadTestSupport.wait { !(await stream.remainingBudgets.isEmpty) }
+        let remaining = await stream.remainingBudgets.first ?? .zero
+        XCTAssertGreaterThan(remaining.timeInterval, 12,
+                             "下载解析预算应为 downloadResolve(15s) 量级，不是播放 8s")
+    }
+
     func testDeclineRemovesItemWithoutTransfer() async {
         let stream = FakeQualityStream(audio: resolvedAudio(kbps: 96, container: .m4a))
         let (engine, transport, _, _, _) = makeEngine(stream: stream)

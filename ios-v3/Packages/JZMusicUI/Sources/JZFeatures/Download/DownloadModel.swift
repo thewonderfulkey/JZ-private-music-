@@ -299,10 +299,16 @@ public final class DownloadModel {
             .map(\.track)
     }
 
-    /// 进行中的下载数（与「进行中」分组同口径：queued/resolving/awaitingConfirmation/downloading/verifying）：
-    /// 底栏角标唯一投影，纯计算、不改任何下载状态机逻辑；口径真值源是 `DownloadStatus.isActive`。
+    /// 进行中的下载数（与「进行中」分组同口径：仅 downloading/verifying；未开始下载的
+    /// queued/resolving/awaitingConfirmation 不计）：底栏角标唯一投影，纯计算、不改任何下载状态机逻辑；
+    /// 口径真值源是 `DownloadGroup.group(for:)`（经 `DownloadListQuery.activeCount`）。
     public var activeCount: Int {
-        items.filter { $0.status.isActive }.count
+        DownloadListQuery.activeCount(items)
+    }
+
+    /// 是否有可展示的下载记录（`queued/resolving/awaitingConfirmation`/`cancelled` 不算）。
+    public var hasListedItems: Bool {
+        DownloadListQuery.hasListed(items)
     }
 
     public var completedCount: Int {

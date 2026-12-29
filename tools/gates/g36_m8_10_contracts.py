@@ -125,6 +125,12 @@ PREFETCH_REDUCER = f"{CORE}/PlaybackReducer+Prefetch.swift"
 PLAYBACK_RULES = f"{CORE}/PlaybackRules.swift"
 PLAYBACK_POLICIES = f"{CORE}/Policies/PlaybackPolicies.swift"
 QUEUE_STARTER = f"{DOMAIN}/Playback/QueueStarter.swift"
+# M8-21（2026-12-29）：下载弹窗贴底不透明 / 下载选档跨平台补源 / 下载 Tab 未开始不展示
+DOWNLOAD_ENTRY = f"{FEATURES}/Download/DownloadEntry.swift"
+DOWNLOAD_PANEL = f"{FEATURES}/Download/DownloadPanel.swift"
+DOWNLOAD_CORE = f"{CORE}/Download.swift"
+STREAM_RULES = f"{CORE}/StreamRules.swift"
+DOWNLOAD_ENGINE = f"{DOMAIN}/Download/DownloadEngine.swift"
 
 PORTS = f"{DOMAIN}/Discover/DiscoverPorts.swift"
 REPO = f"{DOMAIN}/Discover/DiscoverRepository.swift"
@@ -201,6 +207,18 @@ TEST_NAMES = (
     "testImportSheetChooseFileOpensSystemPicker",
     # M8-20（T60，2026-12-28）：下载页搜索聚焦保持头图/操作行（对齐收藏页）
     "testSearchKeepsHeaderBannerAndActionBarLikeFavorites",
+    # M8-21（2026-12-29）：下载弹窗 / 无损下载跨平台补源 / 下载 Tab 展示口径
+    "testDownloadQualityUpgradeUsesCrossPlatformLossless",
+    "testDownloadQualityRescueIsSkippedWhenOwnPlatformMeetsRequestedTier",
+    "testDownloadQualityRescueKeepsOwnAudioWhenNoBetterTierExists",
+    "testDownloadQualityRescuePicksBestAcrossAlternates",
+    "testPlaybackResolveDoesNotWaitForCrossPlatformQualityUpgrade",
+    "testResolveBudgetUsesDownloadResolveWindow",
+    "testOnlyStartedOrFinishedDownloadsAreListed",
+    "testOnlyUnstartedDownloadsHaveNoListedItems",
+    "testSatisfiesRequiresRequestedTier",
+    "testLosslessBeatsHighForLosslessRequestInAnyOrder",
+    "testIsActiveStillCoversPreStartStatesForStateMachine",
 )
 
 
@@ -892,6 +910,55 @@ def scan(root: Path, _opts) -> ScanResult:
            "ArtistText 必须消费多重反斜杠转义（T37）")
     c.forbid(ARTIST_TEXT, (r"isEscapeStart",),
              "ArtistText 不得回退只吃单层反斜杠的旧解码（T37）")
+
+    # T67（2026-12-29 老板口径）：下载弹窗整屏不透明背板 + 全宽贴底，弹窗打开后看不到后面的页面。
+    # 旧 U60/U68 的「四周圆角浮卡 + 左右/底部 16 留白 + 0.45 半透明遮罩」被老板否掉，不得回退。
+    c.need(DOWNLOAD_ENTRY, (r"ZStack\(alignment: \.bottom\)",
+                            r"Palette\.background\s*\n\s*\.ignoresSafeArea\(\)",
+                            r"Palette\.background\s*\n\s*\.ignoresSafeArea\(\)[\s\S]*?\.onTapGesture \{ model\.closePanel\(\) \}",
+                            r"DownloadPanel\(model: model\)\s*\n\s*\.frame\(maxWidth: \.infinity\)"),
+           "下载弹窗必须整屏不透明背板（仍可点空白关闭）+ 面板全宽贴底（T67）")
+    c.forbid(DOWNLOAD_ENTRY, (r"Color\.black\.opacity\(", r"\.padding\(\.horizontal, Spacing\.l\)",
+                              r"\.padding\(\.bottom, Spacing\.l\)"),
+             "下载弹窗不得回退半透明遮罩与左右/底部留白浮卡（T67）")
+    c.need(DOWNLOAD_PANEL, (r"UnevenRoundedRectangle\(", r"topLeadingRadius: Radius\.sheet",
+                            r"bottomLeadingRadius: 0", r"bottomTrailingRadius: 0",
+                            r"topTrailingRadius: Radius\.sheet",
+                            r"\.fill\(Palette\.background\)", r"\.ignoresSafeArea\(edges: \.bottom\)"),
+           "下载面板必须全宽贴底：仅上圆角、底色铺满底部安全区（T67）")
+    c.forbid(DOWNLOAD_PANEL, (r"RoundedRectangle\(cornerRadius: Radius\.sheet",),
+             "下载面板不得回退四周圆角浮卡（T67）")
+    # T68（2026-12-29）：下载选档跨平台补源（FR-DL-003）——《别离开》QQ 只有 128k、网易有真 FLAC。
+    c.need(STREAM_RULES, (r"public static func satisfies\(_ audio: ResolvedAudio, want: QualityTier\) -> Bool",
+                          r"want == \.lossless \? StreamPolicies\.tierBonus - StreamPolicies\.losslessPenalty"),
+           "选无损时真无损必须严格高于 320k（此前打平，先到的 320k 会被当无损档结果）；满足判定唯一入口（T68）")
+    c.need(STREAM_ENGINE, (r"upgradeForRequestedQuality: true",
+                           r"QualityPicker\.satisfies\(ownSourced, want: quality\)",
+                           r"func resolveRescue\(",
+                           r"QualityPicker\.best\(rescued, want: quality\)"),
+           "下载链本平台档位不足必须按同一身份跨平台补源并择优（T68 / FR-DL-003）")
+    c.need_raw(STREAM_ENGINE, (r"stream\.quality-below",),
+               "下载链本平台档位不足必须有诊断记录（T68）")
+    c.need(TIME_BUDGET, (r"downloadResolve = Duration\.seconds\(15\)",),
+           "下载解析预算必须用单独 15s（旧线 collectDeadline），不沿用播放首声 8s（T68）")
+    c.need(DOWNLOAD_ENGINE, (r"TimeBudget\.downloadResolve",),
+           "DownloadEngine 解析必须使用 TimeBudget.downloadResolve（T68）")
+    # T69（2026-12-29 老板口径）：还没真正开始下载（queued/resolving/awaitingConfirmation）不在下载 Tab 展示；
+    # 角标与「进行中」同口径；空态看「有可展示记录」；失败仍保留可重试。
+    c.need(DOWNLOAD_CORE, (r"case \.downloading, \.verifying:\s*\n\s*return \.active",
+                           r"case \.queued, \.resolving, \.awaitingConfirmation, \.cancelled:\s*\n\s*return nil"),
+           "下载页仅 downloading/verifying 进「进行中」；queued/resolving/awaitingConfirmation 不展示（T69）")
+    c.need(DOWNLOAD_QUERIES, (r"public static func listed\(", r"public static func hasListed\(",
+                              r"public static func activeCount\("),
+           "下载页可展示记录/空态/角标必须有唯一纯查询（T69）")
+    c.need(DOWNLOAD_MODEL, (r"DownloadListQuery\.activeCount\(items\)", r"var hasListedItems: Bool"),
+           "下载角标与空态必须复用 DownloadListQuery 的统一口径（T69）")
+    c.forbid(DOWNLOAD_MODEL, (r"items\.filter \{ \$0\.status\.isActive \}\.count",),
+             "下载角标不得再用 status.isActive（会把未开始下载算进去；T69）")
+    c.need(DOWNLOADS_SCREEN, (r"if !model\.hasListedItems",),
+           "下载页空态必须以「有可展示记录」判定（T69）")
+    c.forbid(DOWNLOADS_SCREEN, (r"if model\.items\.isEmpty",),
+             "下载页空态不得再用未过滤的 model.items（会把等确认当空库；T69）")
 
     # R12 回归测试
     c.test_names_present(TEST_NAMES)

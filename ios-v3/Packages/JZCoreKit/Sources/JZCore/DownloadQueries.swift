@@ -99,9 +99,25 @@ public enum DownloadListQuery {
         }
     }
 
+    /// 下载页可展示记录（唯一口径来自 `DownloadGroup.group(for:)`）：
+    /// 未真正开始下载的 `queued/resolving/awaitingConfirmation` 与 `cancelled` 不展示。
+    public static func listed(_ items: [DownloadItem]) -> [DownloadItem] {
+        items.filter { $0.group != nil }
+    }
+
+    /// 下载页是否有可展示记录（空态判定唯一依据，不拿未开始下载的记录冒充「有内容」）。
+    public static func hasListed(_ items: [DownloadItem]) -> Bool {
+        items.contains { $0.group != nil }
+    }
+
+    /// 底栏角标：与「进行中」分组同口径（仅真正开始下载的 `downloading/verifying`），
+    /// 不把排队/解析/待确认算成下载中。
+    public static func activeCount(_ items: [DownloadItem]) -> Int {
+        items.filter { $0.group == .active }.count
+    }
+
     public static func sortedAll(_ items: [DownloadItem]) -> [DownloadItem] {
-        items
-            .filter { $0.group != nil }
+        listed(items)
             .enumerated()
             .sorted { lhs, rhs in
                 let left = sortBucket(lhs.element)

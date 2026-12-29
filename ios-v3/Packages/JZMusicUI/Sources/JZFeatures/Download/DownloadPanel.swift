@@ -25,13 +25,30 @@ public struct DownloadPanel: View {
             .padding(.top, Spacing.m)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // U60：旧版下载 sheet 为纸底 + 弹层圆角；内部音质行用 `Palette.surface` 抬起，和纸底分层。
-        .background(Palette.background)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous)
+        // 2026-12-29 老板口径（取代 U60 的浮卡）：全宽贴底、完全不透明——只留上圆角，
+        // 底色铺满底部安全区与屏幕底边严丝合缝；背景层与 DownloadPanelLayer 的整屏不透明背板同色。
+        // 内部音质行仍用 `Palette.surface` 抬起，和纸底分层。
+        .background {
+            UnevenRoundedRectangle(
+                topLeadingRadius: Radius.sheet,
+                bottomLeadingRadius: 0,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: Radius.sheet,
+                style: .continuous
+            )
+            .fill(Palette.background)
+            .overlay {
+                UnevenRoundedRectangle(
+                    topLeadingRadius: Radius.sheet,
+                    bottomLeadingRadius: 0,
+                    bottomTrailingRadius: 0,
+                    topTrailingRadius: Radius.sheet,
+                    style: .continuous
+                )
                 .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
-        )
+            }
+            .ignoresSafeArea(edges: .bottom)
+        }
         // 下载真正开始（进入 downloading，旧版 DownloadFlow「下载开始」给 success；完成不给）。
         // 用 Bool 边沿而不是 panelPhase：进度每次刷新都会换 item，直接监听 phase 会连震。
         .onChange(of: isDownloadingPhase) { was, isNow in

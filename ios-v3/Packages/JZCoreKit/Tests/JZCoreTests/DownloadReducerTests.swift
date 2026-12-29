@@ -322,4 +322,48 @@ final class DownloadQueriesTests: XCTestCase {
         XCTAssertEqual(ByteText.text(DownloadPolicies.bytesPerKilobyte), "1.0 KB")
         XCTAssertEqual(ByteText.text(DownloadPolicies.bytesPerTerabyte), "1.0 TB")
     }
+
+    // MARK: - 2026-12-29 展示口径：未真正开始下载不展示（queued/resolving/awaitingConfirmation）
+
+    func testOnlyStartedOrFinishedDownloadsAreListed() {
+        let items = [item("排队", status: .queued), item("解析中", status: .resolving),
+                     item("等确认", status: .awaitingConfirmation),
+                     item("下载中", status: .downloading), item("校验中", status: .verifying),
+                     item("完成", status: .completed), item("失败2", status: .failed),
+                     item("取消", status: .cancelled)]
+        let groups = DownloadListQuery.groups(items)
+        let active = Set(groups.first { $0.group == .active }?.items.map(\.track.title) ?? [])
+        let completed = Set(groups.first { $0.group == .completed }?.items.map(\.track.title) ?? [])
+        let failed = Set(groups.first { $0.group == .failed }?.items.map(\.track.title) ?? [])
+
+        XCTAssertEqual(active, ["下载中", "校验中"], "只有真正开始下载才进「进行中」")
+        XCTAssertEqual(completed, ["完成"])
+        XCTAssertEqual(failed, ["失败2"], "失败仍保留（可左滑重试）")
+        let listed = Set(DownloadListQuery.listed(items).map(\.track.title))
+        XCTAssertFalse(listed.contains("排队"))
+        XCTAssertFalse(listed.contains("解析中"))
+        XCTAssertFalse(listed.contains("等确认"), "等用户确认「只有标准」时还没开始下载，不得展示")
+        XCTAssertFalse(listed.contains("取消"))
+        XCTAssertEqual(DownloadListQuery.activeCount(items), 2, "角标与「进行中」分组同口径")
+        XCTAssertTrue(DownloadListQuery.hasListed(items))
+    }
+
+    func testOnlyUnstartedDownloadsHaveNoListedItems() {
+        let items = [item("排队", status: .queued), item("解析中", status: .resolving),
+                     item("等确认", status: .awaitingConfirmation),
+                     item("取消", status: .cancelled)]
+        XCTAssertFalse(DownloadListQuery.hasListed(items),
+                       "只有未开始下载的记录时应走空态，而不是「没有匹配的歌」")
+        XCTAssertTrue(DownloadListQuery.groups(items).isEmpty)
+        XCTAssertEqual(DownloadListQuery.activeCount(items), 0, "未开始下载不计底栏角标")
+    }
+
+    /// 状态机语义不变：`isActive` 仍覆盖排队/解析/待确认（取消/重试/重启对账都要处理），
+    /// 与下载页展示口径分开（展示唯一看 `DownloadGroup.group(for:)`）。
+    func testIsActiveStillCoversPreStartStatesForStateMachine() {
+        XCTAssertTrue(DownloadStatus.queued.isActive)
+        XCTAssertTrue(DownloadStatus.resolving.isActive)
+        XCTAssertTrue(DownloadStatus.awaitingConfirmation.isActive)
+        XCTAssertNil(DownloadGroup.group(for: .awaitingConfirmation))
+    }
 }

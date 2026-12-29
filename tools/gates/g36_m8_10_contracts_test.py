@@ -385,6 +385,9 @@ struct DownloadsScreen: View {
         let _ = ToolbarItemGroup(placement: .topBarLeading) { }
         let _ = ToolbarItemGroup(placement: .topBarTrailing) { }
         let _ = DownloadHeaderScrollPolicy.progress(offset: offset)
+        if !model.hasListedItems {
+            Text("还没有下载的歌")
+        }
         header(proxy: proxy)
         DownloadHeader(model: model, collapse: headerCollapse)
         DownloadActionBar(onPlayAll: {}, onShuffle: {}, onLocate: {})
@@ -439,10 +442,52 @@ struct DownloadDeleteBar: View {
     f"{FEATURES}/Download/DownloadModel.swift": """
 struct DownloadDeleteProgress { let done: Int; let total: Int }
 final class DownloadModel {
+    var items: [DownloadItem] = []
     var deleteProgress: DownloadDeleteProgress?
     var isDeleting: Bool { deleteProgress != nil }
+    var activeCount: Int { DownloadListQuery.activeCount(items) }
+    var hasListedItems: Bool { DownloadListQuery.hasListed(items) }
     func deleteSelected() async {
         deleteProgress = DownloadDeleteProgress(done: 1, total: 1)
+    }
+}
+""",
+    f"{FEATURES}/Download/DownloadEntry.swift": """
+struct DownloadEntry: View {
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            if isShown {
+                Palette.background
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.closePanel() }
+            }
+            if isShown {
+                DownloadPanel(model: model)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+""",
+    f"{FEATURES}/Download/DownloadPanel.swift": """
+struct DownloadPanel: View {
+    var body: some View {
+        VStack { Text("下载") }
+            .background {
+                UnevenRoundedRectangle(
+                    topLeadingRadius: Radius.sheet,
+                    bottomLeadingRadius: 0,
+                    bottomTrailingRadius: 0,
+                    topTrailingRadius: Radius.sheet
+                )
+                .fill(Palette.background)
+                .overlay {
+                    UnevenRoundedRectangle()
+                        .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
+                }
+                .ignoresSafeArea(edges: .bottom)
+            }
     }
 }
 """,
@@ -567,6 +612,52 @@ enum ByteText {
     static func text(_ bytes: Int64) -> String {
         let units = ["TB", "GB", "MB", "KB", "B"]
         return ""
+    }
+}
+enum DownloadListQuery {
+    public static func listed(_ items: [DownloadItem]) -> [DownloadItem] {
+        items.filter { $0.group != nil }
+    }
+    public static func hasListed(_ items: [DownloadItem]) -> Bool {
+        items.contains { $0.group != nil }
+    }
+    public static func activeCount(_ items: [DownloadItem]) -> Int {
+        items.filter { $0.group == .active }.count
+    }
+}
+""",
+    f"{CORE}/Download.swift": """
+enum DownloadGroup {
+    static func group(for status: DownloadStatus) -> DownloadGroup? {
+        switch status {
+        case .downloading, .verifying:
+            return .active
+        case .completed:
+            return .completed
+        case .failed:
+            return .failed
+        case .queued, .resolving, .awaitingConfirmation, .cancelled:
+            return nil
+        }
+    }
+}
+""",
+    f"{CORE}/StreamRules.swift": """
+public enum QualityPicker {
+    public static func score(_ audio: ResolvedAudio, want: QualityTier) -> Int {
+        let score = want == .lossless ? StreamPolicies.tierBonus - StreamPolicies.losslessPenalty
+                                      : StreamPolicies.tierBonus
+        return score
+    }
+    public static func satisfies(_ audio: ResolvedAudio, want: QualityTier) -> Bool {
+        tier(for: audio.facts.measuredKbps, container: audio.facts.container).rank >= want.rank
+    }
+}
+""",
+    f"{DOMAIN}/Download/DownloadEngine.swift": """
+actor DownloadEngine {
+    func resolve() async {
+        _ = TimeBudget.downloadResolve
     }
 }
 """,
@@ -847,6 +938,7 @@ enum TimeBudget {
     public static let artistMoreRequest = Duration.seconds(20)
     public static let artistMoreAttempt = Duration.seconds(6)
     public static let kuwoArtistMusicMinInterval = Duration.seconds(2)
+    public static let downloadResolve = Duration.seconds(15)
 }
 """,
     f"{CORE}/Policies/RequestPacing.swift": """
@@ -938,11 +1030,23 @@ struct SearchRescue {
 """,
     f"{DOMAIN}/Stream/StreamEngine.swift": """
 actor StreamEngine {
+    func resolve(_ target: PlaybackTarget, quality: QualityTier) async {
+        await resolve(target, quality: quality, upgradeForRequestedQuality: true)
+    }
+    func resolve(_ target: PlaybackTarget, quality: QualityTier,
+                 upgradeForRequestedQuality: Bool) async {
+        if !upgradeForRequestedQuality || QualityPicker.satisfies(ownSourced, want: quality) {
+            return
+        }
+        diagnostics.record("stream.quality-below target=\\(target.trackID.key)")
+    }
+    func resolveRescue() async {}
     func resolveParallel() async {
         let limit = min(candidates.count, 3)
         let rest = Array(candidates.dropFirst(limit))
         _ = await verify(rest)
         _ = await RetryRunner.run()
+        if let chosen = QualityPicker.best(rescued, want: quality) { _ = chosen }
     }
 }
 """,
@@ -1132,6 +1236,17 @@ final class RetryAdaptersTests {
             "testHeaderCollapsesWhileScrollingAndKeepsControls",
             "testImportSheetChooseFileOpensSystemPicker",
             "testSearchKeepsHeaderBannerAndActionBarLikeFavorites",
+            "testDownloadQualityUpgradeUsesCrossPlatformLossless",
+            "testDownloadQualityRescueIsSkippedWhenOwnPlatformMeetsRequestedTier",
+            "testDownloadQualityRescueKeepsOwnAudioWhenNoBetterTierExists",
+            "testDownloadQualityRescuePicksBestAcrossAlternates",
+            "testPlaybackResolveDoesNotWaitForCrossPlatformQualityUpgrade",
+            "testResolveBudgetUsesDownloadResolveWindow",
+            "testOnlyStartedOrFinishedDownloadsAreListed",
+            "testOnlyUnstartedDownloadsHaveNoListedItems",
+            "testSatisfiesRequiresRequestedTier",
+            "testLosslessBeatsHighForLosslessRequestInAnyOrder",
+            "testIsActiveStillCoversPreStartStatesForStateMachine",
         )
     ) + "\n",
 }
@@ -1580,6 +1695,42 @@ def main() -> int:
     _case("R12 丢回归测试", lambda r: _replace(
         r, "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AllM810Tests.swift",
         "testNeteaseSquareLoadsAllPages", "testNeteaseSquareOnly30"))
+
+    # R16 T67/T68/T69（2026-12-29 下载三项反馈）
+    _case("R16/T67 下载弹窗回退半透明遮罩", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadEntry.swift",
+        "                Palette.background\n", "                Color.black.opacity(0.45)\n"))
+    _case("R16/T67 下载面板回退四周圆角浮卡", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadPanel.swift",
+        "bottomLeadingRadius: 0", "bottomLeadingRadius: Radius.sheet"))
+    _case("R16/T67 下载面板丢底部安全区", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadPanel.swift",
+        ".ignoresSafeArea(edges: .bottom)", ".padding(.bottom, Spacing.l)"))
+    _case("R16/T68 下载链档位不足不再跨平台补源", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift",
+        "upgradeForRequestedQuality: true", "upgradeForRequestedQuality: false"))
+    _case("R16/T68 下载链不看是否满足所选档", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift",
+        "QualityPicker.satisfies(ownSourced, want: quality)", "true"))
+    _case("R16/T68 选无损时 320k 与无损打平", lambda r: _replace(
+        r, f"{CORE}/StreamRules.swift",
+        "want == .lossless ? StreamPolicies.tierBonus - StreamPolicies.losslessPenalty",
+        "StreamPolicies.tierBonus"))
+    _case("R16/T68 下载解析退回播放 8s 预算", lambda r: _replace(
+        r, f"{CORE}/Time.swift",
+        "downloadResolve = Duration.seconds(15)", "downloadResolve = Duration.seconds(8)"))
+    _case("R16/T68 DownloadEngine 不用 downloadResolve", lambda r: _replace(
+        r, f"{DOMAIN}/Download/DownloadEngine.swift",
+        "TimeBudget.downloadResolve", "TimeBudget.firstAudio"))
+    _case("R16/T69 等确认也算进行中", lambda r: _replace(
+        r, f"{CORE}/Download.swift",
+        "case .downloading, .verifying:", "case .downloading, .verifying, .awaitingConfirmation:"))
+    _case("R16/T69 下载角标退回 isActive 口径", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadModel.swift",
+        "\nlet legacyBadge = items.filter { $0.status.isActive }.count\n"))
+    _case("R16/T69 下载页空态退回未过滤 items", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "if !model.hasListedItems", "if model.items.isEmpty"))
 
     print("G36 考试：全部通过")
     return 0

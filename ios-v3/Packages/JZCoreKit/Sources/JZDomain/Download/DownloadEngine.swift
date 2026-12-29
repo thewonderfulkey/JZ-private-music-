@@ -248,7 +248,7 @@ public actor DownloadEngine: DownloadServing {
 
     private func runResolve(_ id: DownloadID) async {
         guard let item = machines[id]?.item else { return }
-        let deadline = Deadline.after(TimeBudget.firstAudio)
+        let deadline = Deadline.after(TimeBudget.downloadResolve)
         let target: PlaybackTarget
         switch await seeds.seed(for: item.track, before: deadline) {
         case .failure(let failure):

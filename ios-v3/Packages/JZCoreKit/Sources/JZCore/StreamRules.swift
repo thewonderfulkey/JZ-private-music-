@@ -239,14 +239,24 @@ public enum QualityPicker {
         let actual = tier(for: audio.facts.measuredKbps, container: audio.facts.container)
         var score = 0
         switch actual {
-        case .high: score += StreamPolicies.tierBonus
-        case .standard: score += StreamPolicies.tierBonus / 2
+        case .high:
+            // 选无损时 320k 必须严格低于真无损（否则 100 打平、先到的 320k 会被当成无损档结果）。
+            score += want == .lossless ? StreamPolicies.tierBonus - StreamPolicies.losslessPenalty
+                                       : StreamPolicies.tierBonus
+        case .standard:
+            score += StreamPolicies.tierBonus / 2
         case .lossless:
             score += want == .lossless ? StreamPolicies.tierBonus
                                        : StreamPolicies.tierBonus - StreamPolicies.losslessPenalty
         }
         if audio.origin.isLocal { score += StreamPolicies.tierBonus }
         return score
+    }
+
+    /// 这条已验真音频是否达到所选档位：无损要求真无损容器 + 码率下限；高品允许高品或无损；
+    /// 标准任意可播档位都算达到。下载选档判定唯一入口。
+    public static func satisfies(_ audio: ResolvedAudio, want: QualityTier) -> Bool {
+        tier(for: audio.facts.measuredKbps, container: audio.facts.container).rank >= want.rank
     }
 
     public static func best(_ candidates: [ResolvedAudio], want: QualityTier) -> ResolvedAudio? {

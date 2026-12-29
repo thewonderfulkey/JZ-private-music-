@@ -9,6 +9,8 @@ actor FakeQualityStream: QualityStreamServing {
     private(set) var askedQualities: [QualityTier] = []
     /// 实际交给取流引擎的 target（S2：B 站行下载经 seed 解析，展示身份原样保留）。
     private(set) var targets: [PlaybackTarget] = []
+    /// 下载解析时传下来的剩余预算（2026-12-29：下载选档要用 `TimeBudget.downloadResolve`，不再是播放 8s）。
+    private(set) var remainingBudgets: [Duration] = []
 
     init(audio: ResolvedAudio) {
         self.audio = audio
@@ -31,6 +33,7 @@ actor FakeQualityStream: QualityStreamServing {
                  before deadline: Deadline) async -> StreamResolution {
         targets.append(target)
         askedQualities.append(quality)
+        remainingBudgets.append(deadline.remaining)
         guard let audio else { return .failed(failure ?? .noSource) }
         return .resolved(audio)
     }

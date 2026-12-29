@@ -64,15 +64,19 @@ public enum DownloadGroup: String, Sendable, CaseIterable, Equatable {
         }
     }
 
+    /// 下载页展示口径（2026-12-29 老板口径）：
+    /// 只有真正开始下载（`downloading`/`verifying`）才进「进行中」；`queued`/`resolving`/
+    /// `awaitingConfirmation` 还没开始传输（例如「只有标准，还要下载吗？」等确认），下载 Tab 不展示、
+    /// 底栏角标也不计；`completed` 进「已完成」，`failed` 进「失败」（保留重试入口），`cancelled` 不展示。
     public static func group(for status: DownloadStatus) -> DownloadGroup? {
         switch status {
-        case .queued, .resolving, .awaitingConfirmation, .downloading, .verifying:
+        case .downloading, .verifying:
             return .active
         case .completed:
             return .completed
         case .failed:
             return .failed
-        case .cancelled:
+        case .queued, .resolving, .awaitingConfirmation, .cancelled:
             return nil
         }
     }

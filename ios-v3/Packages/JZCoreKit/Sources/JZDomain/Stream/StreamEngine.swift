@@ -37,7 +37,7 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     public func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                         before deadline: Deadline) async -> StreamResolution {
         await resolve(target, intent: intent, quality: quality, before: deadline,
-                      cacheAfterResolve: true)
+                      cacheAfterResolve: true, upgradeForRequestedQuality: false)
     }
 
     /// 播放层同步当前曲的坏源集合：同一 TrackID 后续取流不再选这些 URL（T46 / FR-SRC-007）。
@@ -53,10 +53,12 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     }
 
     /// 下载用：只解用户选的那一档（FR-DL-003）；下载自己落盘，不写播放缓存。
+    /// 本平台只拿到低于所选档位时，继续按同一身份去其它平台找这一档
+    /// （2026-12-29：《别离开》QQ 只有 128k、网易有真 FLAC）；在线播放不走这条（D-03 / FR-SRC-002）。
     public func resolve(_ target: PlaybackTarget, quality: QualityTier,
                         before deadline: Deadline) async -> StreamResolution {
         await resolve(target, intent: .userTap, quality: quality, before: deadline,
-                      cacheAfterResolve: false)
+                      cacheAfterResolve: false, upgradeForRequestedQuality: true)
     }
 
     /// 验真/本地事实用的期望时长：优先取流 seed 的时长（B 站榜行 display.duration=0，解析 seed 带候选时长，
@@ -67,7 +69,8 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
 
     private func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                          quality: QualityTier, before deadline: Deadline,
-                         cacheAfterResolve: Bool) async -> StreamResolution {
+                         cacheAfterResolve: Bool,
+                         upgradeForRequestedQuality: Bool) async -> StreamResolution {
         let expected = expectedDuration(for: target)
         let excluded = rejectedURLs[target.trackID] ?? []
         // 1) 本地文件（已下载）—— 断网也能播
@@ -104,39 +107,90 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
 
         // 4) 本平台多后端并行（共享同一个绝对截止时刻，禁止串行叠加，FR-SRC-002）
         let platformAdapters = adapters.filter { $0.capabilities.platforms.contains(target.seed.platform) }
-        if let audio = await resolveParallel(target, adapters: platformAdapters,
-                                             quality: quality, before: deadline, intent: intent,
-                                             excluding: excluded) {
-            let sourced = audio.withSource(recording: target.seed.recordingRef,
-                                           track: target.seed.trackID)
-            return resolved(sourced, target: target, cacheAfterResolve: cacheAfterResolve,
+        let own = await resolveParallel(target, adapters: platformAdapters,
+                                        quality: quality, before: deadline, intent: intent,
+                                        excluding: excluded)
+        let ownSourced = own?.withSource(recording: target.seed.recordingRef,
+                                         track: target.seed.trackID)
+        // 播放链（upgrade=false）沿用旧口径：本平台取到就返回；下载链（upgrade=true）要看是否达到所选档位。
+        if let ownSourced,
+           !upgradeForRequestedQuality || QualityPicker.satisfies(ownSourced, want: quality) {
+            return resolved(ownSourced, target: target, cacheAfterResolve: cacheAfterResolve,
                             stage: "platform")
         }
+        if upgradeForRequestedQuality, let ownSourced {
+            let got = QualityPicker.tier(for: ownSourced.facts.measuredKbps,
+                                         container: ownSourced.facts.container)
+            diagnostics.record("stream.quality-below target=\(target.trackID.key)"
+                               + " want=\(quality.rawValue) got=\(got.rawValue)"
+                               + " backend=\(ownSourced.backend.rawValue)", level: .info)
+        }
 
-        // 5) 跨平台补源：必须过身份闸，不过闸不用（§4.6 / D-01）
+        // 5) 跨平台补源：必须过身份闸，不过闸不用（§4.6 / D-01）。
+        // 触发条件 = 本平台无源，或下载链本平台只拿到低于所选档位（FR-DL-003：本平台 → 跨平台补源）。
+        var best: (audio: ResolvedAudio, stage: String)? = ownSourced.map { ($0, "platform") }
         if let rescue {
             // 补源搜索只占它的子预算；候选取流/验真仍用总 deadline（搜索结束后还有时间验证）。
             let rescueDeadline = Deadline.after(TimeBudget.crossPlatformRescue).capped(by: deadline)
             let targets = await rescue.rescueTargets(for: target.seed, before: rescueDeadline)
-            for alternate in targets {
-                let alternateAdapters = adapters.filter {
-                    $0.capabilities.platforms.contains(alternate.seed.platform)
-                }
-                if let audio = await resolveParallel(alternate, adapters: alternateAdapters,
-                                                     quality: quality, before: deadline,
-                                                     intent: intent, excluding: excluded) {
+            if !targets.isEmpty {
+                let rescued = await resolveRescue(targets, quality: quality, before: deadline,
+                                                  intent: intent, excluding: excluded)
+                // 补源候选按「时长更接近（SearchRescue 原序）」返回；择优仍走唯一 QualityPicker：
+                // 只有严格更优才替换本平台结果（同分保留本平台，避免白换记录/缓存身份）。
+                if let chosen = QualityPicker.best(rescued, want: quality),
+                   isBetter(chosen, than: best?.audio, want: quality) {
                     // T47：来源必须是实际候选（alternate）的身份与 TrackID，而不是目标 seed。
-                    // 缓存 sidecar 因此不能再把补源错版“洗成”目标曲；命中时将重新过身份闸。
-                    let sourced = audio.withSource(recording: alternate.seed.recordingRef,
-                                                   track: alternate.seed.trackID)
-                    return resolved(sourced, target: target, cacheAfterResolve: cacheAfterResolve,
-                                    stage: "rescue")
+                    best = (chosen, "rescue")
                 }
             }
+        }
+        if let best {
+            return resolved(best.audio, target: target, cacheAfterResolve: cacheAfterResolve,
+                            stage: best.stage)
         }
 
         diagnostics.record("stream.nosource \(target.trackID.key)", level: .warning)
         return .failed(.noSource)
+    }
+
+    /// 补源候选并行取流/验真（单个平台仍复用 `resolveParallel`：前 3 条 + 兜底验剩余）。
+    /// 返回顺序保持 `SearchRescue` 给的候选顺序（时长差小在前），同分时保留更接近的那条。
+    private func resolveRescue(_ targets: [PlaybackTarget], quality: QualityTier,
+                               before deadline: Deadline, intent: UserIntentKind,
+                               excluding: Set<URL>) async -> [ResolvedAudio] {
+        let allAdapters = adapters
+        return await withTaskGroup(of: (Int, ResolvedAudio?).self) { group in
+            for (index, alternate) in targets.enumerated() {
+                let alternateAdapters = allAdapters.filter {
+                    $0.capabilities.platforms.contains(alternate.seed.platform)
+                }
+                guard !alternateAdapters.isEmpty else { continue }
+                group.addTask {
+                    guard let audio = await self.resolveParallel(alternate,
+                                                                 adapters: alternateAdapters,
+                                                                 quality: quality,
+                                                                 before: deadline,
+                                                                 intent: intent,
+                                                                 excluding: excluding) else {
+                        return (index, nil)
+                    }
+                    return (index, audio.withSource(recording: alternate.seed.recordingRef,
+                                                    track: alternate.seed.trackID))
+                }
+            }
+            var out: [(Int, ResolvedAudio)] = []
+            for await (index, audio) in group {
+                if let audio { out.append((index, audio)) }
+            }
+            return out.sorted { $0.0 < $1.0 }.map(\.1)
+        }
+    }
+
+    private func isBetter(_ candidate: ResolvedAudio, than current: ResolvedAudio?,
+                          want: QualityTier) -> Bool {
+        guard let current else { return true }
+        return QualityPicker.score(candidate, want: want) > QualityPicker.score(current, want: want)
     }
 
     /// 播放解析成功后把整首已验真音频异步落播放缓存（FR-PLAY-011）：

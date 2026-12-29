@@ -426,6 +426,140 @@ final class StreamEngineTests: XCTestCase {
         XCTAssertGreaterThan(remaining.first?.timeInterval ?? 0, 1,
                              "补源候选取流/验真用总 deadline，而不是已耗尽的补源搜索子预算")
     }
+
+    // MARK: - 2026-12-29 下载选档跨平台补源（FR-DL-003；《别离开》QQ 128k / 网易真 FLAC）
+
+    private func remoteFLACResponse(bytes: Int64 = 30_000_000) -> (Data, [String: String]) {
+        var body = Data([0x66, 0x4C, 0x61, 0x43, 0x00, 0x00, 0x00, 0x22] + Array(repeating: UInt8(0), count: 24))
+        body.append(Data(repeating: 0, count: 64))
+        return (body, ["Content-Length": "\(bytes)", "Content-Type": "audio/flac"])
+    }
+
+    func testDownloadQualityUpgradeUsesCrossPlatformLossless() async {
+        let ownURL = "https://x.example/qq-128.mp3"
+        let flacURL = "https://x.example/netease.flac"
+        let transport = FakeTransport()
+        let (mp3Body, mp3Headers) = remoteResponse(bytes: 3_000_000) // 200s → 120kbps（标准）
+        await transport.set(ownURL, status: 206, headers: mp3Headers, body: mp3Body)
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        await transport.set(flacURL, status: 206, headers: flacHeaders, body: flacBody)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: ownURL)!, backend: "qq")]
+        }
+        let netease = FakeAdapter(backend: "netease", platforms: [.netease]) { _ in
+            [StreamCandidate(url: URL(string: flacURL)!, backend: "netease")]
+        }
+        let alternate = Fixture.target("9", platform: .netease)
+        let rescue = FakeRescue(targets: [alternate])
+        let engine = makeEngine(adapters: [qq, netease], transport: transport, rescue: rescue)
+
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.backend, "netease", "QQ 只有 128k 时必须去别的平台找无损")
+        XCTAssertEqual(result.audio?.facts.container, .flac)
+        XCTAssertEqual(result.audio?.sourceTrack, alternate.trackID, "补源来源身份仍记实际候选（T47）")
+        let calls = await rescue.calls
+        XCTAssertEqual(calls, 1)
+    }
+
+    func testDownloadQualityRescueIsSkippedWhenOwnPlatformMeetsRequestedTier() async {
+        let ownFLAC = "https://x.example/own.flac"
+        let transport = FakeTransport()
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        await transport.set(ownFLAC, status: 206, headers: flacHeaders, body: flacBody)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: ownFLAC)!, backend: "qq")]
+        }
+        let netease = FakeAdapter(backend: "netease", platforms: [.netease]) { _ in [] }
+        let rescue = FakeRescue(targets: [Fixture.target("9", platform: .netease)])
+        let engine = makeEngine(adapters: [qq, netease], transport: transport, rescue: rescue)
+
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.backend, "qq")
+        let calls = await rescue.calls
+        XCTAssertEqual(calls, 0, "本平台已拿到所选档时不得再跨平台搜")
+    }
+
+    func testDownloadQualityRescueKeepsOwnAudioWhenNoBetterTierExists() async {
+        let ownURL = "https://x.example/qq-128.mp3"
+        let altURL = "https://x.example/netease-128.mp3"
+        let transport = FakeTransport()
+        let (mp3Body, mp3Headers) = remoteResponse(bytes: 3_000_000)
+        await transport.set(ownURL, status: 206, headers: mp3Headers, body: mp3Body)
+        await transport.set(altURL, status: 206, headers: mp3Headers, body: mp3Body)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: ownURL)!, backend: "qq")]
+        }
+        let netease = FakeAdapter(backend: "netease", platforms: [.netease]) { _ in
+            [StreamCandidate(url: URL(string: altURL)!, backend: "netease")]
+        }
+        let rescue = FakeRescue(targets: [Fixture.target("9", platform: .netease)])
+        let engine = makeEngine(adapters: [qq, netease], transport: transport, rescue: rescue)
+
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.backend, "qq", "补源也没有无损时保留本平台结果（同分优先本平台）")
+        XCTAssertEqual(result.audio?.facts.container, .mp3)
+        let calls = await rescue.calls
+        XCTAssertEqual(calls, 1)
+    }
+
+    func testDownloadQualityRescuePicksBestAcrossAlternates() async {
+        let ownURL = "https://x.example/qq-128.mp3"
+        let highURL = "https://x.example/kugou-320.mp3"
+        let flacURL = "https://x.example/netease.flac"
+        let transport = FakeTransport()
+        let (weakBody, weakHeaders) = remoteResponse(bytes: 3_000_000)
+        await transport.set(ownURL, status: 206, headers: weakHeaders, body: weakBody)
+        let (highBody, highHeaders) = remoteResponse(bytes: 8_000_000) // 200s → 320kbps
+        await transport.set(highURL, status: 206, headers: highHeaders, body: highBody)
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        await transport.set(flacURL, status: 206, headers: flacHeaders, body: flacBody)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: ownURL)!, backend: "qq")]
+        }
+        let kugou = FakeAdapter(backend: "kugou", platforms: [.kugou]) { _ in
+            [StreamCandidate(url: URL(string: highURL)!, backend: "kugou")]
+        }
+        let netease = FakeAdapter(backend: "netease", platforms: [.netease]) { _ in
+            [StreamCandidate(url: URL(string: flacURL)!, backend: "netease")]
+        }
+        let first = Fixture.target("8", platform: .kugou)
+        let second = Fixture.target("9", platform: .netease)
+        let rescue = FakeRescue(targets: [first, second])
+        let engine = makeEngine(adapters: [qq, kugou, netease], transport: transport, rescue: rescue)
+
+        let result = await engine.resolve(Fixture.target(), quality: .lossless,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.backend, "netease", "多个补源平台时选到真无损，不被先到的高品顶掉")
+        XCTAssertEqual(result.audio?.facts.container, .flac)
+    }
+
+    func testPlaybackResolveDoesNotWaitForCrossPlatformQualityUpgrade() async {
+        let ownURL = "https://x.example/qq-128.mp3"
+        let flacURL = "https://x.example/netease.flac"
+        let transport = FakeTransport()
+        let (mp3Body, mp3Headers) = remoteResponse(bytes: 3_000_000)
+        await transport.set(ownURL, status: 206, headers: mp3Headers, body: mp3Body)
+        let (flacBody, flacHeaders) = remoteFLACResponse()
+        await transport.set(flacURL, status: 206, headers: flacHeaders, body: flacBody)
+        let qq = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: ownURL)!, backend: "qq")]
+        }
+        let netease = FakeAdapter(backend: "netease", platforms: [.netease]) { _ in
+            [StreamCandidate(url: URL(string: flacURL)!, backend: "netease")]
+        }
+        let rescue = FakeRescue(targets: [Fixture.target("9", platform: .netease)])
+        let engine = makeEngine(adapters: [qq, netease], transport: transport, rescue: rescue)
+
+        let result = await engine.resolve(Fixture.target(), intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.backend, "qq",
+                       "在线播放口径不变（D-03 / FR-SRC-002）：本平台取到就返回，不为升档加等待")
+        let calls = await rescue.calls
+        XCTAssertEqual(calls, 0)
+    }
 }
 
 private actor RetrySequenceTransport: HTTPTransport {

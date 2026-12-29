@@ -104,4 +104,8 @@ min_adapter_tests=39
 # DownloadHeaderScrollPolicyTests（progress 连续/夹紧、lerp 几何插值、smoothstep 交叉淡变区间）；
 # 0 skip）；适配器不变（未改 JZNetwork）。固定类下载页头部由阈值开关改为逐帧连续进度。
 # M8-18（2026-12-28 晚）T52/T53：Core 1820 → 1823（WSL 实测 1823 / 0 failures；+3：DownloadHeaderScrollPolicyTests +2（240pt 行程 + ease-out 形状/连续/斜率上界）、ImportEngineTests +1（ImportProgress.totalFraction 两阶段连续/夹紧/交界不归零）；0 skip）；适配器不变（未改 JZNetwork）。
-min_tests=1823
+# M8-21（2026-12-29）下载三项反馈：Core 1823 → 1834（WSL 实测 1834 / 0 failures；+11：
+#   下载选档跨平台补源 5（StreamEngineTests：升级/已满足不搜/无更优保留原源/多补源择优/播放不触发）
+#   + 下载解析预算 1（DownloadEngineTests） + 质量满足与择优 2（StreamRulesTests）
+#   + 下载展示口径 3（DownloadQueriesTests：未开始不展示/空态/角标、isActive 不变）；0 skip）。
+min_tests=1834
