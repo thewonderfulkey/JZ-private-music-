@@ -1,0 +1,22 @@
+r38 = 2.5.22 (29) a71f071d / ipa run 52470907540 · iPhone 15 / iOS 27.2.1 · 2026-12-29 15:48 实测
+- 操作：播放页《别离开》HENRY刘宪华（QQ 002hwtIV2QWZNl）→ 下载 → 选「无损」→ 无降档确认直接下载
+- 界面：r38-03-panel.png（下载弹窗三档）→ r38-04-lossless-2s.png（正在解析音源）→ r38-05/06（已下载，无「只有高品」确认框）
+- Downloads.json 条目（device-downloads-r38-lossless-completed.json）：
+  status=completed, quality=lossless, actualQualityRaw=lossless,
+  backendName=kuwo.yaohu, containerRaw=flac, confirmedLower=false,
+  fileName=HENRY刘宪华 - 别离开.flac, localPath=Download/Music/HENRY刘宪华 - 别离开.flac,
+  expectedBytes=50615674, receivedBytes=50615674, totalBytes=50615674
+- 设备文件拉回本地核对（device_download_files.py pull → .tmp-m822/r38-flac/HENRY刘宪华 - 别离开.flac，未入库）：
+  bytes = 50615674
+  head(16) = 664c614300000022100010000005c000  → 前 4 字节 66 4c 61 43 = "fLaC"
+  STREAMINFO: sample_rate=48000 channels=2 bits_per_sample=24 total_samples=11940887 duration_s=248.768
+  sha256 = d4d94a37522c1d0bc02621d696c5d86f4f0fab44c0905d518e87c12e1a82723f
+- 库计数：下载后 payload 681 条（localFile 680 + network 1《别离开》）；清理后见 device-downloads-r38-after-clean.json
+
+- 界面/诊断（r38-07..10）：
+  - r38-07-downloads-completed.png：下载 Tab「已完成」出现《别离开》，我的下载 681 首 · 45 小时 36 分 · 25 GB
+  - r38-08-swipe-actions.png：左滑出现「编辑 / 删除」
+  - r38-09-after-delete.png：点删除后 680 首 · 45 小时 31 分，列表顶部变「眉南边」（测试条目已删）
+  - r38-10-diag-viewer.png（设置 → 播放诊断）：15:48:12 [info] stream.resolved target=qq_002hwtIV2QWZNl stage=rescue backend=kuwo.yaohu source=kuwo_ sourceDuration=248 kbps=1633 container=flac bytes=50615674；15:48:01 stream.cache-below-quality want=lossless
+- 清理：删除后 Downloads.json payload 680 条（全部 localFile），无 qq_002hwtIV2QWZNl；设备 Music 目录该文件 stat = AFC OBJECT_NOT_FOUND（已删）。
+- 库计数口径说明：r34 交付后 payload 681 = 680 localFile + 1 playbackCache（《慌啥子嘛》kuwo_653932835.flac，路径指向旧容器）；重装 r38 后容器 UUID 改变，App 启动时该 playbackCache 记录被清理（缓存文件仍在，localFile 680 条前后不变）；本轮下载《别离开》后 681 = 680 localFile + 1 network，删除测试条目后 680 localFile。

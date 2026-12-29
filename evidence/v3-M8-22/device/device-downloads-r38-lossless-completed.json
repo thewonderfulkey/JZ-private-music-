@@ -1,0 +1,49 @@
+{
+ "payload_count": 681,
+ "localFile": 680,
+ "network": 1,
+ "target": {
+  "actualNote": "无损",
+  "actualQualityRaw": "lossless",
+  "backendName": "kuwo.yaohu",
+  "confirmedLower": false,
+  "containerRaw": "flac",
+  "createdAt": 820223281.777269,
+  "displayTrack": {
+   "album": "别离开",
+   "artists": [
+    "HENRY刘宪华"
+   ],
+   "coverURL": "https://y.gtimg.cn/music/photo_new/T002R300x300M000001UAWPk4BHv2p.jpg",
+   "duration": 248,
+   "id": {
+    "platform": "qq",
+    "raw": "002hwtIV2QWZNl"
+   },
+   "platform": "qq",
+   "title": "别离开"
+  },
+  "expectedBytes": 50615674,
+  "fileMissing": false,
+  "fileName": "HENRY刘宪华 - 别离开.flac",
+  "finishedAt": 820223297.591651,
+  "id": "6FFA87D7-18F1-48C7-919C-3D4A0C442170",
+  "localPath": "Download/Music/HENRY刘宪华 - 别离开.flac",
+  "origin": "network",
+  "progress": 1,
+  "quality": "lossless",
+  "receivedBytes": 50615674,
+  "song": {
+   "album": "别离开",
+   "duration": 248,
+   "name": "别离开",
+   "picURL": "https://y.gtimg.cn/music/photo_new/T002R300x300M000001UAWPk4BHv2p.jpg",
+   "platform": "qq",
+   "platformID": "002hwtIV2QWZNl",
+   "singer": "HENRY刘宪华"
+  },
+  "status": "completed",
+  "streamURL": "",
+  "totalBytes": 50615674
+ }
+}

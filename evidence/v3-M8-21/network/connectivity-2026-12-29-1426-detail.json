@@ -1,0 +1,87 @@
+{
+ "checked_at": "2026-12-29 14:30:10 +0800",
+ "results": [
+  {
+   "leg": "netease.oiapi",
+   "url": "https://oiapi.net/api/Music_163?key=oiapi-ef6133b7-ac2f-dc7d-878c-d3e207a82575&level=lossless&n=1&id=1462631921&type=json",
+   "status": 200,
+   "elapsed_s": 3.26,
+   "ok": true,
+   "detail": "data_keys=['items'] urls=1 first=http://m801.music.126.net/20261229145321/c28e090b7598dc26ce92a02293755e66/jdyyaac/obj/w5rDlsOJwrLDjj7CmsOj/28555984918/0 sniff={\"status\": 206, \"elapsed_s\": 0.14, \"head_hex\": \"0000001c667479704d34412000000200\", \"container\": \"MP4/M4A\", \"total_bytes\": 3033477, \"kbps_calc\": 98, \"url_final\": \"http://m801.music.126.net/20261229145321/c28e090b7598dc26ce92a02293755e66/jdyyaac/obj/w5rDlsOJwrLDjj7CmsOj/28555984918/0388/2f7f/eec7/985d5f3819912e2376372d10f7\"}",
+   "candidate_sniff": {
+    "status": 206,
+    "elapsed_s": 0.14,
+    "head_hex": "0000001c667479704d34412000000200",
+    "container": "MP4/M4A",
+    "total_bytes": 3033477,
+    "kbps_calc": 98,
+    "url_final": "http://m801.music.126.net/20261229145321/c28e090b7598dc26ce92a02293755e66/jdyyaac/obj/w5rDlsOJwrLDjj7CmsOj/28555984918/0388/2f7f/eec7/985d5f3819912e2376372d10f7"
+   },
+   "json_keys": [
+    "code",
+    "message",
+    "data",
+    "meta"
+   ]
+  },
+  {
+   "leg": "kugou.playinfo",
+   "url": "https://m.kugou.com/app/i/getSongInfo.php?cmd=playInfo&hash=9037dd971182e6a310f410fa5387c632",
+   "status": 200,
+   "elapsed_s": 3.36,
+   "ok": true,
+   "detail": "keys=['authors', 'hash', 'author_name', 'imgUrl', 'status', 'audio_id', 'ctype', 'errcode', 'req_albumid', 'fileHead', 'fail_process', 'timeLength'] url=https://sharefs.kugou.com/202612291428/cb3f9f8f84bbafc0707fb6ceacafb9b0/v3/9037dd971182e6a310f410fa5387c632/yp/full/ap10 fileName=HENRY刘宪华 - 别离开 fileSize=3981673 bitRate=128 extName=mp3 sniff={\"status\": 206, \"elapsed_s\": 3.19, \"head_hex\": \"49443303000000000039544954320000\", \"container\": \"MP3(ID3)\", \"total_bytes\": 3981673, \"kbps_calc\": 128, \"url_final\": \"https://sharefs.kugou.com/202612291428/cb3f9f8f84bbafc0707fb6ceacafb9b0/v3/9037dd971182e6a310f410fa5387c632/yp/full/ap1000_us0_pi409_s503525575.mp3\"}",
+   "candidate_sniff": {
+    "status": 206,
+    "elapsed_s": 3.19,
+    "head_hex": "49443303000000000039544954320000",
+    "container": "MP3(ID3)",
+    "total_bytes": 3981673,
+    "kbps_calc": 128,
+    "url_final": "https://sharefs.kugou.com/202612291428/cb3f9f8f84bbafc0707fb6ceacafb9b0/v3/9037dd971182e6a310f410fa5387c632/yp/full/ap1000_us0_pi409_s503525575.mp3"
+   }
+  },
+  {
+   "leg": "kuwo.yaohu",
+   "url": "https://api.yaohud.cn/api/music/kuwo?key=nvgKtvzw7CFSNFrDhA6&action=search&msg=%E5%88%AB%E7%A6%BB%E5%BC%80%20HENRY%E5%88%98%E5%AE%AA%E5%8D%8E&n=1",
+   "status": 200,
+   "elapsed_s": 3.35,
+   "ok": true,
+   "detail": "code=200 meta={\"songtitle\": \"别离开 — HENRY刘宪华 * 别离开 * 《征途》电影主题曲\", \"songname\": \"HENRY刘宪华\", \"name\": \"别离开\", \"singer\": null, \"album\": \"别离开\", \"songid\": null} vipkeys=['level', 'leveltext', 'bitrate', 'url'] url=http://car-lv.kuwo.cn/4220215c475f2adcd464e45fa558490b/6b33532f/resource/30106/trackmedia/F000004cNm",
+   "returned_meta": {
+    "songtitle": "别离开 — HENRY刘宪华 * 别离开 * 《征途》电影主题曲",
+    "songname": "HENRY刘宪华",
+    "name": "别离开",
+    "singer": null,
+    "album": "别离开",
+    "songid": null
+   }
+  },
+  {
+   "leg": "qq.cyapi",
+   "url": "https://cyapi.top/API/qq_music.php?apikey=1ffdf5733f5d538760e63d7e46ba17438d9f7b9dfc18c51be1109386fd74c3a1&type=json&mid=002hwtIV2QWZNl",
+   "status": 200,
+   "elapsed_s": 3.77,
+   "ok": true,
+   "detail": "body={\n    \"name\": \"别离开\",\n    \"id\": \"002hwtIV2QWZNl\",\n    \"artists\": [\n        {\n            \"name\": \"HENRY刘宪华\",\n            \"id\": \"\",\n            \"role\": \"演唱\"\n        }\n    ],\n    \"album\": {\n        \"name url=https://isure6.stream.qqmusic.qq.com/C400003uZE6u2kPxhX.m4a?guid=1002212345678&vkey=C2FC778F8275CC2B582DEEC5F918238D72BB sniff={\"status\": 206, \"elapsed_s\": 3.25, \"head_hex\": \"00000020667479706d70343200000000\", \"container\": \"MP4/M4A\", \"total_bytes\": 3034011, \"kbps_calc\": 98, \"url_final\": \"https://isure6.stream.qqmusic.qq.com/C400003uZE6u2kPxhX.m4a?guid=1002212345678&vkey=C2FC778F8275CC2B582DEEC5F918238D72BB1392E500F277598618911958B58AA46EA57F80F5\"}",
+   "candidate_sniff": {
+    "status": 206,
+    "elapsed_s": 3.25,
+    "head_hex": "00000020667479706d70343200000000",
+    "container": "MP4/M4A",
+    "total_bytes": 3034011,
+    "kbps_calc": 98,
+    "url_final": "https://isure6.stream.qqmusic.qq.com/C400003uZE6u2kPxhX.m4a?guid=1002212345678&vkey=C2FC778F8275CC2B582DEEC5F918238D72BB1392E500F277598618911958B58AA46EA57F80F5"
+   }
+  },
+  {
+   "leg": "qq.luoyue",
+   "url": "https://api.vkeys.cn/music/tencent/song/link?mid=002hwtIV2QWZNl&quality=10",
+   "status": 200,
+   "elapsed_s": 6.62,
+   "ok": false,
+   "detail": "body={\n    \"code\": 500,\n    \"msg\": \"Server internal error\"\n} url= sniff=null",
+   "candidate_sniff": null
+  }
+ ]
+}

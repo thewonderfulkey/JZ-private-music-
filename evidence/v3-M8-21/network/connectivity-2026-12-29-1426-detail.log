@@ -1,0 +1,20 @@
+netease.oiapi: status=200 3.26s ok=True data_keys=['items'] urls=1 first=http://m801.music.126.net/20261229145321/c28e090b7598dc26ce92a02293755e66/jdyyaac/obj/w5rDlsOJwrLDjj7CmsOj/28555984918/0 sniff={"status": 206, "elapsed_s": 0.14, "head_hex": "0000001c667479704d34412000000200", "container": "MP4/M4A", "total_bytes": 3033477, "kbps_calc": 98, "url_final": "http://m801.music.126.net/20261229145321/c28e090b7598dc26ce92a02293755e66/jdyyaac/obj/w5rDlsOJwrLDjj7CmsOj/28555984918/0388/2f7f/eec7/985d5f3819912e2376372d10f7"}
+kugou.playinfo: status=200 3.36s ok=True keys=['authors', 'hash', 'author_name', 'imgUrl', 'status', 'audio_id', 'ctype', 'errcode', 'req_albumid', 'fileHead', 'fail_process', 'timeLength'] url=https://sharefs.kugou.com/202612291428/cb3f9f8f84bbafc0707fb6ceacafb9b0/v3/9037dd971182e6a310f410fa5387c632/yp/full/ap10 fileName=HENRY刘宪华 - 别离开 fileSize=3981673 bitRate=128 extName=mp3 sniff={"status": 206, "elapsed_s": 3.19, "head_hex": "49443303000000000039544954320000", "container": "MP3(ID3)", "total_bytes": 3981673, "kbps_calc": 128, "url_final": "https://sharefs.kugou.com/202612291428/cb3f9f8f84bbafc0707fb6ceacafb9b0/v3/9037dd971182e6a310f410fa5387c632/yp/full/ap1000_us0_pi409_s503525575.mp3"}
+kuwo.yaohu: status=200 3.35s ok=True code=200 meta={"songtitle": "别离开 — HENRY刘宪华 * 别离开 * 《征途》电影主题曲", "songname": "HENRY刘宪华", "name": "别离开", "singer": null, "album": "别离开", "songid": null} vipkeys=['level', 'leveltext', 'bitrate', 'url'] url=http://car-lv.kuwo.cn/4220215c475f2adcd464e45fa558490b/6b33532f/resource/30106/trackmedia/F000004cNm
+qq.cyapi: status=200 3.77s ok=True body={
+    "name": "别离开",
+    "id": "002hwtIV2QWZNl",
+    "artists": [
+        {
+            "name": "HENRY刘宪华",
+            "id": "",
+            "role": "演唱"
+        }
+    ],
+    "album": {
+        "name url=https://isure6.stream.qqmusic.qq.com/C400003uZE6u2kPxhX.m4a?guid=1002212345678&vkey=C2FC778F8275CC2B582DEEC5F918238D72BB sniff={"status": 206, "elapsed_s": 3.25, "head_hex": "00000020667479706d70343200000000", "container": "MP4/M4A", "total_bytes": 3034011, "kbps_calc": 98, "url_final": "https://isure6.stream.qqmusic.qq.com/C400003uZE6u2kPxhX.m4a?guid=1002212345678&vkey=C2FC778F8275CC2B582DEEC5F918238D72BB1392E500F277598618911958B58AA46EA57F80F5"}
+qq.luoyue: status=200 6.62s ok=False body={
+    "code": 500,
+    "msg": "Server internal error"
+} url= sniff=null
+wrote evidence/v3-M8-21/network/connectivity-2026-12-29-1426-detail.json

@@ -1,0 +1,220 @@
+{
+ "checked_at": "2026-12-29 14:30:53 +0800",
+ "api_status": 200,
+ "api_elapsed_s": 3.38,
+ "api_code": 200,
+ "data_keys": [
+  "name",
+  "songname",
+  "album",
+  "subtitle",
+  "songtitle",
+  "picture",
+  "vipmusic",
+  "lyric"
+ ],
+ "meta": {
+  "name": "别离开",
+  "songname": "HENRY刘宪华",
+  "album": "别离开",
+  "subtitle": "《征途》电影主题曲",
+  "songtitle": "别离开 — HENRY刘宪华 * 别离开 * 《征途》电影主题曲",
+  "picture": "http://img1.kwcdn.kuwo.cn/star/albumcover/320/s4s91/16/269992918.jpg",
+  "lyric": {
+   "lrc": "[00:00.00]别离开 - 刘宪华 (Henry)\n[00:02.41]词：李钰钒/周炜杰\n[00:03.56]曲：Kim Ji Soo\n[00:04.13]编曲：Kim Ji Soo\n[00:04.77]曲版权方：Monster Entertainment Group Co., LTD\n[00:05.65]词版权方：\n[00:06.13]OP原始著作权人：新加坡商新索国际版权版权股份有限公司台湾分公司\n[00:08.78]SP代理权利人：索雅音乐版权代理(北京)有限公司SAMP (Beijing) Co., Ltd\n[00:10.94]音乐发行：地球娱乐\n[00:17.06]这脚下的路有多长远\n[00:24.69]共天涯越过了百重泉\n[00:32.08]有你在我心上常相伴\n[00:36.74]千里不觉远\n[00:40.41]只盼 给你再多些温暖\n[00:49.46]别离开\n[00:53.77]紧靠在我胸怀\n[00:56.83]你不在\n[01:01.26]再美也是徒然\n[01:04.73]思念日夜纠缠剪不断\n[01:08.73]苍天笑着看人孤单\n[01:12.11]别离开\n[01:52.31]这征战会不会有终点\n[01:59.66]这长剑承载了多少怨\n[02:07.26]有你在我心上常相伴\n[02:12.02]千里不觉远\n[02:15.42]我会为你变得更坚强\n[02:22.53]别离开\n[02:27.06]紧靠在我胸怀\n[02:29.94]你不在\n[02:34.58]再美也是徒然\n[02:37.73]思念日夜纠缠剪不断\n[02:42.20]苍天笑着看人孤单\n[02:45.45]不分开 不会放弃\n[02:53.08]我的爱只愿为你\n[03:02.85]别离开\n[03:10.19]你不在\n[03:14.78]紧靠在我胸怀\n[03:17.97]思念日夜纠缠剪不断\n[03:22.04]苍天笑着看人孤单\n[03:25.38]别离开",
+   "lrclist": [
+    {
+     "lineLyric": "别离开 - 刘宪华 (Henry)",
+     "time": "0.0"
+    },
+    {
+     "lineLyric": "词：李钰钒/周炜杰",
+     "time": "2.41"
+    },
+    {
+     "lineLyric": "曲：Kim Ji Soo",
+     "time": "3.56"
+    },
+    {
+     "lineLyric": "编曲：Kim Ji Soo",
+     "time": "4.13"
+    },
+    {
+     "lineLyric": "曲版权方：Monster Entertainment Group Co., LTD",
+     "time": "4.77"
+    },
+    {
+     "lineLyric": "词版权方：",
+     "time": "5.65"
+    },
+    {
+     "lineLyric": "OP原始著作权人：新加坡商新索国际版权版权股份有限公司台湾分公司",
+     "time": "6.13"
+    },
+    {
+     "lineLyric": "SP代理权利人：索雅音乐版权代理(北京)有限公司SAMP (Beijing) Co., Ltd",
+     "time": "8.78"
+    },
+    {
+     "lineLyric": "音乐发行：地球娱乐",
+     "time": "10.94"
+    },
+    {
+     "lineLyric": "这脚下的路有多长远",
+     "time": "17.06"
+    },
+    {
+     "lineLyric": "共天涯越过了百重泉",
+     "time": "24.69"
+    },
+    {
+     "lineLyric": "有你在我心上常相伴",
+     "time": "32.08"
+    },
+    {
+     "lineLyric": "千里不觉远",
+     "time": "36.74"
+    },
+    {
+     "lineLyric": "只盼 给你再多些温暖",
+     "time": "40.41"
+    },
+    {
+     "lineLyric": "别离开",
+     "time": "49.46"
+    },
+    {
+     "lineLyric": "紧靠在我胸怀",
+     "time": "53.77"
+    },
+    {
+     "lineLyric": "你不在",
+     "time": "56.83"
+    },
+    {
+     "lineLyric": "再美也是徒然",
+     "time": "61.26"
+    },
+    {
+     "lineLyric": "思念日夜纠缠剪不断",
+     "time": "64.73"
+    },
+    {
+     "lineLyric": "苍天笑着看人孤单",
+     "time": "68.729996"
+    },
+    {
+     "lineLyric": "别离开",
+     "time": "72.11"
+    },
+    {
+     "lineLyric": "这征战会不会有终点",
+     "time": "112.31"
+    },
+    {
+     "lineLyric": "这长剑承载了多少怨",
+     "time": "119.66"
+    },
+    {
+     "lineLyric": "有你在我心上常相伴",
+     "time": "127.26"
+    },
+    {
+     "lineLyric": "千里不觉远",
+     "time": "132.02"
+    },
+    {
+     "lineLyric": "我会为你变得更坚强",
+     "time": "135.42"
+    },
+    {
+     "lineLyric": "别离开",
+     "time": "142.53"
+    },
+    {
+     "lineLyric": "紧靠在我胸怀",
+     "time": "147.06"
+    },
+    {
+     "lineLyric": "你不在",
+     "time": "149.94"
+    },
+    {
+     "lineLyric": "再美也是徒然",
+     "time": "154.58"
+    },
+    {
+     "lineLyric": "思念日夜纠缠剪不断",
+     "time": "157.73"
+    },
+    {
+     "lineLyric": "苍天笑着看人孤单",
+     "time": "162.2"
+    },
+    {
+     "lineLyric": "不分开 不会放弃",
+     "time": "165.45"
+    },
+    {
+     "lineLyric": "我的爱只愿为你",
+     "time": "173.08"
+    },
+    {
+     "lineLyric": "别离开",
+     "time": "182.85"
+    },
+    {
+     "lineLyric": "你不在",
+     "time": "190.19"
+    },
+    {
+     "lineLyric": "紧靠在我胸怀",
+     "time": "194.78"
+    },
+    {
+     "lineLyric": "思念日夜纠缠剪不断",
+     "time": "197.97"
+    },
+    {
+     "lineLyric": "苍天笑着看人孤单",
+     "time": "202.04001"
+    },
+    {
+     "lineLyric": "别离开",
+     "time": "205.38"
+    }
+   ],
+   "count": 40
+  }
+ },
+ "vipmusic_meta": {
+  "level": "lossless",
+  "leveltext": "无损音质",
+  "bitrate": 740
+ },
+ "url_prefix": "http://car-lv.kuwo.cn/4220215c475f2adcd464e45fa558490b/6b33532f/resource/30106/trackmedia/F000004cNmOl4GVL7T.flac",
+ "sniff": {
+  "status": 206,
+  "elapsed_s": 0.4,
+  "content_range": "bytes 0-16383/50615674",
+  "content_type": "audio/x-flac",
+  "bytes_read": 16384,
+  "final_url_prefix": "http://car-lv.kuwo.cn/4220215c475f2adcd464e45fa558490b/6b33532f/resource/30106/trackmedia/F000004cNmOl4GVL7T.flac",
+  "streaminfo": {
+   "block_type": 0,
+   "block_len": 34,
+   "min_block": 4096,
+   "max_block": 4096,
+   "min_frame": 1472,
+   "max_frame": 22108,
+   "sample_rate": 48000,
+   "channels": 2,
+   "bits_per_sample": 24,
+   "total_samples": 11940887,
+   "duration_s": 248.768,
+   "md5": "13226d5fcad6af5064a79e40e7d0dcb7"
+  },
+  "total_bytes": 50615674,
+  "kbps_calc": 1633
+ }
+}

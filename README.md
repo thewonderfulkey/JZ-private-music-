@@ -17,13 +17,13 @@
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-B03A2E?style=flat-square&labelColor=FAF8F3">
   <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-1C1916?style=flat-square&labelColor=FAF8F3">
   <img alt="SwiftPM" src="https://img.shields.io/badge/PM-SwiftPM-1C1916?style=flat-square&labelColor=FAF8F3">
-  <img alt="v2.5.21 (28)" src="https://img.shields.io/badge/version-2.5.21%20(28)-2E7D32?style=flat-square&labelColor=FAF8F3">
-  <img alt="1,842 tests" src="https://img.shields.io/badge/tests-1%2C842-B03A2E?style=flat-square&labelColor=FAF8F3">
+  <img alt="v2.5.22 (29)" src="https://img.shields.io/badge/version-2.5.22%20(29)-2E7D32?style=flat-square&labelColor=FAF8F3">
+  <img alt="1,846 tests" src="https://img.shields.io/badge/tests-1%2C846-B03A2E?style=flat-square&labelColor=FAF8F3">
   <img alt="33 gates" src="https://img.shields.io/badge/gates-33-1C1916?style=flat-square&labelColor=FAF8F3">
 </p>
 
 <p align="center">
-  <a href="https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.21"><b>↓ 下载最新 iOS IPA</b></a> ·
+  <a href="https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.22"><b>↓ 下载最新 iOS IPA</b></a> ·
   <a href="#架构一张图">架构</a> ·
   <a href="#17-个功能模块">功能</a> ·
   <a href="#质量不是口号">质量</a> ·
@@ -39,23 +39,23 @@
 
 ## 最新发布
 
-**v2.5.21（build 28）· iOS 重构版 · 2026-12-29**
+**v2.5.22（build 29）· iOS 重构版 · 2026-12-29**
 
 | 项 | 值 |
 |---|---|
-| 安装包 | [`JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa`](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.21) |
-| 大小 | 6,983,910 B |
-| SHA-256 | `6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3` |
-| 产品提交 | `4ce077c8` |
-| 构建 | ipa #34（CI run 52457218287）· 包内核验 16/16 |
+| 安装包 | [`JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa`](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.22) |
+| 大小 | 6,993,174 B |
+| SHA-256 | `4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e` |
+| 产品提交 | `a71f071d` |
+| 构建 | ipa #38（CI run 52470907540）· 包内核验 16/16 |
 | 平台 | iPhone / iOS 17+（iPad 自适应仍是路线项，见 [路线与状态](#路线与状态)） |
 | 分发 | 未签名 IPA，需要自签（见 [QUICKSTART](docs/QUICKSTART.md)） |
 
 > **Release 资产只有这个 IPA。** 安装、续签、权限与首次使用说明都在 [docs/QUICKSTART.md](docs/QUICKSTART.md)。
 >
-> 本版修三项下载反馈（老板 2026-12-29 群录屏）：**下载弹窗第二版**（对齐多歌手选择弹层：0.45 半遮盖遮罩 + 全宽贴底不透明面板 + 三档「选择音质」分组列表，T70）；**下载无损取档**（选无损时跨平台补源取所选档，不再复用低于所选档的播放缓存，并按所选档补验剩余候选——《别离开》QQ 128k → 网易 gdstudio 真 FLAC 86,414,121 B，T68）；**下载 Tab 只展示真正开始下载/完成/失败**（等待确认的条目不出现、不计角标，T69）。
+> 本版按老板 2026-12-29 14:26 要求修「下载选无损却只有高品」的漏源问题（T74）：先做全源连通性测试，实测《别离开》HENRY刘宪华 在**酷我妖狐腿 `kuwo.yaohu`** 有真 FLAC（50,615,674 B / 1633 kbps / STREAMINFO 48kHz·24bit·2ch·248.768s）；根因是下载选档只补 `SearchRescue` 搜索命中的平台（酷我官方搜索无原唱 → 没有酷我目标），外加慢腿/嗅探预算与妖狐身份字段三个同链路问题。修法：`StreamCapabilities.searchesByMetadata` + 下载 upgrade 分支按同一录音身份补查元数据腿（`TrackSeed.metadataSeed(on:)` 唯一工厂）、下载专用时间档案（单腿 5s / 尝试 4s / 嗅探 5s / 尝试 4s；总 25s）、妖狐身份标题取歌名 `name`；在线播放口径与预算不变（D-03）。
 >
-> 最终包 r34（2.5.21 (28) `4ce077c8`）相对 r32 只改在线播放补源分流（F1：首个成功即返回）与 G06 文件组织；r34 真机重验无损时上游 gdstudio 返回 HTTP 521（2026-12-29 13:46，非代码回归），r32 真机已取到 FLAC（证据见 `evidence/v3-M8-21/`）。
+> 真机 r38（2.5.22 (29) `a71f071d`）：《别离开》选无损不再弹「只有高品」，`Downloads.json` `quality=lossless` / `actualQualityRaw=lossless` / `backendName=kuwo.yaohu` / `containerRaw=flac` / `receivedBytes=50,615,674`；拉回文件 `fLaC`、STREAMINFO 48k/24bit/2ch/248.768s。证据见 `evidence/v3-M8-22/`。
 
 ---
 
@@ -65,7 +65,7 @@
   <img src="docs/images/v3/gallery-1.png" alt="JZ 音乐助手真机界面：发现、搜索、播放、歌词" width="100%">
   <img src="docs/images/v3/gallery-2.png" alt="JZ 音乐助手真机界面：下载、收藏、助眠、识曲" width="100%">
   <br>
-  <sub>全部是 v3 真机证据包里的真实截图（非设计稿、非模拟器拼图）；最新 2.5.21 证据见 <a href="evidence/v3-M8-21/README.md">evidence/v3-M8-21</a>（上一轮见 <a href="evidence/v3-M8-20/README.md">evidence/v3-M8-20</a>）。</sub>
+  <sub>全部是 v3 真机证据包里的真实截图（非设计稿、非模拟器拼图）；最新 2.5.22 证据见 <a href="evidence/v3-M8-22/README.md">evidence/v3-M8-22</a>（上一轮见 <a href="evidence/v3-M8-20/README.md">evidence/v3-M8-20</a>）。</sub>
 </p>
 
 ---
@@ -376,7 +376,7 @@ bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITest
 
 ## 路线与状态
 
-- **当前版本**：2.5.21（build 28），产品提交 `4ce077c8`；最新证据见 [evidence/v3-M8-21](evidence/v3-M8-21/README.md)。
+- **当前版本**：2.5.22（build 29），产品提交 `a71f071d`；最新证据见 [evidence/v3-M8-22](evidence/v3-M8-22/README.md)。
 - **已完成**：M0–M7 的功能与架构切片（骨架/数据、身份+搜索、取流+播放、歌词+播放页、收藏+下载+导入、发现、识曲+心动+助眠）已落地并按片验收。
 - **进行中**：M8（系统面收尾 + 连续真机小修）；近期主要在打磨列表头部滚动收缩（发现榜单/详情/收藏）、本地导入即时反馈、下载页排版、真机回归。
 - **尚未开始**：M8 片 2 **iPad 自适应**（`PadShell` / 侧栏两栏 / 键盘快捷键）；M9 **真机矩阵 + 旧数据迁移实跑 + V1 最终验收**。这些不会在 README 里写成“已支持”。

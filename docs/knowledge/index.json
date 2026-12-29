@@ -1635,7 +1635,14 @@
         "别离开",
         "HENRY刘宪华",
         "网易 1462631921",
-        "downloadPlatformRank"
+        "downloadPlatformRank",
+        "妖狐",
+        "kuwo.yaohu",
+        "searchesByMetadata",
+        "全源连通性",
+        "metadataSeed",
+        "StreamTimingProfile",
+        "下载预算"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md",
@@ -1649,7 +1656,9 @@
         "gate:G36",
         "kb:KB-0024",
         "kb:KB-0032",
-        "kb:KB-0008"
+        "kb:KB-0008",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Stream.swift",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift"
       ]
     },
     {

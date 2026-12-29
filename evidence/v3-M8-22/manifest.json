@@ -1,0 +1,774 @@
+{
+ "round": "v3-M8-22-final",
+ "generated_at": "2026-12-29T09:15:36Z",
+ "branch": "fix/m811",
+ "head_at_build": "a71f071d",
+ "version": "2.5.22 (29)",
+ "base_commit": "7ca7aa55",
+ "product_commit": "a71f071d",
+ "prior_product_commits": [
+  "a62f3cab"
+ ],
+ "note": "最终包 r38 = 2.5.22 (29) a71f071d（a62f3cab T74；a71f071d G23 元数据种子工厂修正）。全源连通性：《别离开》仅 kuwo.yaohu 有真 FLAC，App 漏源是 bug；下载选档补查按元数据找歌的平台 + 下载专用时间档案（在线播放不变）；真机 r38 取到 kuwo.yaohu FLAC 50,615,674 B。",
+ "task": "T74 全源连通性测试 + 下载选档查全所有可查音源；T75 M8-22 交付（r38/2.5.22 (29)/证据/双裁判/Release/飞书群）。",
+ "criteria": [
+  {
+   "id": "R4.1-connectivity",
+   "ok": true,
+   "detail": "全源连通性实测（2026-12-29 14:26–14:38）：4 平台搜索可达（酷我官方搜索无原唱）；12 条取流腿只有 kuwo.yaohu 返回真 FLAC 50,615,674 B / 1633 kbps / STREAMINFO 48kHz 24bit 2ch 248.768s / vipmusic.level=lossless；补测 https 可取（Range 206 / 3.27s）与妖狐 API 3.49s 预算风险。",
+   "evidence": [
+    "evidence/v3-M8-21/network/connectivity-2026-12-29-1426.json",
+    "evidence/v3-M8-21/network/verify-kuwo-yaohu-flac.json",
+    "evidence/v3-M8-22/network/verify-kuwo-yaohu-https.json",
+    "evidence/v3-M8-22/network/README.md"
+   ]
+  },
+  {
+   "id": "R4.2-download-all-sources",
+   "ok": true,
+   "detail": "下载选档只补 SearchRescue 命中平台导致漏源（酷我搜索无原唱 → 妖狐腿从未被调用）；修法=StreamCapabilities.searchesByMetadata + StreamEngine 下载 upgrade 分支 metadataSearchTargets（同一录音身份、platformID 空种子、TrackSeed.metadataSeed 唯一工厂）；同链路 slow-leg/https-sniff/songtitle 身份字段三处修复；下载专用 StreamTimingProfile（5s/4s/5s/4s，总 25s），在线播放不变。G36 T74 锚点+红例；单测 3+1+1。",
+   "evidence": [
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/Stream.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/Time.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+    "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift",
+    "tools/gates/g36_m8_10_contracts.py",
+    "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
+    "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/RetryAdaptersTests.swift",
+    "docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md"
+   ]
+  },
+  {
+   "id": "R4.3-device-r38-lossless",
+   "ok": true,
+   "detail": "真机 r38（a71f071d / 2.5.22 (29)，15:41:29 安装）《别离开》选无损不再弹「只有高品」；Downloads.json quality=lossless/actualQualityRaw=lossless/backendName=kuwo.yaohu/containerRaw=flac/receivedBytes=50,615,674；拉回文件 fLaC + STREAMINFO 48kHz 24bit 2ch 248.768s + sha256 d4d94a37…；诊断 stage=rescue backend=kuwo.yaohu container=flac。",
+   "evidence": [
+    "evidence/v3-M8-22/device/device-downloads-r38-lossless-completed.json",
+    "evidence/v3-M8-22/device/HENRY刘宪华 - 别离开.flac",
+    "evidence/v3-M8-22/device/r38-flac-verify.txt",
+    "evidence/v3-M8-22/device/r38-04-lossless-2s.png",
+    "evidence/v3-M8-22/device/r38-06-lossless-20s.png",
+    "evidence/v3-M8-22/device/r38-10-diag-viewer.png"
+   ]
+  },
+  {
+   "id": "R4.4-online-playback-unchanged",
+   "ok": true,
+   "detail": "在线播放不补查元数据腿、沿用 playback 时间档案（单腿 3s / 尝试 1.5s / 嗅探 2s / 尝试 1s）、本平台取到即返回、补源首个成功即返回（D-03/FR-SRC-002）；StreamEngineTests 新增在线不扫描/预算档案用例 + 原有 F1/T68 回归；G36 锚点保留。",
+   "evidence": [
+    "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+    "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
+    "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/TimeTests.swift"
+   ]
+  },
+  {
+   "id": "R4.5-ci-and-gates",
+   "ok": true,
+   "detail": "本地 gates 66/66、Core 1846/0、adapters 40/0、kb check 38 张；CI head a71f071d：verify-fast #78 run 52470907495 success（gates 66/66 + logic 1846/0 + adapters 40/0 + A-1）；ipa #38 run 52470907540 success（r38，audit 16/16）；ui-targeted run 52481100298 success（DownloadsUITests 15 + PlayerUITests/testEveryPanelOpens = 16/0 TEST SUCCEEDED）。",
+   "evidence": [
+    "evidence/v3-M8-22/local/gates-a71f071d.log",
+    "evidence/v3-M8-22/local/core-tests-a71f071d.log",
+    "evidence/v3-M8-22/ci/verify-fast-r35-run.json",
+    "evidence/v3-M8-22/ci/ipa-r35-run.json",
+    "evidence/v3-M8-22/ci/ui-targeted-r38-run.json",
+    "evidence/v3-M8-22/ci/logs-52470907495",
+    "evidence/v3-M8-22/ci/logs-52470907540",
+    "evidence/v3-M8-22/ci/logs-52481100298",
+    "tools/dev/test_baseline.txt"
+   ]
+  },
+  {
+   "id": "R4.6-device-cleanup",
+   "ok": true,
+   "detail": "测试条目左滑删除后 Downloads.json 680 条全 localFile、无 qq_002hwtIV2QWZNl、设备文件已删（AFC OBJECT_NOT_FOUND）；重装后原 1 条 playbackCache 记录因容器 UUID 变化被 App 启动清理（缓存文件仍在；680 localFile 前后不变）。",
+   "evidence": [
+    "evidence/v3-M8-22/device/device-downloads-r38-after-clean.json",
+    "evidence/v3-M8-22/device/r38-08-swipe-actions.png",
+    "evidence/v3-M8-22/device/r38-09-after-delete.png",
+    "evidence/v3-M8-22/device/r38-flac-verify.txt"
+   ]
+  },
+  {
+   "id": "R4.7-docs-and-kb",
+   "ok": true,
+   "detail": "README/QUICKSTART/RELEASE/FAQ/CHANGELOG/plan/需求 §8 切 2.5.22 (29) / r38 / a71f071d；KB-0037 追加 T74；kb.py check 38 张。",
+   "evidence": [
+    "CHANGELOG.md",
+    "README.md",
+    "docs/QUICKSTART.md",
+    "docs/RELEASE.md",
+    "docs/dev/v3-M8-22-plan.md",
+    "docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md",
+    "docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md"
+   ]
+  }
+ ],
+ "ipa": {
+  "final_r38": {
+   "file": "evidence/v3-M8-22/ipa/JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa",
+   "bytes": 6993174,
+   "sha256": "4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e",
+   "main_binary": {
+    "bytes": 23162072,
+    "sha256": "1fd76ed9887aaed01f2a34bfd3126ebac50853acc5f094ca8a2f8916d6c0e78f"
+   },
+   "audit": "evidence/v3-M8-22/ipa/audit-ipa-r38.json",
+   "commit": "a71f071d",
+   "ci_run": "ipa #38 / run 52470907540",
+   "signed_install": "evidence/v3-M8-22/device/install-r38-sign.log"
+  },
+  "history": "a62f3cab（T74 首提交，G23 本地拦下未作为最终包）→ a71f071d（G23 工厂修正，最终包 r38）；r34/v2.5.21 为上一交付，不作为本轮最终包。"
+ },
+ "device": {
+  "udid": "00008120-0014286E36C2601E",
+  "model": "iPhone 15",
+  "ios": "27.2.1",
+  "installed": "r38 a71f071d 15:41:29（Installation succeed）",
+  "evidence": "evidence/v3-M8-22/device/"
+ },
+ "judge_evidence": null,
+ "judge_functional": null,
+ "judge_history": [],
+ "delivery": {
+  "lark": null,
+  "github_release": null,
+  "status": "pending"
+ },
+ "residuals": [
+  "无损失败（所有源都达不到所选档）真机路径未重测，由单测覆盖；高品降档确认流程既有 r30 证据未重跑。",
+  "在线播放/弹窗/下载 Tab 未重拍真机（本轮 UI 代码零改动；r30/r32 证据 + 播放预算单测锁定）。",
+  "ui-targeted 只跑精确子集 16 条（DownloadsUITests 15 + PlayerUITests/testEveryPanelOpens；16/0 TEST SUCCEEDED），未跑全量；push 的 ALL run 已改派取消。",
+  "重装 r38 后原 1 条 playbackCache 记录（《慌啥子嘛》）因容器 UUID 变化被 App 启动清理，缓存文件仍在，localFile 680 前后不变（非本轮产品改动）。",
+  "Android / Windows 不发布；旧线 ios/ 冻结未动。"
+ ],
+ "docs": [
+  "README.md",
+  "CHANGELOG.md",
+  "docs/QUICKSTART.md",
+  "docs/RELEASE.md",
+  "docs/FAQ.md",
+  "docs/README.md",
+  "ios-v3/README.md",
+  "docs/dev/v3-M8-22-plan.md",
+  "docs/dev/HANDOFF.md",
+  "docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md",
+  "docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md"
+ ],
+ "files": [
+  {
+   "path": "evidence/v3-M8-22/ci/ipa-r35-jobs.json",
+   "bytes": 4247,
+   "sha256": "0c9472da38996a4a9d35d932077c87e547f76b91d0a379a2a4a76935daa7c2f9"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/ipa-r35-run.json",
+   "bytes": 15176,
+   "sha256": "0e52f78edc735234b9bfd30d083e8d1039bd87ac520af9e6ff9934c09f9225e8"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/0_adapters（适配器 14 条 + 假绿自检）.txt",
+   "bytes": 17492,
+   "sha256": "102bf821499819bd483c93dbad5e17902209c952b98bf3afc2ac165f54a05d95"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/11_Post 缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 1231,
+   "sha256": "636c0e77e45ac506d1e238f1225a32d1d980f0b53fb8a79f7796a0bf554c6287"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/12_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "06663a1358a1b2ddc135729b4416c46aae7c129686bfc219164d6915e6253b69"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/13_Complete job.txt",
+   "bytes": 366,
+   "sha256": "c2ec7f81df1bd7b7e2fa9da26d0cb64aaaae147a8471691afc3f765f59f17edb"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/16_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "8ab498e97274149a155573bd8f7bc268ade0ffe878a70ba6c371b6a04dd3d32b"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/17_Complete job.txt",
+   "bytes": 348,
+   "sha256": "fd84af9ae555ac15a7bbf037e3d60e5235eb22d78d9142d7d88220f49587eb96"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/1_logic（swift test + 测试数基线）.txt",
+   "bytes": 1208916,
+   "sha256": "bf5f7d1c1e16900537ed8c76dacfe6294a0a1573a1eccd87a9697d18f36653fd"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/1_Set up job.txt",
+   "bytes": 1953,
+   "sha256": "5aab72c011176cce64d2b31183ffc28c2fd291705d2cdc9c3caa09e48ae37a67"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/2_gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）.txt",
+   "bytes": 36867,
+   "sha256": "618105a0e15a5e63703866ebce5432f728b0f3081fa226d07ea62d892078349d"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/2_Run actions_checkout@v4.txt",
+   "bytes": 16368,
+   "sha256": "037e68ef3849ce48664df563912d4157a7ea2362ee413cad2612c4461ecb7b5d"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/3_Swift 版本.txt",
+   "bytes": 428,
+   "sha256": "d577707f18bbc9f1802c5e6a8ccddf6dda234242adeacdac35e0889c0f327a10"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/3_适配器测试 + 假绿自检.txt",
+   "bytes": 1087,
+   "sha256": "a50c07a59d0d3c3c721515dbe700343f9cdbc3e89f982ae4e97c0dd22cb81d04"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/3_静态闸 + 闸的考试.txt",
+   "bytes": 6638,
+   "sha256": "612d89d809cf4af3b685229b7538018152fb7a6efb73d1cc5a9d2cc3c7a55ba3"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/4_pbxproj 离线检查.txt",
+   "bytes": 345,
+   "sha256": "284d3f530a6edf861f4a823d2d7fea4b4d035062a8c5e085b98ad178dbea6057"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/4_缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 2451,
+   "sha256": "a617a56b659c7720285619c51606d8cfa20bc6c6ef8b0ff1c06e36353f4cbf7e"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/5_Core_Domain 断言（执行数不得低于基线）.txt",
+   "bytes": 1187809,
+   "sha256": "367c7d61f17611cc403833f60d77088ddce479ed161c781b4270dda905352610"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/5_旧线冻结（Q2-A：ios_ 只许改 FROZEN.md）.txt",
+   "bytes": 405,
+   "sha256": "119454f0b6d2ada0dc90cb88cad3f37bcb9523217473ba6879185ceb34d032c2"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/6_旧线冻结自检（篡改 ios_ 必红）.txt",
+   "bytes": 520,
+   "sha256": "2ebd18c0144704a80f648bb1ce0fd1802e725fc0bca4781271cf13026d9758a9"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/7_A-1 依赖方向演练（G19_G02 注入必须红）.txt",
+   "bytes": 866,
+   "sha256": "4a351ceca952e455c52a416eb4449afb28f7dfc234d061d8e184a0088a0b9060"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/8_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "07a74a9e227e8296873f603bebf5e108709c007788aafa60b9a4a59887abb253"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/8_一条命令自检（本地与 CI 同一脚本，只跑闸）.txt",
+   "bytes": 7722,
+   "sha256": "14ca3331feb24af45cce8d8b64bc920619a00a31ad5fa07baff2dbf5a3cd2e0a"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/9_Complete job.txt",
+   "bytes": 348,
+   "sha256": "973871e5f56ee8993a17959db79d22334ae89e6a953ac77ff32d00ca76bf2d92"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907495/system.txt",
+   "bytes": 598,
+   "sha256": "c8494ab5245234cd52e1c61c7f25c6bd0f4abaa69f24bca2da850c5c108b2011"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/0_ipa（未签名壳包 + 版本_嵌入闸）.txt",
+   "bytes": 32150,
+   "sha256": "c49e355a2750dc13271898b75fbb9a864a0731917d1c0fc5ea571f58641b912d"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/19_Post 缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 467,
+   "sha256": "0c82a0393da0a32697555fffae4ce732d1cafb88b039adb301311c18ad3de2dd"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/1_Set up job.txt",
+   "bytes": 2183,
+   "sha256": "8e9db902307d67bed8fc5a746de5f2013801ec71b0d7f3e86f00a79256624578"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/20_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "593422f811ce52b0d142179e02f06c22195c9006467548ddd77fc60130841975"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/21_Complete job.txt",
+   "bytes": 625,
+   "sha256": "1524f16906a8cf69400b56bcf9c495805d4f2757d61b17582b8a7c8f40fd417f"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/2_Run actions_checkout@v4.txt",
+   "bytes": 12521,
+   "sha256": "871416e0f5d4120cf9f20f149601d9145286be7ffba72649bcfbb72062f81912"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/3_缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 1983,
+   "sha256": "652173caefa9eacbd40262016e954936edda785106d50ffc9f2e0edd47c68c75"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/4_版本号（唯一源 Version.xcconfig）.txt",
+   "bytes": 921,
+   "sha256": "007397a7102f9b057b91ffcfaf757727f776ebbbaf5046bf9c1866bf3078f262"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/5_编译（device Release，未签名）.txt",
+   "bytes": 1434,
+   "sha256": "12440a1ed33bcbbcbfa6297db37a655b9db6ae465bd8688fe9ca83b91aa9b3d0"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/6_出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致；URL scheme；无 App Group）.txt",
+   "bytes": 3239,
+   "sha256": "5a969a51a0f97f83f09473428c453f25b3bd5dd81d2b60fe8185f6afbfd5ab3d"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/7_打 IPA.txt",
+   "bytes": 1883,
+   "sha256": "c7869ffc374f26757b48cba7746fe2b16d669f0c5aeac9e83256ce8792db8c29"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/8_IPA 包内核验（audit_ipa_v3）.txt",
+   "bytes": 2532,
+   "sha256": "131688c76aef0689bc6105fede776cb4942183c0c1e25da97865675b8b0b17a0"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/9_留存 artifact.txt",
+   "bytes": 2468,
+   "sha256": "c6d789a5099992b28f947b37afbe54c64ae6d413b3dd7730083760399ba2b6e9"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52470907540/system.txt",
+   "bytes": 589,
+   "sha256": "1621da772a508b2b53fbacc543cc3a4fa4f737cd885fc768bca02a2354980c71"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/0_ui-targeted（受影响子集）.txt",
+   "bytes": 59721,
+   "sha256": "44c07625d4a66f403d4dff45da00b19d4e80502e78dd9abdcd978b080fb9d2c4"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/13_Post 缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 1434,
+   "sha256": "1168b630dd917ee3eaba0a09b05abca2ae9116a1713fa368c00376713cc3ef3c"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/14_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "6b3785b6bc0587374721c64684a5450433c0d15156baaf5132f15bb6419f3dd5"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/15_Complete job.txt",
+   "bytes": 448,
+   "sha256": "4916adb4e1768c834bb249f8c563379a938c3170ce69bf1704d7c2c5f6cbcdbd"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/1_plan（改动 → 受影响 UI 类）.txt",
+   "bytes": 17761,
+   "sha256": "07d9e4b9f4784f00a44ace7cc188a25d4cf845ebcb4d21f29bff0480efc3b414"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/1_Set up job.txt",
+   "bytes": 1921,
+   "sha256": "0ef974b6e72f18676f40d4a137e9dacbf404741bcb37cd78165feae68ba0d649"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/2_Run actions_checkout@v4.txt",
+   "bytes": 9815,
+   "sha256": "5299e696339305a7a151a23cba3c77aced357bea063fb440d8acc915d9b1524b"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/3_映射改动文件 → UI 测试类.txt",
+   "bytes": 3754,
+   "sha256": "3e3a285966aa0508880c73943e9836c55788fa7ed154c6731eb4ee30dbcdd383"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/3_选模拟器并启动.txt",
+   "bytes": 30729,
+   "sha256": "efd3cc89125c2943a562994bc9d7333656f497235bcb6d5e0339f25b5b4e527a"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/4_缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 2979,
+   "sha256": "65195b5bce1208c6b5404c55879c8d5d9d0c20cb9d33c725a0fd2da4ffb007ce"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/5_编译（模拟器）.txt",
+   "bytes": 1325,
+   "sha256": "d3c4c2166d9c19ea604eee1da638f4028021ff376aa8022a27443fc4b960b253"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/6_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "6778e44f342c3e7b8a653ed15a73678e45731cde66f2548ca6b59adb8c0bbfeb"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/6_UI 测试（受影响子集；环境失败自动重试一次）.txt",
+   "bytes": 6210,
+   "sha256": "dbd9c1b98422ba641363c5f960faa935fbb8faad6144b4f3ea67fb07813c74b2"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/7_Complete job.txt",
+   "bytes": 554,
+   "sha256": "518f88c403f8c9ef535277dae1a34da8eb35afc100d45aab2540ff73d3f583c0"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/logs-52481100298/system.txt",
+   "bytes": 597,
+   "sha256": "c3d38f831f1842ee1544643c601c96cec7a464a05aefb05b943df563a9a0c462"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/ui-targeted-r38-jobs.json",
+   "bytes": 5754,
+   "sha256": "6ab562d5cf1ff029876464631b69401bf4cad2afd5ba10f1a1ed25230c241b26"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/ui-targeted-r38-run.json",
+   "bytes": 15121,
+   "sha256": "d309e3453a0f922ae165fdeb418ab06eec4c38f96776bae0fb8a5ad1095c1d3b"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/verify-fast-r35-jobs.json",
+   "bytes": 9251,
+   "sha256": "8506873212fa21e07a18f6fb03ccb5099aa760cfb5ee312431f552fd52914509"
+  },
+  {
+   "path": "evidence/v3-M8-22/ci/verify-fast-r35-run.json",
+   "bytes": 15192,
+   "sha256": "de468e35f8882837e065697c39c6a7e206d8e0431c7b6a2b8f43c6deb95d4ab1"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/device-downloads-r38-after-clean.json",
+   "bytes": 106,
+   "sha256": "c904c906d07415d7ccba77ddfb42d97d24e535eb0f26a5a3ecd8a046512f3c04"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/device-downloads-r38-lossless-completed.json",
+   "bytes": 1284,
+   "sha256": "fe79c431fc5aa6cb959636fac05f812e539649c5f363e47229cd1305a1b4c0e0"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/HENRY刘宪华 - 别离开.flac",
+   "bytes": 50615674,
+   "sha256": "d4d94a37522c1d0bc02621d696c5d86f4f0fab44c0905d518e87c12e1a82723f"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/install-r38-sign.log",
+   "bytes": 2930,
+   "sha256": "2c944724a95175eff0a82a4121120a0e218e767ae512b3cd67a7a0ed8f29346d"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-01-launch.png",
+   "bytes": 938144,
+   "sha256": "0548b096bc4ee136e56cdc2a1d37813708945b7efb953f590f3305b8048d5762"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-02-player.png",
+   "bytes": 1530002,
+   "sha256": "1da5263a4ca8fa0004cd0f25c889466dec7c1d26b74d4bb4b0dd79d127a2bbc7"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-03-panel.png",
+   "bytes": 898172,
+   "sha256": "04672d7f3a8c5d9b055a555d975e1367b8d375359ad969946d1540ecc851b2c2"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-04-lossless-2s.png",
+   "bytes": 998718,
+   "sha256": "1369f5bcc0868ef962b0858bc0fc506a4569e747aed3297d2b1fc90dc8fd5c76"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-05-lossless-8s.png",
+   "bytes": 1533003,
+   "sha256": "e6c21781ab3ebd02626e927c6abb24a12c02037059643920ed4e09c4942ca8f5"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-06-lossless-20s.png",
+   "bytes": 1533182,
+   "sha256": "50cf0b3f04470c6d2fb378bafe4cdb170fdceeb932eb0e2dc7c648d0762a3387"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-07-downloads-completed.png",
+   "bytes": 459716,
+   "sha256": "52d5bd6fa65ff1377685134f56bd59ddd2361b2e7eb08aff2ce0b38544097f2a"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-08-swipe-actions.png",
+   "bytes": 419820,
+   "sha256": "b61492c221701e2b878608f6350291aec5713587123c27aa47296af410399c3f"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-09-after-delete.png",
+   "bytes": 471056,
+   "sha256": "6ce9c8df2b363898e0f0583fb4eea9b63346e3ae46836027b053ab5cbe1d9b37"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-10-diag-viewer.png",
+   "bytes": 336839,
+   "sha256": "fe1cfa8d001f55f1eda1c8888783bcd9f93af7e23d723fe2a521533f6d421379"
+  },
+  {
+   "path": "evidence/v3-M8-22/device/r38-flac-verify.txt",
+   "bytes": 2544,
+   "sha256": "bf1809bf1a4693a6d282043373e769600e6faf6b715c5bdc1b4e69cf65471052"
+  },
+  {
+   "path": "evidence/v3-M8-22/ipa/audit-ipa-r38.json",
+   "bytes": 2651,
+   "sha256": "e19cc110a9c747aaf521ec76acefc7fe445cee5124eb8b9f9d64c3750b21c799"
+  },
+  {
+   "path": "evidence/v3-M8-22/ipa/build/ipa-audit.json",
+   "bytes": 2566,
+   "sha256": "6bdd6589562fb2b85c8e10c82f76fbf101a6940ff06d3728e91f729c7e0d3d9f"
+  },
+  {
+   "path": "evidence/v3-M8-22/ipa/JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa",
+   "bytes": 6993174,
+   "sha256": "4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e"
+  },
+  {
+   "path": "evidence/v3-M8-22/ipa/JZ-Music-v3-m0-ios-ipa.zip",
+   "bytes": 6928415,
+   "sha256": "92d91cf8cf58455f0dc11d6303e04cd7b2f31a293a327e49aa2e918e44b54398"
+  },
+  {
+   "path": "evidence/v3-M8-22/local/core-tests-a71f071d.log",
+   "bytes": 414153,
+   "sha256": "8285894262a1f67f0821edb988b43d2829351cc73f56ca412cf8de80eb0055ab"
+  },
+  {
+   "path": "evidence/v3-M8-22/local/gates-a71f071d.log",
+   "bytes": 5143,
+   "sha256": "45ffda9fa2b9214602f80abd337bac465775b8c39fabd9f615a549194ea7eaa1"
+  },
+  {
+   "path": "evidence/v3-M8-22/network/README.md",
+   "bytes": 2289,
+   "sha256": "c77fe3e511e9601de1a001a4c14c5a8a0d42617a7643179bc351e9ae022b015d"
+  },
+  {
+   "path": "evidence/v3-M8-22/network/verify-kuwo-yaohu-https.json",
+   "bytes": 819,
+   "sha256": "1b7fed0d3162808a087ca57793631e983eeced59b2aa7fd5fdb8a54ccb357748"
+  },
+  {
+   "path": "evidence/v3-M8-22/network/verify-kuwo-yaohu-https.log",
+   "bytes": 821,
+   "sha256": "b526ea101cfc827b9acf3a95638b7bc8d2f960d8b370e7906b205c1fd07f8b62"
+  },
+  {
+   "path": "evidence/v3-M8-22/network/verify_kuwo_yaohu_https.py",
+   "bytes": 3432,
+   "sha256": "af0967046750ee94adb7f2f01ae85ef6ff3498ae4c00ef2ba5582d22521c9b83"
+  },
+  {
+   "path": "evidence/v3-M8-22/README.md",
+   "bytes": 7288,
+   "sha256": "100d00e1df803d3890015fb307e0bcd20a9d3a197739faa139e32d908b535add"
+  },
+  {
+   "path": "evidence/v3-M8-22/scripts/build_manifest.py",
+   "bytes": 13966,
+   "sha256": "bfac0d447fc7d9cecc609973c4ce3c12ad3335d36c0a4a5ae96dce9384aa77e2"
+  },
+  {
+   "path": "evidence/v3-M8-22/scripts/fetch_ci.py",
+   "bytes": 3396,
+   "sha256": "757c44537646c5f11a2b0bff14ed1757a05776fc1618a53950e6070798395ae3"
+  },
+  {
+   "path": "evidence/v3-M8-22/scripts/publish_github_release.py",
+   "bytes": 7800,
+   "sha256": "ff4c38a952077479a4a5b7b6831a37898ef54cb9a41741c2e87dbbab9c4a7d48"
+  },
+  {
+   "path": "evidence/v3-M8-22/scripts/send_lark_record.py",
+   "bytes": 3382,
+   "sha256": "51cc10c4141dc13320b05299b2710b105e27f6cb8f67c195ff22036059619eea"
+  },
+  {
+   "path": "README.md",
+   "bytes": 30123,
+   "sha256": "08759d581c6b6857d13f0d5f9913e1d2d3d4c9bb2c8f35540ff04521e9c90056"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "bytes": 728724,
+   "sha256": "d33888208ccab410a65a0e6316f236cd5d25007b2dceced135012ee916493af2"
+  },
+  {
+   "path": "docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md",
+   "bytes": 16893,
+   "sha256": "903cb9a6427acb0df2aeecc7843202b01d50af65506b2e8f38e9195c30e0a98b"
+  },
+  {
+   "path": "docs/dev/v3-M8-22-plan.md",
+   "bytes": 10044,
+   "sha256": "b0ba1b5181dd216eb4281e17ffe14b8d5c0fd8a570425bb1458d1085370d4d12"
+  },
+  {
+   "path": "docs/dev/HANDOFF.md",
+   "bytes": 20581,
+   "sha256": "666b6751d9171122ae62bf1325cb569a21ba7b3b51af6231700074c12e30c50e"
+  },
+  {
+   "path": "docs/QUICKSTART.md",
+   "bytes": 3865,
+   "sha256": "e3a516578663afb595689a44535e71962616a87abc9b2f5e44961afbadacd6c9"
+  },
+  {
+   "path": "docs/RELEASE.md",
+   "bytes": 4745,
+   "sha256": "86b5bc20f11a62e4fe423d92992db073b824225c8ba4497bebbad99427986864"
+  },
+  {
+   "path": "docs/FAQ.md",
+   "bytes": 4215,
+   "sha256": "4eb8549c0e41a9dca1c1b22cf61fc7e3cdf8475758ea1d00d6942aac4b51ba92"
+  },
+  {
+   "path": "docs/README.md",
+   "bytes": 2642,
+   "sha256": "c431a459736f3208af6792d07292186df1feb6a6221d74595f722824e7843180"
+  },
+  {
+   "path": "ios-v3/App/Version.xcconfig",
+   "bytes": 56,
+   "sha256": "6f2ef7219a85e2f2c96096623c8074f9ca0755759e7d29a1be4c92b01c3b4866"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Stream.swift",
+   "bytes": 12426,
+   "sha256": "f5c50a2694aca69de2188ec0f2889d0de7d381b98a7a948fa2a599f734a53e99"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Time.swift",
+   "bytes": 7895,
+   "sha256": "be9facdb12c8aee03f6f7d2672ffe0870ff079abd3355bc595e6d6126e83e67b"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+   "bytes": 27188,
+   "sha256": "8a092aea9d7c47e95e0ef5a0c281cba0cac71a56a27d3b8d727ba36e654565e5"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift",
+   "bytes": 11964,
+   "sha256": "6f86a14b1c0eb1bc0a89ff3ee9185b5c094dd06294e6eb80f0a6d19a59e82b9b"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/NeteaseAdapters.swift",
+   "bytes": 7752,
+   "sha256": "821bfb8ce3104104901a462f9c8755628d70bf812d089e466efa786f440deaa7"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/QQAdapters.swift",
+   "bytes": 4085,
+   "sha256": "dc1e3dab60d2b968bb63a833b134b3017527712b8fc26b0b22690733faef1798"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift",
+   "bytes": 6451,
+   "sha256": "3e74d3b18a582b642dd81fe9fa956b75f354f849e6a5ab52d37285036db5a3f2"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
+   "bytes": 49620,
+   "sha256": "dff180bebeaf119974902920b8438fc0ddb28faaeb56cc6c5a8af9399c495d9f"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackFakes.swift",
+   "bytes": 18970,
+   "sha256": "d2a358a0f1a11db7c6d770ceee4d3b01a55f0ec30394c8856577ca855f09ef35"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DownloadEngineTests.swift",
+   "bytes": 25859,
+   "sha256": "6ac00bbc551f6ff99732cb74439e67521782a95a72d19ed49383c574197562cc"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/TimeTests.swift",
+   "bytes": 3527,
+   "sha256": "1f862493949b84b3b0374b57bc2991432be43807550f0cfba30efce9d6e6fb1e"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/RetryAdaptersTests.swift",
+   "bytes": 15014,
+   "sha256": "f6a87f327ac5f2d800d9d5a7e9f67441439a06cc7290cfb4ecc5d6b14e39462f"
+  },
+  {
+   "path": "tools/gates/g36_m8_10_contracts.py",
+   "bytes": 76302,
+   "sha256": "2574880139875d736c0fe23b22dece138088b94b4081ff30ce2539a188a37c7c"
+  },
+  {
+   "path": "tools/gates/g36_m8_10_contracts_test.py",
+   "bytes": 88785,
+   "sha256": "64ced1fa92362c8aa190c22d4cda649975e370c7498848c1772d15f6e57b16aa"
+  },
+  {
+   "path": "tools/dev/test_baseline.txt",
+   "bytes": 13428,
+   "sha256": "27897efe446222f73703dad67df08b16ba476a2427a49b1dc73c21627bde8aa0"
+  },
+  {
+   "path": "docs/knowledge/index.json",
+   "bytes": 49132,
+   "sha256": "4ec0a862a72fdd49da3b7ef28e3f3586d569fab97aebadf9ec0fc2ddce5c091a"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0037-download-quality-cross-platform-rescue.md",
+   "bytes": 20059,
+   "sha256": "ac9a5175422242e04f01c80caae8eba77876da32f68e96674936b00d82a8c370"
+  },
+  {
+   "path": "evidence/v3-M8-21/network/connectivity-2026-12-29-1426.json",
+   "bytes": 11206,
+   "sha256": "177c30cc540bf44567cadabd1efd6503182dfbc9a7efa89343a21f62cc6eddd4"
+  },
+  {
+   "path": "evidence/v3-M8-21/network/connectivity-2026-12-29-1426.log",
+   "bytes": 3766,
+   "sha256": "933cf52fcca0b0452e4c3dd9c80510660778d4f52e2b9d4d0fc194001fb7f383"
+  },
+  {
+   "path": "evidence/v3-M8-21/network/connectivity-2026-12-29-1426-detail.json",
+   "bytes": 5180,
+   "sha256": "f3babc289ba7a59f2b43dad54a7972e811545b38d2b7d03b746a13a9727416ba"
+  },
+  {
+   "path": "evidence/v3-M8-21/network/connectivity-2026-12-29-1426-detail.log",
+   "bytes": 2555,
+   "sha256": "6bb3f8ad7eb7e50545f731b8740ac3e2142e6bbb8316d2f281328bc76be61674"
+  },
+  {
+   "path": "evidence/v3-M8-21/network/verify-kuwo-yaohu-flac.json",
+   "bytes": 6384,
+   "sha256": "35a2878de080b0dc86835450801e3ab273d8f299ab558b293b9cd09863da86c5"
+  },
+  {
+   "path": "evidence/v3-M8-21/network/connectivity_all_sources.py",
+   "bytes": 15090,
+   "sha256": "84872c1b8eed1ed879fe5291f14bfd69786ae4ae3bf5fec491664e13583978cb"
+  },
+  {
+   "path": "evidence/v3-M8-21/network/connectivity_detail.py",
+   "bytes": 8672,
+   "sha256": "36521116ca8ef8822f379abbfd62b13ee9f71bb93ade94705d4356983c039e80"
+  },
+  {
+   "path": "evidence/v3-M8-21/network/verify_kuwo_yaohu_flac.py",
+   "bytes": 3953,
+   "sha256": "3bbff0dafc33685c14c262accf2adb625b1059b38758e0bd5475acd6cc2c0ab7"
+  }
+ ]
+}

@@ -82,3 +82,27 @@
 - 同参只读探针：13:46 gdstudio exact 返回 `HTTP Error 521: <none>`（0.95s），同时 netease.player/oiapi 200；12:19 同探针 gdstudio 200/0.71s → FLAC。判定为上游故障，不是代码回归。
 - r34 相对 r32（真机 FLAC 通过）的 diff 只改在线补源分流（F1）与 G06 文件组织，下载选档路径逐行等价。r32 证据：`device-downloads-r32-lossless-completed.json`、`r32-flac-verify.txt`、`r32-06-diag-viewer.png`。
 - 残余：gdstudio 恢复后可在 r34 真机重试无损；不把 r34 的 521 写成通过，也不把 r32 的 FLAC 冒名成 r34 的。
+
+## 追加（2026-12-29 14:26–15:1x · 老板全源要求：《别离开》酷我妖狐腿有真 FLAC，下载选档查全所有可查音源）
+
+- **现象**：老板 14:26 要求先做全源连通性测试并让下载音质选项按所有音乐源查找/下载；r34 真机下载《别离开》选无损只返回高品。全源实测：4 平台搜索可达（酷我官方搜索无原唱），12 条取流腿里**只有 `kuwo.yaohu` 返回真 FLAC**（50,615,674 B / 1633 kbps / STREAMINFO 48kHz 24bit 2ch 248.768s / `vipmusic.level=lossless`），其余只有 320k/128k/98k 或故障 → 存在无损，是软件漏源。
+- **证据**：`evidence/v3-M8-21/network/connectivity-2026-12-29-1426*.json/.log`、`verify-kuwo-yaohu-flac.json`；本轮补测 `evidence/v3-M8-22/network/verify-kuwo-yaohu-https.json`（API 3.49s；http→https 后 Range 206 成功 3.27s，STREAMINFO 一致）；`StreamEngineTests` 新增用例与妖狐适配器单测。
+- **根因（同一条下载链的 4 个可及性问题）**：
+  1. **漏源**：下载选档只把 `SearchRescue` 搜索命中的平台当补源目标；酷我官方搜索无原唱 → 没有 kuwo 目标 → 能按歌名+歌手找歌的 `kuwo.yaohu` 从未被调用。
+  2. **慢腿预算**：妖狐 API 实测 3.49s，超过播放单腿 `streamPerBackend=3s`、单次尝试 `streamAdapterAttempt=1.5s`×2 → 下载链也会被提前砍掉。
+  3. **嗅探预算**：https Range 实测 3.27s，超过 `streamSniff=2s`、`streamSniffAttempt=1s`（播放档案）。
+  4. **身份字段语义**：妖狐返回 `songtitle` 是长展示串「别离开 — HENRY刘宪华 * 别离开 * 《征途》电影主题曲」；`name` 才是歌名「别离开」。用 `songtitle` 过唯一 `IdentityEngine` 时，`别离开`(3 字) < `containmentMinLength=4` 且相似度不足 → `.different` → 本腿返回 0 候选（单测实红）。
+- **有效解法**：
+  - `StreamCapabilities.searchesByMetadata`（默认 false）+ `YaohuKuwoAdapter` 设 true；`StreamEngine` **仅下载 upgrade 分支**把 `targets + metadataSearchTargets(for:already:)` 送 `resolveRescue`：对 SearchRescue 未覆盖且存在该能力腿的平台，用同一录音身份、`platformID` 空种子补查（种子由 `Stream.swift` 唯一工厂 `TrackSeed.metadataSeed(on:)` 构造，守 G23）；在线播放不扫描。
+  - `TimeBudget` 下载专用预算（`downloadStreamPerBackend=5s`、`downloadStreamAdapterAttempt=4s`、`downloadStreamSniff=5s`、`downloadStreamSniffAttempt=4s`、`downloadResolve=25s`）+ `StreamTimingProfile.playback/.download` 单一来源；`StreamEngine` 按 `requireSatisfying ? .download : .playback` 选档案；`StreamAdapting.candidates` 接收引擎传的 `attemptBudget`，全部 12 条腿经 `StreamAdapterSupport` 转发（适配器不写超时数字）。在线播放预算/口径不变（D-03）。
+  - `YaohuKuwoAdapter` 身份标题改取 `name`（`songtitle` 仅缺 `name` 时兜底）——字段语义修正，不是按歌特判。
+  - 候选 URL 统一 https 验证可用（无需改 `httpsURL()`）；不引入 http 字面量。
+- **防再犯**：G36 T74 锚点（`searchesByMetadata`、`metadataSeed(on:)`、`targets + metadataSearchTargets`、`StreamTimingProfile`、adapter attemptBudget、`YaohuKuwoAdapter` `name`）+ 红例（补查缺失/能力 false/metadataSeed 改直构/妖狐身份回 songtitle/下载档案回 playback/单次尝试回播放预算/下载解析回 15s）；单测 `StreamEngineTests` 3（下载补查元数据腿 / 在线不扫描 / 预算档案）、`TimeTests` 1、`RetryAdaptersTests` 1；基线 1846 / 40。
+- **真机验证（r38 / 2.5.22 (29) `a71f071d`，2026-12-29 15:41:29 安装）**：《别离开》选无损不再弹「只有高品」；`Downloads.json` quality=lossless、actualQualityRaw=lossless、backendName=kuwo.yaohu、containerRaw=flac、receivedBytes=50,615,674；拉回文件 `fLaC`/STREAMINFO 48kHz 24bit 2ch 248.768s/sha256 `d4d94a37…`；诊断 `stream.resolved stage=rescue backend=kuwo.yaohu container=flac`（`evidence/v3-M8-22/device/`）。
+- **无效/错误尝试**：
+  - 只放宽下载总 deadline 不改单次尝试预算：`1.5s` 仍会把 3.49s 的请求砍两次（3s 内无结果）。
+  - 继续用 `songtitle` 过身份闸：实测判 `.different`（`别离开` 太短，containmentMinLength=4），本腿恒返回空。
+  - 把元数据补查也放进在线播放：会给 128k/无源起播增加最多一轮搜索等待，违反 D-03；只给下载选档。
+  - 为《别离开》硬编码 kuwo 目标/某个 id：同病的其它歌仍漏源；用能力标记 + 同一身份补种子。
+- **检索提示**：「下载无损仍只有高品但某平台其实有 / 妖狐腿没被调用 / 搜索未命中平台怎么还会取流 / 下载解析 3s 被砍 / 妖狐 songtitle / searchesByMetadata / 下载专用时间预算」→ 看本节；修点在 `StreamEngine` 下载 upgrade 分支 + `StreamCapabilities.searchesByMetadata` + `StreamTimingProfile` + `YaohuKuwoAdapter` 的 `name` 字段。
+

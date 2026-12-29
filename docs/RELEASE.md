@@ -45,7 +45,7 @@ bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITest
 bash tools/dev/run_ui_tests.sh "DiscoverUITests/testChartHeaderCollapsesWithScroll" 1
 ```
 
-当前基线（2026-12-29，v2.5.21）：33 道闸 + 33 场考试 = 66 项；Core/Domain 1,842 条；适配器 39 条；UI 66 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线直接判红。
+当前基线（2026-12-29，v2.5.22）：33 道闸 + 33 场考试 = 66 项；Core/Domain 1,846 条；适配器 40 条；UI 66 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线直接判红。
 
 ## 4. CI 五条线
 
@@ -82,20 +82,20 @@ python3 tools/dev/audit_ipa_v3.py --ipa <ipa> --out build/ipa-audit.json
 ## 6. 发布（当前口径）
 
 - **Release 只发 iOS IPA**：一个版本只上传一个未签名 IPA 资产，例如：
-  `JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa`。
+  `JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa`。
 - 发布前核对：版本、构建号、SHA-256、fast-ipa / ipa run 号、审计 JSON。
 - 飞书交付使用 `python tools/notify/lark.py --title … --file <ipa> --note`（一次只发最终包；发后用 `lark_fetch.py` 复核文件名、大小）。
 - 一个候选只出一次最终包。Android / Windows 本轮不发布。
 
-## 7. 当前版本（v2.5.21 / 28）
+## 7. 当前版本（v2.5.22 / 29）
 
 | 项 | 值 |
 |---|---|
-| 产品提交 | `4ce077c8` |
-| 构建 | ipa #34（run 52457218287） |
-| IPA | `JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa` |
-| 大小 | 6,983,910 B |
-| SHA-256 | `6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3` |
+| 产品提交 | `a71f071d` |
+| 构建 | ipa #38（run 52470907540） |
+| IPA | `JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa` |
+| 大小 | 6,993,174 B |
+| SHA-256 | `4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e` |
 | 审计 | 16/16 |
-| 证据 | `evidence/v3-M8-21/`（上一轮 `evidence/v3-M8-20/`） |
-| 说明 | T70 下载弹窗 v2（0.45 半遮盖 + 全宽贴底不透明面板 + 三档分组列表）；T68 下载选档跨平台补源取所选档（不复用低档缓存 + 前 3 候选未达所选档继续验剩余 → 网易 gdstudio 真 FLAC）；T69 下载 Tab 只展示 downloading/verifying/completed/failed |
+| 证据 | `evidence/v3-M8-22/`（上一轮 `evidence/v3-M8-21/`） |
+| 说明 | T74 下载选档查全所有可查音源（`searchesByMetadata` 元数据腿补查 + 下载专用时间档案 + 妖狐 `name` 身份修正 → 真机 `kuwo.yaohu` 真 FLAC 50,615,674 B / 48kHz 24bit 248.768s）；全源连通性测试；在线播放口径/预算不变 |

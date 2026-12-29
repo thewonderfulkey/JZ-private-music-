@@ -1,0 +1,26 @@
+{
+ "checked_at": "2026-12-29 14:38:33 +0800",
+ "api_status": 200,
+ "api_elapsed_s": 3.49,
+ "api_code": 200,
+ "vipmusic_level": "lossless",
+ "original_scheme": "http",
+ "url_prefix": "http://car-lv.kuwo.cn/4220215c475f2adcd464e45fa558490b/6b33532f/resource/30106/trackmedia/F000004cNmOl4GVL7T.flac",
+ "sniff": {
+  "used_scheme": "https",
+  "status": 206,
+  "elapsed_s": 3.27,
+  "content_range": "bytes 0-16383/50615674",
+  "content_type": "audio/x-flac",
+  "bytes_read": 16384,
+  "final_url_prefix": "https://car-lv.kuwo.cn/4220215c475f2adcd464e45fa558490b/6b33532f/resource/30106/trackmedia/F000004cNmOl4GVL7T.flac",
+  "streaminfo": {
+   "sample_rate": 48000,
+   "channels": 2,
+   "bits_per_sample": 24,
+   "total_samples": 11940887,
+   "duration_s": 248.768
+  },
+  "total_bytes": 50615674
+ }
+}
