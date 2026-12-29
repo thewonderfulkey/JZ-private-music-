@@ -63,7 +63,7 @@
 
 - **功能裁判 PASS**（round4，`judge/verdict-functional.json`，0 must_fix）：历史 `verdict-functional-round1.json`（F1 FAIL：在线补源并行等全部候选）、`-round2.json`（F2/F3：文档残留 r32/27、README 1,823+缺 521 说明）、`-round3.json`（F4/F5：ARCHITECTURE 1,823、KB-0037 计时断言描述）均已修并保留；round4 确认 F1/F4/F5 闭合、R1–R3 无回归。
 - **证据对账裁判 PASS**（round2，`judge/verdict-evidence.json`，0 must_fix）：历史 `verdict-evidence-round1.json`（E1–E6：manifest HANDOFF 指纹 stale、R7/CHANGELOG/plan/需求仍 r32/27、kb-check.log 36≠38 张）均已修并保留；round2 独立重算 279 项指纹全部匹配。
-- 交付：见下（双裁判 PASS 后执行：docs/evidence 提交 push main → GitHub Release v2.5.21（仅 r34 IPA）→ 飞书群 + `lark_fetch` 复核 → 终态 HANDOFF；记录在 `delivery/`）。
+- **交付**：docs/evidence 首提交 `b682366a` 已 push main；GitHub Release **`v2.5.21`**（id `501947023`，https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.21）仅 1 个资产 `JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa`（6,983,910 B / sha256 `6fc55871…`）；About 更新；飞书群消息 `om_x100b7c00a516c4a4dc255a9fb3d4483`（`lark_fetch_verified=true`）；记录 `delivery/github-release.json`、`lark-send.json`、`lark-fetch-after-send.txt`。Android/Windows 不发布；r28–r33 未发群/未 Release。
 
 ## 7 未验 / 残余
 

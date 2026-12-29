@@ -1,0 +1,19 @@
+chat_id = oc_7415e1f3f566578d75b858996e5b39e8
+拿到 6 条消息
+
+[12-29 14:10:06] interactive id=om_x100b7c00a52f4480dc3b02d32651dda sender=cli_aa7f82d1
+    卡片: {"title": "✅ JZ 音乐 2.5.21 (28) r34 最终包", "elements": [[{"tag": "text", "text": "v2.5.21 (28) r34 最终包（iOS 未签名 IPA）｜产品提交 4ce077c8\n\n① 下载弹窗第二版：半遮盖 0.45 + 全宽贴底不透明面板 + 三档「选择音质」分组列表（128K/320K/FLAC 徽标+说明+箭头
+[12-29 14:10:05] file       id=om_x100b7c00a516c4a4dc255a9fb3d4483 sender=cli_aa7f82d1
+    file JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa → D:\Projects\Private_music\tools\notify\inbox\12-29_141005_JZ-Music-v2.5.21-4ce077c-r34-ios-unsigne.ipa (6983910 B) 
+[12-29 10:00:03] media      id=om_x100b7c050cf7a8b0c27984ef1f9b67a sender=ou_967fd837c
+    media 2197953687.mov → D:\Projects\Private_music\tools\notify\inbox\12-29_100003_2197953687.mov.mov (1855242 B) 9000
+[12-29 09:54:49] media      id=om_x100b7c05604320b4c16d79da4ac611d sender=ou_967fd837c
+    media file → D:\Projects\Private_music\tools\notify\inbox\12-29_095449_file.mp4 (-400 B) 
+[12-29 02:03:10] interactive id=om_x100b7c1e0b2f14a0ddb7b6acefa395c sender=cli_aa7f82d1
+    卡片: {"title": "✅ JZ 音乐 2.5.20 (23) r36 最终包", "elements": [[{"tag": "text", "text": "文件：JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa（6,960,575 B，sha256 7daea03b…，主二进制 a27e33a7…）\n· 2.5.20：列表头部滚动收缩移植到发现榜单/
+[12-29 02:03:09] file       id=om_x100b7c1e0b11f8a0df5a63e214c37f6 sender=cli_aa7f82d1
+    file JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa → D:\Projects\Private_music\tools\notify\inbox\12-29_020309_JZ-Music-v2.5.20-6f58b89-r36-ios-unsigne.ipa (6960575 B) 
+
+manifest → D:\Projects\Private_music\tools\notify\inbox\manifest.json
+
+--- stderr ---

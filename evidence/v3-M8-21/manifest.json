@@ -1,8 +1,8 @@
 {
  "round": "v3-M8-21-final",
- "generated_at": "2026-12-29T06:08:37Z",
+ "generated_at": "2026-12-29T06:10:46Z",
  "branch": "fix/m811",
- "head_at_build": "4ce077c8",
+ "head_at_build": "b682366a",
  "version": "2.5.21 (28)",
  "base_commit": "10c66fcb",
  "product_commit": "4ce077c8",
@@ -258,9 +258,60 @@
   }
  ],
  "delivery": {
-  "lark": null,
-  "github_release": null,
-  "status": "pending"
+  "lark": {
+   "sent_at": "2026-12-29T14:10:11+08:00",
+   "title": "JZ 音乐 2.5.21 (28) r34 最终包",
+   "file": "evidence/v3-M8-21/ipa/JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa",
+   "name": "JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa",
+   "bytes": 6983910,
+   "sha256": "6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3",
+   "message_id": "om_x100b7c00a516c4a4dc255a9fb3d4483",
+   "card_sent": false,
+   "lark_exit": 0,
+   "lark_fetch_verified": true,
+   "out_files": [
+    "lark-send.txt",
+    "lark-fetch-after-send.txt"
+   ]
+  },
+  "github_release": {
+   "created_at": "2026-12-29T06:09:53+00:00",
+   "repo": "thewonderfulkey/JZ-private-music-",
+   "tag": "v2.5.21",
+   "target_commitish": "b682366a717ceef34a3c26df66fa194f1a8c45be",
+   "release_id": 501947023,
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.21",
+   "upload_url": "https://uploads.github.com/repos/thewonderfulkey/JZ-private-music-/releases/501947023/assets{?name,label}",
+   "name": "JZ 音乐助手 v2.5.21（build 28）· iOS v3 重构版",
+   "assets": [
+    {
+     "id": 963204961,
+     "name": "JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa",
+     "size": 6983910,
+     "browser_download_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/download/v2.5.21/JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa",
+     "sha256": "6fc55871e69ae0d8180e698221efbf37d0c799c640c02691d9092ab3a254f6c3",
+     "bytes": 6983910
+    }
+   ],
+   "assets_after": [
+    "JZ-Music-v2.5.21-4ce077c-r34-ios-unsigned.ipa"
+   ],
+   "repo_about": {
+    "description": "JZ 音乐助手 · iOS 重构版（v3）：QQ / 网易云 / 酷我 / 酷狗 四家曲库的搜索、身份闸、取流验真、播放、歌词、下载与本地库；Swift 6 + SwiftUI + SwiftPM 分层架构。",
+    "topics": [
+     "architecture",
+     "ios",
+     "ios-app",
+     "music-player",
+     "swift",
+     "swift6",
+     "swiftpm",
+     "swiftui"
+    ]
+   },
+   "repo_about_error": null
+  },
+  "status": "recorded"
  },
  "residuals": [
   "r34 真机重验无损被上游 gdstudio HTTP 521 阻断（非代码回归；r34 与 r32 的 diff 只改在线补源分流 F1 与 G06 文件组织，下载路径逐行等价）；r32 真机已取到 FLAC。r30 的 A/C 证据 + r32 的 B 证据 + r34 的 521 记录覆盖三项。",
@@ -905,9 +956,29 @@
    "sha256": "17fffeffdd3e309da1786837e56dd7040562d0aeba1bbefb24b9ad9d53bf35ed"
   },
   {
+   "path": "evidence/v3-M8-21/delivery/github-release.json",
+   "bytes": 1456,
+   "sha256": "7662eca5bc4b763cdaca9a8b51e93c789b8d09a20cced805c28607b104db2668"
+  },
+  {
    "path": "evidence/v3-M8-21/delivery/lark-body.txt",
    "bytes": 963,
    "sha256": "9535fc34e0a5fe1b2ec5e81c6866b7b0886de95f30de344851e24144fa3f7f47"
+  },
+  {
+   "path": "evidence/v3-M8-21/delivery/lark-fetch-after-send.txt",
+   "bytes": 1882,
+   "sha256": "b7f77693014a49947866eb6bd7daa2c6cbe43c79e8f6ab91d30cc8c0e6db5e2b"
+  },
+  {
+   "path": "evidence/v3-M8-21/delivery/lark-send.json",
+   "bytes": 552,
+   "sha256": "ff0c12ec0a70b8698ae3105c607a183ed17b563f8bc6e6661776c8ff74d56b49"
+  },
+  {
+   "path": "evidence/v3-M8-21/delivery/lark-send.txt",
+   "bytes": 163,
+   "sha256": "4c62a26603d31098dbb4b990afa5317284b4b3ee31f3ebd2c5acab1ddf9e4b41"
   },
   {
    "path": "evidence/v3-M8-21/delivery/release-notes.md",
@@ -1501,8 +1572,8 @@
   },
   {
    "path": "evidence/v3-M8-21/README.md",
-   "bytes": 13820,
-   "sha256": "7651394dd5cf59c1a0905cd9fa120c37432f24abcb81250a1a476e1298cd9eec"
+   "bytes": 14165,
+   "sha256": "3306ae64e75bfad5d2bbb98f35d321cf5759e7077d785d7199702c04baf38e14"
   },
   {
    "path": "evidence/v3-M8-21/scripts/build_manifest.py",
@@ -1531,8 +1602,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 723188,
-   "sha256": "1d747e7aefd14de0bda678c6d8232ea4a1fa69feaeab0a4343b9ea573d3aba7f"
+   "bytes": 723448,
+   "sha256": "2b34342832903870d28dbb6b6301faf8584a3680b52766506f7d921ca4be4725"
   },
   {
    "path": "docs/requirements/2026-12-29-下载弹窗与无损及下载列表反馈.md",
@@ -1541,13 +1612,13 @@
   },
   {
    "path": "docs/dev/v3-M8-21-plan.md",
-   "bytes": 12837,
-   "sha256": "06db12f8cdfba6b5107736762e794d3bd3208b660ac36e7cc95e6bbe696de67f"
+   "bytes": 13024,
+   "sha256": "9a1a02205b91358549f54c2c5779f102ab70b2bc19c12c2fe62888bb02fbc535"
   },
   {
    "path": "docs/dev/HANDOFF.md",
-   "bytes": 7877,
-   "sha256": "3a4331ff8482b7593c23c5054fcafd36e3257a3298e1b4b422a95b2023493001"
+   "bytes": 5443,
+   "sha256": "3e1bfae1df4c23a490f270de4d4b30771eacf679160c707d472e1e8486355060"
   },
   {
    "path": "docs/QUICKSTART.md",
