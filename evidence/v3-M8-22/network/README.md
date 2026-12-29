@@ -17,3 +17,8 @@
   - `StreamAdapterSupport.httpsURL()` 强制 https 不会挡住这条腿（https 可取真 FLAC）。
   - 3.49s / 3.27s 分别超过播放时间档案（单腿 3s / 单次尝试 1.5s / 嗅探 2s / 嗅探尝试 1s）→ 下载选档必须用独立时间档案（单腿 5s / 尝试 4s / 嗅探 5s / 嗅探尝试 4s；总 25s）。
 - 身份字段：妖狐 `songtitle` 是长展示串（「别离开 — HENRY刘宪华 * 别离开 * 《征途》电影主题曲」），`name` 才是歌名「别离开」；用 `songtitle` 过唯一 `IdentityEngine` 会因 `containmentMinLength=4` / 相似度不足判 `.different`（本机单测实红）→ 适配器身份标题改取 `name`（`songtitle` 仅缺 `name` 时兜底）。
+
+## 3 统计口径说明（功能裁判 FM3 更正）
+
+- `evidence/v3-M8-21/network/connectivity-2026-12-29-1426.json` 的 `summary.lossless_found=[]` **只统计脚本标记 `lossless_request=true` 的取流腿**；按歌名搜索的酷我妖狐腿（`kuwo.yaohu_search`）在该脚本里标为 `lossless_request=false`，因此未进入该 summary（不是“没有无损”）。
+- **结论依据**是该文件明细 `kuwo.yaohu_search`（`vipmusic.level=lossless`、url 指向 `.flac`、`api_elapsed_s=3.38`）以及 `verify-kuwo-yaohu-flac.json` / 本轮 `verify-kuwo-yaohu-https.json` 对 FLAC 字节的 Range 实测：`fLaC` 头 + STREAMINFO 48kHz/24bit/2ch/11,940,887 samples=248.768s + 总长 50,615,674 B。历史 JSON 保持原样不改。

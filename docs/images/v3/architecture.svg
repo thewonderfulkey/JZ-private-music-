@@ -135,7 +135,7 @@
 <text x="1516" y="1120" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="700" fill="#B03A2E" text-anchor="start">06</text>
 <text x="1552" y="1120" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">核心不碰设备</text>
 <text x="1516" y="1158" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">JZCore / JZDomain 不 import UIKit / AVFoundation / WebKit。</text>
-<text x="1516" y="1186" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">1,823 条逻辑断言可在 Linux / macOS 直接跑。</text>
+<text x="1516" y="1186" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">1,846 条逻辑断言可在 Linux / macOS 直接跑。</text>
 <rect x="72" y="1252" width="2056" height="150" rx="18" fill="#1C1916" stroke="#1C1916" stroke-width="1.5"/>
 <text x="104" y="1294" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="22" font-weight="700" fill="#F7F3EB" text-anchor="start">三层防线 · 让判据不可自欺</text>
 <text x="104" y="1334" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="700" fill="#F07F6C" text-anchor="start">编译器 / 类型</text>
@@ -143,6 +143,6 @@
 <text x="760" y="1334" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="700" fill="#F07F6C" text-anchor="start">静态闸 + 红/绿考试</text>
 <text x="760" y="1364" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#CFC6B8" text-anchor="start">33 道闸 × 33 场考试 · G19 / G16 / G09 / G03 …</text>
 <text x="1470" y="1334" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="700" fill="#F07F6C" text-anchor="start">运行时验证</text>
-<text x="1470" y="1364" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#CFC6B8" text-anchor="start">1,823 核心断言 · 39 适配器 · 64 UI 用例 · 真机矩阵</text>
+<text x="1470" y="1364" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#CFC6B8" text-anchor="start">1,846 核心断言 · 40 适配器 · 66 UI 用例 · 真机矩阵</text>
 <text x="72" y="1440" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="14" font-weight="400" fill="#8C7F70" text-anchor="start">JZ 音乐助手 · v3 架构 · 详见 docs/design/2026-12-13-架构设计/iOS重写-架构设计.md</text>
 </svg>

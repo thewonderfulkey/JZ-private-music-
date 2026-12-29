@@ -39,9 +39,11 @@
 
 ## 6 双裁判与交付
 
-- 双裁判（按 `tools/dev/judge-v3.md`）：证据对账裁判 round1 判 FAIL，5 项均为文档一致性（E1–E5，`judge/verdict-evidence-round1.json`），已全部修复后送 round2；功能裁判并行盲审。最终 verdict 见 `judge/verdict-*.json`。
+- 双裁判（按 `tools/dev/judge-v3.md`）：
+  - 证据对账裁判：round1 FAIL（E1–E5 文档一致性，`judge/verdict-evidence-round1.json`）→ 已修 → **round2 PASS**（`judge/verdict-evidence.json`）。
+  - 功能裁判：round1 FAIL（FM1 架构文档/图旧测试规模、FM2 KB/需求旧 15s 预算说明、FM3 连通性 summary 统计口径，`judge/verdict-functional-round1.json`）→ 已修（ARCHITECTURE 与 `architecture.svg/png` 1,846/40/66；KB-0037/需求 R2.2 旧 15s 标 SUPERSEDED 指向 25s；`network/README.md` 注明 lossless_found=[] 只统计 lossless_request=true、结论以妖狐明细与 FLAC 校验为准）→ round2 复核中。
 - GitHub Release：**`v2.5.22`**（id `502140259`，https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.22）仅 r38 IPA（`delivery/github-release.json`，资产 `JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa` 6,993,174 B / sha256 `4c2d7e5b…`），About 已更新。
-- 飞书群最终包：待双裁判 PASS 后发送并复核（`delivery/lark-send.json` / `lark-fetch-after-send.txt`）。Android / Windows 不发布；r34 / v2.5.21 不作为本轮最终包。
+- 飞书群最终包：待双裁判全部 PASS 后发送并复核（`delivery/lark-send.json` / `lark-fetch-after-send.txt`）。Android / Windows 不发布；r34 / v2.5.21 不作为本轮最终包。
 - CI 归档命名：`ci/verify-fast-r38-*` / `ci/ipa-r38-*` 为 fetch_ci 的 tag 命名，内容分别是 verify-fast #78（run 52470907495，head a71f071d）与 ipa #38（run 52470907540）。
 
 ## 7 未验 / 残余

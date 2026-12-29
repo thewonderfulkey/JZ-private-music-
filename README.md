@@ -65,7 +65,7 @@
   <img src="docs/images/v3/gallery-1.png" alt="JZ 音乐助手真机界面：发现、搜索、播放、歌词" width="100%">
   <img src="docs/images/v3/gallery-2.png" alt="JZ 音乐助手真机界面：下载、收藏、助眠、识曲" width="100%">
   <br>
-  <sub>全部是 v3 真机证据包里的真实截图（非设计稿、非模拟器拼图）；最新 2.5.22 证据见 <a href="evidence/v3-M8-22/README.md">evidence/v3-M8-22</a>（上一轮见 <a href="evidence/v3-M8-20/README.md">evidence/v3-M8-20</a>）。</sub>
+  <sub>全部是 v3 真机证据包里的真实截图（非设计稿、非模拟器拼图）；最新 2.5.22 证据见 <a href="evidence/v3-M8-22/README.md">evidence/v3-M8-22</a>（上一轮见 <a href="evidence/v3-M8-21/README.md">evidence/v3-M8-21</a>）。</sub>
 </p>
 
 ---
@@ -291,7 +291,7 @@ Documents/JZ 音乐/
 | `fast-ipa` | 手动 | device Release 未签名 IPA，只留 artifact |
 | `ipa` | main / tag / dispatch | 每日/合并包 + 包审计 16/16 |
 
-> 最新一轮验证记录与截图索引：[evidence/v3-M8-20](evidence/v3-M8-20/README.md)（上一轮见 [evidence/v3-M8-19](evidence/v3-M8-19/README.md)、历史 [evidence/v3-M8-18](evidence/v3-M8-18/README.md)）。  
+> 最新一轮验证记录与截图索引：[evidence/v3-M8-22](evidence/v3-M8-22/README.md)（上一轮见 [evidence/v3-M8-21](evidence/v3-M8-21/README.md)、历史 [evidence/v3-M8-20](evidence/v3-M8-20/README.md)）。  
 > 质量口径与判据来源：[需求文档 §10](docs/requirements/2026-12-12-iOS重写-需求文档.md)。
 
 ---

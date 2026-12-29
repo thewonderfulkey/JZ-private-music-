@@ -1,43 +1,17 @@
 {
   "role": "evidence-reconciliation",
-  "round": "v3-M8-22-final",
-  "verdict": "FAIL",
-  "must_fix": [
-    {
-      "id": "E1",
-      "issue": "计划 T75 仍停留在 r35/681 旧口径，并把未完成事项写成已完成：docs/dev/v3-M8-22-plan.md:37 写「真机 r35 ... 清理回 681 条；双裁判 PASS；Release v2.5.22；飞书群 verified=True」，而最终事实是 r38 / 680 localFile（device-downloads-r38-after-clean.json：payload 680、localFile 680、playbackCache 0），且双裁判 verdict 与飞书群记录尚未产生；§3/§4 的 r35/681（第 45、50、51 行）与 §5 已回填的 r38/680（第 57–58 行）自相矛盾。",
-      "evidence": "docs/dev/v3-M8-22-plan.md:5,37,45,50,51 vs :56-58；evidence/v3-M8-22/device/device-downloads-r38-after-clean.json；manifest.delivery.status=pending、judge_evidence/judge_functional=null。"
-    },
-    {
-      "id": "E2",
-      "issue": "版本号文档仍残留 2.5.21 (28)：docs/README.md:3 写「v2.5.21」，ios-v3/README.md:3 写「当前版本 2.5.21 (28)」且 :5 仍写 1,842 条断言（应为 1,846），docs/RELEASE.md:20-21 的 Version.xcconfig 示例仍为 2.5.21 / 28。",
-      "evidence": "docs/README.md:3；ios-v3/README.md:3,5；docs/RELEASE.md:20-21；当前 ios-v3/App/Version.xcconfig=2.5.22/29，Core/Domain 实测 1846/0。"
-    },
-    {
-      "id": "E3",
-      "issue": "根 README 断言数与当前基线不一致：README.md:80、123、268 仍写 1,842，而同文件第 21 行徽标写 1,846，实测 Core/Domain 为 1846/0。",
-      "evidence": "README.md:21,80,123,268；evidence/v3-M8-22/local/core-tests-a71f071d.log（Executed 1846 tests, with 0 failures）。"
-    },
-    {
-      "id": "E4",
-      "issue": "HANDOFF 的分支/HEAD 口径过期：docs/dev/HANDOFF.md:21 写「分支 fix/m811 = main = ed50161c」，但当前 HEAD（fix/m811）与 origin/main 都是 4f516d26（GitHub Release/manifest 终态回填提交，ed50161c 的下一提交）；:1 也只写「ed50161c 之上」未写实际 HEAD。",
-      "evidence": "docs/dev/HANDOFF.md:1,21；git rev-parse HEAD=4f516d2675d0cf3a605671a7050cd3c000cc5d79；git branch -avv origin/main=4f516d26。"
-    },
-    {
-      "id": "E5",
-      "issue": "证据 README 两处与事实/包不一致：evidence/v3-M8-22/README.md:43 写「仅 v38 IPA」（应为 r38）；:27 指向 device/README.md，但 evidence/v3-M8-22/device/ 下无该文件，manifest.files 也未收录。",
-      "evidence": "evidence/v3-M8-22/README.md:27,43；evidence/v3-M8-22/device/ 实际文件清单无 README.md。"
-    }
-  ],
+  "round": "v3-M8-22-final-round2",
+  "verdict": "PASS",
+  "must_fix": [],
   "checked": [
-    "manifest：124 个 files 条目逐项重算 bytes/sha256，0 缺失 0 不匹配；head_at_build=ed50161c、product_commit=a71f071d、version=2.5.22 (29)、branch=fix/m811；criteria R4.1–R4.7 全 ok；criteria 的 evidence 引用均存在且均已在 files 指纹中。",
-    "IPA：实际 IPA 6,993,174 B / sha256 4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e；zip 内主二进制 23,162,072 B / sha256 1fd76ed9887aaed01f2a34bfd3126ebac50853acc5f094ca8a2f8916d6c0e78f；audit-ipa-r38.json 16/16 ok、issues=[]、版本 2.5.22/29；Version.xcconfig 56 B、CR=0、LF=2、内容 2.5.22/29。",
-    "CI：verify-fast #78 run 52470907495 head a71f071d success（gates/logic/adapters 三 job 全 success；日志 gates 66/66、logic Executed 1846 tests with 0 failures、adapters 40/0、A-1 演练通过）；ipa #38 run 52470907540 head a71f071d success（包内核验 16/16、版本 2.5.22/29）；ui-targeted #83 run 52481100298 head a71f071d success（DownloadsUITests 15 + PlayerUITests/testEveryPanelOpens，Executed 16 tests with 0 failures / TEST SUCCEEDED）。推送 ALL run 52470907468 仅以「已改派取消」出现在 README/plan，无 JSON 归档，未冒充最终依据；旧 head a62f3cab 未写成最终包。",
-    "真机：install-r38-sign.log 15:41:29 Installation succeed；device-downloads-r38-lossless-completed.json：quality=lossless、actualQualityRaw=lossless、backendName=kuwo.yaohu、containerRaw=flac、receivedBytes=expectedBytes=totalBytes=50615674、confirmedLower=false；r38-flac-verify.txt：50,615,674 B、fLaC、STREAMINFO 48kHz/24bit/2ch/11,940,887 samples=248.768s、sha256 d4d94a37522c1d0bc02621d696c5d86f4f0fab44c0905d518e87c12e1a82723f；实看截图 r38-04/06/07/09/10：解析中→已下载（无「只有高品」）、681 首→680 首、诊断 stream.resolved stage=rescue backend=kuwo.yaohu kbps=1633 container=flac bytes=50615674；after-clean payload 680/localFile 680/network 0/playbackCache 0/target_hits []。库计数口径（r34-after-clean 681=680 localFile+1 playbackCache；重装 r38 容器 UUID 变化导致 playbackCache 记录被启动清理、680 localFile 前后不变）与 CHANGELOG/需求 §8.5/HANDOFF/r38-flac-verify 一致；仅 plan T75 残留 681（见 E1）。",
-    "网络：evidence/v3-M8-21/network/connectivity-2026-12-29-1426.json 含 kuwo.yaohu/50615674/lossless；verify-kuwo-yaohu-flac.json：api 3.38s、vipmusic.level=lossless、Range 206 bytes 0-16383/50615674、STREAMINFO 48k/2ch/24bit/11940887/248.768s、kbps 1633；evidence/v3-M8-22/network/verify-kuwo-yaohu-https.json：API 3.49s、https Range 206 3.27s、STREAMINFO 一致。manifest R4.1 引用的 4 个网络文件（含 v3-M8-21 遗留网络证据）均入 files 且存在。",
-    "KB/闸：python tools/dev/kb.py check 通过（38 张路径卡）；local/gates-a71f071d.log 33 闸+33 场考试=66/66（573.0s）、local/core-tests-a71f071d.log 1846/0；G36 T74 锚点在 tools/gates/g36_m8_10_contracts.py:983-1014，红例在 tools/gates/g36_m8_10_contracts_test.py:1849-1868；代码锚点 searchesByMetadata/metadataSeed/StreamTimingProfile/metadataSearchTargets/attemptBudget/kuwo.yaohu 在 Stream.swift/Time.swift/StreamEngine.swift/KuwoKugouAdapters.swift 中均存在。",
-    "git/Release：HEAD=4f516d2675d0cf3a605671a7050cd3c000cc5d79（分支 fix/m811，origin/main 同点）；父链 a62f3cab→a71f071d→ed50161c→4f516d26 成立；git diff a71f071d..HEAD 仅 docs/evidence（无 ios-v3 产品代码变更）；delivery/github-release.json：tag v2.5.22、id 502140259、target a71f071de8e0e3ac6d8b8452d5e3a8e62a34f5d3、唯一资产 JZ-Music-v2.5.22-a71f071-r38-ios-unsigned.ipa 6,993,174 B / sha256 4c2d7e5b…。",
-    "PASS 前状态：evidence/v3-M8-22/judge/ 尚无 verdict 文件、delivery/lark-send.json 不存在、manifest.judge_evidence/judge_functional=null、delivery.status=pending——按指令不作为 FAIL 依据；但 plan T75 把双裁判 PASS/飞书 verified=True 写成已成立（E1），另计 MUST_FIX。"
+    "manifest：128 个 files 条目逐项重算 bytes/sha256，0 缺失 0 不匹配；round=v3-M8-22-final，generated_at=2026-12-29T09:29:40Z；head_at_build=a71f071d、product_commit=a71f071d、version=2.5.22 (29)、branch=fix/m811、base_commit=7ca7aa55；criteria R4.1–R4.7 全 ok；新增 device/README.md、ci/verify-fast-r38-*、ci/ipa-r38-*、delivery/lark-body.txt、judge/verdict-evidence-round1.json 均已在 files 且存在；R4.5 引用已切 r38 文件。",
+    "E1–E5 复核：plan T75 已切 r38/680 localFile、状态如实写「CI/真机/证据/Release 完成；双裁判 round2 与飞书群/终态收尾」，不再出现「双裁判 PASS」「verified=True」，§3/§4 同步 r38/680；docs/README.md=v2.5.22、ios-v3/README.md=2.5.22 (29)/1,846、docs/RELEASE.md 示例=2.5.22/29；根 README 三处=1,846（无 1,842 残留）；HANDOFF 改为产品提交 a71f071d、docs/evidence 链 ed50161c→4f516d26→后续回填、HEAD 以 git log 为准；evidence README 改 r38、device/README.md 已补齐并入 manifest、CI 归档已改名 r38 并说明对应 #78/#38。",
+    "IPA：实际 IPA 6,993,174 B / sha256 4c2d7e5bcd0332ab308ed3a64cba9de9d7e9723047df935993d4b6a9829d284e；包内主二进制 23,162,072 B / sha256 1fd76ed9887aaed01f2a34bfd3126ebac50853acc5f094ca8a2f8916d6c0e78f；audit-ipa-r38.json 16/16 ok；Version.xcconfig 2.5.22/29、LF（CR=0、LF=2）。",
+    "CI：verify-fast #78（run 52470907495，head a71f071d）success，jobs gates/logic/adapters 全 success；日志 gates 66/66、logic 1846/0、adapters 40/0、A-1；ipa #38（run 52470907540，head a71f071d）success，audit 16/16；ui-targeted run 52481100298（run #83，head a71f071d）success，16/0 TEST SUCCEEDED；旧 head a62f3cab 未作为最终包；ALL run 52470907468 仅注明已取消。",
+    "真机：install-r38-sign.log 15:41:29 Installation succeed；device JSON quality/actualQualityRaw=lossless、backendName=kuwo.yaohu、containerRaw=flac、receivedBytes=expectedBytes=totalBytes=50615674；r38-flac-verify.txt 50,615,674 B、fLaC、STREAMINFO 48kHz/24bit/2ch/248.768s、sha256 d4d94a37522c1d0bc02621d696c5d86f4f0fab44c0905d518e87c12e1a82723f；after-clean payload 680/localFile 680/network 0/playbackCache 0/target_hits []；库计数口径（测试前 681=680 localFile+1 playbackCache；下载后 681=680+1 network；清理后 680 localFile；重装容器 UUID 变化清理 playbackCache）在 plan/device README/r38-flac-verify/CHANGELOG/需求/HANDOFF 一致。",
+    "网络：evidence/v3-M8-21/network 连通性 JSON 含 kuwo.yaohu/50,615,674/lossless，verify-kuwo-yaohu-flac.json 有 STREAMINFO 48k/24bit/2ch/248.768s/1633kbps；v3-M8-22/network/verify-kuwo-yaohu-https.json API 3.49s、https Range 206 3.27s；criteria 引用的 4 个网络文件均入 files 且存在。",
+    "KB/闸/代码：kb.py check 38 张通过；local gates 66/66（573.0s）、core 1846/0；G36 T74 锚点（g36_m8_10_contracts.py:983-1014）与红例（g36_m8_10_contracts_test.py:1849-1868）存在；searchesByMetadata/metadataSeed/StreamTimingProfile/metadataSearchTargets/attemptBudget/kuwo.yaohu 代码锚点存在。",
+    "git/Release：HEAD=f3dbd52ca24ffa731eec232e254324170712f8ac（fix/m811，origin/main 同点）；父链 a62f3cab→a71f071d→ed50161c→4f516d26→f3dbd52c；git diff a71f071d..HEAD -- ios-v3 ios tools 为空；github-release.json tag v2.5.22、id 502140259、target a71f071d、唯一资产 r38 IPA 6,993,174 B / sha256 4c2d7e5b…；round1 FAIL verdict 原文保留在 verdict-evidence-round1.json。"
   ],
-  "notes": "证据主体（manifest 124 项指纹、IPA/主二进制/audit 16/16、CI verify-fast #78 / ipa #38 / ui-targeted 16/0、真机 r38 FLAC 与 680 清理口径、网络连通性与 https 补测、KB 38 张、G36 T74 锚点/红例、git 父链、Release 仅 r38 IPA）均独立重算/交叉核对通过；FAIL 仅因文档一致性：plan T75 仍写 r35/681 且把双裁判 PASS/飞书 verified=True 写成已完成，docs/README.md、ios-v3/README.md、docs/RELEASE.md 仍残留 2.5.21 (28)，根 README 断言数 1,842 与 1,846 自相矛盾，HANDOFF 的 main=ed50161c 过期，证据 README 有 v38 笔误与不存在的 device/README.md 引用。另非阻断提示：CI 归档 JSON 文件名为 verify-fast-r35-* / ipa-r35-*（内容已是 #78/#38、head a71f071d 的最终运行），建议在证据 README 注明该历史命名或统一，避免与最终 r38 混淆。"
+  "notes": "E1–E5 已全部核实关闭；128/128 指纹匹配，IPA/CI/真机/网络/KB/G36/git/Release 与 manifest 一致，证据主体无阻断项，判 PASS。仍属 PASS 前正常状态：功能裁判 verdict 未归档、delivery/lark-send.json 不存在、manifest.judge_evidence 仍为 round1 FAIL、当前 manifest 内 verdict-evidence.json 是 round1 内容（本次覆盖后该条哈希会变化）——最终回填时须重建 manifest：judge_evidence 切 round2 PASS、把本次 verdict 重新入指纹、补功能裁判 verdict/lark 记录后即可交付。非阻断提示：root README.md:68 的「上一轮」仍链接 evidence/v3-M8-20（应为 v3-M8-21），:294 的「最新一轮」仍指向 evidence/v3-M8-20（应为 v3-M8-22，上一轮 v3-M8-21），建议终态回填顺手改正；manifest.docs 的 ios-v3/README.md 仍未入 files（沿袭上轮口径）。delivery/lark-body.txt 是待发草稿且已含「双裁判 PASS」，仅在功能+证据双 PASS 后发送并回填 delivery 记录，未发送前不代表已交付。"
 }
