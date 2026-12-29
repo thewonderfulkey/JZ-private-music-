@@ -311,8 +311,7 @@ public actor TagReadingLive: TagReadingPort {
             if seconds > 0 { facts.duration = seconds }
         }
         // 自有解析缺字段时，让 AVFoundation 补（FLAC 读不了时 Auto 仍可能拿到时长/部分字段）。
-        if facts.title == nil || facts.artist == nil || facts.album == nil
-            || facts.genre == nil || !facts.hasCover {
+        if facts.title == nil || facts.artist == nil || facts.album == nil || !facts.hasCover {
             if let metadata = try? await asset.load(.metadata) {
                 var hasArtwork = false
                 for item in metadata {
@@ -324,8 +323,6 @@ public actor TagReadingLive: TagReadingPort {
                         if facts.artist == nil { facts.artist = normalized(try? await item.load(.stringValue)) }
                     case .commonKeyAlbumName:
                         if facts.album == nil { facts.album = normalized(try? await item.load(.stringValue)) }
-                    case .commonKeyGenre:
-                        if facts.genre == nil { facts.genre = normalized(try? await item.load(.stringValue)) }
                     case .commonKeyArtwork:
                         if (try? await item.load(.dataValue)) != nil { hasArtwork = true }
                     default:
