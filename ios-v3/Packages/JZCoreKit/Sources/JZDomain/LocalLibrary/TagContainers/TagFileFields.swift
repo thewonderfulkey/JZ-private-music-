@@ -9,17 +9,19 @@ struct TagFileFields: Equatable, Sendable {
     var artist: String?
     var album: String?
     var lyrics: String?
+    var genre: String?
     var cover: Data?
     var duration: TimeInterval?
     var unreadable: Bool
 
     init(title: String? = nil, artist: String? = nil, album: String? = nil,
-         lyrics: String? = nil, cover: Data? = nil, duration: TimeInterval? = nil,
-         unreadable: Bool = false) {
+         lyrics: String? = nil, genre: String? = nil, cover: Data? = nil,
+         duration: TimeInterval? = nil, unreadable: Bool = false) {
         self.title = title
         self.artist = artist
         self.album = album
         self.lyrics = lyrics
+        self.genre = genre
         self.cover = cover
         self.duration = duration
         self.unreadable = unreadable

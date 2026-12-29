@@ -26,6 +26,7 @@ enum MP3TagContainer {
             fields.artist = ID3TagCodec.firstText(frames, id: "TPE1")
             fields.album = ID3TagCodec.firstText(frames, id: "TALB")
             fields.lyrics = ID3TagCodec.firstLyrics(frames)
+            fields.genre = ID3TagCodec.firstText(frames, id: "TCON")
             fields.cover = ID3TagCodec.cover(frames)
         }
         fields.duration = MPEGFrame.duration(data, in: body)

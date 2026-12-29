@@ -6,6 +6,7 @@ enum MP4TagCodec {
     static let artistKey: [UInt8] = [0xA9] + Array("ART".utf8)
     static let albumKey: [UInt8] = [0xA9] + Array("alb".utf8)
     static let lyricsKey: [UInt8] = [0xA9] + Array("lyr".utf8)
+    static let genreKey: [UInt8] = [0xA9] + Array("gen".utf8)
     static let coverKey: [UInt8] = Array("covr".utf8)
 
     // MARK: - 读
@@ -27,6 +28,16 @@ enum MP4TagCodec {
         default:
             return TagBytes.cleanTextField(String(decoding: valueData, as: UTF8.self))
         }
+    }
+
+    /// `gnre` 数字流派（值 = ID3v1 流派码 + 1）；返回 ID3 流派码文本供 GenreVocabulary 映射。
+    static func itemGenreCode(_ data: Data, item: MP4Atom) -> String? {
+        guard let values = MP4Atoms.parse(data, from: item.payloadStart, to: item.end),
+              let valueAtom = values.first(where: { $0.isType("data") }) else { return nil }
+        let start = valueAtom.payloadStart
+        guard valueAtom.end - start >= 10,
+              let stored = TagBytes.u16BE(data, at: start + 8), stored > 0 else { return nil }
+        return String(stored - 1)
     }
 
     static func itemCover(_ data: Data, item: MP4Atom) -> Data? {

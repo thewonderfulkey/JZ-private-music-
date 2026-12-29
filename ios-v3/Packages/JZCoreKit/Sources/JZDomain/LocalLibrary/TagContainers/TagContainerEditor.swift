@@ -101,7 +101,7 @@ public enum TagContainerEditor {
 
     static func facts(_ parsed: TagFileFields, container: AudioContainer) -> LocalFileFacts {
         LocalFileFacts(title: parsed.title, artist: parsed.artist, album: parsed.album,
-                       lyrics: parsed.lyrics, duration: parsed.duration,
+                       lyrics: parsed.lyrics, genre: parsed.genre, duration: parsed.duration,
                        hasCover: !(parsed.cover?.isEmpty ?? true),
                        container: container, unreadable: parsed.unreadable)
     }

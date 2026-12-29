@@ -49,6 +49,11 @@ enum MP4TagContainer {
             fields.artist = itemText(items, data: data, key: MP4TagCodec.artistKey)
             fields.album = itemText(items, data: data, key: MP4TagCodec.albumKey)
             fields.lyrics = itemText(items, data: data, key: MP4TagCodec.lyricsKey)
+            if let genre = itemText(items, data: data, key: MP4TagCodec.genreKey) {
+                fields.genre = genre
+            } else if let item = items.first(where: { $0.isType("gnre") }) {
+                fields.genre = MP4TagCodec.itemGenreCode(data, item: item)
+            }
             if let item = items.first(where: { $0.isType(MP4TagCodec.coverKey) }) {
                 fields.cover = MP4TagCodec.itemCover(data, item: item)
             }

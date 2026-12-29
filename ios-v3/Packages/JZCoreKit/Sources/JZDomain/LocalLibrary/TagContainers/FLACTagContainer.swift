@@ -104,6 +104,8 @@ enum FLACTagContainer {
                 if fields.album == nil { fields.album = TagBytes.cleanTextField(pair.value) }
             case "LYRICS", "UNSYNCEDLYRICS":
                 if fields.lyrics == nil { fields.lyrics = TagBytes.cleanTextField(pair.value) }
+            case "GENRE":
+                if fields.genre == nil { fields.genre = TagBytes.cleanTextField(pair.value) }
             default:
                 break
             }
