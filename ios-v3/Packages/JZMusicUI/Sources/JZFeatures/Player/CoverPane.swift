@@ -162,7 +162,7 @@ struct CoverPane: View {
     private var genreRow: some View {
         Button(action: onGenre) {
             FlowLayout(spacing: 6, alignment: .center) {
-                ForEach(Array(genre.displayTags.enumerated()), id: \.offset) { _, chip in
+                ForEach(Array(displayedTagChips.enumerated()), id: \.offset) { _, chip in
                     genreChip(chip)
                 }
             }
@@ -172,9 +172,27 @@ struct CoverPane: View {
         .buttonStyle(.jzPress)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
-        .accessibilityLabel("曲风：" + genre.displayTags.joined(separator: "，"))
+        .accessibilityLabel("曲风：" + displayedTagChips.joined(separator: "，"))
         .accessibilityHint("点按编辑曲风")
         .accessibilityIdentifier("player.genre")
+    }
+
+    /// T88：内容标签不足目标线（5 个）时，用现有技术事实补位，避免标签行显得空；
+    /// 只补真实取得到的字段（容器/码率/平台/品质/已下载），不写死假值。
+    private var displayedTagChips: [String] {
+        let content = genre.displayTags
+        guard content.count < GenrePolicies.targetMinimumTags else { return content }
+        let downloaded = model.current.map { track in
+            downloads.items.contains { $0.track.id == track.id && $0.status == .completed }
+        } ?? false
+        let technical = PlayerTechnicalFacts.chips(for: model.current,
+                                                   audio: model.state.resolved,
+                                                   downloaded: downloaded)
+        var out = content
+        for chip in technical where out.count < GenrePolicies.targetMinimumTags {
+            if !out.contains(chip) { out.append(chip) }
+        }
+        return out
     }
 
     private struct ChipColors {

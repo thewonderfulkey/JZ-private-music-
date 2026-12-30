@@ -25,6 +25,11 @@ public actor PlaybackEngine: PlaybackControlling {
     /// seek 串行：音频层同一时刻只跑一次 seek，避免旧 seek 重试压过新目标。
     private var seekInFlight = false
     private var queuedSeek: SeekRequest?
+    /// T87：解析阶段瞬态失败自动重试（同一曲/同一代次）；新代次重新计预算。
+    private var resolveRetryGeneration: UInt64 = 0
+    private var resolveRetryTrack: TrackID?
+    private var resolveRetriesUsed = 0
+    private var resolveRetryTask: Task<Void, Never>?
     /// 心动「下一首」端口（T11）：App 启动后经 `setHeartbeatNext` 接线；nil = 不接心动接续。
     private var heartbeatNext: (any HeartbeatNextProviding)?
     /// 用户主动改播放态的动作序号（FR-PLAY-006 用户意图优先）：
@@ -159,6 +164,8 @@ public actor PlaybackEngine: PlaybackControlling {
             case .cancelResolve:
                 resolveTask?.cancel()
                 resolveTask = nil
+                resolveRetryTask?.cancel()
+                resolveRetryTask = nil
             case .load(let audio, let position, let generation):
                 // T46：旧代 load 迟到时不能覆盖新代（否则旧歌的 ready/failed 会被算到新歌头上）。
                 guard generation == state.generation else { return }
@@ -217,9 +224,19 @@ public actor PlaybackEngine: PlaybackControlling {
         }
     }
 
-    private func beginResolve(index: Int, deadline: Deadline, generation: UInt64) {
+    private func beginResolve(index: Int, deadline: Deadline, generation: UInt64,
+                              fromRetry: Bool = false) {
         // 同一批 effect 可能在 await（如 pause）期间被更新一代的事件越过：旧代 resolve 直接丢弃。
         guard generation == state.generation, let display = display(at: index) else { return }
+        if !fromRetry {
+            resolveRetryTask?.cancel()
+            resolveRetryTask = nil
+            if resolveRetryGeneration != generation || resolveRetryTrack != state.currentTrackID {
+                resolveRetryGeneration = generation
+                resolveRetryTrack = state.currentTrackID
+                resolveRetriesUsed = 0
+            }
+        }
         let intent = state.startIntent
         // T46：把当前曲已确认失效的源交给取流引擎排除（同曲换源，不重复选到刚失败的源）。
         let rejectedURLs = state.blacklist.rejectedURLs(for: display.id)
@@ -251,8 +268,50 @@ public actor PlaybackEngine: PlaybackControlling {
         case .failed(let failure):
             diagnostics.record("playback.resolve.fail track=\(trackKey) generation=\(generation)"
                                + " reason=\(AppFailureCode.encode(failure))", level: .warning)
+            // T87：解析阶段瞬态失败（noSource/timeout 等）先在引擎内自动重试同一首，不先弹“重试”页。
+            if shouldRetryResolve(failure, generation: generation) {
+                resolveRetriesUsed += 1
+                diagnostics.record("playback.resolve.retry track=\(trackKey)"
+                                   + " generation=\(generation) attempt=\(resolveRetriesUsed)"
+                                   + " reason=\(AppFailureCode.encode(failure))",
+                                   level: .info)
+                scheduleResolveRetry(generation: generation)
+                return
+            }
             await send(.resolveFailed(generation, failure))
         }
+    }
+
+    /// 只对「用户主动点的当前曲 / 还没 resolved / 仍在 resolving」做有界自动重试；
+    /// 离线走网络恢复、自动续播走 fail 的跳歌口径，这里不重复介入。
+    private func shouldRetryResolve(_ failure: AppFailure, generation: UInt64) -> Bool {
+        guard state.generation == generation,
+              state.phase == .resolving,
+              state.resolved == nil,
+              state.startIntent.isUserInitiated,
+              resolveRetriesUsed < PlaybackPolicies.maxResolveRetries else { return false }
+        return PlaybackPolicies.isResolveRetryable(failure)
+    }
+
+    private func scheduleResolveRetry(generation: UInt64) {
+        resolveRetryTask?.cancel()
+        resolveRetryTask = Task { [weak self] in
+            do {
+                try await ContinuousClock().sleep(for: PlaybackPolicies.resolveRetryDelay)
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else { return }
+            await self?.performResolveRetry(generation: generation)
+        }
+    }
+
+    private func performResolveRetry(generation: UInt64) async {
+        guard state.generation == generation,
+              state.phase == .resolving,
+              state.resolved == nil else { return }
+        beginResolve(index: state.index, deadline: Deadline.after(TimeBudget.firstAudio),
+                     generation: generation, fromRetry: true)
     }
 
     private func beginPrefetch(index: Int, token: UInt64, deadline: Deadline) {

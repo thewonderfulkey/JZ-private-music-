@@ -119,9 +119,27 @@ struct PlayerScreen: View {
             }
             .onDisappear { dragOffset = 0 }
             .task { Haptics.prepare() }
-            .task(id: model.current?.id) {
-                await genre.load(for: model.current)
+            .task(id: genreTaskID) {
+                // T87：播放解析/装载期间只读本地/缓存标签，进入 playing/paused 再做外部补全，
+                // 避免标签请求和取流在同一条网络预算里抢资源导致“暂无音源”。
+                let phase = model.state.phase
+                let allowExternal: Bool
+                switch phase {
+                case .playing, .paused: allowExternal = true
+                default: allowExternal = false
+                }
+                await genre.load(for: model.current, allowExternal: allowExternal)
             }
+    }
+
+    /// 曲风标签加载任务键：曲目 + 是否已进入可外部补全的播放态（T87）。
+    private var genreTaskID: String {
+        let track = model.current?.id.key ?? "-"
+        switch model.state.phase {
+        case .playing: return track + "|playing"
+        case .paused: return track + "|paused"
+        default: return track + "|pending"
+        }
     }
 
     /// 调参面板（仅测试包 `JZ_UI_TUNING` 编译；正式包这里没有入口、没有面板）。

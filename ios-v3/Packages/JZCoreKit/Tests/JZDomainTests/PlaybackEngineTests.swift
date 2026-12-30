@@ -1270,6 +1270,46 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertNil(restartedState.queue)
     }
 
+    // MARK: - T87 解析阶段瞬态失败自动重试
+
+    func testResolveNoSourceAutoRetriesOnceAndPlays() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .failed(.noSource))
+        await streams.enqueue(.resolved(fixtureAudio()))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor({ await engine.snapshot().phase == .resolving }, timeoutMs: 1_500)
+        await waitFor({ await engine.snapshot().phase != .resolving }, timeoutMs: 3_000)
+        let calls = await streams.calls
+        XCTAssertEqual(calls, 2, "第一次 noSource 后自动重试同一首")
+        let state = await engine.snapshot()
+        XCTAssertNotEqual(state.phase, .failed(.noSource), "自动重试成功前不先弹失败页")
+    }
+
+    func testResolveRetryDoesNotBypass429RedLine() async {
+        let streams = FakeStreams(result: .failed(.httpStatus(429)))
+        let engine = makeEngine(audio: FakeAudio(), streams: streams)
+        await engine.start()
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor({ await engine.snapshot().phase == .failed(.httpStatus(429)) }, timeoutMs: 2_000)
+        let calls = await streams.calls
+        XCTAssertEqual(calls, 1, "429 立即停，不自动重试")
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .failed(.httpStatus(429)))
+    }
+
+    func testResolveNoSourceStopsAfterRetryBudget() async {
+        let streams = FakeStreams(result: .failed(.noSource))
+        let engine = makeEngine(audio: FakeAudio(), streams: streams)
+        await engine.start()
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor({ await engine.snapshot().phase == .failed(.noSource) }, timeoutMs: 3_000)
+        let calls = await streams.calls
+        XCTAssertEqual(calls, PlaybackPolicies.maxResolveRetries + 1,
+                       "自动重试用完才回到失败页（1 次初始 + 1 次重试）")
+    }
+
     func testRestartKeepsSettingsModeOverLegacySnapshotMode() async {
         let queue = Fixture.queue(3)
         let oldSnapshot = PlaybackSnapshot(items: queue.items, origin: .search, index: 0,
@@ -2079,7 +2119,7 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(state.index, 1)
         XCTAssertEqual(state.phase, .loading)
         let calls = await streams.calls
-        XCTAssertEqual(calls, 2, "失败态再点同一首仍重新 resolve")
+        XCTAssertEqual(calls, 3, "首次失败自动重试 1 次 + 失败态再点同一首重新 resolve")
     }
 
     // MARK: - T33 预取结果在推进时被消费

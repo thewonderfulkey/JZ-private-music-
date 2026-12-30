@@ -138,11 +138,7 @@ struct SourceSheet: View {
     }
 
     private func qualityText(_ audio: ResolvedAudio) -> String {
-        if audio.facts.container.isLossless { return "无损" }
-        let kbps = audio.facts.measuredKbps
-        if kbps >= PlayerLayout.highBitrateKbps { return "320k 档" }
-        if kbps > 0 { return "实测 \(kbps)kbps" }
-        return "未知"
+        PlayerTechnicalFacts.qualityText(audio) ?? "未知"
     }
 
     private var downloadedText: String {

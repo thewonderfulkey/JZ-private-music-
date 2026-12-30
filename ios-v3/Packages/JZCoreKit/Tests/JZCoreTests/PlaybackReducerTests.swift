@@ -949,6 +949,22 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertEqual(state.phase, .playing, "后台不得暂停（FR-SYS-002）")
     }
 
+    // MARK: - T87 解析阶段自动重试策略
+
+    func testResolveRetryPolicyRetriesTransientButNotRedLineFailures() {
+        XCTAssertTrue(PlaybackPolicies.isResolveRetryable(.noSource))
+        XCTAssertTrue(PlaybackPolicies.isResolveRetryable(.timeout))
+        XCTAssertTrue(PlaybackPolicies.isResolveRetryable(.decodeFailed))
+        XCTAssertTrue(PlaybackPolicies.isResolveRetryable(.httpStatus(503)))
+        XCTAssertFalse(PlaybackPolicies.isResolveRetryable(.httpStatus(429)))
+        XCTAssertFalse(PlaybackPolicies.isResolveRetryable(.httpStatus(403)))
+        XCTAssertFalse(PlaybackPolicies.isResolveRetryable(.offline))
+        XCTAssertFalse(PlaybackPolicies.isResolveRetryable(.cancelled))
+        XCTAssertFalse(PlaybackPolicies.isResolveRetryable(.identityRejected))
+        XCTAssertFalse(PlaybackPolicies.isResolveRetryable(.unknown("bili-seed-unresolved")))
+        XCTAssertEqual(PlaybackPolicies.maxResolveRetries, 1)
+    }
+
     // MARK: - 当前曲记忆（M8-S1 r2；FR-APP-008 / FR-PLAY-012）
 
     func testRestoreKeepsSettingsModeAndIgnoresLegacySnapshotMode() {

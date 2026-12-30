@@ -56,7 +56,9 @@ public final class GenreModel {
 
     /// 读取当前曲目：先走 `GenreStore`（用户锁定/缓存 → 本地标签），可靠标签不足目标线时
     /// 用当前曲目的录音元数据按需补全（外部来源只在 Store 内按 TTL/会话去重调用）。
-    public func load(for track: DisplayedTrack?) async {
+    /// - `allowExternal == false`：只读本地/缓存（T87：播放解析期间不与取流抢网络，
+    ///   等播放进入 playing/paused 再由 PlayerScreen 触发外部补全）。
+    public func load(for track: DisplayedTrack?, allowExternal: Bool = true) async {
         generation &+= 1
         let token = generation
         guard let track else {
@@ -77,8 +79,10 @@ public final class GenreModel {
             externalSources = []
             isLocked = false
         }
-        let seed = GenreLookupSeed(title: track.title, artists: track.artists,
-                                   album: track.album, duration: track.duration)
+        let seed = allowExternal
+            ? GenreLookupSeed(title: track.title, artists: track.artists,
+                              album: track.album, duration: track.duration)
+            : nil
         _ = await store.genres(for: id, seed: seed)
         let record = await store.record(for: id)
         guard token == generation, trackID == id else { return }
