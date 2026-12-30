@@ -20,6 +20,9 @@ public actor DownloadEngine: DownloadServing {
     private var continuations: [UUID: AsyncStream<[DownloadItem]>.Continuation] = [:]
     private var lastProgress: [DownloadID: Double] = [:]
     private var started = false
+    private var startInFlight = false
+    /// 启动加载期间来的并发 `start()`/`items()` 调用：等加载完成再返回，绝不返回半份空列表。
+    private var startWaiters: [CheckedContinuation<Void, Never>] = []
     private var eventTask: Task<Void, Never>?
 
     public init(streams: any QualityStreamServing,
@@ -45,8 +48,14 @@ public actor DownloadEngine: DownloadServing {
     // MARK: - 启动与对账
 
     public func start() async {
-        guard !started else { return }
-        started = true
+        if started { return }
+        if startInFlight {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                startWaiters.append(continuation)
+            }
+            return
+        }
+        startInFlight = true
         let restored = await records.load()
         for item in restored {
             var machine = DownloadMachine(item: item)
@@ -62,6 +71,11 @@ public actor DownloadEngine: DownloadServing {
         }
         await refreshFilePresence()
         await pump()
+        started = true
+        startInFlight = false
+        let waiters = startWaiters
+        startWaiters.removeAll()
+        for waiter in waiters { waiter.resume() }
         broadcast()
     }
 

@@ -2,6 +2,57 @@ import XCTest
 import JZCore
 @testable import JZDomain
 
+/// 读盘可被打断/放行的 FileStore：复现「start() 还在加载记录时并发 items()」。
+private actor GatedDownloadStore: FileStore {
+    private let inner = MemoryDownloadFileStore()
+    private var readWaiter: CheckedContinuation<Void, Never>?
+    private var holdRead = true
+
+    func hasReadWaiter() -> Bool { readWaiter != nil }
+
+    /// 预置记录（绕开 gated read，避免 save 的既有文件备份读被门住）。
+    func seed(_ data: Data, at path: String) async throws(AppFailure) {
+        try await inner.writeAtomically(data, to: path)
+    }
+
+    func releaseRead() {
+        holdRead = false
+        let pending = readWaiter
+        readWaiter = nil
+        pending?.resume()
+    }
+
+    func read(at path: String) async throws(AppFailure) -> Data {
+        if holdRead {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                readWaiter = continuation
+            }
+        }
+        return try await inner.read(at: path)
+    }
+
+    func writeAtomically(_ data: Data, to path: String) async throws(AppFailure) {
+        try await inner.writeAtomically(data, to: path)
+    }
+
+    func remove(at path: String) async throws(AppFailure) {
+        try await inner.remove(at: path)
+    }
+}
+
+private actor DownloadItemsProbe {
+    private var result: [DownloadItem] = []
+    private var done = false
+
+    func set(_ items: [DownloadItem]) {
+        result = items
+        done = true
+    }
+
+    func isDone() -> Bool { done }
+    func items() -> [DownloadItem] { result }
+}
+
 @MainActor
 final class DownloadEngineTests: XCTestCase {
     private func makeEngine(stream: FakeQualityStream,
@@ -69,6 +120,46 @@ final class DownloadEngineTests: XCTestCase {
         XCTAssertEqual(reloaded.first?.status, .completed, "重新读盘仍是已完成")
         let notified = await notifier.completed
         XCTAssertEqual(notified.count, 1, "完成必须发一次通知")
+    }
+
+    /// 2026-12-30 T90 真机根因：`started = true` 提前置位 → 启动加载期间并发 `items()` 提前返回空列表
+    /// （后台标签预取 targets 因此漏掉 681 首下载曲）。修法=并发调用等待加载完成。
+    func testConcurrentItemsDuringStartWaitsForLoadedRecords() async {
+        let store = GatedDownloadStore()
+        let item = DownloadItem(track: downloadSong(), requestedQuality: .standard,
+                                status: .completed,
+                                fileName: "周杰伦 - 晴天.mp3",
+                                localPath: "Download/Music/周杰伦 - 晴天.mp3")
+        let record = DownloadRecordCodec.makeRecord(from: item)
+        do {
+            let envelope = Envelope(payload: [record], savedAt: Date())
+            let data = try JSONEncoder().encode(envelope)
+            try await store.seed(data, at: DownloadPolicies.recordsPath)
+        } catch {
+            return XCTFail("预置下载记录失败：\(error)")
+        }
+        let records = DownloadRecordStore(files: store, diagnostics: FakeLyricsDiagnostics())
+        let engine = DownloadEngine(streams: FakeQualityStream(audio: resolvedAudio()),
+                                    transport: FakeDownloadTransport(),
+                                    files: FakeDownloadFiles(),
+                                    records: records,
+                                    network: FakeDownloadNetwork(),
+                                    settings: FakeDownloadSettings(),
+                                    notifier: FakeDownloadNotifier(),
+                                    diagnostics: FakeLyricsDiagnostics())
+        let starter = Task { await engine.start() }
+        await DownloadTestSupport.wait { await store.hasReadWaiter() }
+        let probe = DownloadItemsProbe()
+        let itemsTask = Task { await probe.set(await engine.items()) }
+        try? await Task.sleep(for: .milliseconds(120))
+        let doneEarly = await probe.isDone()
+        XCTAssertFalse(doneEarly, "start() 加载记录期间并发 items() 不得提前返回空列表")
+        await store.releaseRead()
+        await starter.value
+        await itemsTask.value
+        let items = await probe.items()
+        XCTAssertEqual(items.count, 1, "并发 items() 必须等启动加载完成后返回真实记录")
+        XCTAssertEqual(items.first?.status, .completed)
     }
 
     func testDeleteRemovesAudioAndSidecars() async {

@@ -2130,6 +2130,42 @@
         "evidence:evidence/v3-M8-23/t76-lossless-upgrade/"
       ],
       "source": "老板 2026-12-29 拍板 + 2026-12-30 r51 真机受控验证"
+    },
+    {
+      "id": "KB-0049",
+      "title": "启动时并发 items() 拿到空下载列表（started 提前置位）：后台标签预取漏掉 681 首下载库",
+      "type": "bug",
+      "areas": [
+        "下载",
+        "曲风标签",
+        "启动竞态",
+        "actor"
+      ],
+      "keywords": [
+        "下载列表为空",
+        "items 返回空",
+        "启动竞态",
+        "start 重入",
+        "started 标志",
+        "DownloadEngine",
+        "后台预取漏下载库",
+        "genre.prefetch",
+        "标签补不全",
+        "封面找本地旁车",
+        "导出诊断缺下载",
+        "T90"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0049-download-engine-start-reentrancy-empty-items.md",
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift",
+        "file:ios-v3/App/AppContainer+Genre.swift",
+        "file:ios-v3/App/AppContainer+Cover.swift",
+        "evidence:evidence/v3-M8-23/t89-t91/"
+      ],
+      "source": "r53 真机 T90 验证（2026-12-30）"
     }
   ]
 }
