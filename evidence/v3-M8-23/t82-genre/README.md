@@ -30,16 +30,23 @@
 
 - Core（`verify.sh --core-only`，WSL Swift 6.0.3）：**1892 tests / 0 failures**（基线 1880，+12）；日志 `.tmp_t82-core-test.log`、`build/verify-logic.log`。
 - 适配器（`verify.sh --adapters-only`）：**47 tests / 0 failures**（基线 40，+7）；`build/adapter-tests.log`。
-- 静态闸（`verify.sh --gates-only`）：见 `docs/dev/v3-M8-23-plan.md` §16 回填。
+- 静态闸（`verify.sh --gates-only`）：**66/66 PASS**（G01 内联 1000 → `GenrePolicies.millisecondsPerSecond`；G06 AppContainer 401 行 → 合并回 400 后通过；`.tmp_t82-gates2.log`）。
+- CI（head `695e743a`）：verify-fast **#86 success**（gates 66/66 + logic 1892/0 + adapters 47/0）；fast-ipa **#43 success**；ui-targeted **#86 success**（2/0）。详见 §5。
 - 新增/更新单测：`GenreVocabularyTests`（五类/每类上限/繁体与 iTunes 本地化/年代/选择规则/分组）、`GenreStoreTests`（本地年代、外部合并与 TTL、目标线停止、锁定不查、会话去重、旧 JSON 兼容）、`GenreTagReadTests`（FLAC/ID3/MP4 年份）、`GenreLookupAdaptersTests`（iTunes 身份闸/解析/URL/429；Last.fm 无 key 零请求/解析/候选上限）。
 
 ## 4 UI 测试失败（#85）与修复
 
 - ui-targeted #85（head `2af3926c`，run `52655090794`）**failure**：`PlayerUITests.testGenreChipAndSourceDetails` 在 `PlayerUITests.swift:66`「曲风编辑没关掉」；运行日志 `evidence/v3-M8-23/ci/ui-targeted-85-log.txt`、`ui-targeted-85-artifact/v3-uitest.log`。活动日志 `t=114.20s` 点击 `sheet.genre.save` 后弹层仍存在（不是保存按钮位置问题：#84 同点位失败，r42 移出滚动区后 #85 仍失败）。
-- 修法：`GenreSheet` 保存改为**同步 dismiss → 异步写入**（与 CHANGELOG 6019 的保存页口径一致，不在 await 后依赖 dismiss）；UI 测试改为等待播放页曲风胶囊刷新（不再假设异步写入同帧完成）。待下一次 ui-targeted 验证。
+- 修法：`GenreSheet` 保存改为**同步 dismiss → 异步写入**（与 CHANGELOG 6019 的保存页口径一致，不在 await 后依赖 dismiss）；UI 测试改为等待播放页曲风胶囊刷新（不再假设异步写入同帧完成）。
+- 复验：ui-targeted **#86**（head `695e743a`，run `52663805475`）**success**：`PlayerUITests/testGenreChipAndSourceDetails` passed（134.096s）+ `testEveryPanelOpens` passed = **2 tests / 0 failures / TEST SUCCEEDED**（`evidence/v3-M8-23/ci/ui-targeted-86-*`）。
 
-## 5 未验 / 待回填
+## 5 CI 与真机（head 695e743a / r43）
 
-- CI verify-fast / ui-targeted / fast-ipa（新 head）。
-- 真机 r43+：分类编辑 UI、iTunes 补全真实联网路径、库标签（只读，不改用户文件）。
-- Last.fm：key 未到，未做真实请求（单测覆盖解析/零请求）。
+- verify-fast **#86 success**（gates 66/66 + logic 1892/0 + adapters 47/0）；fast-ipa **#43 success**（IPA 7,193,620 B / sha256 `A34BDCCF…` / audit 16/16）；ui-targeted **#86 success**（2/0 TEST SUCCEEDED）。证据 `evidence/v3-M8-23/ci/{verify-fast-86,fast-ipa-43,ui-targeted-86}-*`、`evidence/v3-M8-23/ipa/JZ-Music-v2.5.22-695e743-r43-ios-unsigned.ipa`、`audit-fast-ipa-43.json`。
+- 真机（iPhone 15 / iOS 27.2.1 / r43 于 10:52:50 签名安装，`evidence/v3-M8-23/device/install-r43-sign.log`）：
+  1. 播放页《青花瓷》自动补全出现 **华语流行 + 2000年代**（来源 iTunes 补全）；`GenreStore.json` 记录 `kuwo_324244`: `tags:[华语流行,2000年代], source:"itunes", externalSource:"itunes", releaseYear:2007, locked:false`（`device/genre-store-after-open.json`、`device/01-player-itunes-genre.png`）。
+  2. 编辑弹层显示五类分组与配额提示、当前来源、已选数量、固定保存按钮（`device/02-edit-sheet-five-categories.png`、`device/03-edit-sheet-language-era-mood-instrument.png`）。
+  3. 跨类选择：选语言/地区与乐器；选「二胡」后其它乐器全部置灰（类上限 1 生效，`device/04-instrument-cap-disabled.png`）；保存后弹层**同步关闭**，播放页显示 4 个胶囊（华语流行、2000年代、葡萄牙语、二胡），`GenreStore.json` `locked:true, source:"user"`（`device/05-player-after-save-4-tags.png`、`device/genre-store-after-save.json`）。（葡萄牙语/二胡是测试时坐标点击落到的测试值，已在末尾恢复自动清掉。）
+  4. force-kill → 重新启动 → 打开播放页仍显示 4 胶囊；弹层显示「手动锁定」+「恢复自动」（`device/06-persisted-after-relaunch.png`、`device/07-locked-sheet-reset-button.png`）。
+  5. 点「恢复自动」→ 弹层关闭，`GenreStore.json` 回到 `{"payload":{}}`（`device/genre-store-after-reset.json`）；App 已 force-kill，库 681 条未动，未改用户文件。
+- 未验：本地文件 GENRE 真机可用样本（Core 容器读取单测覆盖）；Last.fm 真实请求（key 未到，零请求单测覆盖）；全库批量补全（设计明确不做——只在播放页按需查）；其它歌曲的 iTunes 命中率抽查未做。
