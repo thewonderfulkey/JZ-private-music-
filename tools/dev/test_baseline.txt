@@ -146,4 +146,8 @@ min_adapter_tests=52
 # 截断/换一批批跳与回绕）、SleepPianoCatalogStoreTests +5（目录 3–5 源且链接可识别/源配置指纹失效重拉/
 # 403·429 立即停/busy 不冷却/部分源失败保留成功源）、SleepPianoEngineTests +1（换一批只读本地快照、
 # 只预取新当前+下一首、白噪音继续）；0 skip）。
-min_tests=1942
+# M8-23 T89–T91（2026-12-30）标签只读全自动 + 后台预取缓存 + 解析失败兜底：
+# Core 1942 → 1952（WSL 实测 1952 / 0 failures；+10：GenreStoreTests 迁移/限流/无结果 TTL 净 +1、
+# GenrePrefetchEngineTests +6（逐首串行/403·429 停批并唤醒等待者/当前曲插队/解析空闲等待/同曲去重）、
+# PlaybackEngineTests +3（autoNext 瞬态自动重试同曲/429 不重试/解析空闲闸）；适配器 53/0（+403/429 rateLimited 断言）；0 skip）。
+min_tests=1952

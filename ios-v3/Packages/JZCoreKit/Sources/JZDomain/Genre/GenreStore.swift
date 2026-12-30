@@ -1,7 +1,7 @@
 import Foundation
 import JZCore
 
-/// 曲风来源（优先级：用户手改/锁定 > 本地文件 GENRE > 外部补全）。
+/// 曲风来源（T89 起只读自动：本地文件 GENRE > 外部补全；`user` 仅为旧文件解码兼容，迁移时丢弃）。
 public enum GenreSource: String, Codable, Sendable, Equatable {
     case user
     case localFile
@@ -10,13 +10,28 @@ public enum GenreSource: String, Codable, Sendable, Equatable {
     case qq
     case kugou
     case netease
+    /// 自动检查过但没有可靠标签（避免同曲重复查网络）；不是“本地标签/手动”。
+    case auto
 
     /// 外部只读补全来源（允许 storeExternal 写入）。
     public var isExternal: Bool {
         switch self {
         case .itunes, .lastFM, .qq, .kugou, .netease: return true
-        case .user, .localFile: return false
+        case .user, .localFile, .auto: return false
         }
+    }
+}
+
+/// 外部补全的结果：标签 + 是否触发 403/429 红线（后台批量据此立即停）+ 是否真的发过外部请求（节流用）。
+public struct GenreEnrichOutcome: Sendable, Equatable {
+    public let tags: [String]
+    public let rateLimited: Bool
+    public let didLookup: Bool
+
+    public init(tags: [String], rateLimited: Bool = false, didLookup: Bool = false) {
+        self.tags = tags
+        self.rateLimited = rateLimited
+        self.didLookup = didLookup
     }
 }
 
@@ -50,10 +65,12 @@ public struct GenreRecord: Codable, Equatable, Sendable {
     }
 }
 
-/// 曲风唯一仓库（T81/T82）：受控词表 + 本地文件 GENRE/年份 + 用户手改/锁定 + 外部补全的单一真值源。
+/// 曲风唯一仓库（T81/T82/T89/T90）：受控词表 + 本地文件 GENRE/年份 + 外部补全的单一真值源。
 ///
-/// - 读取顺序：用户锁定 → 本地文件标签（离线）→ 外部补全（仅按需、未锁定、可靠标签不足目标线且过 TTL）；
-/// - 外部只能“补缺/加标签”，绝不删除已有标签、不覆盖用户锁定；
+/// - 读取顺序：本地文件标签/缓存（离线、立即显示）→ 外部补全（只由唯一后台预取队列触发，
+///   可靠标签不足目标线且过 TTL 才查）；
+/// - 外部只能“补缺/加标签”，绝不删除已有标签；标签全自动、只读（T89 已移除手动编辑/锁定，
+///   旧手动记录在加载迁移时丢弃）；403/429 立即停整个后台批次；
 /// - 归一化只走 `GenreVocabulary`（禁止在调用点另写一份映射或猜标签）。
 public actor GenreStore {
     private let json: JSONFileStore
@@ -63,6 +80,8 @@ public actor GenreStore {
     private let diagnostics: (any DiagnosticsPort)?
     private let lookups: [any GenreLookupProviding]
     private let clock: @Sendable () -> Date
+    /// 外部补全前先等播放解析空闲（T91：标签网络永不抢首播预算）。
+    private let waitForExternalClearance: (@Sendable () async -> Void)?
     private var records: [String: GenreRecord]?
     /// 同一会话内已尝试过外部补全的曲目（失败也不重复请求）。
     private var sessionAttempted: Set<String> = []
@@ -73,6 +92,7 @@ public actor GenreStore {
                 path: String = GenrePolicies.storePath,
                 diagnostics: (any DiagnosticsPort)? = nil,
                 lookups: [any GenreLookupProviding] = [],
+                waitForExternalClearance: (@Sendable () async -> Void)? = nil,
                 now: @escaping @Sendable () -> Date = { Date() }) {
         self.json = JSONFileStore(files: files)
         self.path = path
@@ -80,14 +100,13 @@ public actor GenreStore {
         self.locator = locator
         self.diagnostics = diagnostics
         self.lookups = lookups
+        self.waitForExternalClearance = waitForExternalClearance
         self.clock = now
     }
 
-    /// 一首歌的受控标签；未知/无可靠来源返回 `[]`（展示层显示「未分类」）。
-    /// 传入 `seed` 且标签不足目标线时才按需触发外部补全（不批量刷库）。
-    public func genres(for track: TrackID, seed: GenreLookupSeed? = nil) async -> [String] {
+    /// 只读本地/缓存（不联网）：本地文件 GENRE/年份只在无标签时读一次并落缓存。
+    public func cachedGenres(for track: TrackID) async -> [String] {
         var record = await record(for: track)
-        if record?.locked == true { return record?.tags ?? [] }
         if record?.tags.isEmpty ?? true {
             let local = await readLocalGenres(for: track)
             if !local.tags.isEmpty {
@@ -100,43 +119,36 @@ public actor GenreStore {
                 record = stored
             }
         }
-        if let seed, !lookups.isEmpty {
-            let current = record?.tags ?? []
-            if current.count < GenrePolicies.targetMinimumTags,
-               shouldAttemptExternal(record) {
-                record = await enrich(track: track, seed: seed, existing: record)
-            }
-        }
         return record?.tags ?? []
+    }
+
+    /// 外部补全（唯一入口，只由 `GenrePrefetchEngine` 后台队列调用）：只补缺/加标签，不删除已有；
+    /// 达到目标线或 30 天 TTL 内不查；403/429 立即停并返回 rateLimited。
+    public func enrichIfNeeded(for track: TrackID, seed: GenreLookupSeed) async -> GenreEnrichOutcome {
+        _ = await cachedGenres(for: track)
+        let record = await record(for: track)
+        let current = record?.tags ?? []
+        guard !lookups.isEmpty,
+              current.count < GenrePolicies.targetMinimumTags,
+              shouldAttemptExternal(record) else {
+            return GenreEnrichOutcome(tags: current)
+        }
+        let (updated, rateLimited, didLookup) = await enrich(track: track, seed: seed, existing: record)
+        return GenreEnrichOutcome(tags: updated?.tags ?? [], rateLimited: rateLimited,
+                                  didLookup: didLookup)
     }
 
     public func record(for track: TrackID) async -> GenreRecord? {
         await loadAll()[track.key]
     }
 
-    /// 用户手改：归一化后写入并锁定；归一化为空视为无效（不覆盖），返回实际保存的标签。
-    @discardableResult
-    public func setUserGenres(_ rawTags: [String], for track: TrackID) async -> [String] {
-        let tags = GenreVocabulary.normalize(rawTags)
-        guard !tags.isEmpty else { return await record(for: track)?.tags ?? [] }
-        await put(GenreRecord(tags: tags, source: .user, locked: true, checkedAt: clock()), for: track)
-        return tags
-    }
-
-    /// 恢复自动：解除锁定并删除记录（下次读取重新走本地标签/外部）。
-    public func clearUserLock(for track: TrackID) async {
-        sessionAttempted.remove(track.key)
-        await remove(track)
-    }
-
-    /// 外部补全（iTunes / Last.fm）：只补缺/加标签，不删除已有、不覆盖用户锁定；
+    /// 外部补全（iTunes / Last.fm / 平台）：只补缺/加标签，不删除已有；
     /// 空结果只记检查时间，不覆盖已有标签。
     @discardableResult
     public func storeExternal(_ rawTags: [String], source: GenreSource, for track: TrackID,
                               releaseYear: Int? = nil) async -> Bool {
         guard source.isExternal else { return false }
         let existing = await record(for: track)
-        if existing?.locked == true { return false }
         var incoming = rawTags
         if let releaseYear, let decade = GenreVocabulary.decadeName(for: releaseYear) {
             incoming.append(decade)
@@ -173,7 +185,7 @@ public actor GenreStore {
     }
 
     private func shouldAttemptExternal(_ record: GenreRecord?) -> Bool {
-        guard !lookups.isEmpty, record?.locked != true else { return false }
+        guard !lookups.isEmpty else { return false }
         if let checked = record?.externalCheckedAt,
            clock().timeIntervalSince(checked) < GenrePolicies.externalRefreshInterval {
             return false
@@ -182,22 +194,41 @@ public actor GenreStore {
     }
 
     private func enrich(track: TrackID, seed: GenreLookupSeed,
-                        existing: GenreRecord?) async -> GenreRecord? {
-        guard !sessionAttempted.contains(track.key) else { return existing }
+                        existing: GenreRecord?) async -> (GenreRecord?, Bool, Bool) {
+        guard !sessionAttempted.contains(track.key) else { return (existing, false, false) }
         sessionAttempted.insert(track.key)
         var current = existing
+        var sawAnyProviderResult = false
+        var didLookup = false
         for provider in lookups {
             let tags = current?.tags ?? []
             // 已到目标线，或已具备“曲风+语种+年代”基础覆盖：不再多打外部接口。
             if tags.count >= GenrePolicies.targetMinimumTags { break }
             if GenreVocabulary.hasCoreCoverage(tags) { break }
-            if let result = await provider.lookup(seed) {
+            if let wait = waitForExternalClearance { await wait() }
+            didLookup = true
+            let outcome = await provider.lookupOutcome(seed)
+            if outcome.rateLimited {
+                diagnostics?.record("genre-rate-limited:\(track.key)", level: .warning)
+                return (current, true, didLookup)
+            }
+            if let result = outcome.result {
+                sawAnyProviderResult = true
                 _ = await storeExternal(result.tags, source: result.source, for: track,
                                         releaseYear: result.releaseYear)
                 current = await record(for: track)
             }
         }
-        return current
+        if !sawAnyProviderResult {
+            // 查过但没命中任何可靠标签：记检查时间，避免每次启动反复打同一首。
+            let now = clock()
+            var record = current ?? GenreRecord(tags: [], source: .auto, locked: false)
+            record.externalCheckedAt = now
+            if record.checkedAt == nil { record.checkedAt = now }
+            await put(record, for: track)
+            current = record
+        }
+        return (current, false, didLookup)
     }
 
     private func readLocalGenres(for track: TrackID) async -> (tags: [String], year: Int?) {
@@ -216,8 +247,15 @@ public actor GenreStore {
         if let records { return records }
         switch await json.load([String: GenreRecord].self, from: path) {
         case .loaded(let value), .recoveredFromBackup(let value):
-            records = value
-            return value
+            // T89：老板口径「标签全自动、历史手改也改回自动」——旧手动锁定/手动来源记录一次性丢弃。
+            let automatic = value.filter { !$0.value.locked && $0.value.source != .user }
+            records = automatic
+            if automatic.count != value.count {
+                diagnostics?.record("genre-store:manual-migrated:\(value.count - automatic.count)",
+                                    level: .info)
+                await save(automatic)
+            }
+            return automatic
         case .empty:
             records = [:]
             return [:]
@@ -231,13 +269,6 @@ public actor GenreStore {
     private func put(_ record: GenreRecord, for track: TrackID) async {
         var all = await loadAll()
         all[track.key] = record
-        records = all
-        await save(all)
-    }
-
-    private func remove(_ track: TrackID) async {
-        var all = await loadAll()
-        guard all.removeValue(forKey: track.key) != nil else { return }
         records = all
         await save(all)
     }

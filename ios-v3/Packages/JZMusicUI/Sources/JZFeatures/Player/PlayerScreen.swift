@@ -22,7 +22,6 @@ struct PlayerScreen: View {
     @State private var showsLyrics = false
     @State private var showsQueue = false
     @State private var showsSource = false
-    @State private var showsGenre = false
     @State private var showsMore = false
     @State private var pending: PendingPanel?
     @State private var dragOffset: CGFloat = 0
@@ -71,12 +70,6 @@ struct PlayerScreen: View {
                     .presentationDragIndicator(.visible)
                     .presentationBackground(Palette.background)
             }
-            .sheet(isPresented: $showsGenre) {
-                GenreSheet(model: model, genre: genre)
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(Palette.background)
-            }
             .sheet(isPresented: $showsMore, onDismiss: runPending) {
                 // U47/U68：保留自绘更多菜单与 onDismiss→runPending 转场；medium/large + 拖动条 + 纸底（近似旧版小弹层）。
                 MoreMenu(model: model,
@@ -120,8 +113,8 @@ struct PlayerScreen: View {
             .onDisappear { dragOffset = 0 }
             .task { Haptics.prepare() }
             .task(id: genreTaskID) {
-                // T87：播放解析/装载期间只读本地/缓存标签，进入 playing/paused 再做外部补全，
-                // 避免标签请求和取流在同一条网络预算里抢资源导致“暂无音源”。
+                // T87/T90：先只读本地/缓存立即显示；进入 playing/paused 后交给唯一后台预取队列
+                // （逐首串行、解析期间让路），不再与取流并发抢网络。
                 let phase = model.state.phase
                 let allowExternal: Bool
                 switch phase {
@@ -229,8 +222,7 @@ struct PlayerScreen: View {
                                   onArtist: openArtist,
                                   onShowLyrics: showLyrics,
                                   onToggleLyrics: toggleLyrics,
-                                  onSource: { showsSource = true },
-                                  onGenre: { showsGenre = true })
+                                  onSource: { showsSource = true })
                             .transition(.opacity)
                     }
                 }

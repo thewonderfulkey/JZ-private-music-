@@ -30,6 +30,8 @@ public actor PlaybackEngine: PlaybackControlling {
     var resolveRetryTrack: TrackID?
     var resolveRetriesUsed = 0
     var resolveRetryTask: Task<Void, Never>?
+    /// T91：后台标签网络让路闸——解析（含下一首预取解析）在途时等待者挂起，空闲时统一唤醒。
+    var resolveIdleWaiters: [CheckedContinuation<Void, Never>] = []
     /// 心动「下一首」端口（T11）：App 启动后经 `setHeartbeatNext` 接线；nil = 不接心动接续。
     private var heartbeatNext: (any HeartbeatNextProviding)?
     /// 用户主动改播放态的动作序号（FR-PLAY-006 用户意图优先）：
@@ -152,6 +154,7 @@ public actor PlaybackEngine: PlaybackControlling {
         for continuation in continuations.values {
             continuation.yield(state)
         }
+        notifyResolveIdleIfNeeded()
     }
 
     // MARK: - effect 执行

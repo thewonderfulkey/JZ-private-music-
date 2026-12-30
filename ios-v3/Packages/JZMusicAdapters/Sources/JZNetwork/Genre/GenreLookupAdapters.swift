@@ -17,26 +17,34 @@ public struct ITunesGenreLookup: GenreLookupProviding {
     }
 
     public func lookup(_ seed: GenreLookupSeed) async -> GenreLookupResult? {
+        await lookupOutcome(seed).result
+    }
+
+    public func lookupOutcome(_ seed: GenreLookupSeed) async -> GenreLookupOutcome {
         let term = (seed.artists + [seed.title])
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .joined(separator: " ")
-        guard !term.isEmpty, let url = Self.searchURL(term: term, country: country) else { return nil }
+        guard !term.isEmpty, let url = Self.searchURL(term: term, country: country) else {
+            return GenreLookupOutcome()
+        }
         let request = HTTPRequest(method: .get, url: url)
         do {
             let response = try await transport.send(request, before: Deadline.after(TimeBudget.genreLookup))
             guard response.isSuccess else {
                 diagnostics.record("genre-itunes-http-\(response.status)", level: .warning)
-                return nil
+                return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(status: response.status))
             }
-            if let result = Self.parse(response.body, seed: seed) { return result }
+            if let result = Self.parse(response.body, seed: seed) {
+                return GenreLookupOutcome(result: result)
+            }
             diagnostics.record("genre-itunes-no-match", level: .info)
-            return nil
+            return GenreLookupOutcome()
         } catch let failure as AppFailure {
             diagnostics.record("genre-itunes-\(AppFailureCode.encode(failure))", level: .warning)
-            return nil
+            return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(failure))
         } catch {
             diagnostics.record("genre-itunes-unknown", level: .warning)
-            return nil
+            return GenreLookupOutcome()
         }
     }
 
@@ -114,28 +122,32 @@ public struct LastFMGenreLookup: GenreLookupProviding {
     }
 
     public func lookup(_ seed: GenreLookupSeed) async -> GenreLookupResult? {
+        await lookupOutcome(seed).result
+    }
+
+    public func lookupOutcome(_ seed: GenreLookupSeed) async -> GenreLookupOutcome {
         guard isEnabled, !seed.title.isEmpty, !seed.artists.isEmpty,
               let url = Self.tagsURL(title: seed.title, artist: seed.artists.joined(separator: " / "),
-                                     apiKey: apiKey) else { return nil }
+                                     apiKey: apiKey) else { return GenreLookupOutcome() }
         let request = HTTPRequest(method: .get, url: url)
         do {
             let response = try await transport.send(request, before: Deadline.after(TimeBudget.genreLookup))
             guard response.isSuccess else {
                 diagnostics.record("genre-lastfm-http-\(response.status)", level: .warning)
-                return nil
+                return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(status: response.status))
             }
             let tags = GenreVocabulary.normalize(Self.parse(response.body))
             guard !tags.isEmpty else {
                 diagnostics.record("genre-lastfm-no-match", level: .info)
-                return nil
+                return GenreLookupOutcome()
             }
-            return GenreLookupResult(tags: tags, releaseYear: nil, source: .lastFM)
+            return GenreLookupOutcome(result: GenreLookupResult(tags: tags, releaseYear: nil, source: .lastFM))
         } catch let failure as AppFailure {
             diagnostics.record("genre-lastfm-\(AppFailureCode.encode(failure))", level: .warning)
-            return nil
+            return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(failure))
         } catch {
             diagnostics.record("genre-lastfm-unknown", level: .warning)
-            return nil
+            return GenreLookupOutcome()
         }
     }
 

@@ -103,8 +103,9 @@ final class GenreLookupAdaptersTests: XCTestCase {
         let url = ITunesGenreLookup.searchURL(term: "周杰伦 晴天", country: GenrePolicies.iTunesStorefront)
         let transport = GenreHTTPStub([url?.absoluteString ?? "": HTTPResponse(status: 429, body: Data())])
         let lookup = ITunesGenreLookup(transport: transport, diagnostics: GenreTestDiagnostics())
-        let result = await lookup.lookup(seed)
-        XCTAssertNil(result)
+        let outcome = await lookup.lookupOutcome(seed)
+        XCTAssertNil(outcome.result)
+        XCTAssertTrue(outcome.rateLimited, "429 必须回报限流，后台整批立即停")
         let count = await transport.requestCount()
         XCTAssertEqual(count, 1, "429 立即停，不重试")
     }
@@ -244,9 +245,22 @@ final class GenreLookupAdaptersTests: XCTestCase {
                                      limit: GenrePolicies.platformSearchLimit, page: 1)!
         let transport = GenreHTTPStub([url.absoluteString: HTTPResponse(status: 429, body: Data())])
         let lookup = QQGenreLookup(transport: transport, diagnostics: GenreTestDiagnostics())
-        let result = await lookup.lookup(seed)
-        XCTAssertNil(result)
+        let outcome = await lookup.lookupOutcome(seed)
+        XCTAssertNil(outcome.result)
+        XCTAssertTrue(outcome.rateLimited, "429 必须回报限流，后台整批立即停")
         let count = await transport.requestCount()
         XCTAssertEqual(count, 1, "429 立即停，不重试")
+    }
+
+    func testPlatformLookupsTreat403AsRateLimited() async {
+        let url = SearchEndpoints.kugou(keyword: "周杰伦 晴天",
+                                        limit: GenrePolicies.platformSearchLimit, page: 1)!
+        let transport = GenreHTTPStub([url.absoluteString: HTTPResponse(status: 403, body: Data())])
+        let lookup = KugouGenreLookup(transport: transport, diagnostics: GenreTestDiagnostics())
+        let outcome = await lookup.lookupOutcome(seed)
+        XCTAssertNil(outcome.result)
+        XCTAssertTrue(outcome.rateLimited, "403 同属限流红线")
+        let count = await transport.requestCount()
+        XCTAssertEqual(count, 1, "403 立即停，不重试")
     }
 }

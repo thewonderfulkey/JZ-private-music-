@@ -45,6 +45,16 @@
 - 结构约束：标签自动补全不得在解析/装载阶段打外部接口（`genreTaskID` 只在 playing/paused 允许 external）；解析失败自动重试只存在 PlaybackEngine 一处、阈值在 `PlaybackPolicies`。
 - 真机复验：清掉某 B 站榜行的 GenreStore 缓存后播放，观察 `playback.resolve.*` 不出现先失败后重试页；诊断应见正常 `stream.resolved` 或 `playback.resolve.retry`。
 
+## 2026-12-30 追加 T90/T91：唯一后台队列 + 解析空闲闸 + autoNext 重试（同型变体收口）
+
+- 老板 19:16 追加反馈：“歌曲动不动偶发性的出现加载不出来的情况，播放页会显示让点击重试……这个问题你解决了吗”。r52 真机连续切歌压力测试未复现可见失败页（`.tmp_t80/diagnostics-1935.txt`：0 `playback.resolve.fail`/`retry`、5 条 `stream.nosource` 为快速切歌中旧代次事件）；**不能算根因已除**。
+- 结构补强（不改 403/429/离线/取消红线）：
+  - 标签网络全部收进唯一 `GenrePrefetchEngine`（不再由 View/GenreModel 直接触发外部查询）；`GenreStore.enrich` 每次外部查询前调 `waitForExternalClearance` → `PlaybackEngine.waitUntilResolveIdle()`（当前曲 `.resolving` 或下一首预取 `.resolving` 时挂起，`publish()` 空闲时统一唤醒）。
+  - `PlaybackEngine.shouldRetryResolve` 覆盖 `.autoNext`（原仅 userTap/恢复）：自动下一首遇 noSource/timeout 等瞬态先同曲重试 1 次（`maxResolveRetries=1`、`resolveRetryDelay=800ms`）再按原口径跳歌；403/429/离线/取消/身份拒绝不重试；心动接续仍走原跳歌口径。
+  - `waitUntilResolveIdle` 拆到 `PlaybackEngine+ResolveIdleGate.swift`（G06）；`GenrePrefetchEngine` 当前曲插队、停批唤醒等待者。
+- 防再犯单测：`GenrePrefetchEngineTests` 6 条、`PlaybackEngineTests`（`testAutoNextTransientFailureRetriesSameTrackAndPlays` / `testAutoNext429StillNoRetry` / `testWaitUntilResolveIdleBlocksDuringResolveAndResumes`）、`GenreStoreTests.testRateLimitedStopsRemainingProvidersAndReports`。
+- 仍未知/不冒充：用户原反馈的「点击重试」页在 r52 未复现；本轮按已知争用源 + 自动下一首无重试收口，真机继续压力切歌验证；歌词网络（`LyricsEngine` 在切歌即发）仍与解析并发，本轮未动、未证明它造成失败，作为残留风险记录。
+
 ## 检索提示（下次遇到什么先看这张）
 
 - “暂无音源/换一首再试/切歌失败/要人工点重试/播放加载不出来/标签补全后播放失败/B站榜行播不出” → 先看这张；再看 KB-0032（T46 装载阶段换源）与 KB-0045（曲风补全多来源）。

@@ -347,3 +347,16 @@
   - **老板 2026-12-30 17:29 拍板**：需求文档外的两项建议（自定义组合含钢琴、锁屏下一首）**暂不做**，T80 按需求收口（handoff_tasks T80 → done）；T78 硬件三项先保留等有条件再验（仍 doing）。
 - **KB 本轮**：已更新 **KB-0044**（新增「2026-12-30 多源 + 换一批」小节：源配置指纹失效重拉、多源串行/部分失败/403·429 立即停、轮询合并 + IdentityEngine 去重、换一批批跳不重拉歌单）；`kb.py check` 见收尾记录。
 
+
+## 23 2026-12-30 19:16– T89/T90/T91（标签只读全自动 / 后台预取缓存 / 加载失败兜底）
+
+- **老板原话 / 口径**：19:16「播放页的标签是可以点击且修改的……没必要人为进行修改，可以完全交给后台自动化」「标签……我想要内置，而不是每次加载歌曲都让标签有一个加载的过程」「歌曲动不动偶发性的出现加载不出来的情况，播放页会显示让点击重试……这个问题你解决了吗」；19:29 确认：① 标签「内置」= 后台预取缓存（本地库后台补齐、播放直接读、新歌后台静默补、受控逐首/403·429 立即停）；② 播放页标签全部去手动编辑、历史手改也改回自动；③ 加载失败在 r52 复现并抓播放诊断。需求 `docs/requirements/2026-12-30-标签内置与加载失败.md`（含 §2b 最小解与复用）。
+- **历史查重（0-B/0-C）**：`kb.py search 标签` → KB-0043/0045/0047；`重试` → KB-0024/0032/0047；`暂无音源` → KB-0047；CHANGELOG/SESSION-LESSONS/旧线 `ios/` 无批量标签预取先例。T91 属 KB-0047 同类变体/残留（非 T46 原样复发）；T90 推翻 KB-0045「不批量抓全库」旧口径（老板 19:29 已确认后台预取）。
+- **落码**：
+  - **T89 只读全自动**：删除 `GenreSheet.swift`；`CoverPane` 曲风胶囊改只读（不再 Button/编辑 hint，保留 `player.genre` 标识）；`PlayerScreen`/`SourceSheet` 去编辑弹层与「编辑曲风」入口；`GenreStore` 删除 `setUserGenres/clearUserLock`，加载迁移一次性丢弃 `locked` 或 `source == .user` 记录（诊断 `genre-store:manual-migrated:N`）；`GenreModel` 删除手动方法与 `isLocked`。
+  - **T90 后台预取缓存**：`GenrePolicies` 增 `rateLimitedStatuses(403/429)`、`prefetchSongPause=300ms`、`prefetchLogEvery=25`；`GenreLookupProviding.lookupOutcome` + `GenreLookupOutcome(rateLimited)`（默认回退 `lookup` 兼容替身），iTunes/Last.fm/QQ/酷狗/网易适配器 HTTP 403/429 与 `AppFailure` 齐报；`GenreStore.cachedGenres`（纯本地/缓存）+ `enrichIfNeeded`（唯一外部入口，返回 `GenreEnrichOutcome{tags,rateLimited,didLookup}`，每次查询前 `waitForExternalClearance`，查不到写 `.auto` + `externalCheckedAt`）；新增 `GenrePrefetchEngine`（唯一后台队列：逐首串行、当前曲/新歌插队、播放解析空闲前等、403/429 停整批并唤醒等待者、有查询才 300ms 让出、每 25 首记进度）；`GenreModel` 先 `cachedGenres` 立即显示，进入 playing/paused 后交队列并静默刷新（`prefetchTask` 不阻塞视图）；`AppContainer+Genre` 装配 `LibraryGenreTargetSource`（收藏+最近播放+已完成下载，TrackID 去重）+ `waitForResolveIdle` 闸；`startDownloadTasks` 启动后 `genre.prefetch.start()`；`FeatureFactory.makeGenreModel(store:prefetcher:)`。
+  - **T91 加载失败兜底**：`PlaybackEngine.waitUntilResolveIdle()`（`resolveBusy` = 当前曲 `.resolving` 或下一首预取 `.resolving`；`publish()` 空闲时唤醒等待者；拆到 `PlaybackEngine+ResolveIdleGate.swift` 满足 G06）；`shouldRetryResolve` 覆盖 `.autoNext`（1 次 800ms 同曲重试后再按原口径跳歌；403/429/离线/取消/身份拒绝仍不重试；心动接续不变）；r52 压力切歌复现记录见 HANDOFF §5（0 resolve.fail/retry、5 条旧代次 stream.nosource，未复现可见失败页）。
+- **本地判据**：Core **1952/0**（基线 1942→1952，+10：GenreStoreTests 净 +1 / GenrePrefetchEngineTests +6 / PlaybackEngineTests +3）；adapters **53/0**（+403/429 rateLimited 断言）；gates **66/66**（33 闸 + 33 考试，`build/verify-logic-t89-t91.log`）；`kb.py check` 48 张；`tools/dev/test_baseline.txt` min_tests=1952。
+- **CI**：待补。
+- **真机**：待补（先让老板用手机，需要时装 r53 验证）。
+- **KB 本轮**：已更新 **KB-0045**（T89/T90：推翻不批量、只读/迁移、预取队列/限流/防再犯）与 **KB-0047**（T90/T91：单队列+解析空闲闸+autoNext 重试+残留风险）；`kb.py check` 48 张通过。

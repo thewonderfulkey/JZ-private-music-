@@ -60,11 +60,15 @@ public struct QQGenreLookup: GenreLookupProviding {
     }
 
     public func lookup(_ seed: GenreLookupSeed) async -> GenreLookupResult? {
+        await lookupOutcome(seed).result
+    }
+
+    public func lookupOutcome(_ seed: GenreLookupSeed) async -> GenreLookupOutcome {
         let keyword = GenrePlatformLookupSupport.keyword(seed)
         guard !keyword.isEmpty,
               let searchURL = SearchEndpoints.qq(keyword: keyword,
                                                  limit: GenrePolicies.platformSearchLimit, page: 1) else {
-            return nil
+            return GenreLookupOutcome()
         }
         let searchRequest = HTTPRequest(method: .get, url: searchURL,
                                         headers: SearchHTTP.headers(referer: "https://y.qq.com/"))
@@ -75,13 +79,13 @@ public struct QQGenreLookup: GenreLookupProviding {
                 diagnostics.record(GenrePlatformLookupSupport.failureLabel(platform: "qq-search",
                                                                            response: searchResponse),
                                    level: .warning)
-                return nil
+                return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(status: searchResponse.status))
             }
             guard case .success(let candidates) = QQSearchParser.parse(searchResponse.body),
                   let match = GenrePlatformLookupSupport.bestMatch(seed, candidates: candidates),
                   let detailURL = Self.detailURL(mid: match.platformID) else {
                 diagnostics.record("genre-qq-no-match", level: .info)
-                return nil
+                return GenreLookupOutcome()
             }
             let detailRequest = HTTPRequest(method: .get, url: detailURL,
                                             headers: SearchHTTP.headers(referer: "https://y.qq.com/"))
@@ -91,15 +95,15 @@ public struct QQGenreLookup: GenreLookupProviding {
                 diagnostics.record(GenrePlatformLookupSupport.failureLabel(platform: "qq-detail",
                                                                            response: detailResponse),
                                    level: .warning)
-                return nil
+                return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(status: detailResponse.status))
             }
-            return Self.parseDetail(detailResponse.body, seed: seed)
+            return GenreLookupOutcome(result: Self.parseDetail(detailResponse.body, seed: seed))
         } catch let failure as AppFailure {
             diagnostics.record("genre-qq-\(AppFailureCode.encode(failure))", level: .warning)
-            return nil
+            return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(failure))
         } catch {
             diagnostics.record("genre-qq-unknown", level: .warning)
-            return nil
+            return GenreLookupOutcome()
         }
     }
 
@@ -150,11 +154,15 @@ public struct KugouGenreLookup: GenreLookupProviding {
     }
 
     public func lookup(_ seed: GenreLookupSeed) async -> GenreLookupResult? {
+        await lookupOutcome(seed).result
+    }
+
+    public func lookupOutcome(_ seed: GenreLookupSeed) async -> GenreLookupOutcome {
         let keyword = GenrePlatformLookupSupport.keyword(seed)
         guard !keyword.isEmpty,
               let url = SearchEndpoints.kugou(keyword: keyword,
                                               limit: GenrePolicies.platformSearchLimit, page: 1) else {
-            return nil
+            return GenreLookupOutcome()
         }
         let request = HTTPRequest(method: .get, url: url,
                                   headers: SearchHTTP.headers(referer: "https://www.kugou.com/"))
@@ -164,24 +172,24 @@ public struct KugouGenreLookup: GenreLookupProviding {
                 diagnostics.record(GenrePlatformLookupSupport.failureLabel(platform: "kugou",
                                                                            response: response),
                                    level: .warning)
-                return nil
+                return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(status: response.status))
             }
             guard case .success(let candidates) = KugouSearchParser.parse(response.body),
                   let match = GenrePlatformLookupSupport.bestMatch(seed, candidates: candidates) else {
                 diagnostics.record("genre-kugou-no-match", level: .info)
-                return nil
+                return GenreLookupOutcome()
             }
             guard let tag = Self.languageTag(in: response.body, hash: match.platformID) else {
                 diagnostics.record("genre-kugou-no-language", level: .info)
-                return nil
+                return GenreLookupOutcome()
             }
-            return GenreLookupResult(tags: [tag], releaseYear: nil, source: .kugou)
+            return GenreLookupOutcome(result: GenreLookupResult(tags: [tag], releaseYear: nil, source: .kugou))
         } catch let failure as AppFailure {
             diagnostics.record("genre-kugou-\(AppFailureCode.encode(failure))", level: .warning)
-            return nil
+            return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(failure))
         } catch {
             diagnostics.record("genre-kugou-unknown", level: .warning)
-            return nil
+            return GenreLookupOutcome()
         }
     }
 
@@ -213,11 +221,15 @@ public struct NeteaseGenreLookup: GenreLookupProviding {
     }
 
     public func lookup(_ seed: GenreLookupSeed) async -> GenreLookupResult? {
+        await lookupOutcome(seed).result
+    }
+
+    public func lookupOutcome(_ seed: GenreLookupSeed) async -> GenreLookupOutcome {
         let keyword = GenrePlatformLookupSupport.keyword(seed)
         guard !keyword.isEmpty,
               let url = SearchEndpoints.netease(keyword: keyword,
                                                 limit: GenrePolicies.platformSearchLimit, page: 1) else {
-            return nil
+            return GenreLookupOutcome()
         }
         let request = HTTPRequest(method: .get, url: url,
                                   headers: SearchHTTP.headers(referer: "https://music.163.com/"))
@@ -227,21 +239,21 @@ public struct NeteaseGenreLookup: GenreLookupProviding {
                 diagnostics.record(GenrePlatformLookupSupport.failureLabel(platform: "netease",
                                                                            response: response),
                                    level: .warning)
-                return nil
+                return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(status: response.status))
             }
             guard case .success(let candidates) = NeteaseSearchParser.parse(response.body),
                   let match = GenrePlatformLookupSupport.bestMatch(seed, candidates: candidates),
                   let result = Self.parsePayload(response.body, platformID: match.platformID) else {
                 diagnostics.record("genre-netease-no-match", level: .info)
-                return nil
+                return GenreLookupOutcome()
             }
-            return result
+            return GenreLookupOutcome(result: result)
         } catch let failure as AppFailure {
             diagnostics.record("genre-netease-\(AppFailureCode.encode(failure))", level: .warning)
-            return nil
+            return GenreLookupOutcome(rateLimited: GenrePolicies.isRateLimited(failure))
         } catch {
             diagnostics.record("genre-netease-unknown", level: .warning)
-            return nil
+            return GenreLookupOutcome()
         }
     }
 

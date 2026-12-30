@@ -24,6 +24,19 @@ public enum GenrePolicies {
     /// 毫秒 → 秒换算（iTunes `trackTimeMillis` → 时长；阈值集中，G01）。
     public static let millisecondsPerSecond: TimeInterval = 1000
 
+    /// 限流红线状态：403/429 立即停，不改方法重试。
+    public static let rateLimitedStatuses: Set<Int> = [403, 429]
+    public static func isRateLimited(status: Int) -> Bool { rateLimitedStatuses.contains(status) }
+    public static func isRateLimited(_ failure: AppFailure) -> Bool {
+        if case .httpStatus(let status) = failure { return rateLimitedStatuses.contains(status) }
+        return false
+    }
+
+    /// 后台标签预取：逐首串行，首与首之间短暂让出（避免连续打外部接口）。
+    public static let prefetchSongPause: Duration = .milliseconds(300)
+    /// 后台标签预取：每完成多少首记一次汇总诊断。
+    public static let prefetchLogEvery = 25
+
     /// 每类上限（T82：曲风 3、语言/地区 1、年代 1、情绪/场景 2、乐器 1）。
     public static func maxCount(for category: GenreCategory) -> Int {
         switch category {

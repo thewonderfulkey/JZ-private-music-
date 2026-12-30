@@ -320,7 +320,10 @@ final class AppContainer {
             settings: settings, heartbeat: heartbeat.engine
         )
         self.downloads = factory.makeDownloadModel(serving: downloadService, losslessUpgrade: losslessUpgradeService)
-        self.genre = Self.makeGenreServices(files: files, local: localAudio, diagnostics: diagnostics, factory: factory, network: network, externalLookups: !demo)
+        self.genre = Self.makeGenreServices(
+            files: files, local: localAudio, diagnostics: diagnostics, factory: factory,
+            network: network, externalLookups: !demo, playback: playback,
+            favorites: library, recentPlays: library, downloads: downloadService)
 
         // ── M7-S3 助眠（装配在 AppContainer+Sleep；demo 只换混音/资产/源，引擎/规则/仲裁不换）──
         self.sleep = Self.makeSleepServices(
@@ -408,11 +411,6 @@ final class AppContainer {
     // makeDiscoverSubRowLoaders / holdDiscoverLoad / makeSearch）拆到 `AppContainer+Discover.swift`，
     // 以满足 G06 单类型 ≤400 行；组合根仍唯一在 App 层。
 
-    /// 设置加载完成后把歌词字号同步进播放模型（唯一来源是 SettingsStore）。
-    func syncPlayerSettings() async {
-        playerModel.syncSettings()
-    }
-
     /// 收藏投影订阅 + 最近播放记录，只启动一次。
     func startLibraryTasks() async {
         guard !libraryTasksStarted else { return }
@@ -420,26 +418,31 @@ final class AppContainer {
         await favorites.start()
         Task { await recentRecorder.start() }
     }
-
-    /// M8-S1：订阅车机/蓝牙「新设备接入」事件（幂等；由 App 启动 task 在 playback.start() 后调用一次）。
-    /// r2：同时建立混音路由观察会话（不占 owner/不播声音），保证重开暂停后连蓝牙/车机仍能收到事件。
-    func startCarAudio() async {
-        await carAudio.start()
-        await audioOwners.activateForRouteObservation()
-    }
-
-    /// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。
-    func seedDemoQueueIfNeeded() async {
-        await seedDemoFavoritesIfRequested()
-        guard isDemo, let queue = QueueFactory.all(DemoMode.tracks, origin: .discover) else {
-            return
-        }
-        await playback.send(.startQueue(queue, index: 0, intent: .userTap))
-    }
 }
 
 // M7-S3：静态装配辅助移到同文件 extension，给 `AppContainer` 主类体（G06 ≤400 行）腾出 Sleep/arbiter 接线位置。
 extension AppContainer {
+
+/// 设置加载完成后把歌词字号同步进播放模型（唯一来源是 SettingsStore）。
+func syncPlayerSettings() async {
+    playerModel.syncSettings()
+}
+
+/// M8-S1：订阅车机/蓝牙「新设备接入」事件（幂等；由 App 启动 task 在 playback.start() 后调用一次）。
+/// r2：同时建立混音路由观察会话（不占 owner/不播声音），保证重开暂停后连蓝牙/车机仍能收到事件。
+func startCarAudio() async {
+    await carAudio.start()
+    await audioOwners.activateForRouteObservation()
+}
+
+/// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。
+func seedDemoQueueIfNeeded() async {
+    await seedDemoFavoritesIfRequested()
+    guard isDemo, let queue = QueueFactory.all(DemoMode.tracks, origin: .discover) else {
+        return
+    }
+    await playback.send(.startQueue(queue, index: 0, intent: .userTap))
+}
 
 /// 下载引擎启动：读回记录、把在途任务标中断、接后台会话、对账文件是否存在。
 func startDownloadTasks() async {
@@ -451,6 +454,8 @@ func startDownloadTasks() async {
         // 启动只补缺回填 + 订阅新下载完成（不阻塞启动；demo 不碰真实元数据网络）
         await downloadMetadataAutoFill.start()
     }
+    // T90：本地库标签后台预取（幂等、非阻塞；逐首串行 + 播放解析让路 + 403/429 立即停）。
+    await genre.prefetch.start()
 }
 
 /// M8-S1：App 启动任务完成（playback.start + 车机监听 + 库/下载/心动 + demo 种子 + 测试缝投递）。

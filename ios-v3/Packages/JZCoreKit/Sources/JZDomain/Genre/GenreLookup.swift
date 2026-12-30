@@ -34,7 +34,26 @@ public struct GenreLookupResult: Sendable, Equatable {
     }
 }
 
+/// 外部查询结果 + 是否遇到 403/429（限流红线：后台批量必须立即停）。
+public struct GenreLookupOutcome: Sendable, Equatable {
+    public let result: GenreLookupResult?
+    public let rateLimited: Bool
+
+    public init(result: GenreLookupResult? = nil, rateLimited: Bool = false) {
+        self.result = result
+        self.rateLimited = rateLimited
+    }
+}
+
 /// 曲风外部补全来源（T82/T84）：Last.fm（有 key 时）优先、iTunes/QQ/酷狗/网易依次补缺；未命中/失败返回 nil。
 public protocol GenreLookupProviding: Sendable {
     func lookup(_ seed: GenreLookupSeed) async -> GenreLookupResult?
+    /// 带限流信号的查询；旧/测试替身默认沿用 `lookup` 且不报限流。
+    func lookupOutcome(_ seed: GenreLookupSeed) async -> GenreLookupOutcome
+}
+
+public extension GenreLookupProviding {
+    func lookupOutcome(_ seed: GenreLookupSeed) async -> GenreLookupOutcome {
+        GenreLookupOutcome(result: await lookup(seed))
+    }
 }

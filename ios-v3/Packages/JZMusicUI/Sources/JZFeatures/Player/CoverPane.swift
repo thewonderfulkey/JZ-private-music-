@@ -16,7 +16,6 @@ struct CoverPane: View {
     private let onShowLyrics: () -> Void
     private let onToggleLyrics: () -> Void
     private let onSource: () -> Void
-    private let onGenre: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
 
@@ -29,8 +28,7 @@ struct CoverPane: View {
          onArtist: @escaping (String) -> Void,
          onShowLyrics: @escaping () -> Void,
          onToggleLyrics: @escaping () -> Void,
-         onSource: @escaping () -> Void,
-         onGenre: @escaping () -> Void) {
+         onSource: @escaping () -> Void) {
         self.model = model
         self.favorites = favorites
         self.downloads = downloads
@@ -41,7 +39,6 @@ struct CoverPane: View {
         self.onShowLyrics = onShowLyrics
         self.onToggleLyrics = onToggleLyrics
         self.onSource = onSource
-        self.onGenre = onGenre
     }
 
     private var p: PlayerVisualTuning { tuning?.values.player ?? PlayerVisualTuning() }
@@ -157,23 +154,19 @@ struct CoverPane: View {
         .padding(.horizontal, Spacing.l)
     }
 
-    // MARK: - 曲风胶囊（T81/T82：受控词表最多 8 个，按需换行；未知显示「未分类」；点按编辑）
+    // MARK: - 曲风胶囊（T81/T82：受控词表最多 8 个，按需换行；未知显示「未分类」；T89 只读）
 
     private var genreRow: some View {
-        Button(action: onGenre) {
-            FlowLayout(spacing: 6, alignment: .center) {
-                ForEach(Array(displayedTagChips.enumerated()), id: \.offset) { _, chip in
-                    genreChip(chip)
-                }
+        FlowLayout(spacing: 6, alignment: .center) {
+            ForEach(Array(displayedTagChips.enumerated()), id: \.offset) { _, chip in
+                genreChip(chip)
             }
-            .frame(minHeight: 24)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.jzPress)
-        .frame(minHeight: 44)
+        .frame(minHeight: 24)
+        .frame(maxWidth: .infinity, minHeight: 44)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("曲风：" + displayedTagChips.joined(separator: "，"))
-        .accessibilityHint("点按编辑曲风")
         .accessibilityIdentifier("player.genre")
     }
 

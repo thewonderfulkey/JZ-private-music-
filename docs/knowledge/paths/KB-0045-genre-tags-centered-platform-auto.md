@@ -62,3 +62,13 @@
 - 老板追加：“标签可以多一些，起码比原来的多，要不然显得很空，如果实在找不到可以打标的内容可以放一些之前的技术标比如多少k的”。
 - 实现：播放页标签行当内容标签（含“未分类”）不足 `GenrePolicies.targetMinimumTags`（5）时，按顺序补现有技术事实：容器（FLAC/MP3/M4A）、实测码率（`n kbps`）、平台短名（QQ/网易/酷我/酷狗/本地/B站）、品质（无损/320k 档/实测 n kbps）、已下载；取不到就省略、不写假值。技术标签中性白，内容标签五类配色。
 - 唯一实现：`JZFeatures/Player/PlayerTechnicalFacts.swift`（`SourceSheet` 品质文案与播放页补位共用；旧 `CoverPane.factChips` 迁回）；不新增网络请求。
+
+## 2026-12-30 追加 T89/T90：标签全自动只读 + 后台预取缓存（推翻「不批量」口径）
+
+- 老板原话（19:16）：播放页标签“可以点击且修改……没必要人为进行修改，可以完全交给后台自动化”；标签“我想要内置，而不是每次加载歌曲都让标签有一个加载的过程”；随后选“后台预取缓存（逐首受控/403·429 立即停）”。
+- 口径变更：
+  - **只读全自动**：删除 `GenreSheet`、播放页胶囊不再可点、音源详情去「编辑曲风」；`GenreStore.setUserGenres/clearUserLock` 删除；加载迁移一次性丢弃 `locked` 或 `source == .user` 的旧记录（回到本地 GENRE / 自动）。
+  - **内置 = 后台预取缓存**：新增唯一队列 `GenrePrefetchEngine`（`JZDomain/Genre/GenrePrefetchEngine.swift`），目标由 `GenrePrefetchTargetProviding` 提供＝收藏 + 最近播放 + 已完成下载（按 TrackID 去重）；启动后 `start()` 非阻塞；唯一外部补全入口 `GenreStore.enrichIfNeeded`；`GenreLookupOutcome.rateLimited` 回报 403/429 → 立即停整批并记录 `genre.prefetch:rate-limited`，停批要唤醒排队等待者；查不到写 `.auto` 记录 + `externalCheckedAt`（TTL 内不重打）；当前曲/新歌插队到队首。
+  - 播放页先 `cachedGenres` 立即显示缓存；进入 playing/paused 后交后台队列，处理完静默刷新（`GenreModel.prefetchTask`，不阻塞视图加载）。
+- 推翻旧卡「不要批量抓全库」：老板 2026-12-30 19:29 已确认后台预取缓存（仍受控逐首、403/429 立即停）；其余（不猜标签、不绕登录、映射只在 `GenreVocabulary`）保留。
+- 防再犯：`GenreLookupProviding` 增加 `lookupOutcome` 默认兼容测试替身；iTunes/Last.fm/QQ/酷狗/网易适配器 HTTP 403/429 与 `AppFailure.httpStatus(403/429)` 都回报 `rateLimited`；单测 `GenreStoreTests`（旧手动记录迁移/限流停后续来源/无结果 TTL）、`GenrePrefetchEngineTests`（逐首串行/停批并唤醒/当前曲插队/解析空闲等待/同曲去重）、`GenreLookupAdaptersTests`（429/403）；UI `PlayerUITests.testGenreChipAndSourceDetails` 改为只读断言（无 `sheet.genre`、无 `sheet.source.genre.edit`）。

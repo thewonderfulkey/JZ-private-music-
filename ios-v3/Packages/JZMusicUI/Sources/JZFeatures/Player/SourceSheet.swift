@@ -4,14 +4,13 @@ import JZCore
 import JZUI
 
 /// 音源详情（U47/U68）：标题固定、信息可滚；无直链，无 resolved 时显示 FailureCopy.noSource。
-/// T81：原封面技术胶囊（容器/码率/平台/品质/已下载）移到这里；并展示曲风来源与编辑入口。
+/// T81：原封面技术胶囊（容器/码率/平台/品质/已下载）移到这里；并展示曲风值与来源（T89 只读）。
 @MainActor
 struct SourceSheet: View {
     private let model: PlayerModel
     private let downloads: DownloadModel
     private let genre: GenreModel
     @Environment(\.dismiss) private var dismiss
-    @State private var showsGenre = false
 
     init(model: PlayerModel, downloads: DownloadModel, genre: GenreModel) {
         self.model = model
@@ -42,12 +41,6 @@ struct SourceSheet: View {
                 .padding(.bottom, Spacing.l)
             }
             .scrollBounceBehavior(.basedOnSize)
-        }
-        .sheet(isPresented: $showsGenre) {
-            GenreSheet(model: model, genre: genre)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(Palette.background)
         }
     }
 
@@ -89,17 +82,6 @@ struct SourceSheet: View {
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .accessibilityIdentifier("sheet.source.genre.source")
-            Button {
-                showsGenre = true
-            } label: {
-                Text("编辑曲风")
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.accent)
-                    .padding(.vertical, Spacing.xs)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.jzPress)
-            .accessibilityIdentifier("sheet.source.genre.edit")
         }
     }
 

@@ -33,6 +33,34 @@ actor FakeStreams: StreamServing, StreamRejecting {
     }
 }
 
+private actor ResolveIdleGatedStreams: StreamServing {
+    private var waiter: CheckedContinuation<StreamResolution, Never>?
+    private var calls = 0
+
+    func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
+                 before deadline: Deadline) async -> StreamResolution {
+        calls += 1
+        return await withCheckedContinuation { (continuation: CheckedContinuation<StreamResolution, Never>) in
+            waiter = continuation
+        }
+    }
+
+    func hasCall() -> Bool { calls > 0 }
+
+    func release(_ result: StreamResolution) {
+        let pending = waiter
+        waiter = nil
+        pending?.resume(returning: result)
+    }
+}
+
+private actor ResolveIdleFlag {
+    private var done = false
+
+    func mark() { done = true }
+    func isDone() -> Bool { done }
+}
+
 final class PlaybackEngineTests: XCTestCase {
     private func fixtureAudio(_ duration: TimeInterval = 200,
                               url: String = "https://x.example/a.mp3") -> ResolvedAudio {
@@ -144,13 +172,71 @@ final class PlaybackEngineTests: XCTestCase {
         await engine.start()
 
         await engine.send(.startQueue(Fixture.queue(6), index: 0, intent: .autoNext))
-        await waitFor {
+        await waitFor({
             let state = await engine.snapshot()
             return state.consecutiveNoSource >= PlaybackPolicies.autoSkipLimit
-        }
+        }, timeoutMs: 8_000)
         let state = await engine.snapshot()
         XCTAssertGreaterThanOrEqual(state.consecutiveNoSource, PlaybackPolicies.autoSkipLimit)
         XCTAssertEqual(state.phase, .failed(.noSource))
+        let calls = await streams.calls
+        XCTAssertEqual(calls, PlaybackPolicies.autoSkipLimit * (PlaybackPolicies.maxResolveRetries + 1),
+                       "自动下一首每首瞬态失败先自动重试一次，重试仍失败再按原口径跳歌")
+    }
+
+    func testAutoNextTransientFailureRetriesSameTrackAndPlays() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .failed(.noSource))
+        await streams.enqueue(.resolved(fixtureAudio()))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+
+        await engine.send(.startQueue(Fixture.queue(3), index: 0, intent: .autoNext))
+        await waitFor({ await audio.loadedURLs.count == 1 }, timeoutMs: 3_000)
+        await audio.emit(.ready(duration: 200))
+        await waitFor({ await engine.snapshot().phase == .playing }, timeoutMs: 2_000)
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.index, 0, "自动下一首瞬态失败自动重试同一首，不先跳歌")
+        XCTAssertEqual(state.startIntent, .autoNext)
+        let calls = await streams.calls
+        XCTAssertEqual(calls, 2, "1 次初始 + 1 次自动重试")
+    }
+
+    func testAutoNext429StillNoRetry() async {
+        let streams = FakeStreams(result: .failed(.httpStatus(429)))
+        let engine = makeEngine(audio: FakeAudio(), streams: streams)
+        await engine.start()
+
+        await engine.send(.startQueue(Fixture.queue(1), index: 0, intent: .autoNext))
+        await waitFor({ await engine.snapshot().phase == .failed(.httpStatus(429)) },
+                      timeoutMs: 2_000)
+        let calls = await streams.calls
+        XCTAssertEqual(calls, 1, "403/429 红线：自动下一首也不自动重试")
+    }
+
+    func testWaitUntilResolveIdleBlocksDuringResolveAndResumes() async {
+        let audio = FakeAudio()
+        let streams = ResolveIdleGatedStreams()
+        let engine = PlaybackEngine(audio: audio, streams: streams,
+                                    nowPlaying: FakeNowPlaying(), session: FakeSession(),
+                                    snapshots: FakeSnapshots(), settings: FakeSettings(),
+                                    diagnostics: FakeDiagnostics())
+        await engine.start()
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor { await streams.hasCall() }
+        let flag = ResolveIdleFlag()
+        let waiter = Task {
+            await engine.waitUntilResolveIdle()
+            await flag.mark()
+        }
+        try? await Task.sleep(for: .milliseconds(120))
+        let early = await flag.isDone()
+        XCTAssertFalse(early, "解析在途时后台标签网络必须让路等待")
+        await streams.release(.resolved(fixtureAudio()))
+        await waitFor { await flag.isDone() }
+        let resumed = await flag.isDone()
+        XCTAssertTrue(resumed, "解析结束（进入装载/播放）后放行后台标签查询")
+        waiter.cancel()
     }
 
     // MARK: - T46：装载失败自动同曲换源（不要求用户重试）

@@ -50,24 +50,16 @@ final class PlayerUITests: XCTestCase {
         XCTAssertTrue(waitForDisappear("sheet.more"), "更多弹层没关掉")
     }
 
-    /// T81：播放页封面下曲风胶囊 → 编辑并锁定；音源详情承接技术事实与曲风编辑入口。
+    /// T89：曲风标签只读（点按不再弹编辑）；音源详情展示曲风/来源，但无「编辑曲风」入口。
     func testGenreChipAndSourceDetails() {
         openPlayer()
-        let genre = app.buttons["player.genre"]
+        let genre = element("player.genre")
         XCTAssertTrue(genre.waitForExistence(timeout: 8), "播放页缺曲风胶囊")
         XCTAssertTrue(genre.label.hasPrefix("曲风："), "曲风胶囊缺无障碍标签：\(genre.label)")
+        XCTAssertFalse(app.buttons["player.genre"].exists, "T89：曲风标签应只读，不得是按钮")
         genre.tap()
-        XCTAssertTrue(element("sheet.genre").waitForExistence(timeout: 10), "曲风编辑没打开")
-        let option = app.buttons["sheet.genre.option.流行"]
-        XCTAssertTrue(option.waitForExistence(timeout: 5), "曲风受控词表缺「流行」")
-        if !option.isSelected { option.tap() }
-        XCTAssertTrue(app.buttons["sheet.genre.save"].isEnabled, "选中后保存应可用")
-        app.buttons["sheet.genre.save"].tap()
-        XCTAssertTrue(waitForDisappear("sheet.genre"), "曲风编辑没关掉")
-        let chip = element("player.genre")
-        XCTAssertTrue(chip.waitForExistence(timeout: 5))
-        XCTAssertTrue(waitUntil(timeout: 10) { chip.label.contains("流行") },
-                      "保存后播放页曲风没刷新：\(chip.label)")
+        settle()
+        XCTAssertFalse(element("sheet.genre").exists, "T89：点曲风标签不得再打开编辑弹层")
 
         openMore()
         tapMoreRow("sheet.more.source")
@@ -76,10 +68,8 @@ final class PlayerUITests: XCTestCase {
         XCTAssertTrue(element("sheet.source.quality").waitForExistence(timeout: 5), "音源详情缺品质")
         XCTAssertTrue(element("sheet.source.downloaded").waitForExistence(timeout: 5), "音源详情缺下载状态")
         XCTAssertTrue(element("sheet.source.genre").waitForExistence(timeout: 5), "音源详情缺曲风")
-        element("sheet.source.genre.edit").tap()
-        XCTAssertTrue(element("sheet.genre").waitForExistence(timeout: 10), "音源详情里的编辑曲风没打开")
-        closeSheet("sheet.genre.close")
-        XCTAssertTrue(waitForDisappear("sheet.genre"), "曲风编辑没关掉")
+        XCTAssertTrue(element("sheet.source.genre.source").waitForExistence(timeout: 5), "音源详情缺曲风来源")
+        XCTAssertFalse(element("sheet.source.genre.edit").exists, "T89：音源详情不得再有编辑曲风入口")
         closeSheet("sheet.source.close")
         XCTAssertTrue(waitForDisappear("sheet.source"), "音源弹层没关掉")
     }
