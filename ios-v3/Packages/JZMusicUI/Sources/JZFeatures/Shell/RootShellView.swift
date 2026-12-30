@@ -17,6 +17,7 @@ public struct RootShellView: View {
     private let favorites: FavoriteModel
     private let recent: any RecentPlayRecording
     private let downloads: DownloadModel
+    private let genre: GenreModel
     private let localLibrary: LocalLibraryModel?
     private let engine: (any PlaybackControlling)?
     private let settingsModel: SettingsModel
@@ -44,6 +45,7 @@ public struct RootShellView: View {
                 favorites: FavoriteModel,
                 recent: any RecentPlayRecording,
                 downloads: DownloadModel,
+                genre: GenreModel,
                 localLibrary: LocalLibraryModel? = nil,
                 engine: (any PlaybackControlling)? = nil,
                 settingsModel: SettingsModel,
@@ -64,6 +66,7 @@ public struct RootShellView: View {
         self.favorites = favorites
         self.recent = recent
         self.downloads = downloads
+        self.genre = genre
         self.localLibrary = localLibrary
         self.engine = engine
         self.settingsModel = settingsModel
@@ -121,7 +124,7 @@ public struct RootShellView: View {
         // 开屏期间强制浅色（旧版 `JZMusicHelperApp` 同款）；平时跟随设置；splash 退出后恢复。
         .preferredColorScheme(forceLight ? .light : settingsModel.appearance.colorScheme)
         .fullScreenCover(isPresented: $showsPlayer) {
-            PlayerScreen(model: player, favorites: favorites, downloads: downloads,
+            PlayerScreen(model: player, favorites: favorites, downloads: downloads, genre: genre,
                          discoverRepository: discoverRepository,
                          sheetColorScheme: settingsModel.appearance.colorScheme ?? colorScheme,
                          onOpenArtist: openArtist)

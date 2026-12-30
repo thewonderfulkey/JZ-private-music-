@@ -12,6 +12,7 @@ struct PlayerScreen: View {
     private let model: PlayerModel
     private let favorites: FavoriteModel
     private let downloads: DownloadModel
+    private let genre: GenreModel
     private let discoverRepository: (any DiscoverRepositoryProtocol)?
     private let sheetColorScheme: ColorScheme
     private let onOpenArtist: (String) -> Void
@@ -21,6 +22,7 @@ struct PlayerScreen: View {
     @State private var showsLyrics = false
     @State private var showsQueue = false
     @State private var showsSource = false
+    @State private var showsGenre = false
     @State private var showsMore = false
     @State private var pending: PendingPanel?
     @State private var dragOffset: CGFloat = 0
@@ -33,12 +35,14 @@ struct PlayerScreen: View {
     @State private var isResolvingArtist = false
 
     init(model: PlayerModel, favorites: FavoriteModel, downloads: DownloadModel,
+         genre: GenreModel,
          discoverRepository: (any DiscoverRepositoryProtocol)? = nil,
          sheetColorScheme: ColorScheme = .light,
          onOpenArtist: @escaping (String) -> Void = { _ in }) {
         self.model = model
         self.favorites = favorites
         self.downloads = downloads
+        self.genre = genre
         self.discoverRepository = discoverRepository
         self.sheetColorScheme = sheetColorScheme
         self.onOpenArtist = onOpenArtist
@@ -61,8 +65,14 @@ struct PlayerScreen: View {
                     .presentationBackground(Palette.background)
             }
             .sheet(isPresented: $showsSource) {
-                // U47/U68：音源详情按旧版设计（medium/large）+ 拖动条 + 纸底；6 行信息在 medium 下完整可见、可滚。
-                SourceSheet(model: model)
+                // U47/U68：音源详情按旧版设计（medium/large）+ 拖动条 + 纸底；技术事实与曲风在此查看/编辑。
+                SourceSheet(model: model, downloads: downloads, genre: genre)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(Palette.background)
+            }
+            .sheet(isPresented: $showsGenre) {
+                GenreSheet(model: model, genre: genre)
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
                     .presentationBackground(Palette.background)
@@ -109,6 +119,9 @@ struct PlayerScreen: View {
             }
             .onDisappear { dragOffset = 0 }
             .task { Haptics.prepare() }
+            .task(id: model.current?.id) {
+                await genre.load(for: model.current?.id)
+            }
     }
 
     /// 调参面板（仅测试包 `JZ_UI_TUNING` 编译；正式包这里没有入口、没有面板）。
@@ -192,12 +205,14 @@ struct PlayerScreen: View {
                         CoverPane(model: model,
                                   favorites: favorites,
                                   downloads: downloads,
+                                  genre: genre,
                                   coverSide: coverSide,
                                   contentWidth: width,
                                   onArtist: openArtist,
                                   onShowLyrics: showLyrics,
                                   onToggleLyrics: toggleLyrics,
-                                  onSource: { showsSource = true })
+                                  onSource: { showsSource = true },
+                                  onGenre: { showsGenre = true })
                             .transition(.opacity)
                     }
                 }

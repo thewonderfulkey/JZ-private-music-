@@ -61,6 +61,7 @@ final class AppContainer {
     /// M5-S2：下载唯一入口（引擎）与 Feature 侧唯一模型
     let downloadService: any DownloadServing
     let downloads: DownloadModel
+    let genre: GenreServices
     /// 下载完成通知唯一真值源（设置页开关 + 系统权限；Settings 与 DownloadNotifierLive 共用同一份）
     let downloadNotifications: DownloadNotificationCenter
     /// M5-S3：下载文件端口（下载与导入共用一份）+ 本地导入/写回唯一入口
@@ -319,6 +320,7 @@ final class AppContainer {
             settings: settings, heartbeat: heartbeat.engine
         )
         self.downloads = factory.makeDownloadModel(serving: downloadService)
+        self.genre = Self.makeGenreServices(files: files, local: localAudio, diagnostics: diagnostics, factory: factory)
 
         // ── M7-S3 助眠（装配在 AppContainer+Sleep；demo 只换混音/资产/源，引擎/规则/仲裁不换）──
         self.sleep = Self.makeSleepServices(

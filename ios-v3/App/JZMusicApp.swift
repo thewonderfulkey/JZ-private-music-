@@ -44,6 +44,7 @@ struct JZMusicApp: App {
                               favorites: container.favorites,
                               recent: container.library,
                               downloads: container.downloads,
+                              genre: container.genre.model,
                               localLibrary: container.localLibrary,
                               engine: container.playback,
                               settingsModel: container.settingsModel,

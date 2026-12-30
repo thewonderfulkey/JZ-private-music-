@@ -9,33 +9,39 @@ struct CoverPane: View {
     private let model: PlayerModel
     private let favorites: FavoriteModel
     private let downloads: DownloadModel
+    private let genre: GenreModel
     private let coverSide: CGFloat
     private let contentWidth: CGFloat
     private let onArtist: (String) -> Void
     private let onShowLyrics: () -> Void
     private let onToggleLyrics: () -> Void
     private let onSource: () -> Void
+    private let onGenre: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
 
     init(model: PlayerModel,
          favorites: FavoriteModel,
          downloads: DownloadModel,
+         genre: GenreModel,
          coverSide: CGFloat,
          contentWidth: CGFloat,
          onArtist: @escaping (String) -> Void,
          onShowLyrics: @escaping () -> Void,
          onToggleLyrics: @escaping () -> Void,
-         onSource: @escaping () -> Void) {
+         onSource: @escaping () -> Void,
+         onGenre: @escaping () -> Void) {
         self.model = model
         self.favorites = favorites
         self.downloads = downloads
+        self.genre = genre
         self.coverSide = coverSide
         self.contentWidth = contentWidth
         self.onArtist = onArtist
         self.onShowLyrics = onShowLyrics
         self.onToggleLyrics = onToggleLyrics
         self.onSource = onSource
+        self.onGenre = onGenre
     }
 
     private var p: PlayerVisualTuning { tuning?.values.player ?? PlayerVisualTuning() }
@@ -48,10 +54,8 @@ struct CoverPane: View {
             Spacer(minLength: 0)
             titleBlock
                 .padding(.top, CGFloat(p.coverToTitleGap))
-            if !factChips.isEmpty {
-                chipsRow
-                    .padding(.top, Spacing.s)
-            }
+            genreRow
+                .padding(.top, Spacing.s)
             Spacer(minLength: 0)
             QuickActionsRow(model: model,
                             favorites: favorites,
@@ -153,13 +157,12 @@ struct CoverPane: View {
         .padding(.horizontal, Spacing.l)
     }
 
-    // MARK: - 事实胶囊（只显示真实取得到的字段，取不到就省略，不写死假值）
+    // MARK: - 曲风胶囊（T81：受控词表 1–3 个；未知显示「未分类」；点按编辑）
 
-    private var chipsRow: some View {
-        let rowWidth = max(80, contentWidth - 48)
-        return ScrollView(.horizontal) {
+    private var genreRow: some View {
+        Button(action: onGenre) {
             HStack(spacing: 6) {
-                ForEach(Array(factChips.enumerated()), id: \.offset) { _, chip in
+                ForEach(Array(genre.displayTags.enumerated()), id: \.offset) { _, chip in
                     Text(chip)
                         .font(Typography.micro.weight(.medium))
                         .foregroundStyle(Color.white.opacity(PlayerLayout.chipTextOpacity))
@@ -171,42 +174,11 @@ struct CoverPane: View {
                         .lineLimit(1)
                 }
             }
-            .frame(minWidth: rowWidth, minHeight: 24)
+            .frame(minHeight: 24)
         }
-        .scrollIndicators(.hidden)
-        .frame(width: rowWidth)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("歌曲信息：" + factChips.joined(separator: "，"))
-    }
-
-    private var factChips: [String] {
-        guard let track = model.current else { return [] }
-        var chips: [String] = []
-        if let audio = model.state.resolved {
-            if audio.facts.container != .unknown {
-                chips.append(audio.facts.container.rawValue.uppercased())
-            }
-            let kbps = audio.facts.measuredKbps
-            if kbps > 0 { chips.append("\(kbps) kbps") }
-        }
-        // M8-6：事实胶囊也走平台短名唯一源（B 站榜行写「B站」，不写「本地文件」）。
-        chips.append(PlatformText.shortName(for: track))
-        if let audio = model.state.resolved, let quality = qualityChip(audio) {
-            chips.append(quality)
-        }
-        if isDownloaded(track) { chips.append("已下载") }
-        return chips
-    }
-
-    private func qualityChip(_ audio: ResolvedAudio) -> String? {
-        if audio.facts.container.isLossless { return "无损" }
-        let kbps = audio.facts.measuredKbps
-        if kbps >= PlayerLayout.highBitrateKbps { return "320k 档" }
-        if kbps > 0 { return "实测 \(kbps)kbps" }
-        return nil
-    }
-
-    private func isDownloaded(_ track: DisplayedTrack) -> Bool {
-        downloads.items.contains { $0.track.id == track.id && $0.status == .completed }
+        .buttonStyle(.jzPress)
+        .accessibilityLabel("曲风：" + genre.displayTags.joined(separator: "，"))
+        .accessibilityHint("点按编辑曲风")
+        .accessibilityIdentifier("player.genre")
     }
 }

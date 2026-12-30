@@ -67,6 +67,11 @@ public struct FeatureFactory {
         DownloadModel(service: serving)
     }
 
+    /// T81 曲风视图模型：唯一真值源 `GenreStore` 由 App 组合根构造后注入。
+    public func makeGenreModel(store: GenreStore) -> GenreModel {
+        GenreModel(store: store)
+    }
+
     /// M7-S1 识曲页模型：引擎 / 唯一队列入口 / 设置 / 「去设置」端口全部由 AppContainer 组合根注入。
     public func makeRecognizeModel(engine: any RecognizeControlling,
                                    starter: any QueueStarting,
