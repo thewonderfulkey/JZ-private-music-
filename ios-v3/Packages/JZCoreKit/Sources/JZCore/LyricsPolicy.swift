@@ -41,6 +41,21 @@ public enum LyricsPolicy {
         return instrumentalMarkers.contains { text.contains($0) }
     }
 
+    /// 平台把「纯音乐，请欣赏」+ 制作名单当作歌词返回（T94）：这不是可唱的歌词，按纯音乐处理。
+    /// 只对短文档（≤ instrumentalNoticeMaxLines 行）识别，普通长歌词不受影响。
+    public static func isInstrumentalNotice(_ document: LyricsDocument) -> Bool {
+        let lines = document.lines.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        guard !lines.isEmpty, lines.count <= LyricsPolicies.instrumentalNoticeMaxLines else {
+            return false
+        }
+        let markers = ["纯音乐", "请欣赏", "没有填词", "无歌词", "instrumental"]
+        return lines.contains { line in
+            let lower = line.lowercased()
+            return markers.contains { lower.contains($0) }
+        }
+    }
+
     // MARK: - 内容质量闸（KB-0039：本地坏词也统一过闸，宁缺勿错）
 
     /// 一字一行展开的坏 LRC 检查（纯函数，全部词源含本地旁车统一过闸）。

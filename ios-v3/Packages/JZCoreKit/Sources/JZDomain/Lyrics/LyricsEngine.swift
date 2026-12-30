@@ -25,6 +25,10 @@ public actor LyricsEngine: LyricsServing {
         if !localTrack, let hit = await freshCachedDocument(for: song) {
             if LyricsPolicy.isTrustworthy(hit, audioDuration: audioDuration) {
                 diagnostics.record("lyrics.cache \(song.id.key)", level: .info)
+                if LyricsPolicy.isInstrumentalNotice(hit) {
+                    diagnostics.record("lyrics.instrumental-notice \(song.id.key)", level: .info)
+                    return .empty(.instrumental)
+                }
                 return .loaded(hit)
             }
             diagnostics.record("lyrics.cache-rejected-quality \(song.id.key)", level: .warning)
@@ -50,7 +54,13 @@ public actor LyricsEngine: LyricsServing {
     /// T94：纯音乐（标题/专辑显式声明或曲风标签「纯音乐」）没有歌词是正常状态；
     /// 只有在没拿到可用歌词时改判 `.empty(.instrumental)`，有可信词仍以词为准。
     private func finalOutcome(_ outcome: LyricsOutcome, for song: DisplayedTrack) -> LyricsOutcome {
-        if case .loaded = outcome { return outcome }
+        if case .loaded(let document) = outcome {
+            if LyricsPolicy.isInstrumentalNotice(document) {
+                diagnostics.record("lyrics.instrumental-notice \(song.id.key)", level: .info)
+                return .empty(.instrumental)
+            }
+            return outcome
+        }
         guard LyricsPolicy.isInstrumental(title: song.title, album: song.album) else { return outcome }
         diagnostics.record("lyrics.instrumental \(song.id.key)", level: .info)
         return .empty(.instrumental)

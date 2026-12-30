@@ -143,6 +143,23 @@ final class LyricsEngineTests: XCTestCase {
                        "已声明纯音乐时，源不可用也不应显示「没找到 + 重试」")
     }
 
+    func testInstrumentalNoticeLyricsBecomesInstrumentalEmpty() async {
+        let noticeLines = [
+            "溺火", "编曲：特污兔-Dirtyrabbit 2", "钢琴：特污兔-Dirtyrabbit 2",
+            "混音/母带：特污兔-Dirtyrabbit 2", "封面设计：无敌小蜗", "纯音乐，请欣赏",
+        ].enumerated().map { LyricLine(startMs: $0.offset * 10_000, text: $0.element) }
+        let document = LyricsDocument(lines: noticeLines, source: .qq)
+        let candidate = LyricsCandidate(document: document, role: .official)
+        let adapter = FakeLyricsAdapter(source: .qq, role: .official,
+                                        result: .candidates([candidate]))
+        let engine = LyricsEngine(adapters: [adapter], cache: FakeLyricsCache(),
+                                  diagnostics: FakeLyricsDiagnostics())
+        let outcome = await engine.lyrics(for: lyricsSong(title: "溺火", duration: 195),
+                                          audioDuration: 195)
+        XCTAssertEqual(outcome, .empty(.instrumental),
+                       "「纯音乐，请欣赏」+ 制作名单不是可唱歌词，应按纯音乐显示")
+    }
+
     func testNormalTrackWithNoCandidatesKeepsNoCandidate() async {
         let adapter = FakeLyricsAdapter(source: .qq, role: .official, result: .candidates([]))
         let engine = LyricsEngine(adapters: [adapter], cache: FakeLyricsCache(),

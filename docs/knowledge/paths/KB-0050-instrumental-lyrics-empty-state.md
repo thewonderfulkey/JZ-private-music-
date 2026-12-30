@@ -28,6 +28,12 @@
 - `LyricsEngine.finalOutcome`：未拿到可信词时（含源不可用），若曲目标题/专辑声明纯音乐则改判 `.empty(.instrumental)`；有可信词仍以词为准。
 - `LyricsPane`：meta 行显示「纯音乐」；结合 `GenreModel.tags`（后台补到的 QQ/酷狗 language=纯音乐 可异步到达）实时判定，显示纯音乐文案并隐藏 `player.lyrics.retry`；普通歌无词保持原原因与重试。`PlayerScreen` 把 `genre` 传入 `LyricsPane`。
 
+## 追加：平台把「纯音乐，请欣赏」+ 制作名单当歌词返回（2026-12-31 真机发现）
+
+- 真机 r40 验证：QQ 对《溺火（纯音乐）》返回 6 行歌词（编曲/钢琴/混音/封面设计/纯音乐，请欣赏），行数够 3 行、过了质量闸，于是显示成“歌词”，纯音乐空态没有触发。
+- 补丁（同口径）：`LyricsPolicy.isInstrumentalNotice(_ document:)` 只对短文档（≤ `LyricsPolicies.instrumentalNoticeMaxLines` = 12 行）识别“纯音乐 / 请欣赏 / 没有填词 / 无歌词 / instrumental”等声明；`LyricsEngine` 在缓存命中与 `finalOutcome` 里都把这种文档改判 `.empty(.instrumental)`。长歌词里偶然出现关键词不误判（单测覆盖）。
+- 单测：`LyricsPolicyTests.testInstrumentalNoticeDocumentIsNotTreatedAsLyrics`、`LyricsEngineTests.testInstrumentalNoticeLyricsBecomesInstrumentalEmpty`。
+
 ## 防再犯（闸 / 结构约束）
 
 - 单测：`LyricsPolicyTests.testInstrumentalDeclarationFromTitleAlbumAndGenre`（正反例）、`testInstrumentalEmptyCopy`；`LyricsEngineTests.testInstrumentalTrackWithNoCandidatesReportsInstrumental`、`testInstrumentalTrackOverridesUnavailableSources`、`testNormalTrackWithNoCandidatesKeepsNoCandidate`。

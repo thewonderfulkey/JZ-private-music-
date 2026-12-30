@@ -40,6 +40,10 @@ public enum LyricsPolicies {
     /// 每条词源本轮的硬截止（并行取词，谁也不许拖住整轮）
     public static let perSource = Duration.milliseconds(2500)
 
+    /// 纯音乐声明/制作名单文档（T94）：平台把「纯音乐，请欣赏」+ 制作名单当成歌词返回；
+    /// 只对短文档识别，避免误伤长歌词里偶然出现“纯音乐”的句子。
+    public static let instrumentalNoticeMaxLines = 12
+
     /// 歌词缓存文件（唯一一份；带身份，复用前复核）
     public static let cachePath = "Data/LyricsCache.json"
 

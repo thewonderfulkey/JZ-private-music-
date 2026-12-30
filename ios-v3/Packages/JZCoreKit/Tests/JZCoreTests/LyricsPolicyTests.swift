@@ -87,6 +87,27 @@ final class LyricsPolicyTests: XCTestCase {
         XCTAssertEqual(FailureCopy.lyricsEmpty(.instrumental), "该歌曲为纯音乐，没有歌词")
     }
 
+    func testInstrumentalNoticeDocumentIsNotTreatedAsLyrics() {
+        let notice = LyricsDocument(lines: [
+            LyricLine(startMs: 0, text: "溺火"),
+            LyricLine(startMs: 10_000, text: "编曲：特污兔-Dirtyrabbit 2"),
+            LyricLine(startMs: 20_000, text: "钢琴：特污兔-Dirtyrabbit 2"),
+            LyricLine(startMs: 30_000, text: "混音/母带：特污兔-Dirtyrabbit 2"),
+            LyricLine(startMs: 40_000, text: "封面设计：无敌小蜗"),
+            LyricLine(startMs: 50_000, text: "纯音乐，请欣赏"),
+        ], source: .qq)
+        XCTAssertTrue(LyricsPolicy.isInstrumentalNotice(notice))
+        let normal = LyricsDocument(lines: (0..<8).map {
+            LyricLine(startMs: $0 * 1_000, text: "第\($0)句歌词")
+        }, source: .qq)
+        XCTAssertFalse(LyricsPolicy.isInstrumentalNotice(normal))
+        let longWithWord = LyricsDocument(lines: (0..<20).map {
+            LyricLine(startMs: $0 * 1_000, text: $0 == 3 ? "这句歌词提到纯音乐" : "第\($0)句歌词")
+        }, source: .qq)
+        XCTAssertFalse(LyricsPolicy.isInstrumentalNotice(longWithWord), "长歌词里偶然出现关键词不误判")
+        XCTAssertFalse(LyricsPolicy.isInstrumentalNotice(LyricsDocument(lines: [], source: .qq)))
+    }
+
     func testDecideRejectedByIdentityWhenEveryCandidateFailsGate() {
         let live = RecordingRef(title: "晴天 (Live)", artists: ["周杰伦"], duration: 200)
         let candidate = makeCandidate(makeDocument(lineCount: 20), role: .nameSearch,
