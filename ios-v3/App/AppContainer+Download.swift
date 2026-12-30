@@ -34,7 +34,7 @@ extension AppContainer {
                                     streams: any QualityStreamServing,
                                     diagnostics: any DiagnosticsPort,
                                     seeds: any TrackSeedProviding)
-        -> (any DownloadServing, any LocalRecordWriting, any LosslessUpgradeServing?) {
+        -> (any DownloadServing, any LocalRecordWriting, (any LosslessUpgradeServing)?) {
         #if DEBUG
         if demo {
             // G-3 空态 CTA 的 UI 判据：`JZ_DEMO_EMPTY_DOWNLOADS=1` 时用空下载列表（仅 DEBUG，不影响其它 demo 用例）。

@@ -13,6 +13,31 @@ public actor LosslessUpgradeEngine: LosslessUpgradeServing {
         case stopped
     }
 
+    private enum TransferResult {
+        case completed(Int64)
+        case failed(AppFailure)
+    }
+
+    /// 单次传输的等待点：传输事件与用户停止谁先到谁先完成，只完成一次。
+    private actor TransferWaiter {
+        private var continuation: CheckedContinuation<TransferResult, Never>?
+        private var result: TransferResult?
+
+        func wait() async -> TransferResult {
+            if let result { return result }
+            return await withCheckedContinuation { continuation = $0 }
+        }
+
+        func finish(_ value: TransferResult) {
+            guard result == nil else { return }
+            result = value
+            if let continuation {
+                self.continuation = nil
+                continuation.resume(returning: value)
+            }
+        }
+    }
+
     private let applier: any LosslessUpgradeApplying
     private let streams: any QualityStreamServing
     private let seeds: any TrackSeedProviding
@@ -25,6 +50,8 @@ public actor LosslessUpgradeEngine: LosslessUpgradeServing {
     private var running = false
     private var stopped = false
     private var currentTransfer: DownloadID?
+    private var transferWaiters: [DownloadID: TransferWaiter] = [:]
+    private var eventTask: Task<Void, Never>?
     private var progressContinuations: [UUID: AsyncStream<LosslessUpgradeProgress>.Continuation] = [:]
 
     public init(applier: any LosslessUpgradeApplying,
@@ -141,6 +168,36 @@ public actor LosslessUpgradeEngine: LosslessUpgradeServing {
         stopped = true
         if let id = currentTransfer {
             await transport.cancel(id)
+            if let waiter = transferWaiters.removeValue(forKey: id) {
+                await waiter.finish(.failed(.cancelled))
+            }
+        }
+    }
+
+    // MARK: - 传输事件（唯一订阅，事件按 DownloadID 派给等待点；用户取消不依赖系统回事件）
+
+    private func ensureSubscribed() async {
+        guard eventTask == nil else { return }
+        let events = await transport.events()
+        eventTask = Task { [weak self] in
+            for await event in events {
+                await self?.handle(event)
+            }
+        }
+    }
+
+    private func handle(_ event: DownloadTransferEvent) async {
+        switch event {
+        case .completed(let id, _, let bytes):
+            if let waiter = transferWaiters.removeValue(forKey: id) {
+                await waiter.finish(.completed(bytes))
+            }
+        case .failed(let id, let failure):
+            if let waiter = transferWaiters.removeValue(forKey: id) {
+                await waiter.finish(.failed(failure))
+            }
+        case .progress:
+            break
         }
     }
 
@@ -186,42 +243,42 @@ public actor LosslessUpgradeEngine: LosslessUpgradeServing {
             return .failed(.unknown("lossless-upgrade-destination-exists"), halt: false)
         }
         let transferID = DownloadID()
-        let events = await transport.events()
+        await ensureSubscribed()
+        let waiter = TransferWaiter()
+        transferWaiters[transferID] = waiter
         currentTransfer = transferID
         do {
             try await transport.start(DownloadTransfer(id: transferID, url: audio.url,
                                                        headers: audio.headers,
                                                        destinationPath: path))
         } catch let failure as AppFailure {
+            transferWaiters.removeValue(forKey: transferID)
             currentTransfer = nil
             return failureOutcome(failure)
         } catch {
+            transferWaiters.removeValue(forKey: transferID)
             currentTransfer = nil
             return .failed(.unknown("lossless-upgrade-start"), halt: false)
         }
-        var completed = false
-        var failure: AppFailure?
-        for await event in events {
-            switch event {
-            case .completed(let id, _, _) where id == transferID:
-                completed = true
-            case .failed(let id, let value) where id == transferID:
-                failure = value
-            default:
-                continue
-            }
-            if completed || failure != nil { break }
+        if stopped {
+            transferWaiters.removeValue(forKey: transferID)
+            currentTransfer = nil
+            await transport.cancel(transferID)
+            await files.remove(at: path)
+            return .stopped
         }
+        let result = await waiter.wait()
+        transferWaiters.removeValue(forKey: transferID)
         currentTransfer = nil
         if stopped {
             await files.remove(at: path)
             return .stopped
         }
-        if let failure {
+        if case .failed(let failure) = result {
             await files.remove(at: path)
             return failureOutcome(failure)
         }
-        guard completed else {
+        guard case .completed = result else {
             await files.remove(at: path)
             return .failed(.interrupted, halt: false)
         }
