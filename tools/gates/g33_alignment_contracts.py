@@ -17,7 +17,7 @@
 可执行口径（文本级，去注释/去字符串后判断；每条都可由 G33 考试的红/绿样本复现）：
   R1 行/心形/短名：SongRow 必须有 `PlatformText.shortName(for:`/`TrackArtwork(`/`JZRowShell(`，不得有
      `ShareText.displayName`/`RemoteImage(`；FavoriteButton 不得用 `Typography.title` 且走
-     `RowLayoutPolicy.heartGlyphList`；CoverPane 事实胶囊走 `PlatformText.shortName(for:` 且用 `TrackArtwork(`；
+     `RowLayoutPolicy.heartGlyphList`；CoverPane 用 `TrackArtwork(`，技术事实已移 SourceSheet 并走 `PlatformText.shortName(for:`（T81）；
      `RowLayoutPolicy` 的 16/16/20 心形、contentHorizontalInset 20、module 46/60/26 与 `favoriteSize=20` 不许改；
      `RowButton` 必须提供 `struct JZRowShell`。
   R2 首页模块/计数：DiscoverCards 必须有 `DiscoverHomeAvatarHeader`/`TrackArtwork(`/`RowLayoutPolicy.moduleArtworkSide`，
@@ -280,9 +280,12 @@ def _check_rows(c: Ctx) -> None:
     if fav_raw:
         c.forbid(fav, (r"Typography\.title\b",), message="心形字号不得回 22pt（列表 16/迷你 16/播放页 20）")
     cover_pane = f"{FEATURES}/Player/CoverPane.swift"
-    cp_raw = c.need(cover_pane, "PlatformText.shortName(for:", "TrackArtwork(")
-    if cp_raw:
-        c.forbid(cover_pane, (r"ShareText\.displayName",), message="播放页事实胶囊必须用平台短名")
+    c.need(cover_pane, "TrackArtwork(")
+    c.forbid(cover_pane, (r"ShareText\.displayName",), message="播放页不得回退长平台名")
+    source_sheet = f"{FEATURES}/Player/SourceSheet.swift"
+    ss_raw = c.need(source_sheet, "PlatformText.shortName(for:")
+    if ss_raw:
+        c.forbid(source_sheet, (r"ShareText\.displayName",), message="音源详情技术事实必须用平台短名")
     vis = f"{CORE}/Policies/VisualPolicies.swift"
     vis_raw = c.raw(vis)
     if vis_raw is None:

@@ -31,6 +31,7 @@ FAV = f"{FEATURES}/Library/FavoriteButton.swift"
 VIS = f"{CORE}/Policies/VisualPolicies.swift"
 ROWB = f"{JZUI}/RowButton.swift"
 COVERPANE = f"{FEATURES}/Player/CoverPane.swift"
+SOURCESHEET = f"{FEATURES}/Player/SourceSheet.swift"
 CARDS = f"{FEATURES}/Discover/Home/DiscoverCards.swift"
 SECTIONS = f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift"
 BILI_SECTION = f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift"
@@ -180,8 +181,11 @@ actor RemoteImageLoaderLive { func downsample() {} }
     f"{FEATURES}/Library/FavoriteButton.swift": "struct FavoriteButton { let a = RowLayoutPolicy.heartGlyphList }\n",
     f"{FEATURES}/Player/QuickActionsRow.swift": "struct QuickActionsRow { let a = favoriteSize }\n",
     f"{FEATURES}/Player/CoverPane.swift": """struct CoverPane {
-    let s = PlatformText.shortName(for: track)
     let a = TrackArtwork(track: track)
+}
+""",
+    f"{FEATURES}/Player/SourceSheet.swift": """struct SourceSheet {
+    let s = PlatformText.shortName(for: track)
 }
 """,
     f"{FEATURES}/Player/MiniPlayerBar.swift": "struct MiniPlayerBar { let a = TrackArtwork(track: track) }\n",
@@ -318,6 +322,8 @@ def main() -> int:
     _case("R1 FavoriteButton 回退 22pt Typography.title", lambda r: _append(r, FAV, "\nlet x = Typography.title\n"))
     _case("R1 播放页心形 20→22", lambda r: _replace(r, VIS, "favoriteSize: Double = 20", "favoriteSize: Double = 22"))
     _case("R1 CoverPane 回退长平台名", lambda r: _append(r, COVERPANE, "\nlet x = ShareText.displayName(.qq)\n"))
+    _case("R1 SourceSheet 丢平台短名", lambda r: _replace(
+        r, SOURCESHEET, "PlatformText.shortName(for: track)", "track.artistLine"))
     _case("R1 RowButton 删 JZRowShell", lambda r: _replace(r, ROWB, "struct JZRowShell", "struct RowShell"))
 
     # R2 首页模块/计数
