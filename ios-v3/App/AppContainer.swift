@@ -325,7 +325,8 @@ final class AppContainer {
         // ── M7-S3 助眠（装配在 AppContainer+Sleep；demo 只换混音/资产/源，引擎/规则/仲裁不换）──
         self.sleep = Self.makeSleepServices(
             demo: demo, files: files, network: network, networkStatus: networkStatus,
-            arbiter: arbiter, diagnostics: diagnostics, factory: factory)
+            arbiter: arbiter, diagnostics: diagnostics, factory: factory,
+            streams: playbackStreams, playlistImport: playlistImportService)
 
         // ── M7-S1 识曲（装配在 AppContainerRecognize；demo 只换采集/通道/搜索/节拍）──
         // 采集会话经 arbiter：识曲 acquire(.recognize) 会暂停音乐/让助眠让位并切 .playAndRecord。

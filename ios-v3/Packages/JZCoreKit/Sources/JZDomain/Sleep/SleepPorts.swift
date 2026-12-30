@@ -120,7 +120,18 @@ public protocol SleepServing: Sendable {
     /// 回前台/锁屏恢复后校准定时（按绝对时间处理超时/淡出进度）。
     func reconcile() async
     /// 预热当前分类 + 6 套内置组合层（进页/切分类触发；不占 owner、不碰 session/NowPlaying、失败静默）。
+    /// T80：`category == .piano` 时改为按 TTL 刷新精选钢琴歌单快照（不占 owner、不碰 session/NowPlaying）。
     func prefetch(category: SleepCategoryID) async
+    // MARK: - T80 助眠钢琴（在线公开歌单；与白噪音共用混音/音量/定时淡出）
+
+    /// 开关钢琴层（开：按 TTL 刷新/读缓存 → 取当前曲流 → 播放并预取下一首；关：包络淡出后停）。
+    func togglePiano() async
+    /// 钢琴层音量（0…1；未开也可先调；立即按等响度/包络/主音量重算下发）。
+    func setPianoLevel(_ volume: Float) async
+    /// 下一首（不循环；清单末尾停止钢琴层）。
+    func pianoSkip() async
+    /// 顺序/随机切换（当前曲保持，其余重排；不立即重复当前曲）。
+    func setPianoMode(_ mode: SleepPianoMode) async
 }
 
 public extension SleepAssetStoring {

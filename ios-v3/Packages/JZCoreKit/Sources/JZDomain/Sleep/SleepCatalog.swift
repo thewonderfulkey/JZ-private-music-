@@ -15,6 +15,7 @@ public enum SleepCatalog {
         SleepCategory(id: .transport, name: "交通", symbol: "tram.fill"),
         SleepCategory(id: .urban, name: "城市", symbol: "car.fill"),
         SleepCategory(id: .noise, name: "噪声", symbol: "waveform"),
+        SleepCategory(id: .piano, name: "钢琴", symbol: "pianokeys"),
     ]
 
     /// 84 条全量（按胶囊分类顺序：nature → rain → animals → things → places → transport → urban → noise）。

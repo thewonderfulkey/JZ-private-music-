@@ -170,7 +170,7 @@ extension SleepEngine {
         setNotice(kind: kind, message: message)
 
         await stopDormantLayers()
-        if activeIDs.isEmpty && liveIDs.isEmpty {
+        if !hasAnyActive && !hasAnyLive {
             await finishIdle()
             return
         }

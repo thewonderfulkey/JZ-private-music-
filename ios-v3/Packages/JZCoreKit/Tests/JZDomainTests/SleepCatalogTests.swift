@@ -2,24 +2,26 @@ import XCTest
 import JZCore
 @testable import JZDomain
 
-/// 冻结目录回归（S3-2 / FR-SLEEP-002/003）：84 条 / 8 分类 / 旧顺序 / 81 mp3 + 3 wav / 6 套内置组合。
-/// 只读事实；不改目录、不联网。
+/// 冻结目录回归（S3-2 / FR-SLEEP-002/003）：84 条静态环境音 / 9 分类（8 旧 + T80 钢琴）/ 旧顺序 /
+/// 81 mp3 + 3 wav / 6 套内置组合。只读事实；不改目录、不联网。
 final class SleepCatalogTests: XCTestCase {
     private let expectedCategoryOrder: [SleepCategoryID] = [
-        .nature, .rain, .animals, .things, .places, .transport, .urban, .noise,
+        .nature, .rain, .animals, .things, .places, .transport, .urban, .noise, .piano,
     ]
-    private let expectedCategoryNames = ["自然", "雨", "动物", "器物", "场所", "交通", "城市", "噪声"]
+    private let expectedCategoryNames = ["自然", "雨", "动物", "器物", "场所", "交通", "城市", "噪声", "钢琴"]
     private let expectedCounts: [SleepCategoryID: Int] = [
         .nature: 12, .rain: 8, .animals: 16, .things: 16,
-        .places: 16, .transport: 6, .urban: 7, .noise: 3,
+        .places: 16, .transport: 6, .urban: 7, .noise: 3, .piano: 0,
     ]
 
-    func testCatalogHas84SoundsAcross8CategoriesInOldOrder() {
+    func testCatalogHas84SoundsAcross9CategoriesInOldOrder() {
         XCTAssertEqual(SleepCatalog.categories.map(\.id), expectedCategoryOrder)
         XCTAssertEqual(SleepCatalog.categories.map(\.name), expectedCategoryNames)
         XCTAssertTrue(SleepCatalog.categories.allSatisfy { !$0.symbol.isEmpty })
-        XCTAssertEqual(SleepCatalog.categories.count, 8)
+        XCTAssertEqual(SleepCatalog.categories.count, 9)
         XCTAssertEqual(SleepCatalog.all.count, 84)
+        XCTAssertTrue(SleepCatalog.sounds(in: .piano).isEmpty,
+                      "钢琴是在线层，不占 84 条静态环境音目录")
 
         // 全量顺序 = 分类顺序逐段排列（旧版胶囊顺序 → 卡片顺序）。
         var expectedOrder: [SleepCategoryID] = []

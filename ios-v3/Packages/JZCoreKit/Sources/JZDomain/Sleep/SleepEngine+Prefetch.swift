@@ -18,6 +18,11 @@ extension SleepEngine {
     /// 不弹 notice、不标 downloaded；离线由资产层跳过；并发/同 id 单飞/共享 in-flight 由资产层保证。
     /// 新一次预热会取消上一次（上批在途取流自然结束，已写 cache 保留）；返回即本次预热结束。
     public func prefetch(category: SleepCategoryID) async {
+        if category == .piano {
+            // T80：切到钢琴/进页预热 = 按 TTL 刷新精选歌单快照；不占 owner/不碰 session/不播。
+            await refreshPianoCatalogIfNeeded()
+            return
+        }
         prefetchTask?.cancel()
         if let previous = prefetchTask { await previous.value }
         prefetchGeneration &+= 1

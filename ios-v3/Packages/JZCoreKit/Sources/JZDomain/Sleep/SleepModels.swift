@@ -26,7 +26,7 @@ public struct SleepSoundID: RawRepresentable, Hashable, Codable, Sendable,
     }
 }
 
-/// 8 个分类；声明顺序 = 分类胶囊顺序（旧版：自然/雨/动物/器物/场所/交通/城市/噪声）。
+/// 9 个分类；声明顺序 = 分类胶囊顺序（旧版 8 类 + T80 在线钢琴「钢琴」）。
 public enum SleepCategoryID: String, CaseIterable, Codable, Sendable, Hashable {
     case nature
     case rain
@@ -36,6 +36,8 @@ public enum SleepCategoryID: String, CaseIterable, Codable, Sendable, Hashable {
     case transport
     case urban
     case noise
+    /// T80：在线钢琴（无静态环境音条目：目录里 `sounds(in: .piano)` 为空；由引擎钢琴层驱动）。
+    case piano
 }
 
 /// 内置组合固定 id；自定义组合为 UUID 字符串。
@@ -245,12 +247,15 @@ public struct SleepSnapshot: Equatable, Sendable {
     public let timer: SleepTimerState
     public let assets: SleepAssetStatus
     public let notice: SleepNotice?
+    /// T80 在线钢琴层（与静态 84 条环境音隔离；唯一真值在引擎）。
+    public let piano: SleepPianoState
 
     public init(categories: [SleepCategory], sounds: [SleepSound],
                 builtInPresets: [SleepPreset], customPresets: [SleepPreset],
                 layers: [SleepLayerState], levels: [SleepSoundID: Float],
                 phase: SleepPhase, timer: SleepTimerState,
-                assets: SleepAssetStatus, notice: SleepNotice?) {
+                assets: SleepAssetStatus, notice: SleepNotice?,
+                piano: SleepPianoState = .inactive) {
         self.categories = categories
         self.sounds = sounds
         self.builtInPresets = builtInPresets
@@ -261,6 +266,7 @@ public struct SleepSnapshot: Equatable, Sendable {
         self.timer = timer
         self.assets = assets
         self.notice = notice
+        self.piano = piano
     }
 
     /// 自定义组合在前（新项在前），内置 6 套在后（旧版卡片顺序：自定义 → 内置）。

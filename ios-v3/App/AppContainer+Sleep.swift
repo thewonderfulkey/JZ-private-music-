@@ -23,6 +23,44 @@ struct SleepServices {
     let source: any SleepSourceAdapting
 }
 
+/// T80：精选歌单取数口 → 唯一 `PlaylistImportEngine.fetchPublicDraft`（不写用户导入库）。
+struct PlaylistImportPianoFetcher: SleepPianoPlaylistFetching {
+    let serving: any PlaylistImportServing
+
+    func fetch(_ source: SleepPianoSource) async -> Result<[Track], AppFailure> {
+        switch await serving.fetchPublicDraft(source.link) {
+        case .success(let draft):
+            return .success(draft.songs)
+        case .failure(let failure):
+            return .failure(failure)
+        }
+    }
+}
+
+#if DEBUG
+/// demo/UI 用例用：不联网、不读盘的钢琴端口（钢琴真机/真网由非 demo 路径验证）。
+struct DemoSleepPianoCatalog: SleepPianoCatalogProviding {
+    func load() async -> SleepPianoSnapshot { .empty }
+    func refreshIfNeeded(now: Date) async -> SleepPianoSnapshot { .empty }
+}
+
+/// demo/UI 用例用：无音频输出（引擎状态机仍可被 UI 驱动；不联网/不读盘）。
+actor DemoSleepPianoPlayer: SleepPianoPlayerPort {
+    func play(url: URL, headers: [String: String], volume: Float) async throws(AppFailure) {
+        _ = (url, headers, volume)
+    }
+
+    func setVolume(_ volume: Float) async {}
+    func pause() async {}
+    func resume() async throws(AppFailure) {}
+    func stop() async {}
+    func events() async -> AsyncStream<SleepPianoPlayerEvent> {
+        let (stream, _) = AsyncStream<SleepPianoPlayerEvent>.makeStream()
+        return stream
+    }
+}
+#endif
+
 extension AppContainer {
     /// 构造助眠唯一引擎 + 唯一视图模型；`AppContainer` 只存结果并注入 `RootShellView`。
     @MainActor
@@ -33,7 +71,9 @@ extension AppContainer {
         networkStatus: any NetworkStatusPort,
         arbiter: AudioSessionArbiter,
         diagnostics: any DiagnosticsPort,
-        factory: FeatureFactory
+        factory: FeatureFactory,
+        streams: any StreamServing,
+        playlistImport: any PlaylistImportServing
     ) -> SleepServices {
         let presets = SleepPresetStore(files: files, diagnostics: diagnostics)
         let scheduler = SleepSchedulerLive()
@@ -69,10 +109,34 @@ extension AppContainer {
                                  source: realSource,
                                  diagnostics: diagnostics)
         #endif
+        // T80：钢琴歌单快照仓库（唯一 PlaylistImportEngine 只读取数）+ 钢琴播放器。
+        let pianoCatalog: any SleepPianoCatalogProviding
+        let pianoPlayer: any SleepPianoPlayerPort
+        #if DEBUG
+        if demo {
+            pianoCatalog = DemoSleepPianoCatalog()
+            pianoPlayer = DemoSleepPianoPlayer()
+        } else {
+            pianoCatalog = SleepPianoCatalogStore(
+                files: files,
+                fetcher: PlaylistImportPianoFetcher(serving: playlistImport),
+                diagnostics: diagnostics)
+            pianoPlayer = SleepPianoPlayerLive(diagnostics: diagnostics)
+        }
+        #else
+        pianoCatalog = SleepPianoCatalogStore(
+            files: files,
+            fetcher: PlaylistImportPianoFetcher(serving: playlistImport),
+            diagnostics: diagnostics)
+        pianoPlayer = SleepPianoPlayerLive(diagnostics: diagnostics)
+        #endif
         let engine = SleepEngine(mixer: mixer, assets: assets, presets: presets,
                                  scheduler: scheduler, arbiter: arbiter,
                                  nowPlaying: arbiter.nowPlayingPort(for: .sleep),
-                                 diagnostics: diagnostics, clock: Date.init)
+                                 diagnostics: diagnostics, clock: Date.init,
+                                 pianoCatalog: pianoCatalog,
+                                 pianoStreams: streams,
+                                 pianoPlayer: pianoPlayer)
         let model = factory.makeSleepModel(serving: engine)
         return SleepServices(engine: engine, model: model, assets: assets,
                              presets: presets, mixer: mixer, source: source)

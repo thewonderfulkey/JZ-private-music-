@@ -8,7 +8,7 @@ extension SleepEngine {
 
     /// 恢复保留混音/暂停恢复；无层为空操作；已在播放/准备中为空操作。
     public func play() async {
-        guard !activeIDs.isEmpty else { return }
+        guard !activeIDs.isEmpty || pianoActive else { return }
         switch phase {
         case .paused, .retainedAfterTimer:
             await resumePlayback()
@@ -30,6 +30,10 @@ extension SleepEngine {
         phase = .paused
         soundingIDs.removeAll()
         await mixer.pauseAll()
+        if pianoSounding {
+            await pianoPlayer?.pause()
+            pianoSounding = false
+        }
         await commit()
     }
 
@@ -41,7 +45,7 @@ extension SleepEngine {
     func resumePlayback() async {
         let fromRetained = (phase == .retainedAfterTimer)
         guard phase == .paused || fromRetained else { return }
-        guard !activeIDs.isEmpty else {
+        guard !activeIDs.isEmpty || pianoActive else {
             if fromRetained { await finishIdle() }
             return
         }
@@ -56,6 +60,7 @@ extension SleepEngine {
             for id in activeIDs where liveIDs.contains(id) {
                 envelopes[id] = 0
             }
+            if pianoLive { pianoEnvelope = 0 }
         }
         var failed: [SleepSoundID] = []
         var started = 0
@@ -78,7 +83,28 @@ extension SleepEngine {
             prepareTokens[id, default: 0] &+= 1
             toPrepare.append((sound, prepareTokens[id] ?? 0))
         }
-        if fromRetained && started == 0 && toPrepare.isEmpty {
+        // T80 钢琴层：仍在播放器里则恢复；定时停/让位后 player 已卸下则重新取流（缓存命中优先）。
+        var pianoStarted = false
+        var pianoNeedsPrepare = false
+        if pianoActive {
+            if pianoLive {
+                do {
+                    try await pianoPlayer?.resume()
+                    pianoSounding = true
+                    pianoStarted = true
+                } catch {
+                    note("sleep.piano:resume-failed", level: .warning)
+                    await pianoPlayer?.stop()
+                    pianoLive = false
+                    pianoSounding = false
+                    pianoAppliedVolume = nil
+                    pianoNeedsPrepare = true
+                }
+            } else {
+                pianoNeedsPrepare = true
+            }
+        }
+        if fromRetained && started == 0 && toPrepare.isEmpty && !pianoStarted && !pianoNeedsPrepare {
             // 定时停后恢复失败：保持「已停止 · 层保留」，不假装在播、不占 owner。
             phase = .retainedAfterTimer
             playbackHeld = true
@@ -96,6 +122,9 @@ extension SleepEngine {
         phase = derivePhase()
         // 恢复路径同样并行准备冷层（单一 helper；首层就绪即响，不等慢层）。
         _ = await prepareColdLayers(toPrepare)
+        if pianoNeedsPrepare {
+            await preparePianoCurrent(resume: true)
+        }
         phase = derivePhase()
         updateTicker()
         await applyVolumes()
@@ -119,6 +148,17 @@ extension SleepEngine {
         }
         preparingIDs.removeAll()
         await mixer.stopAll()
+        // T80 钢琴层让位：停声、取消在途准备；保留 active/队列，恢复时重新取流（不自动恢复）。
+        pianoToken &+= 1
+        pianoPreparing = false
+        pianoPrefetching = nil
+        pianoPrefetchedAudio = nil
+        pianoPrefetchedTrackID = nil
+        await pianoPlayer?.stop()
+        pianoLive = false
+        pianoSounding = false
+        pianoEnvelope = 0
+        pianoAppliedVolume = nil
         // 关闭收尾中的层直接卸下；保留的 active 层留在 mixer（已装载，待用户恢复）。
         for id in Array(liveIDs) where !activeIDs.contains(id) {
             await mixer.stop(id)
@@ -132,7 +172,7 @@ extension SleepEngine {
         soundingIDs.removeAll()
         appliedVolumes.removeAll()
         note("sleep.yield:\(yieldReason)")
-        if activeIDs.isEmpty && liveIDs.isEmpty {
+        if activeIDs.isEmpty && liveIDs.isEmpty && !pianoActive {
             playbackHeld = false
             await finishIdle()
             return

@@ -14,7 +14,7 @@ public struct SleepScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     private let model: SleepModel
 
-    @State private var volumeSound: SleepSound?
+    @State private var activeSheet: SleepSheet?
     @State private var showsTimerDialog = false
     @State private var showsCustomTimer = false
     @State private var showsSavePreset = false
@@ -57,8 +57,13 @@ public struct SleepScreen: View {
         } message: {
             Text(SleepCopy.savePresetMessage)
         }
-        .sheet(item: $volumeSound) { sound in
-            SleepVolumeSheet(model: model, sound: sound)
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .volume(let sound):
+                SleepVolumeSheet(model: model, sound: sound)
+            case .piano:
+                SleepPianoSheet(model: model)
+            }
         }
         .task { await model.start() }
         .onChange(of: scenePhase) { _, phase in
@@ -78,9 +83,13 @@ public struct SleepScreen: View {
                     showsSavePreset = true
                 }
                 SleepCategoryStrip(model: model)
-                SleepSoundGrid(model: model) { sound in
-                    volumeSound = sound
-                }
+                SleepSoundGrid(model: model,
+                               onOpenVolume: { sound in
+                                   activeSheet = .volume(sound)
+                               },
+                               onOpenPiano: {
+                                   activeSheet = .piano
+                               })
                 footer
             }
             .padding(.top, Spacing.m)
@@ -161,6 +170,19 @@ public struct SleepScreen: View {
             let name = savePresetName
             if model.hasLayers { Haptics.success() }
             Task { await model.savePreset(name: name) }
+        }
+    }
+}
+
+/// 助眠页弹层目标（音量弹层 / 钢琴弹层；单 sheet 入口避免同视图多 sheet 覆盖）。
+private enum SleepSheet: Identifiable {
+    case volume(SleepSound)
+    case piano
+
+    var id: String {
+        switch self {
+        case .volume(let sound): return "volume-\(sound.id.rawValue)"
+        case .piano: return "piano"
         }
     }
 }

@@ -15,14 +15,17 @@ struct SleepLibraryMenu: View {
 
     var body: some View {
         Menu {
-            Button {
-                Haptics.success()
-                Task { await model.downloadCategory(model.selectedCategory) }
-            } label: {
-                Label(SleepCopy.downloadCategoryTitle(model.selectedCategoryName),
-                      systemImage: "arrow.down.to.line")
+            // 钢琴只在线取流/缓存当前下一首，不提供整类下载入口。
+            if model.selectedCategory != .piano {
+                Button {
+                    Haptics.success()
+                    Task { await model.downloadCategory(model.selectedCategory) }
+                } label: {
+                    Label(SleepCopy.downloadCategoryTitle(model.selectedCategoryName),
+                          systemImage: "arrow.down.to.line")
+                }
+                .accessibilityIdentifier("sleep.library.downloadCategory")
             }
-            .accessibilityIdentifier("sleep.library.downloadCategory")
 
             Button {
                 Haptics.tabChanged()

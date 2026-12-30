@@ -44,10 +44,14 @@ extension SleepEngine {
         for key in Array(levels.keys) {
             levels[key] = SleepPolicies.defaultLayerVolume
         }
+        pianoToken &+= 1
+        await stopPianoPlayback()
+        pianoLevel = SleepPolicies.defaultLayerVolume
+        pianoAppliedVolume = nil
         master = 1
         playbackHeld = false
         await stopDormantLayers()
-        if activeIDs.isEmpty && liveIDs.isEmpty {
+        if !hasAnyActive && !hasAnyLive {
             await finishIdle()
             return
         }
@@ -90,7 +94,7 @@ extension SleepEngine {
         guard activeIDs.contains(id), prepareTokens[id] == token else {
             // acquire await 期间被用户关掉/被新一轮点击替换：不得继续 prepare/play。
             // 若此时已无任何层（包括被取消的预热/准备），释放本次可能拿到的 owner，避免泄漏。
-            if activeIDs.isEmpty && liveIDs.isEmpty && preparingIDs.isEmpty {
+            if !hasAnyActive && !hasAnyLive && !hasAnyPreparing {
                 if await arbiter.currentOwner() == .sleep { await arbiter.release(.sleep) }
                 await nowPlaying.clear()
                 if phase != .idle { phase = .idle }
@@ -106,7 +110,7 @@ extension SleepEngine {
             preparingIDs.remove(id)
             await playLiveLayer(id)
             await stopDormantLayers()
-            if activeIDs.isEmpty && liveIDs.isEmpty {
+            if !hasAnyActive && !hasAnyLive {
                 await finishIdle()
                 return
             }
@@ -120,7 +124,7 @@ extension SleepEngine {
         // 冷层：active/preparing 已登记；取流/装载/起播（不假装在播）。
         await prepareLayer(sound, token: token)
         await stopDormantLayers()
-        if activeIDs.isEmpty && liveIDs.isEmpty {
+        if !hasAnyActive && !hasAnyLive {
             await finishIdle()
             return
         }
@@ -148,7 +152,7 @@ extension SleepEngine {
             appliedVolumes.removeValue(forKey: id)
         }
         await stopDormantLayers()
-        if activeIDs.isEmpty && liveIDs.isEmpty {
+        if !hasAnyActive && !hasAnyLive {
             await finishIdle()
             return
         }
@@ -179,19 +183,22 @@ extension SleepEngine {
     /// 相位由当前真值推导：
     /// 有声→playing；有准备中→preparing；有层无声→paused；仅收尾→playing（暂停中维持 paused）；否则 idle。
     func derivePhase() -> SleepPhase {
-        if !soundingIDs.isEmpty { return .playing }
-        if !preparingIDs.isEmpty { return .preparing }
-        if !activeIDs.isEmpty { return .paused }
-        if liveIDs.isEmpty { return .idle }
+        if hasAnySounding { return .playing }
+        if hasAnyPreparing { return .preparing }
+        if hasAnyActive { return .paused }
+        if !hasAnyLive { return .idle }
         return phase == .paused ? .paused : .playing
     }
 
     /// 是否需要节拍：淡出中，或（未挂起时）有层包络未到目标。只在需要时开，稳定播放/暂停时停。
     func updateTicker() {
-        let envelopeMoving: Bool = !playbackHeld && liveIDs.contains { id in
+        let noiseMoving: Bool = !playbackHeld && liveIDs.contains { id in
             let target: Float = activeIDs.contains(id) ? 1 : 0
             return (envelopes[id] ?? 0) != target
         }
+        let pianoTarget: Float = pianoActive ? 1 : 0
+        let pianoMoving = !playbackHeld && pianoLive && pianoEnvelope != pianoTarget
+        let envelopeMoving = noiseMoving || pianoMoving
         let needed = timer.isFading || envelopeMoving
         if needed {
             if tickerTask == nil {
@@ -237,9 +244,25 @@ extension SleepEngine {
                     await stopLayer(id)
                 }
             }
+            if pianoLive {
+                let isOn = pianoActive
+                let current = pianoEnvelope
+                var next = SleepMixRule.advanceEnvelope(current, isOn: isOn, step: SleepPolicies.layerFadeStep)
+                if isOn {
+                    if next >= 1 - stepEdge { next = 1 }
+                } else if next <= stepEdge {
+                    next = 0
+                }
+                if next != current {
+                    pianoEnvelope = next
+                }
+                if !isOn && next <= 0 {
+                    await stopPianoPlayback()
+                }
+            }
         }
         await applyVolumes()
-        if activeIDs.isEmpty && liveIDs.isEmpty {
+        if !hasAnyActive && !hasAnyLive {
             await finishIdle()
             return
         }
@@ -249,13 +272,15 @@ extension SleepEngine {
     /// 无层无声收尾：清内部态、释放 owner、清锁屏。
     /// 已排期定时保留（重置不取消定时）；淡出中的定时在此取消（已无层可淡）。
     func finishIdle() async {
-        let wasIdle = (phase == .idle && liveIDs.isEmpty)
+        let wasIdle = (phase == .idle && liveIDs.isEmpty && !pianoLive)
         tickerTask?.cancel()
         tickerTask = nil
         if timer.isFading {
             timer = .none
             note("sleep.timer:cancel")
         }
+        pianoToken &+= 1
+        await stopPianoPlayback()
         preparingIDs.removeAll()
         prepareTokens.removeAll()
         activeIDs.removeAll()

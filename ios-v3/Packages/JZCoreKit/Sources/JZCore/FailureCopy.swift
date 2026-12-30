@@ -225,6 +225,17 @@ public enum FailureCopy {
         return sleepDownloadFailed(soundName)
     }
 
+    // MARK: - 助眠钢琴（T80；钢琴在线取流/缓存，不下载）
+
+    public static let sleepPianoSourceUnavailable = "钢琴歌单暂时取不到，先听白噪音或稍后再试"
+    public static let sleepPianoOffline = "现在没有网络，钢琴曲还没缓存好"
+    public static let sleepPianoStartFailed = "钢琴曲没能启动，点一下重试"
+
+    public static func sleepPianoPlayFailure(_ failure: AppFailure) -> String {
+        if failure == .offline { return sleepPianoOffline }
+        return sleepPianoSourceUnavailable
+    }
+
     // MARK: - UI 调参（仅测试包；G15：失败/保存文案只能在 JZCore）
 
     public static let tuningEncodeFailed = "参数编码失败"

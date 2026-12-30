@@ -56,7 +56,7 @@ final class SleepEngineTests: XCTestCase {
         await rig.start() // 幂等
 
         let snap = await rig.snapshot()
-        XCTAssertEqual(snap.categories.count, 8)
+        XCTAssertEqual(snap.categories.count, 9)
         XCTAssertEqual(snap.sounds.count, 84)
         XCTAssertEqual(snap.builtInPresets.count, 6)
         XCTAssertEqual(snap.customPresets.map { $0.id }, ["p1"])

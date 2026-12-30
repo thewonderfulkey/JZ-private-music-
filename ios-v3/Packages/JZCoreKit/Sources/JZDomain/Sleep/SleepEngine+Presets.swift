@@ -120,7 +120,7 @@ extension SleepEngine {
         }
 
         // 7) 定时停后套组合若一个音都没起来（全失败）：保持 retained，不占 owner、不假装在播。
-        if wasRetained && soundingIDs.isEmpty && preparingIDs.isEmpty && !activeIDs.isEmpty {
+        if wasRetained && !hasAnySounding && !hasAnyPreparing && hasAnyActive {
             phase = .retainedAfterTimer
             playbackHeld = true
             await arbiter.release(.sleep)

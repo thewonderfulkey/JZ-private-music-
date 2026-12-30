@@ -227,3 +227,42 @@
 - **真机（r43 / `695e743a`，2026-12-30 10:52–10:58）**：签名安装成功；《青花瓷》自动 iTunes 补全为 **华语流行 + 2000年代**（`GenreStore.json`: source=itunes, externalSource=itunes, releaseYear=2007, locked=false）；编辑弹层五类分组/配额提示/固定保存按钮；跨类选择（含乐器类上限 1：选二胡后其它乐器置灰）→ 保存**同步关闭**并显示 4 胶囊（locked=true, source=user）；force-kill 重启后仍保留（弹层显示手动锁定 + 恢复自动）；恢复自动后 `GenreStore.json` 回到 `{"payload":{}}`，App 已 force-kill，库 681 条未动、未改用户文件。证据 `evidence/v3-M8-23/t82-genre/device/`。
 - **未验**：本地文件 GENRE 真机可用样本（Core 单测覆盖）；Last.fm 真实请求（key 未到）；全库批量补全（设计不做，只按需）；其它歌曲 iTunes 命中率抽查。
 - **提交**：`695e743a`（代码/测试/文档，已 push fix/m811，CI 被验 head）→ `16cef2a3`（CI/真机证据、HANDOFF、本 plan，已 push）。
+
+## 17 2026-12-30 T80 助眠钢琴最小切片（开工：判据先行）
+
+### 17.1 本轮范围（最小切片）
+
+- 要做：
+  1. `SleepCategoryID.piano` + 助眠页「钢琴」分类胶囊（9 分类；静态环境音仍 84 条不变）；
+  2. 1 个公开歌单源：网易 `12543759330`《【纯音乐】钢琴治愈助眠》（A1 已 200；来源配置人工精选，`curated=true`）；
+  3. 公网取数复用唯一 `PlaylistImportEngine` 的四平台适配器（新增只读 `fetchPublicDraft`，不写用户 `Data/ImportedPlaylists.json`），不另写爬虫；
+  4. `SleepPianoCatalogStore`：`Data/SleepPiano.json` 快照 + 24h TTL + 过期刷新；失败/空/过滤后为空保留旧快照；失败后 1h 冷却不自动重试；
+  5. 纯规则 `SleepPianoRules`（时长 45s–12min、负关键词、去重、精选源标记）与 `SleepPianoQueue`（顺序/随机、不单曲循环、播完返回 false=停钢琴层）；
+  6. 助眠引擎新增钢琴层（未塞进 84 条静态目录）：与白噪音同时出声；等响度/单层音量/主音量/30s 淡出/定时都走现有 `SleepMixRule`/`FaderPlanner`/`SleepEngine` 状态机；
+  7. 在线取流复用唯一 `StreamEngine`（`StreamServing` 端口）：只对“当前 + 下一首”发 `resolve`（只缓存当前/下一首；不下载、不写标签、不进下载库）；离线/失败有提示且不拖垮白噪音；
+  8. 钢琴播放端口 `SleepPianoPlayerPort`（JZAudio `AVPlayer` 非循环；播完事件→下一首；清单播完停钢琴层）；
+  9. UI 与现有助眠一致：钢琴分类一个「助眠钢琴」卡（同款卡/迷你滑杆/音量 sheet/开关；无下载入口）；当前曲名 + 下一首 + 顺序/随机 + 播完/空态；
+  10. 单测：规则/队列/TTL缓存回退/引擎叠混+音量+淡出+暂停恢复+播完停+只请求当前下一首。
+- 明确不做（切片外，后续片）：3–5 个歌单源、换一批、收藏/自定义组合包含钢琴、下载/内嵌/写标签、离线整首缓存库、跨会话手动刷新 UI、锁屏下一首。
+
+### 17.2 允许改 / 不许动 / 影响面
+
+- 允许改：`ios-v3/Packages/JZCoreKit/Sources/JZCore/{Policies/SleepPolicies.swift,Policies/SleepPianoPolicies.swift,Policies/SleepCopy.swift,FailureCopy.swift,SleepRules.swift}`（纯规则/文案/阈值）；`JZCoreKit/Sources/JZDomain/Sleep/**`、`JZDomain/PlaylistImport/PlaylistImportEngine*.swift`、`PlaylistImport/PlaylistImportPorts.swift`；`JZMusicAdapters/Sources/JZAudio/Sleep/SleepPianoPlayerLive.swift`；`JZMusicUI/Sources/JZFeatures/Sleep/**`；`ios-v3/App/AppContainer.swift`、`App/AppContainer+Sleep.swift`；测试、`tools/dev/test_baseline.txt`、docs、evidence。
+- 不许动：旧线 `ios/`、`android/`、`desktop/`；用户库/用户文件；现有 84 条环境音目录/下载/cache 语义；现有白噪音混音/定时/锁屏/组合口径（只新增钢琴层接入）；不 `git add -A`；不写临时方案/第二套爬虫/第二套混音/第二套缓存。
+- 影响面：助眠页（分类条/网格/混音条/卡片）、助眠引擎状态机（phase/定时/淡出/yield/resume）、App 装配（多注入 3 个端口）、歌单导入引擎新增只读方法（不改既有 import/保存路径）。
+
+### 17.3 验收判据（用户可观察 + 本地可验）
+
+1. 助眠页出现「钢琴」分类胶囊，点进去有「助眠钢琴」卡，样式/交互与现有环境音卡一致（无下载按钮）。
+2. 点「助眠钢琴」：先加载曲库（过 TTL 才联网；有缓存先用缓存），取到当前曲并起播；卡上显示当前曲名/歌手；可调音量、可开关、可下一首、可切顺序/随机。
+3. 同时打开至少 1 路白噪音：两者同时出声；调任一方音量互不盖掉；定时到点 30s 淡出同时作用于钢琴+白噪音，淡完进保留态；暂停/恢复/重置/音乐抢占（yield）对两者一致生效。
+4. 顺序/随机都不单曲循环；一首播完自动下一首；清单播完钢琴层停止（白噪音继续），再点可重来。
+5. 断网/歌单 403/429/空：歌单刷新失败保留旧快照（不覆盖、不空写）；曲目取流失败给提示并停钢琴层，白噪音不受影响；离线时如果当前曲已缓存仍可播（StreamEngine 缓存命中）。
+6. 钢琴只对当前/下一首发取流请求（`StreamEngine.resolve` 计数=当前+下一首），不进下载库、不写标签/不缓存整份歌单。
+7. 本地：JZCore/Domain 单测 + 静态闸 66/66 通过；真机（若设备/构建允许）出包取证。
+
+### 17.4 历史查重（0-B / 0-C）
+
+- 已查 KB：助眠无实现卡（KB-0041 是 seek 音源问题、KB-0008 一套引擎原则）；歌单导入 KB-0023（网易 trackIds 补歌）/KB-0029（歌手清洗）与本次 `fetchPublicDraft` 复用直接相关；无重复实现。
+- 已查 plan/SESSION-LESSONS/旧线：T80 前序只有需求/设计/A1 探测（§9.4/§10/§11）；旧线 `ios/` Sleep 只有环境音，无钢琴；不存在旧问题复发，属新功能。
+

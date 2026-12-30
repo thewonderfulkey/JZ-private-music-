@@ -29,6 +29,10 @@ public actor SleepEngine: SleepServing {
     let nowPlaying: any NowPlayingPort
     let diagnostics: any DiagnosticsPort
     let clock: @Sendable () -> Date
+    /// T80：钢琴层依赖（可空=未装配；demo/旧测试可不传）。钢琴不占静态 84 条目录。
+    let pianoCatalog: (any SleepPianoCatalogProviding)?
+    let pianoStreams: (any StreamServing)?
+    let pianoPlayer: (any SleepPianoPlayerPort)?
 
     // MARK: - 目录派生（构造时一次）
 
@@ -68,6 +72,38 @@ public actor SleepEngine: SleepServing {
     /// 因系统中断而暂停（只有这种情况在 `interruptionEnded(shouldResume:)` 时自动恢复）。
     var pausedByInterruption = false
 
+    // MARK: T80 钢琴层运行态（独立于 84 条静态环境音目录）
+
+    /// 用户已打开钢琴层（准备中/播放中/暂停/定时保留/让位保留）。
+    var pianoActive = false
+    var pianoPreparing = false
+    /// 播放器里已装载当前曲（播放/暂停；定时停/让位/播完后为 false，恢复时重新取流）。
+    var pianoLive = false
+    /// 当前确实在出声（暂停/定时停/让位/淡出中不算）。
+    var pianoSounding = false
+    var pianoEnvelope: Float = 0
+    var pianoLevel: Float = SleepPolicies.defaultLayerVolume
+    var pianoAppliedVolume: Float?
+    var pianoMode: SleepPianoMode = .sequential
+    var pianoQueue: SleepPianoQueue?
+    var pianoCurrent: Track?
+    var pianoCatalogSnapshot: SleepPianoSnapshot = .empty
+    /// 每次开关/重置/让位递增；丢弃迟到的取流/播放结果。
+    var pianoToken: UInt64 = 0
+    var pianoEventTask: Task<Void, Never>?
+    /// 已发起的下一首预取（同一首不重复 resolve；仅当前+下一首会进 StreamEngine）。
+    var pianoPrefetching: TrackID?
+    /// 预取到的下一首音频（自动前进时直接复用，不再重复 resolve；暂停保留/定时停/让位会清掉）。
+    var pianoPrefetchedAudio: ResolvedAudio?
+    var pianoPrefetchedTrackID: TrackID?
+
+    /// 当前活动层数（钢琴打开时计入等响度 trim，与白噪音共用一套混音数学）。
+    var activeLayerCount: Int { activeIDs.count + (pianoActive ? 1 : 0) }
+    var hasAnyActive: Bool { !activeIDs.isEmpty || pianoActive }
+    var hasAnyLive: Bool { !liveIDs.isEmpty || pianoLive }
+    var hasAnySounding: Bool { !soundingIDs.isEmpty || pianoSounding }
+    var hasAnyPreparing: Bool { !preparingIDs.isEmpty || pianoPreparing }
+
     var timerTask: SleepScheduledTask?
     var tickerTask: SleepScheduledTask?
     var mixerEventsTask: Task<Void, Never>?
@@ -89,7 +125,10 @@ public actor SleepEngine: SleepServing {
                 arbiter: any AudioOwnerArbitrating,
                 nowPlaying: any NowPlayingPort,
                 diagnostics: any DiagnosticsPort,
-                clock: @escaping @Sendable () -> Date = Date.init) {
+                clock: @escaping @Sendable () -> Date = Date.init,
+                pianoCatalog: (any SleepPianoCatalogProviding)? = nil,
+                pianoStreams: (any StreamServing)? = nil,
+                pianoPlayer: (any SleepPianoPlayerPort)? = nil) {
         self.mixer = mixer
         self.assets = assets
         self.presets = presets
@@ -98,6 +137,9 @@ public actor SleepEngine: SleepServing {
         self.nowPlaying = nowPlaying
         self.diagnostics = diagnostics
         self.clock = clock
+        self.pianoCatalog = pianoCatalog
+        self.pianoStreams = pianoStreams
+        self.pianoPlayer = pianoPlayer
         let ordered = SleepCatalog.all
         self.soundsByID = Dictionary(uniqueKeysWithValues: ordered.map { ($0.id, $0) })
         self.soundNames = Dictionary(uniqueKeysWithValues: ordered.map { ($0.id, $0.name) })
@@ -112,6 +154,7 @@ public actor SleepEngine: SleepServing {
         assetChangesTask?.cancel()
         commandTask?.cancel()
         prefetchTask?.cancel()
+        pianoEventTask?.cancel()
     }
 
     // MARK: - 生命周期
@@ -146,7 +189,22 @@ public actor SleepEngine: SleepServing {
                 await self?.handleNowPlayingCommand(command)
             }
         }
+        // T80：读本地钢琴歌单快照（不联网）；订阅钢琴播放器事件（播完→下一首 / 失败）。
+        if let pianoCatalog {
+            pianoCatalogSnapshot = await pianoCatalog.load()
+        }
+        if let pianoPlayer {
+            let pianoEvents = await pianoPlayer.events()
+            pianoEventTask = Task { [weak self] in
+                for await event in pianoEvents {
+                    await self?.handlePianoEvent(event)
+                }
+            }
+        }
         note("sleep.start:presets=\(customPresets.count),downloaded=\(assetsStatus.downloaded.count)")
+        if pianoCatalog != nil {
+            note("sleep.piano:catalog-loaded:count=\(pianoCatalogSnapshot.tracks.count)")
+        }
         publishSnapshot()
     }
 
@@ -179,7 +237,8 @@ public actor SleepEngine: SleepServing {
                       phase: phase,
                       timer: timer,
                       assets: assetsStatus,
-                      notice: notice)
+                      notice: notice,
+                      piano: pianoState)
     }
 
     /// 只含用户已打开的层（准备中/播放中；按目录顺序）；关闭层立即消失，包络收尾在引擎内部。
@@ -251,10 +310,10 @@ public actor SleepEngine: SleepServing {
         SleepMixRule.effectiveVolume(level: levels[id] ?? SleepPolicies.defaultLayerVolume,
                                      envelope: envelopes[id] ?? 0,
                                      master: master,
-                                     activeCount: activeIDs.count)
+                                     activeCount: activeLayerCount)
     }
 
-    /// 把 live 层当前生效音量下发给 mixer（只在变化时下发；按目录顺序稳定）。
+    /// 把 live 层当前生效音量下发给 mixer / 钢琴播放器（只在变化时下发；按目录顺序稳定）。
     func applyVolumes() async {
         for sound in SleepCatalog.all where liveIDs.contains(sound.id) {
             let volume = effectiveVolume(for: sound.id)
@@ -263,12 +322,20 @@ public actor SleepEngine: SleepServing {
                 await mixer.setVolume(sound.id, volume: volume)
             }
         }
+        if pianoLive, let pianoPlayer {
+            let volume = effectivePianoVolume()
+            if pianoAppliedVolume != volume {
+                pianoAppliedVolume = volume
+                await pianoPlayer.setVolume(volume)
+            }
+        }
     }
 
     // MARK: - 锁屏投影：一段标题/层名/整夜循环或定时中；暂停也写（isPlaying=false）
 
     var nowPlayingArtist: String {
-        let names = activeIDs.compactMap { soundsByID[$0]?.name }
+        var names = activeIDs.compactMap { soundsByID[$0]?.name }
+        if pianoActive { names.append(SleepCopy.pianoName) }
         return names.isEmpty ? SleepCopy.nowPlayingEmpty : SleepCopy.mixBarSummary(names)
     }
 
@@ -278,7 +345,7 @@ public actor SleepEngine: SleepServing {
 
     /// 有层（准备/播放/暂停）且未挂起时写「助眠模式」；无层、定时停 retained、让位后清空。
     func publishNowPlaying() async {
-        let wantsLockScreen = !activeIDs.isEmpty && !playbackHeld && phase != .idle && phase != .retainedAfterTimer
+        let wantsLockScreen = hasAnyActive && !playbackHeld && phase != .idle && phase != .retainedAfterTimer
         guard wantsLockScreen else {
             await nowPlaying.clear()
             return
@@ -310,6 +377,7 @@ public actor SleepEngine: SleepServing {
     /// sleep scoped 的锁屏命令（已过滤为 play/pause/toggle）：暂停/恢复/切换；next/prev/seek 忽略。
     func handleNowPlayingCommand(_ command: NowPlayingCommand) async {
         switch command {
+        // T80：锁屏仅 play/pause/toggle；钢琴层随 SleepEngine 相位一起暂停/恢复，不新增远程 next。
         case .play:
             await play()
         case .pause:

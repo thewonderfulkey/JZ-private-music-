@@ -35,6 +35,8 @@ public actor PlaylistImportEngine: PlaylistImportServing {
 
     var activeImport: Task<Result<PlaylistImportResult, AppFailure>, Never>?
     var activeImportToken: UUID?
+    /// T80：只读取数（sleep piano）在途标记；与 importLink 互斥，不写用户导入库。
+    var draftFetchActive = false
 
     public init(files: any FileStore,
                 transport: any HTTPTransport,
@@ -104,7 +106,7 @@ public actor PlaylistImportEngine: PlaylistImportServing {
 
     public func importLink(_ text: String) async -> Result<PlaylistImportResult, AppFailure> {
         await loadIfNeeded()
-        if activeImport != nil { return .failure(.unknown(ImportFailureCode.busy)) }
+        if activeImport != nil || draftFetchActive { return .failure(.unknown(ImportFailureCode.busy)) }
         if let loadFailure { return .failure(loadFailure) }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .failure(.unknown(ImportFailureCode.linkUnrecognized)) }
@@ -127,6 +129,43 @@ public actor PlaylistImportEngine: PlaylistImportServing {
 
     public func cancelImport() async {
         activeImport?.cancel()
+    }
+
+    // MARK: - 只读取数（T80 助眠钢琴；不落库）
+
+    /// 与 `importLink` 共用短链解析 + 平台适配器，但只返回草稿：不校验入库、不发进度、
+    /// 不写 `Data/ImportedPlaylists.json`、不改内存/快照；与导入/删除互斥（busy）。
+    public func fetchPublicDraft(_ text: String) async -> Result<PlaylistImportDraft, AppFailure> {
+        if activeImport != nil || draftFetchActive { return .failure(.unknown(ImportFailureCode.busy)) }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return .failure(.unknown(ImportFailureCode.linkUnrecognized)) }
+
+        draftFetchActive = true
+        defer { draftFetchActive = false }
+        let totalDeadline = Deadline.after(budget)
+        let link: PlaylistLink
+        switch await resolveLink(from: trimmed, before: totalDeadline) {
+        case .success(let resolved):
+            link = resolved
+        case .failure(let failure):
+            return .failure(failure)
+        }
+        guard !Task.isCancelled else { return .failure(.cancelled) }
+        guard let adapter = adapters[link.platform] else {
+            return .failure(.unknown(ImportFailureCode.platformUnsupported))
+        }
+        let fetched = await adapter.fetch(link, before: totalDeadline, progress: { _ in })
+        guard !Task.isCancelled else { return .failure(.cancelled) }
+        switch fetched {
+        case .failure(let failure):
+            diagnostics?.record("playlist-draft-failed:\(link.platform.rawValue):\(failure)",
+                                level: .warning)
+            return .failure(failure)
+        case .success(let draft):
+            diagnostics?.record("playlist-draft:\(link.platform.rawValue):\(draft.songs.count)",
+                                level: .info)
+            return .success(draft)
+        }
     }
 
     // MARK: - 删除 / 清空

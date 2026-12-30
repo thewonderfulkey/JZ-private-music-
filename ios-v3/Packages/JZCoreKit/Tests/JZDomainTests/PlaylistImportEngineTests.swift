@@ -272,6 +272,31 @@ final class PlaylistImportEngineTests: XCTestCase {
 
     // MARK: - 导入 / 去重 / 截断 / 替换
 
+    func testFetchPublicDraftDoesNotWriteUserPlaylists() async {
+        let files = PITestFiles()
+        let adapter = PITestAdapter(platform: .qq, result: .success(draft(
+            songs: [track("a", title: "A"), track("b", title: "B")], reportedTotal: 2)))
+        let engine = makeEngine(files: files, adapters: [adapter])
+
+        let result = await engine.fetchPublicDraft(qqLink)
+        guard case .success(let fetched) = result else {
+            return XCTFail("只读取数失败：\(result)")
+        }
+        XCTAssertEqual(fetched.songs.map(\.platformID), ["a", "b"])
+        let raw = await files.raw(storePath)
+        XCTAssertNil(raw, "T80 只读取数不得写用户导入库 Data/ImportedPlaylists.json")
+        let list = await engine.playlists()
+        XCTAssertTrue(list.isEmpty)
+        let requests = await adapter.requests
+        XCTAssertEqual(requests.count, 1)
+
+        // 只读取数结束不得残留 busy，可再次取数。
+        let again = await engine.fetchPublicDraft(qqLink)
+        guard case .success = again else {
+            return XCTFail("只读取数后不应残留 busy：\(again)")
+        }
+    }
+
     func testImportDedupeReplaceAndPersistence() async {
         let files = PITestFiles()
         let adapter = PITestAdapter(platform: .qq, result: .success(draft(

@@ -40,6 +40,17 @@ public protocol PlaylistImportServing: Sendable {
     func updates() async -> AsyncStream<[ImportedPlaylist]>
     /// 导入进度流（订阅时补发最近一条；阶段映射文案在 UI 层用 `PlaylistImportCopy`）。
     func importProgress() async -> AsyncStream<PlaylistImportProgress>
+    /// 只读取数（T80 助眠钢琴精选源用）：走与 `importLink` 相同的短链解析/适配器，但不校验入库、
+    /// 不写 `Data/ImportedPlaylists.json`、不发导入进度、不改用户歌单；与导入互斥（busy）。
+    func fetchPublicDraft(_ text: String) async -> Result<PlaylistImportDraft, AppFailure>
+}
+
+public extension PlaylistImportServing {
+    /// 默认实现：不支持只读取数的服务（demo 假服务）明确失败，不冒充取到数据。
+    func fetchPublicDraft(_ text: String) async -> Result<PlaylistImportDraft, AppFailure> {
+        _ = text
+        return .failure(.unknown(ImportFailureCode.platformUnsupported))
+    }
 }
 
 /// 旧版 `Documents/my_playlists.json` 的只读口（一次性迁移用；不写旧文件）。

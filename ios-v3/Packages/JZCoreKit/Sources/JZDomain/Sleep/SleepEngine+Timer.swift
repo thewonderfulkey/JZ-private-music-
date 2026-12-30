@@ -112,6 +112,17 @@ extension SleepEngine {
         }
         preparingIDs.removeAll()
         await mixer.stopAll()
+        // T80：钢琴层停声但保留 active/队列（恢复时重新取流，缓存命中优先）。
+        pianoToken &+= 1
+        pianoPreparing = false
+        pianoPrefetching = nil
+        pianoPrefetchedAudio = nil
+        pianoPrefetchedTrackID = nil
+        await pianoPlayer?.stop()
+        pianoLive = false
+        pianoSounding = false
+        pianoEnvelope = 0
+        pianoAppliedVolume = nil
         // 关闭收尾中的层直接卸下；保留的 active 层留在 mixer（已装载、待恢复）。
         for id in Array(liveIDs) where !activeIDs.contains(id) {
             await mixer.stop(id)
@@ -128,7 +139,7 @@ extension SleepEngine {
         if fadeCompleted {
             note("sleep.fade:done")
         }
-        if activeIDs.isEmpty {
+        if activeIDs.isEmpty && !pianoActive {
             // 淡出结束时已无保留层（淡出中关掉最后一层、或后台期间层已关完）：
             // 按 idle 收尾（释放 owner、清锁屏），不进入「无层的 retained」。
             playbackHeld = false

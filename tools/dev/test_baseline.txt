@@ -129,4 +129,9 @@ min_adapter_tests=47
 # Core 1880 → 1892（WSL 实测 1892 / 0 failures；+12：GenreVocabularyTests +5（五类/上限/繁体/iTunes 本地化/
 # 年代/选择规则/分组）、GenreStoreTests +6（年代标签/外部合并 TTL/目标线停止/锁定不查/会话去重/旧 JSON 兼容）、
 # GenreTagReadTests +1（FLAC/ID3/MP4 年份）；0 skip）。
-min_tests=1892
+# M8-23 T80（2026-12-30）助眠钢琴最小切片：纯规则/队列 + 歌单快照 TTL/回退 + 引擎钢琴层 + 歌单只读取数：
+# Core 1892 → 1910（WSL 实测 1910 / 0 failures；+18：SleepPianoRulesTests +6、SleepPianoCatalogStoreTests +4、
+# SleepPianoEngineTests +7（起播+只取当前下一首/播完自动下一首+末尾停+白噪音继续/共用音量淡出定时+retained
+# 恢复/暂停恢复+关层淡出释放 owner/失败提示不拖垮白噪音/预热只刷歌单/跳过+模式）、PlaylistImportEngineTests +1
+# （fetchPublicDraft 不写用户歌单、无 busy 残留）；0 skip）。
+min_tests=1910

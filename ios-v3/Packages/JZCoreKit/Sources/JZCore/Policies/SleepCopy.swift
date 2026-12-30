@@ -119,6 +119,41 @@ public enum SleepCopy {
 
     public static func volumeLevel(_ percent: Int) -> String { "音量 \(percent)%" }
 
+    // MARK: - 助眠钢琴（T80）
+
+    public static let pianoName = "助眠钢琴"
+    public static let pianoEnglish = "Sleep Piano"
+    public static let pianoNext = "下一首"
+    public static let pianoModeSequential = "顺序"
+    public static let pianoModeShuffle = "随机"
+    public static let pianoSheetTitle = "助眠钢琴"
+    public static let pianoEmpty = "歌单还没准备好，稍后再点一次"
+    public static let pianoLoading = "正在准备钢琴曲"
+    public static let pianoCurrentPrefix = "正在播放"
+
+    public static func pianoCurrent(_ title: String, _ artist: String) -> String {
+        artist.isEmpty ? "\(pianoCurrentPrefix)：\(title)" : "\(pianoCurrentPrefix)：\(title) — \(artist)"
+    }
+
+    public static func pianoTrackMeta(_ title: String, _ artist: String) -> String {
+        artist.isEmpty ? title : "\(title) — \(artist)"
+    }
+
+    public static func pianoModeLabel(_ mode: String) -> String {
+        mode == "shuffle" ? pianoModeShuffle : pianoModeSequential
+    }
+
+    public static func pianoPosition(_ index: Int, _ total: Int) -> String {
+        total > 0 ? "\(index)/\(total)" : ""
+    }
+
+    public static let pianoNextAccessibility = "播放下一首钢琴曲"
+    public static let pianoSheetHint = "公开精选助眠钢琴歌单，只缓存当前与下一首"
+
+    public static func pianoModeButton(_ label: String) -> String {
+        "播放模式：\(label)"
+    }
+
     public static let downloadedBadgeLabel = "已下载"
 
     // MARK: - 提示 / 锁屏

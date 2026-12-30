@@ -74,5 +74,7 @@ enum SleepMetrics {
     /// 注意：`4432bd56` 曾以「220 在带 Home Indicator 机型上会压到底部开关层」为由调到 300；本批按实测几何
     /// 改回 220。若 CI/真机复验发现开关层被裁，改回 300 只需改这一处。
     static let volumeSheetHeight: CGFloat = 220
+    /// 钢琴弹层：标题 + 当前曲 + 滑杆 + 下一首/模式 + 开关（5 行，无下载行）。
+    static let pianoSheetHeight: CGFloat = 286
     static let levelReadoutWidth: CGFloat = 68
 }

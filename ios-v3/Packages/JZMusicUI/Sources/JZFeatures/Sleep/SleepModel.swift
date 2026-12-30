@@ -47,6 +47,10 @@ public final class SleepModel {
         Task {
             await serving.prefetch(category: category)
         }
+        // T80：进助眠页也按 TTL 刷新精选钢琴歌单（不占 owner、不播；TTL 内零请求）。
+        Task {
+            await serving.prefetch(category: .piano)
+        }
     }
 
     /// 切分类：只改展示态并后台预热该分类（不写引擎层/音量；引擎不因预热改 phase/owner）。
@@ -86,6 +90,13 @@ public final class SleepModel {
     public func clearCache() async { await serving.clearCache() }
     public func dismissNotice() async { await serving.dismissNotice() }
 
+    // MARK: - T80 助眠钢琴（只转发命令；展示读 snapshot.piano）
+
+    public func togglePiano() async { await serving.togglePiano() }
+    public func setPianoLevel(_ volume: Float) async { await serving.setPianoLevel(volume) }
+    public func pianoSkip() async { await serving.pianoSkip() }
+    public func setPianoMode(_ mode: SleepPianoMode) async { await serving.setPianoMode(mode) }
+
     // MARK: - 展示投影（只读快照；文案全部来自 SleepCopy / FailureCopy）
 
     public var selectedCategoryName: String {
@@ -116,14 +127,26 @@ public final class SleepModel {
         snapshot.assets.downloading.contains(id)
     }
 
-    public var hasLayers: Bool { !snapshot.layers.isEmpty }
+    // MARK: - T80 助眠钢琴投影
+
+    public var piano: SleepPianoState { snapshot.piano }
+    public var pianoIsOn: Bool { snapshot.piano.isActive }
+    public var pianoIsPreparing: Bool { snapshot.piano.phase == .preparing }
+    public var pianoLevel: Float { snapshot.piano.level }
+
+    /// 混音条层数：白噪音层 + 打开的钢琴层（同一套等响度/淡出/定时）。
+    public var activeLayerCount: Int {
+        snapshot.layers.count + (snapshot.piano.isActive ? 1 : 0)
+    }
+
+    public var hasLayers: Bool { activeLayerCount > 0 }
 
     public var isPlaying: Bool { snapshot.phase == .playing }
 
     /// 混音条标题：加载中（无层出声）/ 播放中 / 暂停 / 定时后保留（`.idle` 一般无层）。
     /// 12-21：`.preparing` 不得再说「正在播放」；只有至少一层真正出声（`.playing`）才是播放中。
     public var mixBarTitle: String {
-        let count = snapshot.layers.count
+        let count = activeLayerCount
         switch snapshot.phase {
         case .preparing:
             return SleepCopy.mixBarPreparing(count)
@@ -138,10 +161,28 @@ public final class SleepModel {
         }
     }
 
-    /// 混音条摘要：当前已开层名（目录顺序），` + ` 连接。
+    /// 混音条摘要：当前已开层名（目录顺序）+ 钢琴层，` + ` 连接。
     public var mixBarSummary: String {
-        let names = snapshot.layers.compactMap { sound($0.id)?.name }
+        var names = snapshot.layers.compactMap { sound($0.id)?.name }
+        if snapshot.piano.isActive { names.append(SleepCopy.pianoName) }
         return SleepCopy.mixBarSummary(names)
+    }
+
+    /// 当前钢琴曲文案（无曲目为 nil；文案模板在 SleepCopy）。
+    public var pianoCurrentText: String? {
+        guard let current = snapshot.piano.current else { return nil }
+        return SleepCopy.pianoCurrent(current.title, current.artist)
+    }
+
+    /// 下一首文案（无下一首为 nil）。
+    public var pianoNextText: String? {
+        guard let next = snapshot.piano.next else { return nil }
+        return SleepCopy.pianoTrackMeta(next.title, next.artist)
+    }
+
+    /// 顺序/随机按钮文案（文案在 SleepCopy）。
+    public var pianoModeText: String {
+        SleepCopy.pianoModeLabel(snapshot.piano.mode.rawValue)
     }
 
     public var mixBarToggleSymbol: String { isPlaying ? "pause.fill" : "play.fill" }
@@ -204,6 +245,7 @@ public final class SleepModel {
         phase: .idle,
         timer: .none,
         assets: .empty,
-        notice: nil
+        notice: nil,
+        piano: .inactive
     )
 }
