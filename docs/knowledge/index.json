@@ -2086,6 +2086,43 @@
         "file:docs/requirements/2026-12-30-标签与播放模式反馈.md"
       ],
       "source": "老板 2026-12-30 测试反馈 + r47 真机诊断"
+    },
+    {
+      "id": "KB-0048",
+      "title": "下载库无损升级（T76）：身份+真无损闸、验真后交换记录再删旧、用户取消不发传输事件",
+      "type": "rule",
+      "areas": [
+        "下载",
+        "无损",
+        "本地库",
+        "取消语义"
+      ],
+      "keywords": [
+        "无损升级",
+        "旧 MP3 换 FLAC",
+        "下载库无损",
+        "LosslessUpgradeEngine",
+        "不误删",
+        "身份闸",
+        "真无损",
+        "保留原文件",
+        "取消无事件",
+        "BackgroundDownloadTransfer",
+        "TransferWaiter",
+        "T76"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0048-lossless-upgrade-and-cancel-no-event.md",
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
+      "links": [
+        "file:docs/requirements/2026-12-30-下载库无损升级.md",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/LosslessUpgradeEngine.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine+LosslessUpgrade.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/LosslessUpgrade.swift",
+        "evidence:evidence/v3-M8-23/t76-lossless-upgrade/"
+      ],
+      "source": "老板 2026-12-29 拍板 + 2026-12-30 r51 真机受控验证"
     }
   ]
 }

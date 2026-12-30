@@ -1,0 +1,102 @@
+{
+ "captured_at": "2026-12-30T16:05:00+08:00",
+ "device": "iPhone 15 iOS 27.2.1",
+ "app": "r51 / 2.5.22 (29) / 35501c6",
+ "controlled_records": [
+  {
+   "purpose": "upgrade-success",
+   "displayTitle": "晴天",
+   "displayArtist": "周杰伦",
+   "displayAlbum": "叶惠美",
+   "duration": 269.0,
+   "injectedFileName": "T76 - 晴天.mp3"
+  },
+  {
+   "purpose": "no-lossless-keep",
+   "displayTitle": "T76无源测试",
+   "displayArtist": "无人",
+   "displayAlbum": "测试专辑",
+   "duration": 200.0,
+   "injectedFileName": "T76 - 无源.mp3"
+  }
+ ],
+ "before": {
+  "completed": 681,
+  "containers": {
+   "flac": 647,
+   "mp3": 34
+  }
+ },
+ "after": {
+  "completed": 683,
+  "testRecords": [
+   {
+    "id": "268454E9-49FF-4F2F-97D6-B8908D4BBE4A",
+    "status": "completed",
+    "fileName": "周杰伦 - 晴天.flac",
+    "localPath": "Download/Music/周杰伦 - 晴天.flac",
+    "quality": "lossless",
+    "actualQualityRaw": "lossless",
+    "containerRaw": "flac",
+    "backendName": "kuwo.yaohu",
+    "receivedBytes": 55397039,
+    "origin": "network",
+    "fileMissing": false
+   },
+   {
+    "id": "1B6A5AC2-708D-4D26-B375-375E374CF787",
+    "status": "completed",
+    "fileName": "T76 - 无源.mp3",
+    "localPath": "Download/Music/T76 - 无源.mp3",
+    "quality": "standard",
+    "actualQualityRaw": null,
+    "containerRaw": "mp3",
+    "backendName": "",
+    "receivedBytes": 9864712,
+    "origin": "localFile",
+    "fileMissing": false
+   }
+  ]
+ },
+ "restored": {
+  "completed": 681,
+  "testRecordsRemaining": 0,
+  "containers": {
+   "flac": 647,
+   "mp3": 34
+  }
+ },
+ "ui_report": "已升级 1 首 · 保留 1 首 / 保留原文件：T76无源测试",
+ "device_file_check": "Music 683→681（T76 - 晴天.mp3 已被升级删除；T76 - 无源.mp3 保留；新 周杰伦 - 晴天.flac）；清理后 Music 681 / Cover 681 / Lyrics 663，无 T76 文件",
+ "upgraded_flac": {
+  "head": "fLaC",
+  "fileBytesAfterAutoFill": 55443123,
+  "recordReceivedBytes": 55397039,
+  "mutagen": {
+   "sampleRate": 44100,
+   "bitsPerSample": 24,
+   "channels": 2,
+   "durationSec": 269.75,
+   "pictures": 1,
+   "pictureBytes": 44048,
+   "lyricsChars": null,
+   "tagsPresent": [
+    "TITLE",
+    "ARTIST",
+    "ALBUM",
+    "LYRICS"
+   ]
+  },
+  "note": "下载后由既有自动回填写入歌词/封面标签（文件从 55,397,039 增至 55,443,123 B）；记录 receivedBytes 保留下载字节数。"
+ },
+ "downloads_json_sha256": {
+  "before": "21cbec267e8182cd23c2ea0f0cbb494047847fb561fc6547abfe5bc815104207",
+  "after": "c6c2807ab60e6c4e90c0c74be125c684b4c4af960ef1ed46010b727ce6813ccd",
+  "restored": "7e7ede91da7fa4041bca866033a016ea6952499b666d4eeb434d1635766957c1"
+ },
+ "notes": [
+  "仅保存结构字段与统计，不保存歌词正文。",
+  "原始 Downloads.json（含版权歌词）只留在 .tmp_t76（未入库）。",
+  "清理：恢复 Downloads.json 与 .bak 备份，删除 3 个测试音频与 2 个测试旁车；重开 App 后 681 条、测试记录 0、用户原有《周杰伦 - 晴天 2.flac》未动。"
+ ]
+}
