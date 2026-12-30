@@ -9,10 +9,10 @@
   <img src="images/v3/architecture.png" alt="JZ 音乐助手 v3 架构全景" width="100%">
 </p>
 
-## 一句话
+## 约束
 
-旧版的病不是“某个 bug 没修好”，而是**同一个事实有两个真值源、错的口径写起来比对的还顺手**。  
-v3 的目标只有一个：**让错误的口径写不出来（编译不过 / 类型不允许），让正确的口径只有一条路可走。**
+旧版的问题集中在同一个事实有两个真值源，错误的口径写起来比对的口径更顺手。  
+v3 的结构约束是让错误的口径写不出来（编译不过或被类型拒绝），让正确的口径只有一条路径可走。
 
 ## 依赖方向（铁律）
 
@@ -99,7 +99,7 @@ public enum QueueFactory {
 }
 ```
 
-## 15 个唯一引擎
+## 17 个唯一引擎
 
 | 引擎 | 负责 |
 |---|---|
@@ -107,15 +107,17 @@ public enum QueueFactory {
 | `SearchEngine` | 四平台并发搜索、四档范围、跨源合并与身份去重 |
 | `StreamEngine` | 本地/缓存优先、多腿共享 Deadline、验真与伪源拒绝 |
 | `PlaybackEngine` | 队列/四模式/推进/预取/失败策略；唯一能调 `AudioPort` |
-| `LyricsEngine` | 六源 + 本地旁车、身份闸、逐字/行级、偏移、对齐、缓存 |
+| `LyricsEngine` | 六源 + 本地旁车、身份闸、质量与时长校验、逐字/行级、偏移、对齐、缓存 |
 | `CoverResolver` | 封面兜底链（不回写展示身份） |
 | `RecognizeEngine` | 双通道 + 官方顺序 + 身份/时长闸 + 其他版本 |
 | `DownloadEngine` | reducer 驱动三档下载、校验、后台、恢复 |
+| `LosslessUpgradeEngine` | 下载库无损升级批次：逐首解析、身份与真无损校验、验真后交换记录 |
 | `LibraryStore` | 收藏 / 最近 / 搜索历史 / 识曲历史（唯一可写收藏） |
 | `ImportEngine` | 本地导入、元数据补全、去重、写回（音频体不动） |
 | `PlaylistImportEngine` | 四家分享链接 → 本地快照（零请求离线可用） |
 | `HeartbeatEngine` | 五路信号推荐、熟悉度、理由、预取接续 |
-| `SleepEngine` | 84 环境音、分层混音、定时淡出、缓存、音频会话互斥 |
+| `SleepEngine` | 84 环境音与钢琴层、分层混音、定时淡出、缓存、音频会话互斥 |
+| `GenrePrefetchEngine` | 后台标签预取队列：逐首串行、当前曲插队、解析空闲让路、403/429 停批 |
 | `SettingsStore` | 11 组设置唯一可写实例 |
 | `MigrationEngine` | 旧格式只读迁移：幂等、可中断、可回滚 |
 
@@ -153,7 +155,7 @@ Documents/JZ 音乐/
 
 ## UI 架构
 
-- **两套外壳，一批画面**：iPhone 5 Tab + 迷你播放条 + 全屏播放页；当前 iPad 壳（M8 片 2）仍在路线中。
+- **两套外壳，一批画面**：iPhone 5 Tab + 迷你播放条 + 全屏播放页；iPad 壳（M8 片 2）仍在路线中。
 - **一屏 = 容器 + 面板**：播放页由 9 个面板组成，各自只读 `PlayerModel`。
 - **一套列表骨架**：播放全部 / 随机 / 本页搜索 / 定位 / 行操作在 `SongList` 模板里复用 9+ 页。
 - **四态组件**：加载 / 空 / 失败 / 有内容，失败文案统一来自 `FailureCopy`。
@@ -162,13 +164,13 @@ Documents/JZ 音乐/
 
 ## 质量闸
 
-- **纯逻辑**：`swift test --package-path ios-v3/Packages/JZCoreKit`（当前 1,846 条，0 失败；执行数有基线，少于基线判红）。
+- **纯逻辑**：`swift test --package-path ios-v3/Packages/JZCoreKit`（当前 1,962 条，0 失败；执行数有基线，少于基线判红）。
 - **静态闸**：`python3 tools/gates/run_all.py`（33 道闸 + 33 场红/绿考试）；每道闸带考试，违规样本必须红、合规样本必须绿。
-- **适配器**：40 条协议/验真用例 + 假绿自检。
-- **UI**：66 条 XCUITest（13 个类），支持 `ui-targeted` 按改动映射子集。
+- **适配器**：53 条协议/验真用例 + 假绿自检。
+- **UI**：67 条 XCUITest（13 个类），支持 `ui-targeted` 按改动映射子集。
 - **出包**：版本单一源（`ios-v3/App/Version.xcconfig`）、Widget 嵌入、URL scheme、无 entitlements、包内核验（`tools/dev/audit_ipa_v3.py`）。
 - **证据与裁判**：每片证据包在 `evidence/v3-M*/`；交付前由证据对账裁判 + 功能裁判双 PASS。
 
 ## 历史端
 
-旧线 `ios/` 已冻结只读（`ios/FROZEN.md`）；Android / Windows 旧端保留在 `android/`、`desktop/`，不参与本轮更新与发布。旧文档保留作回溯，索引见 [docs/README.md](README.md)。
+旧线 `ios/` 已冻结只读（`ios/FROZEN.md`）；Android 与 Windows 旧端保留在 `android/`、`desktop/`，不再更新或发布。旧文档保留用于回溯，索引见 [docs/README.md](README.md)。

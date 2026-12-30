@@ -1,0 +1,28 @@
+﻿2026-12-30T17:34:06.3918720Z ##[group]Run set -euo pipefail
+2026-12-30T17:34:06.3919380Z [36;1mset -euo pipefail[0m
+2026-12-30T17:34:06.3920110Z [36;1mAPP=build/products/Release-iphoneos/JZMusicHelper.app[0m
+2026-12-30T17:34:06.3920910Z [36;1mrm -rf out && mkdir -p out/Payload[0m
+2026-12-30T17:34:06.3921540Z [36;1mcp -R "$APP" out/Payload/[0m
+2026-12-30T17:34:06.3922210Z [36;1mSTAMP="${GITHUB_SHA:0:7}-r${GITHUB_RUN_NUMBER}"[0m
+2026-12-30T17:34:06.3923050Z [36;1mIPA="JZ-Music-v${VERSION}-${STAMP}-ios-unsigned.ipa"[0m
+2026-12-30T17:34:06.3923840Z [36;1m(cd out && zip -qry "$IPA" Payload)[0m
+2026-12-30T17:34:06.3924540Z [36;1mSIZE=$(stat -f%z "out/$IPA")[0m
+2026-12-30T17:34:06.3925230Z [36;1mSHA=$(shasum -a 256 "out/$IPA" | cut -d' ' -f1)[0m
+2026-12-30T17:34:06.3925950Z [36;1mecho "ipa=$IPA" >> "$GITHUB_OUTPUT"[0m
+2026-12-30T17:34:06.3926730Z [36;1mecho "sha=$SHA" >> "$GITHUB_OUTPUT"[0m
+2026-12-30T17:34:06.3927390Z [36;1mecho "size=$SIZE" >> "$GITHUB_OUTPUT"[0m
+2026-12-30T17:34:06.3928020Z [36;1m{[0m
+2026-12-30T17:34:06.3928540Z [36;1m  echo "### iOS v3 M0 IPA（未签名）"[0m
+2026-12-30T17:34:06.3929100Z [36;1m  echo ""[0m
+2026-12-30T17:34:06.3929580Z [36;1m  echo "| 项 | 值 |"[0m
+2026-12-30T17:34:06.3930080Z [36;1m  echo "|---|---|"[0m
+2026-12-30T17:34:06.3930590Z [36;1m  echo "| 文件 | \`$IPA\` |"[0m
+2026-12-30T17:34:06.3931150Z [36;1m  echo "| 大小 | $SIZE bytes |"[0m
+2026-12-30T17:34:06.3931720Z [36;1m  echo "| SHA-256 | \`$SHA\` |"[0m
+2026-12-30T17:34:06.3932380Z [36;1m  echo "| 版本 | v$VERSION (build $CODE) |"[0m
+2026-12-30T17:34:06.3933060Z [36;1m} >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-30T17:34:06.4002070Z shell: /bin/bash -e {0}
+2026-12-30T17:34:06.4002610Z env:
+2026-12-30T17:34:06.4003020Z   VERSION: 2.5.23
+2026-12-30T17:34:06.4003450Z   CODE: 30
+2026-12-30T17:34:06.4003850Z ##[endgroup]

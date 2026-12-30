@@ -1,0 +1,28 @@
+﻿2026-12-30T16:44:07.0680580Z ##[group]Run set -euo pipefail
+2026-12-30T16:44:07.0681400Z [36;1mset -euo pipefail[0m
+2026-12-30T16:44:07.0682060Z [36;1mIPA="JZ-Music-v2.5.23-7df8159-r40-ios-unsigned.ipa"[0m
+2026-12-30T16:44:07.0683080Z [36;1mtest -n "$IPA" || { echo "::error::打 IPA 步骤没有输出 ipa 文件名"; exit 1; }[0m
+2026-12-30T16:44:07.0684240Z [36;1mpython3 tools/dev/audit_ipa_v3.py --ipa "out/$IPA" --out build/ipa-audit.json[0m
+2026-12-30T16:44:07.0781510Z shell: /bin/bash -e {0}
+2026-12-30T16:44:07.0782180Z env:
+2026-12-30T16:44:07.0782760Z   VERSION: 2.5.23
+2026-12-30T16:44:07.0783370Z   CODE: 30
+2026-12-30T16:44:07.0783990Z ##[endgroup]
+2026-12-30T16:44:08.4819630Z written /Users/runner/work/JZ-private-music-/JZ-private-music-/build/ipa-audit.json
+2026-12-30T16:44:08.5601090Z ✅ xcconfig - Version.xcconfig MARKETING_VERSION='2.5.23' CURRENT_PROJECT_VERSION='30'
+2026-12-30T16:44:08.6605080Z ✅ zip.readable - 22 个条目
+2026-12-30T16:44:08.7615820Z ✅ app.info_plist - 可解析，bundle id='com.jz.musichelper'
+2026-12-30T16:44:08.7882810Z ✅ widget.info_plist - 可解析，bundle id='com.jz.musichelper.widgets'
+2026-12-30T16:44:08.8135150Z ✅ app.bundle_id - CFBundleIdentifier='com.jz.musichelper' 期望 'com.jz.musichelper'
+2026-12-30T16:44:08.8369450Z ✅ app.version_matches_xcconfig - App='2.5.23' ('30')；xcconfig='2.5.23' ('30')
+2026-12-30T16:44:08.8470290Z ✅ app.url_scheme - CFBundleURLSchemes=['jzmusic'] 期望 ['jzmusic']
+2026-12-30T16:44:08.8616630Z ✅ app.background_audio - UIBackgroundModes=['audio']
+2026-12-30T16:44:08.8732510Z ✅ app.orientations - iPad=4 方向（期望 4）；iPhone=['UIInterfaceOrientationPortrait']（期望仅竖屏）
+2026-12-30T16:44:08.8806200Z ✅ widget.bundle_id - CFBundleIdentifier='com.jz.musichelper.widgets' 期望 'com.jz.musichelper.widgets'
+2026-12-30T16:44:08.8881620Z ✅ widget.version_matches_xcconfig - Widget='2.5.23' ('30')；xcconfig='2.5.23' ('30')
+2026-12-30T16:44:08.9005640Z ✅ widget.extension_point - NSExtensionPointIdentifier='com.apple.widgetkit-extension' 期望 'com.apple.widgetkit-extension'
+2026-12-30T16:44:08.9306970Z ✅ widget.executable - Payload/JZMusicHelper.app/PlugIns/JZWidgets.appex/JZWidgets 3223136 bytes
+2026-12-30T16:44:08.9598400Z ✅ no.entitlements - entitlements=[]
+2026-12-30T16:44:08.9784300Z ✅ no.app_group - App Group 字样=[]
+2026-12-30T16:44:08.9913710Z ✅ no.carplay_live_activity - CarPlay/LiveActivity 字样=[]
+2026-12-30T16:44:08.9951850Z ✅ IPA 审计通过

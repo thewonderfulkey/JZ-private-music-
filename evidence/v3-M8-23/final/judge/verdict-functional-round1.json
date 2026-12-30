@@ -1,0 +1,19 @@
+{
+  "role": "functional",
+  "verdict": "FAIL",
+  "must_fix": [
+    {
+      "id": "F1",
+      "detail": "T95 的代码修复（SearchMerge 跨平台去重组内按完整度择优代表，ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift:49-102）只有单测 testMergeKeepsMostCompleteRepresentativeAcrossPlatforms 验证，且最终包没有在用户路径上验证过：真机 r54 证据来自 2.5.22 (29) 2b1692aa、早于 7df81593 落码（evidence/v3-M8-23/t95-search-quality/README.md:1-12），该搜索里王俊凯版没有跨平台重复组（仅酷狗一行），不能证明新规则生效；最终包 r41 真机只验了 T93/T94（evidence/v3-M8-23/final/README.md:26-29），ui-targeted 也没有在最终 head 跑。缺：最终包上真实搜索“同一首歌跨平台重复且旧代表缺封面/专辑/时长”的结果截图/行数据，证明代表行变为更完整的一条，并点行验证仍能经 alternates/SearchRescue 解析播放。另：用户报告的“第一次加载失败→点重试后成功”在最终包仍未复测；HANDOFF 已提示可只清该曲 playbackCache，本轮因命中缓存没做，final/README.md:46 仅列为未复现，最终包首次联网解析路径未验证。"
+    },
+    {
+      "id": "F2",
+      "detail": "用户要求“相似或者相同的问题……歌手大全往下不断显示更多之后也会出现类似情况等等，都需要检查一下”，但本轮 T95 的真机/证据只覆盖《甲乙丙丁》一首；对“歌手大全/歌手页显示更多”的同类问题没有任何本轮实测（无截图、接口数据、诊断或行清单）。仅在 docs/requirements/2026-12-31-列表随机与纯音乐歌词及搜索去重.md:34、docs/knowledge/paths/KB-0051-search-dedupe-best-representative.md:12-13/30-32 与 evidence/v3-M8-23/final/README.md:48 里断言“酷我单源分页、缺跨源封面/信息补全”并记为后续优化。仅“代码上是单源”不足以说明加载更多后确实出现哪些缺封面/信息不全行、原因是源侧限制还是可修。缺：对歌手大全/歌手页“显示更多”后实际行的检查记录（数据/截图/诊断）与结论；若决定不修，需记录用户对暂不修的明确接受或可核实的限制证据。"
+    },
+    {
+      "id": "F3",
+      "detail": "T94 改的是所有歌曲共用的歌词面板（ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricsPane.swift:25-36/196-211、PlayerScreen.swift:213），但最终包 r41 真机仅验证了纯音乐空态（final/README.md:14/29、t94r41-02），验收要求的“有可信歌词时仍显示歌词”和“普通歌曲没有歌词保持原词源原因+重试”在最终 head 没有设备或 UI 验证；最后一次 UI 自动化是 T94 改动前的 head 2b1692aa 的 #91/#92（final/README.md:23，只含 testGenreChipAndSourceDetails/testEveryPanelOpens）。缺：最终 head/最终包上一条普通有词歌曲与一条普通无词歌曲的实际显示证据（截图或针对性 UI 用例）；注：LyricsPolicy.isInstrumentalNotice 对 ≤12 行且含“请欣赏/无歌词/纯音乐/…”的文档一律判纯音乐，短小的正常歌词含这些词的误判也没有验证。"
+    }
+  ],
+  "notes": "T93 通过：QueueStarter.swift:33-48 删掉列表随机里的 setMode(.shuffle)，只发 startQueue；QueueStarterShuffleTests.swift:139-160 断言无 setMode；r40 真机切到列表循环→收藏页点随机→播放页仍“列表循环”、Settings.playMode=listLoop（evidence/v3-M8-23/final/device/t93-05-after-list-shuffle-player.png、Settings-after-favorites-shuffle-r40.json、t93-03/04）。T94 核心路径通过：LyricsPolicy.isInstrumental/isInstrumentalNotice（LyricsPolicy.swift:22-57）+ LyricsEngine.finalOutcome（LyricsEngine.swift:54-67）+ LyricsPane 隐藏重试；r40 的 6 行“编曲/钢琴/…/纯音乐，请欣赏”被当歌词（t94-04）→ r41 显示“该歌曲为纯音乐，没有歌词”且无重试（t94r41-02），前后对照成立；普通无词走 noCandidate 有单测，但最终 head 未做普通歌 UI/真机回归（见 F3）。T95 对资源限制的区分是诚实的：98kbps/无封面/无专辑/无录音室版已写入 t95-search-quality/README.md 与 final/README.md:15/42-49，SearchRescue 仍合并 songs+alternates（SearchRescue.swift:25-32），SearchCoverBackfill 仍消费 alternates；但“已修部分”的用户路径未验证（F1）、“相似问题”检查不足（F2）。文档：README/docs README/ARCHITECTURE/QUICKSTART/RELEASE/FAQ/ios-v3 README 与 CHANGELOG v2.5.23 新条目已 humanize，无“老板”等内部关系措辞（仅 CHANGELOG 旧条目保留），图保留；版本 2.5.23 (30) 与 README:42-50、RELEASE.md、Version.xcconfig 一致。最终 IPA audit 16/16（evidence/v3-M8-23/final/ipa/audit-ipa-r41.json），verify-fast #99/ipa #41 success（head d4f06352）。当前 manifest 的 delivery.github_release=null、judge 字段待回填、T92 展示文档仍在工作区未提交（预期裁判后提交），终态交付前需补齐；T78 硬件项未验已如实登记。"
+}

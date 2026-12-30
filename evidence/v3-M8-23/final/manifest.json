@@ -1,0 +1,1641 @@
+{
+ "round": "v3-M8-23-final",
+ "generated_at": "2026-12-30T18:43:35Z",
+ "branch": "fix/m811",
+ "head_at_build": "4aa997f3",
+ "version": "2.5.23 (30)",
+ "base_commit": "a74beab8",
+ "product_commit": "4aa997f3",
+ "prior_product_commits": [
+  "7df81593",
+  "d4f06352"
+ ],
+ "note": "最终包 r42 = 2.5.23 (30) 4aa997f3。T92 最终包/文档 humanize；T93 列表随机不改播放模式；T94 纯音乐歌词空态（含平台声明文档识别）；T95 搜索去重保留最完整代表 + 《甲乙丙丁》王俊凯现场录音资源限制记录。",
+ "task": "T92 最终包 2.5.23 (30) + GitHub 仓库/Release + 文档 humanize；T93/T94/T95 用户新反馈；T78 仍等硬件。",
+ "criteria": [
+  {
+   "id": "T92-final-package",
+   "ok": true,
+   "detail": "最终包 r42 = 2.5.23 (30) 4aa997f3：JZ-Music-v2.5.23-4aa997f-r42-ios-unsigned.ipa 7444408 B sha256 76a46bf0c4cb8031d951852a9e8ee5f9492c392ad889143e08c9102ba5d71157，audit 16/16，CI verify-fast #100（run 52802792957，run_attempt=3）success（attempt 1 gates 66/66 + adapters 53/0 success、logic Heartbeat 时序抖动；attempt 2 logic SleepPiano 时序抖动；attempt 3 logic 1,962/0 success；attempt1/2 日志已归档）、ipa #42（run 52802792995）success。",
+   "evidence": [
+    "evidence/v3-M8-23/final/ipa/JZ-Music-v2.5.23-4aa997f-r42-ios-unsigned.ipa",
+    "evidence/v3-M8-23/final/ipa/audit-ipa-r42.json",
+    "evidence/v3-M8-23/final/ci/verify-fast-100-run.json",
+    "evidence/v3-M8-23/final/ci/verify-fast-100-jobs.json",
+    "evidence/v3-M8-23/final/ci/ipa-42-run.json",
+    "evidence/v3-M8-23/final/ci/logs-52802792957",
+    "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1",
+    "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2",
+    "evidence/v3-M8-23/final/ci/logs-52802792995"
+   ]
+  },
+  {
+   "id": "T93-list-random-once",
+   "ok": true,
+   "detail": "QueueStarter.shuffleAll 只发 startQueue（打乱队列），不再 setMode(.shuffle)；单测 QueueStarterShuffleTests.testShuffleAllOnlyStartsQueueAndNeverChangesPlayMode；真机 r40：列表循环→收藏页点随机→播放页仍列表循环，Settings.play_mode=listLoop。",
+   "evidence": [
+    "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/QueueStarter.swift",
+    "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/QueueStarterShuffleTests.swift",
+    "evidence/v3-M8-23/final/device/t93-05-after-list-shuffle-player.png",
+    "evidence/v3-M8-23/final/device/Settings-after-favorites-shuffle-r40.json"
+   ]
+  },
+  {
+   "id": "T94-instrumental-lyrics",
+   "ok": true,
+   "detail": "LyricsPolicy.isInstrumental（显式版本词/曲风标签纯音乐）+ isInstrumentalNotice（短声明文档）→ LyricsEmptyReason.instrumental；FailureCopy「该歌曲为纯音乐，没有歌词」；LyricsPane 隐藏重试并接 GenreModel 实时判定；单测 7 条；真机 r42 三态：《溺火（纯音乐）》显示纯音乐空态且无重试按钮（修复前 r40 显示 6 行声明文档）；普通有词《晴天》显示 63 行 · QQ 歌词；普通无词《甲乙丙丁（巡演现场）》显示「暂无歌词（词源没有收录）」+ 重试按钮。",
+   "evidence": [
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/LyricsPolicy.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/Lyrics.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/FailureCopy.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/GenreVocabulary.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LyricsEngine.swift",
+    "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricsPane.swift",
+    "evidence/v3-M8-23/final/device/t94r42-02-lyrics.png",
+    "evidence/v3-M8-23/final/device/t94-04-lyrics-pure.png",
+    "evidence/v3-M8-23/final/device/t94r42-03-normal-lyrics.png",
+    "evidence/v3-M8-23/final/device/t94r42-04-normal-nolyrics.png"
+   ]
+  },
+  {
+   "id": "T95-search-best-representative",
+   "ok": true,
+   "detail": "SearchMerge 跨平台去重组内按信息完整度择优（可用封面4/专辑2/时长1/歌手1，同分保持排序在前），其余进 alternates；单测 SearchEngineTests.testMergeKeepsMostCompleteRepresentativeAcrossPlatforms（以可接受封面 URL 夹具）；真机 r54 取证《甲乙丙丁》王俊凯版仅酷狗 2026 巡演现场录音（98kbps M4A、无封面/歌词）→ 源侧资源限制记录。真机 r42：清掉该曲播放缓存后首次联网解析并起播（无重试页，音源详情后端 qq.cyapi、来源平台酷狗，经 alternates/SearchRescue）；「晴天」合并代表行（周杰伦 QQ 321kbps、蓝心羽酷狗 129kbps）点击起播；行数据对比（脚本按产品同一封面闸 CoverMatch.acceptableRemoteURL 复算）：录制夹具（晴天 80 行→68 组）与 2026-12-31 实时一次录制（80 行→71 组，t95-live/）旧/新代表均 0 组不同——真实数据上没有代表变化样本（夹具里 QQ 缺封面/专辑两条的酷狗副本封面为被拒收的 singerimg 歌手头像，完整度同分保持 QQ），规则效果仅有单测覆盖，如实记录不伪造；歌手大全翻页与周杰伦显示更多 20→40 新增行均有头像/封面/专辑/时长（F2）。",
+   "evidence": [
+    "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/CoverPolicies.swift",
+    "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchEngineTests.swift",
+    "evidence/v3-M8-23/t95-search-quality/README.md",
+    "evidence/v3-M8-23/t95-search-quality/device/t95-02-results.png",
+    "evidence/v3-M8-23/t95-search-quality/device/t95-08-source-sheet.png",
+    "evidence/v3-M8-23/final/t95-row-data.md",
+    "evidence/v3-M8-23/final/t95-row-data.json",
+    "evidence/v3-M8-23/final/t95-live/manifest.json",
+    "evidence/v3-M8-23/final/t95-live/qq_search.json",
+    "evidence/v3-M8-23/final/t95-live/netease_search.json",
+    "evidence/v3-M8-23/final/t95-live/kuwo_search.json",
+    "evidence/v3-M8-23/final/t95-live/kugou_search.json",
+    "evidence/v3-M8-23/final/t95-live-row-data.md",
+    "evidence/v3-M8-23/final/t95-live-row-data.json",
+    "evidence/v3-M8-23/final/scripts/t95_merge_diff.py",
+    "evidence/v3-M8-23/final/device/r42-t95-jia-yi-bing-ding-results.png",
+    "evidence/v3-M8-23/final/device/r42-t95-first-network-play.png",
+    "evidence/v3-M8-23/final/device/r42-t95-source-net.png",
+    "evidence/v3-M8-23/final/device/r42-qingtian-results.png",
+    "evidence/v3-M8-23/final/device/r42-t95-qq-rep-play.png",
+    "evidence/v3-M8-23/final/device/r42-t95-kugou-rep-play.png",
+    "evidence/v3-M8-23/final/device/r42-t95-kugou-rep-source.png",
+    "evidence/v3-M8-23/final/device/r42-f2-artists.png",
+    "evidence/v3-M8-23/final/device/r42-f2-jay-scroll.png",
+    "evidence/v3-M8-23/final/device/r42-f2-jay-more.png",
+    "evidence/v3-M8-23/final/device/r42-f2-jay-more-bottom.png",
+    "evidence/v3-M8-23/final/device/r42-f2-directory-1.png",
+    "evidence/v3-M8-23/final/device/r42-f2-directory-paged.png"
+   ]
+  },
+  {
+   "id": "local-gates-core-kb",
+   "ok": true,
+   "detail": "本地 gates 66/66（622.8s）、Core/Domain 1,962/0（基线 1,962）、KB 51 张（kb.py check 通过）；CI verify-fast #100（run_attempt=3）success：attempt 1 gates 66/66 + adapters 53/0 success、logic Heartbeat 时序抖动失败；attempt 2 logic SleepPiano 时序抖动失败；attempt 3 logic 1,962/0 success。",
+   "evidence": [
+    "evidence/v3-M8-23/final/local/gates.log",
+    "evidence/v3-M8-23/final/local/core-tests.log",
+    "tools/dev/test_baseline.txt",
+    "docs/knowledge/index.json",
+    "evidence/v3-M8-23/final/ci/verify-fast-100-run.json",
+    "evidence/v3-M8-23/final/ci/logs-52802792957",
+    "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1",
+    "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2"
+   ]
+  },
+  {
+   "id": "docs-humanized",
+   "ok": true,
+   "detail": "README/docs README/ARCHITECTURE/QUICKSTART/RELEASE/FAQ/CHANGELOG 新版条目/ios-v3 README 重写：去内部关系措辞与 AI 腔、保留图、版本与统计更新为 2.5.23 (30)/1,962/53/67/66；docs/dev、requirements、knowledge、evidence 只改本轮内容；最终包信息已回填（文件名/大小/SHA/run）。",
+   "evidence": [
+    "README.md",
+    "docs/README.md",
+    "docs/ARCHITECTURE.md",
+    "docs/QUICKSTART.md",
+    "docs/RELEASE.md",
+    "docs/FAQ.md",
+    "CHANGELOG.md",
+    "ios-v3/README.md"
+   ]
+  }
+ ],
+ "ipa": {
+  "final_r42": {
+   "file": "evidence/v3-M8-23/final/ipa/JZ-Music-v2.5.23-4aa997f-r42-ios-unsigned.ipa",
+   "bytes": 7444408,
+   "sha256": "76a46bf0c4cb8031d951852a9e8ee5f9492c392ad889143e08c9102ba5d71157",
+   "main_binary": {
+    "bytes": 24643816,
+    "sha256": "f378381dc2fa7e47325fe9e8add29b662d0a1f44667f71706131d86aa9e98e8d"
+   },
+   "audit": "evidence/v3-M8-23/final/ipa/audit-ipa-r42.json",
+   "commit": "4aa997f3",
+   "ci_run": "ipa #42 / run 52802792995",
+   "signed_install": "evidence/v3-M8-23/final/device/install-r42.log"
+  },
+  "history": "7df81593（T93/T94/T95 首提交，r40）→ d4f06352（T94 声明文档识别，r41）→ 4aa997f3（T94 声明只认完整短语/整行，最终包 r42）；r40/r41 非最终包。"
+ },
+ "device": {
+  "udid": "00008120-0014286E36C2601E",
+  "model": "iPhone 15",
+  "ios": "27.2.1",
+  "installed": "r40 7df81593 00:48:29；r41 d4f06352 01:15:14；r42 4aa997f3 01:38:46（Installation succeed，见 device/install-r42.log）",
+  "evidence": "evidence/v3-M8-23/final/device/",
+  "note": "T93 验证在 r40；T94 r42 三态（纯音乐/普通有词/普通无词）；T95 r42 首次联网解析（清缓存后）、代表行播放（周杰伦 QQ 与蓝心羽酷狗）、音源详情；F2 歌手大全翻页与周杰伦显示更多 20→40。收尾设备状态：SearchHistory 已还原（备份 .tmp_t92/device/SearchHistory-restore-r42.json）、Favorites 5 条、Settings.playMode=listLoop。"
+ },
+ "judge_evidence": {
+  "role": "evidence",
+  "verdict": "PASS",
+  "must_fix": [],
+  "notes": "只读实测，未改任何文件，未读业务 Swift 源码。1) manifest.files 260/260 条存在，bytes 与 sha256 全部一致，无重复路径；最大 mtime 2026-12-31 02:37:35 +08 早于 generated_at 2026-12-30T18:37:40Z（02:37:40 +08）。round3 E1 已闭环：final/device/r42-f2-directory-1.png 939,517 B、sha256 23e3facd…，与 .tmp_t89 源一致，并已入 manifest.files 及 README/criteria/plan；CoverPolicies.swift、final/t95-live/manifest.json 均已入 manifest，后者的 4 个响应字节/哈希全部匹配。2) IPA 7,444,408 B、sha256 76a46bf0…；audit 16/16 全 ok；App/Widget 均 2.5.23 (30)；主二进制 24,643,816 B、f378381d…；Release v2.5.23、id 504330878、仅 r42 IPA 资产，delivery 与 manifest 逐字段一致。3) verify-fast #100（run 52802792957，run_attempt=3）success、3/3 jobs success；attempt1 gates 66/66、adapters 53/0、logic HeartbeatEngineTests 失败；attempt2 logic SleepPianoEngineTests 失败；attempt3 logic 1,962/0；ipa #42（run 52802792995）success，与 README §3 一致。4) 本地 gates 66/66、Core 1,962/0、baseline min_tests=1962、KB 51 张（kb.py check 通过）；文档版本/大小/sha 与统计口径一致；release-notes 与 CHANGELOG v2.5.23 条目无 {{、老板、拍板，且已无「2 组代表变化」类声明；round3 E2 已闭环为 0 组变化、规则仅单测覆盖。5) 时间链 4aa997f3 01:29:20 < r42 安装 01:38:46 < r42 截图 01:40:14–02:24:38；本轮 final 证据引用均存在；两份 T95 row-data 均 diffs=[]（80→68、80→71）且与 MD/README 一致；manifest.judge_evidence/judge_functional 当时仍为 null，README/HANDOFF 未声称 round4 或终态 verdict 已存在。非阻塞：final/scripts/__pycache__/t95_merge_diff.cpython-314.pyc 仍存在（23,448 B，02:33:00，已 gitignore，未入 manifest，不影响核对）；docs 与 evidence/final 仍在 PASS 后收尾提交前的工作区，HANDOFF 已登记。"
+ },
+ "judge_functional": {
+  "role": "functional",
+  "verdict": "PASS",
+  "must_fix": [],
+  "notes": "1. F1 复核通过（如实 0 变化，不等于未修）：独立核对 SearchEngine.swift:49-102、CoverRules.swift:16-20、CoverPolicies.swift:154-163、ImagePolicies.swift:81-125 与 t95_merge_diff.py:228-258；脚本封面闸已与产品一致（http/https+host，拒 singerimg/softhead/imgessl/starheads）。在内存中复跑脚本：录制夹具 80 行→68 组、实时录制 80 行→71 组，diffs 均为 0，与 t95-row-data.json、t95-live-row-data.json 及两份 md 完全一致；另按产品同口径（SearchRanker+SearchDedupePolicy+IdentityEngine.classifyVersion+CoverMatch）重算，同样 0 组代表变化。关键两条 QQ 缺封面/专辑行（易广成《晴天(合唱版Live)》、维也纳碎片《晴天(交响改编版)》）的酷狗副本封面为 singerimg/softhead，完整度与 QQ 同为 2，同分保持 QQ，故 0 变化是正确结果。README:21、manifest T95 detail、plan:244、HANDOFF:16 的“0 组、规则仅单测覆盖、无真实代表变化样本”表述一致。用户要求去重保留最好的一条；唯一 SearchMerge 已实现（SearchEngineTests.swift:224-246，local/core-tests.log passed、1962/0）；真实数据没有旧代表更残缺的组，规则在这两套数据上无可见变化；用户明确允许源侧拿不到更好版本时只记录潜在优化，故不把无真实触发样本当作已知产品问题掩盖，判 PASS；该缺口保留在 residual。2. F2 复核通过：manifest device.installed 已改为 r40 00:48:29 / r41 01:15:14 / r42 01:38:46，与 install-r42.log 一致，r42 截图均在 01:38:46 之后。r42-t95-qq-rep-play.png（01:47）实际为播放页：晴天/周杰伦、MP3 321kbps、QQ、320k 档、0:07；r42-t95-kugou-rep-play.png（02:04，蓝心羽/酷狗/129kbps/0:07）与 kugou-rep-source.png（kugou.playinfo）。歌手大全 r42-f2-directory-1.png（02:23 首屏）与 r42-f2-directory-paged.png（02:24，容祖儿/唐伯虎Annie/杨千嬅等均有头像）均存在；周杰伦 20→40（20/1706、40/1706，新增行有封面/专辑/时长）。F2 原两项不实均已闭环。3. T94 三态（r42 01:40/01:47/01:58）成立：纯音乐《溺火（纯音乐）》显示该歌曲为纯音乐，没有歌词且无重试；普通有词《晴天》63 行·QQ；普通无词《甲乙丙丁》显示暂无歌词（词源没有收录）+重试。代码 LyricsPolicy.swift:26-63、LyricsEngine.swift:54-67、LyricsPane.swift:184-211 与截图一致；r40 旧 6 行制作名单作为改前对照成立。未显式声明的纯音乐仍走普通无词+重试，属已知口径 residual。4. T93 成立：QueueStarter.swift:33-48 只 startQueue、不 setMode(.shuffle)；单测断言无 setMode；r40 列表循环→收藏页点随机→播放页仍列表循环，Settings playMode=listLoop；4aa997f3 未再改 QueueStarter。5. T95 用户路径成立：r42 清该曲 playbackCache 后首次联网解析，r42-t95-first-network-play.png（01:57）显示王俊凯现场版 0:04、M4A 98kbps、酷狗、实测98kbps，无失败/重试页；r42-t95-source-net.png（01:58）后端 qq.cyapi、来源平台酷狗、同一录音·歌名完全一致（网络取流而非 playbackCache）。用户原“首次失败→重试成功”未复现，如实登记。资源限制（四平台首屏仅酷狗现场录音、无录音室版/封面/歌词）记录为潜在优化，符合用户原话。6. 已知未验 T78/T90/T91/T76 如实登记；T92 已核对 Version.xcconfig=2.5.23/30、audit-ipa-r42 16/16、Release v2.5.23 与 IPA sha256 76a46bf0… 一致。7. 未发现症状掩盖、已知问题被写成已修或文档与截图结论矛盾。附注（非功能项，属证据对账范围）：当前 manifest.files 仍为 255 条，build_manifest.py 与 CHANGELOG.md 哈希与工作区不一致，且已在盘的 r42-f2-directory-1.png 未进入 manifest.files；收尾提交前需重建 manifest 并重新冻结，否则证据裁判会红。"
+ },
+ "judge_history": [
+  {
+   "role": "evidence",
+   "file": "evidence/v3-M8-23/final/judge/verdict-evidence-round1.json",
+   "verdict": "FAIL",
+   "must_fix": [
+    {
+     "id": "E1",
+     "detail": "manifest hash mismatch (1 of 136): evidence/v3-M8-23/final/manifest.json lines 702-704 record docs/dev/v3-M8-23-plan.md as 49128 B / sha256 0962c1ed7b36173c07b71b0cdded1f272dd49e77998b2d7306b29b7e70f82988 (the d4f06352 blob), but the worktree file is 50616 B / sha256 7eb85608a0f37fbee21a52ca37990e072a0d24c943c9c31497863d2c2d3e7dbe; its mtime 2026-12-31 01:18:20 +08 is after manifest.generated_at 2026-12-30T17:17:57Z (manifest.json line 3). The file was edited after manifest creation (git diff shows plan §24 verification/delivery results filled in, +7/-1), violating the evidence freeze. Rebuild the manifest after all edits and freeze the files before resubmission. Script result over all manifest.files: 136 files, 0 missing, 1 mismatch; other 135 match."
+    }
+   ]
+  },
+  {
+   "role": "evidence",
+   "file": "evidence/v3-M8-23/final/judge/verdict-evidence-round2.json",
+   "verdict": "FAIL",
+   "must_fix": [
+    {
+     "id": "E1",
+     "detail": "final/manifest.json 的 device.installed 字段（第 128 行；由 final/scripts/build_manifest.py:209 写入）写「r42 4aa997f3 01:15:14（Installation succeed）」，但 final/device/install-r42.log 第 43-46 行实测「2026-12-31 01:38:46 … Installation succeed」；01:15:14 实际是 final/device/install-r41.log 第 43-46 行 r41（d4f06352）的安装时间。产品提交 4aa997f3 的提交时间为 2026-12-31T01:29:20+08:00，manifest 记载的 r42 安装时间因此早于最终提交 14 分 6 秒，时间链自相矛盾。请把 r42 改为 01:38:46（可另列 r41 01:15:14），随后重建 manifest 并重新冻结。"
+    },
+    {
+     "id": "E2",
+     "detail": "final/README.md §6（第 46 行）列出 judge/verdict-evidence-round2.json、judge/verdict-functional-round2.json、judge/verdict-evidence.json、judge/verdict-functional.json，但 final/judge/ 目前只有 verdict-evidence-round1.json 与 verdict-functional-round1.json 两个文件；manifest.judge_history 也只有这两条 round1 记录，manifest.judge_evidence/judge_functional 均为 null，docs/dev/HANDOFF.md 第 5 行还写「round2 双裁判进行中」。这四个文件目前不存在，README 指向空路径。请在本轮判决产生后补齐这些文件并重建 manifest，或先改 README 不点名尚不存在的路径。"
+    },
+    {
+     "id": "E3",
+     "detail": "final/ci/logs-52802792957/ 只有 logic job 的 11 个日志（0_logic…、5_Core_Domain…、system 等），没有 gates/adapters job 的日志；而 final/ci/verify-fast-100-jobs.json 有 gates/logic/adapters 3 个 success job。final/README.md §3 把「gates 66/66、adapters 53/0」归到 #100 的归档，但 #100 归档日志只有 logic 的 1,962/0；gates 66/66、adapters 53/0 的实测日志在 logs-52798353325（#99，head d4f06352）和 local/gates.log（仅 gates）。#100 的 gates/adapters 实际只在 attempt 1 运行（17:29-17:33），未随两次 rerun 重跑，#100 只有 jobs success。请补 #100 gates/adapters 的 job 日志并入 manifest，或把 README/manifest 引用改为 #99/本地，并说明 #100 只复跑了 logic。"
+    }
+   ]
+  },
+  {
+   "role": "evidence",
+   "file": "evidence/v3-M8-23/final/judge/verdict-evidence-round3.json",
+   "verdict": "FAIL",
+   "must_fix": [
+    {
+     "id": "E1",
+     "detail": "final/device/r42-f2-directory-1.png 不存在：它被 final/README.md §2 第 22 行、manifest.criteria[T95-search-best-representative].evidence（manifest.json 第 92 行）与 docs/dev/v3-M8-23-plan.md 第 245 行引用，且不在 manifest.files（255 条）里；同目录只有 r42-f2-directory-paged.png。该图实测存在于 .tmp_t89/shots/r42-f2-directory-1.png（939,517 B，2026-12-31 02:23:40 +08，晚于 r42 安装 01:38:46），属归档遗漏而非缺证。请把该图复制到 final/device/（或改名为与现有引用一致的 r42-f2-directory-1.png），随后重建 manifest 并重新冻结；若确有意不用，则同步删除 README、criteria、plan 三处引用并在提交说明中写明。"
+    },
+    {
+     "id": "E2",
+     "detail": "CHANGELOG.md 第 7 行 v2.5.23 条目（「测试与闸」行）仍写「T95 … 夹具行数据对比旧代表无封面/专辑、新代表为更完整酷狗行」，与最终证据相反：final/t95-row-data.json 的 diffs=[]（80 行→68 组）、t95-row-data.md 写「新旧代表不同 0 组」，t95-live-row-data.json diffs=[]（80 行→71 组），manifest 的 T95 detail 与 README/plan/HANDOFF 均已改口「0 组代表变化」；且两条酷狗副本封面是 CoverMatch 拒收的 singerimg/softhead 歌手头像，完整度与 QQ 同为 2、同分保持 QQ，代表并未变成酷狗行。请把 CHANGELOG v2.5.23 该句改成如实结论（0 组代表变化；规则效果仅单测覆盖），并重建 manifest。"
+    }
+   ]
+  },
+  {
+   "role": "evidence",
+   "file": "evidence/v3-M8-23/final/judge/verdict-evidence-round4.json",
+   "verdict": "PASS",
+   "must_fix": []
+  },
+  {
+   "role": "functional",
+   "file": "evidence/v3-M8-23/final/judge/verdict-functional-round1.json",
+   "verdict": "FAIL",
+   "must_fix": [
+    {
+     "id": "F1",
+     "detail": "T95 的代码修复（SearchMerge 跨平台去重组内按完整度择优代表，ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift:49-102）只有单测 testMergeKeepsMostCompleteRepresentativeAcrossPlatforms 验证，且最终包没有在用户路径上验证过：真机 r54 证据来自 2.5.22 (29) 2b1692aa、早于 7df81593 落码（evidence/v3-M8-23/t95-search-quality/README.md:1-12），该搜索里王俊凯版没有跨平台重复组（仅酷狗一行），不能证明新规则生效；最终包 r41 真机只验了 T93/T94（evidence/v3-M8-23/final/README.md:26-29），ui-targeted 也没有在最终 head 跑。缺：最终包上真实搜索“同一首歌跨平台重复且旧代表缺封面/专辑/时长”的结果截图/行数据，证明代表行变为更完整的一条，并点行验证仍能经 alternates/SearchRescue 解析播放。另：用户报告的“第一次加载失败→点重试后成功”在最终包仍未复测；HANDOFF 已提示可只清该曲 playbackCache，本轮因命中缓存没做，final/README.md:46 仅列为未复现，最终包首次联网解析路径未验证。"
+    },
+    {
+     "id": "F2",
+     "detail": "用户要求“相似或者相同的问题……歌手大全往下不断显示更多之后也会出现类似情况等等，都需要检查一下”，但本轮 T95 的真机/证据只覆盖《甲乙丙丁》一首；对“歌手大全/歌手页显示更多”的同类问题没有任何本轮实测（无截图、接口数据、诊断或行清单）。仅在 docs/requirements/2026-12-31-列表随机与纯音乐歌词及搜索去重.md:34、docs/knowledge/paths/KB-0051-search-dedupe-best-representative.md:12-13/30-32 与 evidence/v3-M8-23/final/README.md:48 里断言“酷我单源分页、缺跨源封面/信息补全”并记为后续优化。仅“代码上是单源”不足以说明加载更多后确实出现哪些缺封面/信息不全行、原因是源侧限制还是可修。缺：对歌手大全/歌手页“显示更多”后实际行的检查记录（数据/截图/诊断）与结论；若决定不修，需记录用户对暂不修的明确接受或可核实的限制证据。"
+    },
+    {
+     "id": "F3",
+     "detail": "T94 改的是所有歌曲共用的歌词面板（ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricsPane.swift:25-36/196-211、PlayerScreen.swift:213），但最终包 r41 真机仅验证了纯音乐空态（final/README.md:14/29、t94r41-02），验收要求的“有可信歌词时仍显示歌词”和“普通歌曲没有歌词保持原词源原因+重试”在最终 head 没有设备或 UI 验证；最后一次 UI 自动化是 T94 改动前的 head 2b1692aa 的 #91/#92（final/README.md:23，只含 testGenreChipAndSourceDetails/testEveryPanelOpens）。缺：最终 head/最终包上一条普通有词歌曲与一条普通无词歌曲的实际显示证据（截图或针对性 UI 用例）；注：LyricsPolicy.isInstrumentalNotice 对 ≤12 行且含“请欣赏/无歌词/纯音乐/…”的文档一律判纯音乐，短小的正常歌词含这些词的误判也没有验证。"
+    }
+   ]
+  },
+  {
+   "role": "functional",
+   "file": "evidence/v3-M8-23/final/judge/verdict-functional-round2.json",
+   "verdict": "FAIL",
+   "must_fix": [
+    {
+     "id": "F1",
+     "detail": "T95 的夹具行数据与最终包代码相反，round1 F1 要求的真实数据验证仍未成立。t95_merge_diff.py:225-235 的 completeness 只判断 cover 是否非空（酷狗取 union_cover，见 71-79 行），但最终包 SearchMerge.completeness 用的是 CoverMatch.acceptableRemoteURL（ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift:93-102），最终经 CoverPolicy.isRejectedCoverURL 拒收 singerimg/softhead（ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/CoverPolicies.swift:154-163、172-180；ImagePolicies.swift:121-124）。夹具中被判为“新代表”的两条酷狗行 union_cover 正是 http://singerimg.kugou.com/uploadpic/softhead/...（kugou_search.json 的“易广成/维也纳碎片”记录），在最终代码里封面计 0 分、完整度=2，与 QQ 行（封面 0、专辑空、时长 1、歌手 1=2）同分，按同分保持排序在前仍是 QQ。因此 t95-row-data.md、final/README.md、manifest T95 detail、docs/dev/v3-M8-23-plan.md、docs/dev/HANDOFF.md 的“旧/新代表不同 2 组、新代表为更完整酷狗行”在最终代码上不成立（这两组实际仍保留 QQ；其余组也需按同一封面闸重算，脚本结论整体不可用）。要补：按产品同一封面闸（最好直接用 Swift SearchMerge 跑真实夹具并断言）重做对比，据实改写 README/manifest/plan/HANDOFF；若夹具/线上确实没有可通过封面闸且能改变代表的组，就如实说明并交 lead 决定如何满足 round1 F1，不能把与代码不符的 2 组写成已验。建议补一条 singerimg/softhead 不计封面的用例，防止证据-实现再次分叉。"
+    },
+    {
+     "id": "F2",
+     "detail": "两处证据与结论不符须改正。① evidence/v3-M8-23/final/manifest.json:128 的 device.installed 写“r40 7df81593 00:48:29；r42 4aa997f3 01:15:14”，但 evidence/v3-M8-23/final/device/install-r42.log:43-46 的 r42 安装是 01:38:46，01:15:14 是 install-r41.log:43-46 的 r41（d4f06352）；按 install-r42.log，r42 的 T94/T95/F2 截图（≥01:40）时间链本身成立，但 manifest 文字必须改准（否则“r42 4aa997f3 01:15:14”早于 4aa997f3 的提交时间 01:29:20，不能自洽）。② final/README.md:20 与 HANDOFF:16 写“周杰伦《晴天》首行点行起播（r42-qingtian-results.png）”，但该图（01:41）是搜索结果页且 mini player 仍是《溺火》，没有周杰伦《晴天》的播放页/队列/音源证据；真正有起播证据的是蓝心羽酷狗代表行（r42-t95-kugou-rep-play.png，02:04）与王俊凯酷狗行（r42-t95-first-network-play.png，01:57）。请按截图改准“已验证”范围，或补周杰伦行的起播证据。"
+    }
+   ]
+  },
+  {
+   "role": "functional",
+   "file": "evidence/v3-M8-23/final/judge/verdict-functional-round3.json",
+   "verdict": "PASS",
+   "must_fix": []
+  }
+ ],
+ "delivery": {
+  "github_release": {
+   "created_at": "2026-12-30T18:08:54+00:00",
+   "repo": "thewonderfulkey/JZ-private-music-",
+   "tag": "v2.5.23",
+   "target_commitish": "4aa997f35ae1938ac7011ba91d3b05cb0c7a3020",
+   "release_id": 504330878,
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.23",
+   "upload_url": "https://uploads.github.com/repos/thewonderfulkey/JZ-private-music-/releases/504330878/assets{?name,label}",
+   "name": "JZ 音乐助手 v2.5.23（build 30）· iOS v3 重构版",
+   "assets": [
+    {
+     "id": 973262282,
+     "name": "JZ-Music-v2.5.23-4aa997f-r42-ios-unsigned.ipa",
+     "size": 7444408,
+     "browser_download_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/download/v2.5.23/JZ-Music-v2.5.23-4aa997f-r42-ios-unsigned.ipa",
+     "sha256": "76a46bf0c4cb8031d951852a9e8ee5f9492c392ad889143e08c9102ba5d71157",
+     "bytes": 7444408
+    }
+   ],
+   "assets_after": [
+    "JZ-Music-v2.5.23-4aa997f-r42-ios-unsigned.ipa"
+   ],
+   "repo_about": {
+    "description": "JZ 音乐助手 · iOS 重构版（v3）：QQ / 网易云 / 酷我 / 酷狗 四家曲库的搜索、身份闸、取流验真、播放、歌词、下载与本地库；Swift 6 + SwiftUI + SwiftPM 分层架构。",
+    "topics": [
+     "architecture",
+     "ios",
+     "ios-app",
+     "music-player",
+     "swift",
+     "swift6",
+     "swiftpm",
+     "swiftui"
+    ]
+   },
+   "repo_about_error": null
+  },
+  "status": "recorded"
+ },
+ "residuals": [
+  "T78：锁屏/来电打断/耳机蓝牙路由未验（缺硬件，不伪造）。",
+  "T90：全库标签预取受 iTunes 429 停批限制，单次未补完。",
+  "T91/T95：用户报告的偶发首次加载失败未复现（T95 清缓存后 r42 首次联网解析成功，后端 qq.cyapi）。",
+  "T76：真实 34 首整批无损升级未在真机执行。",
+  "T95：《甲乙丙丁》王俊凯版仅酷狗 2026 巡演现场录音（98kbps M4A、无封面/歌词），四平台首屏无更好版本 → 资源限制/潜在优化；歌手大全/歌手页单源分页跨源补全未落码（r42 显示更多新增行已有封面/专辑/时长）。",
+  "T95：去重择优规则在真实数据（晴天录制夹具与实时录制）上 0 组代表变化；真实数据代表变化样本缺失，规则效果仅由单测覆盖。",
+  "纯音乐识别为显式声明口径；普通无词歌仍显示原词源原因与重试。",
+  "ui-targeted ALL #94 取消（沿用 #91/#92）；T93/T94 另有真机验证。",
+  "CI verify-fast #100 logic 慢 runner 上两处既有测试时序抖动（HeartbeatEngineTests / SleepPianoEngineTests），attempt 3 success；未改这两个测试。"
+ ],
+ "docs": [
+  "README.md",
+  "CHANGELOG.md",
+  "docs/README.md",
+  "docs/ARCHITECTURE.md",
+  "docs/QUICKSTART.md",
+  "docs/RELEASE.md",
+  "docs/FAQ.md",
+  "ios-v3/README.md",
+  "docs/dev/v3-M8-23-plan.md",
+  "docs/dev/HANDOFF.md",
+  "docs/requirements/2026-12-31-列表随机与纯音乐歌词及搜索去重.md",
+  "docs/knowledge/index.json",
+  "docs/knowledge/paths/KB-0046-play-mode-single-truth-snapshot-no-override.md",
+  "docs/knowledge/paths/KB-0050-instrumental-lyrics-empty-state.md",
+  "docs/knowledge/paths/KB-0051-search-dedupe-best-representative.md"
+ ],
+ "files": [
+  {
+   "path": "evidence/v3-M8-23/final/ci/ipa-40-jobs.json",
+   "bytes": 4247,
+   "sha256": "ce6f3f6f434bf4a54037f474741fa7afe2d01c51bd77532139512b55365f2f3c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/ipa-40-run.json",
+   "bytes": 15209,
+   "sha256": "5f6283304d9ebe5b7cfe8f6e45b0acb326b93d612efaf37dc412bb852be3d923"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/ipa-41-jobs.json",
+   "bytes": 4247,
+   "sha256": "e90525faf0ce29b01ff04e9b82bb01a8be6ad290347531e21b9f6c450588ea45"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/ipa-41-run.json",
+   "bytes": 15130,
+   "sha256": "f63c3d11db39a012d893b963674617e10fdea466b031b008d7c723eb7f92a4b4"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/ipa-42-jobs.json",
+   "bytes": 4247,
+   "sha256": "84bd464a24516954b9808e19dd6b30bcca6f22878596e279215f080ce54c2cc2"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/ipa-42-run.json",
+   "bytes": 15108,
+   "sha256": "5a1d08d9538718f3ddced431543a443c98a366b9488584aa8fd25e6f35e8059b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/0_adapters（适配器 14 条 + 假绿自检）.txt",
+   "bytes": 17527,
+   "sha256": "6f8370d85efb8e23f47405892f94bfe3d182fa230e16dcaf9b8f9b6296208a6c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/11_Post 缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 1386,
+   "sha256": "1c46f37d7c7fef7c4bd62bff294fbc4e48aa93b76218757d46d808746dfd9108"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/12_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "e9736498e8e51b4bdbb79950afcffbced281d26e21ae3f7defe3c4c1430408e6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/13_Complete job.txt",
+   "bytes": 366,
+   "sha256": "93c2ed148945ee1d3f08939afe009504f358a996d6b91cdcace3e7bcec4bd241"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/16_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "ab181a9a5288417daa355158420961a804fa77fcd9f109aea7be18567dafc678"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/17_Complete job.txt",
+   "bytes": 348,
+   "sha256": "84a25c8d2648c0af1c8223224467a288c81246409a6b7f6085a291345f7daff6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/1_gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）.txt",
+   "bytes": 37122,
+   "sha256": "9c2cb62726d2e6e42416a3a01d884f1fe6830cf6115a8a282d0dabd00f09c423"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/1_Set up job.txt",
+   "bytes": 2179,
+   "sha256": "d361f08d3c5ba0f553364bec0226f8a4d7f511a134793e9815a1f19edc51f45e"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/2_logic（swift test + 测试数基线）.txt",
+   "bytes": 1295726,
+   "sha256": "6ffc59f060781ddc3e6d1836dc96e3d2ae08e66c6e2cfd98c09baf6cd690f5fe"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/2_Run actions_checkout@v4.txt",
+   "bytes": 12672,
+   "sha256": "2ebc383ccb98ea366fee7d7c883805d8229f1f8fc6db42107c9805178d750b65"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/3_Swift 版本.txt",
+   "bytes": 428,
+   "sha256": "3154a82d9bf7fbede7e89603cc457e16f0e366770f3368d27577520017584f6b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/3_适配器测试 + 假绿自检.txt",
+   "bytes": 1117,
+   "sha256": "2c64a6f709f86a7652a58c588f3dd674f46cd0e9ed0b0dd5c796e2c54cef4814"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/3_静态闸 + 闸的考试.txt",
+   "bytes": 6638,
+   "sha256": "214bce678dbe6c6b54012a184ef18c2b8fa5f99085bb14b5c56b7fcd3a8f0ab2"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/4_pbxproj 离线检查.txt",
+   "bytes": 345,
+   "sha256": "e45dae73d6f2f94a8741babf854dcd6f8fc61f1535529c124c9983bcc01ddda7"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/4_缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 2540,
+   "sha256": "137069fc0bff6334afd1a76e087878e1ea6e0a17da0b1c4232a13bfba1b475f2"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/5_Core_Domain 断言（执行数不得低于基线）.txt",
+   "bytes": 1274249,
+   "sha256": "9d592bcb2218602aed2b1fd6081a852ddc17ec508e7348f995c48519329f8ab5"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/5_旧线冻结（Q2-A：ios_ 只许改 FROZEN.md）.txt",
+   "bytes": 405,
+   "sha256": "0cca66b15cd84fcddddc3f04627ba4c0908aa57e1fc15b83c86aed387aef9257"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/6_旧线冻结自检（篡改 ios_ 必红）.txt",
+   "bytes": 580,
+   "sha256": "7e3a59dc085012b1b2dc233ef30a5073690a7ee9af1f07b5f6ab9f543172f852"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/7_A-1 依赖方向演练（G19_G02 注入必须红）.txt",
+   "bytes": 866,
+   "sha256": "f194ae268c0a2930fa53d544500ce9271883fc1643e493ef993e7d0d18b68dd2"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/8_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "f9c6c9fe019b5898cf500d81c0813aef105e62c23146b6204c4851b4d17b5606"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/8_一条命令自检（本地与 CI 同一脚本，只跑闸）.txt",
+   "bytes": 7722,
+   "sha256": "d11b66845d59839af95a25d24efaf0257318ed1938adbdf3f4ebee77a2c587a3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/9_Complete job.txt",
+   "bytes": 348,
+   "sha256": "8219a93b67be69dcf3d4974e9f1eca3ac3c8f540cfe930e07831ebb521ca657b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564462/system.txt",
+   "bytes": 870,
+   "sha256": "13070cdd66e3292ffe91b65c7de6297e13eb9e2c2b0e969e7da16e0201a3fed3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/0_ipa（未签名壳包 + 版本_嵌入闸）.txt",
+   "bytes": 32920,
+   "sha256": "744a5d10cdb4772bcf381c5d221a4b38852f30fd05b3a15d41f952b09cc3150a"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/19_Post 缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 1010,
+   "sha256": "7b1b71a0434ef365f1933b56be0f58028cfafdf007f16836c6d48b9387250944"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/1_Set up job.txt",
+   "bytes": 2183,
+   "sha256": "d5daf8cd424a360df4022d8de70f55b5d2c8f1e59e2c29640cd6f39314ca85f0"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/20_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "87cc1b9daa5674788af73b1afbb6cadce158de14d9c49d1bc287f633566e13c3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/21_Complete job.txt",
+   "bytes": 625,
+   "sha256": "762cecb6256fc44757add8127e452a9fe269e0890de5c58833ac30e79167f12f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/2_Run actions_checkout@v4.txt",
+   "bytes": 12588,
+   "sha256": "6afa1f5c1586ee4c82efa447578fffec744f78147aa30a9c10a58e311c03dfaf"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/3_缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 2004,
+   "sha256": "e4d468191c4de8dc1a9c428e7ce2d4fd1ade831b94ffe8505aaa66ccae275cdf"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/4_版本号（唯一源 Version.xcconfig）.txt",
+   "bytes": 921,
+   "sha256": "aa2ac5986882a0eb2f832040800e4c4e98aefb0f91c20cd8110a6b5a726b3e6c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/5_编译（device Release，未签名）.txt",
+   "bytes": 1573,
+   "sha256": "3c79506525133bac2c17e43196421890000e41effaca6ff7825a259e6f1949ec"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/6_出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致；URL scheme；无 App Group）.txt",
+   "bytes": 3239,
+   "sha256": "ed8ba8c63fa2066a3ab3fcb5a042f8c9dee050aa2b30568dbbe1877ac020dfb1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/7_打 IPA.txt",
+   "bytes": 1883,
+   "sha256": "c449cc8c4f3592296a14d9a7bd5e1ab71fe9cd50ccd93e4d9d925565f3569ffa"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/8_IPA 包内核验（audit_ipa_v3）.txt",
+   "bytes": 2532,
+   "sha256": "940b20b08cc641e6fdec10b3574a7e83439218371fd55cdf2e6c55164cdc6d41"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/9_留存 artifact.txt",
+   "bytes": 2468,
+   "sha256": "2cc41253d4dc502712a5c1cd2949f32087ab72451d3a21c1479b5ebfd25c5a21"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52792564488/system.txt",
+   "bytes": 589,
+   "sha256": "2cf86abc749558555fab3b2db167f34fc1c0e70218ea823e6088dff0bf310397"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/0_ipa（未签名壳包 + 版本_嵌入闸）.txt",
+   "bytes": 31996,
+   "sha256": "7a7e3faab43fc1c063717aafe21fef301752d26e6a61162d4fe76d145f6a3295"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/19_Post 缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 467,
+   "sha256": "e1f92a197fc8d8431abd2feec162e1f42f99ee59c0309683b6ef5c68fac149cd"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/1_Set up job.txt",
+   "bytes": 2183,
+   "sha256": "45f9f5abc41e9ac12610f98e0dec21b81482f6eb75fe61c3c7181f542d70ee89"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/20_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "679b71c338fecea01f27b3ec80936c42f33e3b5c81de20a094c920878445750f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/21_Complete job.txt",
+   "bytes": 547,
+   "sha256": "d97347f5c753221cdb4fb60f77aaa072aed9f0777625ce8e7f7cb7f1a7be5af9"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/2_Run actions_checkout@v4.txt",
+   "bytes": 12526,
+   "sha256": "3fdde1eaf20a141524ea6d0dfad870786f58fb519b15d5b22c2aeb33a0d35e79"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/3_缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 1902,
+   "sha256": "2da5b5ff87e5e81f04572f4b2ae7a109ad3627c56e39e1a44f63064197ac1846"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/4_版本号（唯一源 Version.xcconfig）.txt",
+   "bytes": 921,
+   "sha256": "5775cada900fc14064ad6632edb9495a3034588025033da07d9a5d684aab057b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/5_编译（device Release，未签名）.txt",
+   "bytes": 1434,
+   "sha256": "1c6f515dc777ce513dfb1825cd9147b1aa4bc15301ac38b6aebeb94c4533a20f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/6_出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致；URL scheme；无 App Group）.txt",
+   "bytes": 3239,
+   "sha256": "2d04c06503538dc08060cfab7c771eb4c165bde038bf2b5ce9b9530b5a0d6c53"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/7_打 IPA.txt",
+   "bytes": 1883,
+   "sha256": "d0780df2dd580f879ecf9dd6796c69ab4d3a054baaa6de49868d8b980bdee633"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/8_IPA 包内核验（audit_ipa_v3）.txt",
+   "bytes": 2532,
+   "sha256": "4455b68e86fc8f76f45d4f2a00775026caae54e29e28e6e095fa34f4686b11f6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/9_留存 artifact.txt",
+   "bytes": 2468,
+   "sha256": "b2cf50f39fffdbe9975a9c6f64d3534f23d6554ea0f127acae8f29ba23771762"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353279/system.txt",
+   "bytes": 589,
+   "sha256": "32e4ddabbf2d4ac5d48c39519df04f3e4daafa0c8ac59c9724024ad51d116218"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/0_gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）.txt",
+   "bytes": 37070,
+   "sha256": "855ed76be2104e94b5d678a213143271395e928245a1dbcc51ad1acd6df967e3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/11_Post 缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 1232,
+   "sha256": "c95d8ab0a51c5f96aad857ee7c896f9fdd065c4f5297814738f6873f9720ee19"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/12_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "74053cc148bcc820356fe3697745a1567d18cc5fd22912cc8232120387a32e2e"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/13_Complete job.txt",
+   "bytes": 366,
+   "sha256": "37ef78b6e0461688438956b62f0b5879ddacdf9a9b1b620655ec513c8c0afde6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/16_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "67bb5a06189582d0fe6e2786fa228ff53afd549fdcfd349b57a66152729098f3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/17_Complete job.txt",
+   "bytes": 348,
+   "sha256": "e9ce1548a100c214b44b1372cd9f422d3d2806809edc78de6bb95e0f1c09253f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/1_logic（swift test + 测试数基线）.txt",
+   "bytes": 1295083,
+   "sha256": "d8fce9434d703224bbe4fe9d554d9e9f3cb8df174ce544bc9a7b88d6f898956c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/1_Set up job.txt",
+   "bytes": 2061,
+   "sha256": "ec054829cf5677eb3fa67c7c2f02f954de1f6b301a708a5154ebc70d2ee05430"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/2_adapters（适配器 14 条 + 假绿自检）.txt",
+   "bytes": 17525,
+   "sha256": "677bc8c0cb155579b2198eb35396a312769c352221bab3f2d1319da2f00c4d62"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/2_Run actions_checkout@v4.txt",
+   "bytes": 12282,
+   "sha256": "b8b2b9a2e6821bfdcf0c0bb6fb5e7d672d33639887e3de9c04124f08e44f461e"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/3_Swift 版本.txt",
+   "bytes": 428,
+   "sha256": "0895fab1f0af431c6c850ddebfaa11ea93bce16b35a019374dbc160d47f2d874"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/3_适配器测试 + 假绿自检.txt",
+   "bytes": 1117,
+   "sha256": "8902e7fa9904098c93a26872b1d54c575e173e2f6eb8dad6c541c2e2776752e9"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/3_静态闸 + 闸的考试.txt",
+   "bytes": 6638,
+   "sha256": "b91e7bfb1b83e780724511cad65ecabe50b177b0c229b4d8215681dc18d4348f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/4_pbxproj 离线检查.txt",
+   "bytes": 345,
+   "sha256": "6884a919cd905139c66f03bd236067913c53e41e0ba274f49ece4109020258e9"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/4_缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 2142,
+   "sha256": "0aa70e45a0cddfbbc30b59527f1ff13ad89b53b5671cc76bcf23cfbab9c41b5d"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/5_Core_Domain 断言（执行数不得低于基线）.txt",
+   "bytes": 1274281,
+   "sha256": "5cd071d9db6064e6c23a0bea75fd2ddecb41e123fa5a975769dc7b6fe150db81"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/5_旧线冻结（Q2-A：ios_ 只许改 FROZEN.md）.txt",
+   "bytes": 405,
+   "sha256": "96ca2be3190f15927a8deff57bcdd4db2deb8ffce48fd8ffd8b66b9e3200a64f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/6_旧线冻结自检（篡改 ios_ 必红）.txt",
+   "bytes": 520,
+   "sha256": "0b22858eabd32e3ed2b7fb2d77685dbb2cb551d3f611be144af189ee0ea296ce"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/7_A-1 依赖方向演练（G19_G02 注入必须红）.txt",
+   "bytes": 866,
+   "sha256": "73b16eacd0d0290057caba814b304b560f7a02b7c176c19d26f6f1a2db9686d5"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/8_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "2eec2f276d1e9c9d06ff4408fac38086604edeec261d348c55a3071c4e65fd92"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/8_一条命令自检（本地与 CI 同一脚本，只跑闸）.txt",
+   "bytes": 7722,
+   "sha256": "1207c0d32bbed33fd47e3699c47d6ec17f7024e7f1b28d0fffa326b269e629c1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/9_Complete job.txt",
+   "bytes": 348,
+   "sha256": "af57b75d845aaae7e13767f8ed377ea33d2460bbce93c0bd6d9fdd64214577d6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52798353325/system.txt",
+   "bytes": 601,
+   "sha256": "4c38e66768b7226f7b6bd8baa86f34f9936e9477d0df3215b11fd69a475efed1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/0_logic（swift test + 测试数基线）.txt",
+   "bytes": 1295705,
+   "sha256": "aa7c002bd9d8454584a69f260eaed9cecb16eb17951b5c43863c4098281f8be2"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/11_Post 缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 1232,
+   "sha256": "0dde7b6297974bb72c6366cd837959ab526ddf582b1c69151bfbcc7634d87d4f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/12_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "f377440498c6777ad4a2524c080c358087c0ca89d4638c2c79e9c81aafc16e80"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/13_Complete job.txt",
+   "bytes": 366,
+   "sha256": "c3f1e007e5cad6d645edb25b73002a7695d85ea7266658c0b1f7fc37b01d2093"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/1_Set up job.txt",
+   "bytes": 2179,
+   "sha256": "8342f6d4e8721480ae84af4064466d82d341ac9f326f1da226f83e3b560d3001"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/2_Run actions_checkout@v4.txt",
+   "bytes": 12610,
+   "sha256": "c9ae1198ddb3d729c1d9d2937ed4df8bdc10278e6b7c45b09e795a5293a41be0"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/3_Swift 版本.txt",
+   "bytes": 428,
+   "sha256": "a0dd5800156b09f8eacbe037819b134ba872f8f3f5152bb8f0af70624472bad4"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/4_缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 2142,
+   "sha256": "1cf8f8984a607938af10be87ec16fa61ab508d7cc940f2ad37f7b0d70a65367b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/5_Core_Domain 断言（执行数不得低于基线）.txt",
+   "bytes": 1274842,
+   "sha256": "72a92c1baeb8d838972b4c36c61c57ddcf4bd691ba009da4f932e7dc33446055"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/6_失败时附日志.txt",
+   "bytes": 2027,
+   "sha256": "5bf0a1280bc91d78bcce886fb088ef3847c12a7a0a062482431bfe40a08564c1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957/system.txt",
+   "bytes": 599,
+   "sha256": "3d5aaf9f3cb5b6bd19677eed3cf66cd19e5c31b4552cb9df166451ba5668b4f1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/0_adapters（适配器 14 条 + 假绿自检）.txt",
+   "bytes": 17527,
+   "sha256": "e33498835b408f07c85142de75308b535fe7651961c57d0844d24ce368995072"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/12_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "9990e3941473adc2a7d4768942f7a2dfc446a891fdd2262d1e714119d8468cdd"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/13_Complete job.txt",
+   "bytes": 394,
+   "sha256": "614c75d667d8a00de97d500d5b06516c56a6e15bd2d0b11c75a00898c2f3f934"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/16_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "796d17265bbd3bced53ad99ca6d4e8bc1d057f882600299acd2d2c70b91fbc64"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/17_Complete job.txt",
+   "bytes": 348,
+   "sha256": "5b94b17abcbb6dd7c005900c1d1e4f30556297d4b75ff5a8574547dcfc62d60e"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/1_logic（swift test + 测试数基线）.txt",
+   "bytes": 1298926,
+   "sha256": "43e433c784eab3a5e8a8d97ced8c4e33187df26bf9908acfcaf0485040450f29"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/1_Set up job.txt",
+   "bytes": 1951,
+   "sha256": "d12cbdc347f9453edcdedfa2d7f720ad842125bc4280c4821c992f06fddbbaed"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/2_gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）.txt",
+   "bytes": 37062,
+   "sha256": "50a8e2e864e6ccfd637dc42339b0e54164979350714eb76328e40aa0428a4268"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/2_Run actions_checkout@v4.txt",
+   "bytes": 16565,
+   "sha256": "b2e905149799eb44e1dd4e111e8e1e329612428163274f829fe491f0367148b8"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/3_Swift 版本.txt",
+   "bytes": 428,
+   "sha256": "88ccf6f3d31d69259263583373ab771b562b10f5cce99235394dfc061ec97baa"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/3_适配器测试 + 假绿自检.txt",
+   "bytes": 1117,
+   "sha256": "51a0f4af1d9be1ed5047a10cdac55ffe4678adbc76ae69dbc3dea34d49f81a2c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/3_静态闸 + 闸的考试.txt",
+   "bytes": 6638,
+   "sha256": "4579251efe39da7924bee72ab5b094c7d199d0b949b5aecb30fb8c8b35223b07"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/4_pbxproj 离线检查.txt",
+   "bytes": 345,
+   "sha256": "3e5a048a491ccaea1299acfbcc46b6b0c017dc4cadf47661d2e616580f1f76ae"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/4_缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 2297,
+   "sha256": "9fc54c3037d5abd92c89dc39a21912862a5b3dce855f7286e3186dcbf1133cc5"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/5_Core_Domain 断言（执行数不得低于基线）.txt",
+   "bytes": 1277146,
+   "sha256": "64f4ae6ebde9dfbe81eebcbb2e1d718b53f804453c6d72b9ffa1a63760322b7c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/5_旧线冻结（Q2-A：ios_ 只许改 FROZEN.md）.txt",
+   "bytes": 405,
+   "sha256": "afe30a8e681bbf4a7bb6cc27c7e55556c066261625e0611d4deebbb18fa38402"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/6_失败时附日志.txt",
+   "bytes": 2027,
+   "sha256": "da8a59319a2da881a5d22882c5bf3b19e11a064a3bb332d8db6be1c8a155ec11"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/6_旧线冻结自检（篡改 ios_ 必红）.txt",
+   "bytes": 520,
+   "sha256": "ef211a1270c932010c6cf30823d8372f7c75aa338c137be76f8c504d02c04a32"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/7_A-1 依赖方向演练（G19_G02 注入必须红）.txt",
+   "bytes": 866,
+   "sha256": "3f1fb414aebc60243fd5d369d3ab2cdd59af08e1ed60e38f525eae1382a5f66f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/8_Post Run actions_checkout@v4.txt",
+   "bytes": 1729,
+   "sha256": "08edfe4cc83f8bf914ce631eee0e2a8046add3ff90907b9e3dadd57ed9cca9bd"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/8_一条命令自检（本地与 CI 同一脚本，只跑闸）.txt",
+   "bytes": 7722,
+   "sha256": "d8a65163a5b4d73587288fad674afcf6e86ba48bb40a9d66c95a7bc2e39b9132"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/9_Complete job.txt",
+   "bytes": 348,
+   "sha256": "f5ea80f96a5677921bca0196cb84f94dba33932b1267d2e36d08d21464d40076"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt1/system.txt",
+   "bytes": 598,
+   "sha256": "0e32bfba6efa53eeef48a9d3410b68e3478794bc83ea72fa8ba7e484684a47d7"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/0_logic（swift test + 测试数基线）.txt",
+   "bytes": 1299845,
+   "sha256": "c07363638648166a9a57f2f7349aac8149f12c82c2328888012e1bd13d474a7a"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/12_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "af0478f610928ffbd4b5a15912d9000c2bd41b3299760b47c4ea2ec784ae9314"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/13_Complete job.txt",
+   "bytes": 394,
+   "sha256": "d14b9e46812f9bac483990bbd1360fa43043a007db01b485b0f005eef9574a18"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/1_Set up job.txt",
+   "bytes": 2179,
+   "sha256": "7da4c5ee736ab94ba08ff863ad457ab28af651b784f16ce49fc86ccfcd27b447"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/2_Run actions_checkout@v4.txt",
+   "bytes": 12549,
+   "sha256": "8117ea8dcd1dd123a19745786b2b36dd175d184ed1ae66ea52f03a02d26c2b48"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/3_Swift 版本.txt",
+   "bytes": 428,
+   "sha256": "89c015572ae4fc972d909e0bf35402c95820ba707989bd66edf28e8a4d0e29d5"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/4_缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+   "bytes": 2386,
+   "sha256": "9fb0e685eff6667f585b6145bebcd0c4c13c1c3cb2b127e733bbb5c1c0d087c2"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/5_Core_Domain 断言（执行数不得低于基线）.txt",
+   "bytes": 1277976,
+   "sha256": "5d14eaf688d173dcada1c7f31f4eb3ee96226110cdd0259740721de0f62fa013"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/6_失败时附日志.txt",
+   "bytes": 2027,
+   "sha256": "5bf0a1280bc91d78bcce886fb088ef3847c12a7a0a062482431bfe40a08564c1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792957-attempt2/system.txt",
+   "bytes": 599,
+   "sha256": "26e2c9e80560a1f3b8370d017f9f34e0f2f9b548d05662daff4819b237820961"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/0_ipa（未签名壳包 + 版本_嵌入闸）.txt",
+   "bytes": 31992,
+   "sha256": "74a51b5f836734d10dfbf8706fd7888825d2cd03f8f2e455e1382a243da19444"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/19_Post 缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 466,
+   "sha256": "620bdbbbccbb9e5340abf6041c0c44d740828b5f00beffefb9d6a3a94fd642db"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/1_Set up job.txt",
+   "bytes": 2183,
+   "sha256": "e9161733c3f1dc889aca74687797ea6713b74dbb449726f1039deedc608e2d9b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/20_Post Run actions_checkout@v4.txt",
+   "bytes": 1927,
+   "sha256": "fa94bc8023f3d9c190e44dfe045547ab7fd282baeabb7a79ca19b90a66bd2810"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/21_Complete job.txt",
+   "bytes": 546,
+   "sha256": "de94f96c8f2ce2c8cea86e51910e6e4c0eabd59e98f86432e72e702e51d79f24"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/2_Run actions_checkout@v4.txt",
+   "bytes": 12526,
+   "sha256": "47c593a613ff59ecbe1f660641c780631cf1fa1559135983e805757173e9450e"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/3_缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+   "bytes": 1902,
+   "sha256": "ea53efd9915daf79617d0f9d6c4b2e356e5ee15135e30942d30784ede69a8d6c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/4_版本号（唯一源 Version.xcconfig）.txt",
+   "bytes": 921,
+   "sha256": "f4aaf7ad8726bbefb06128feefa74f29abb5b8148f9d7e41a823a77d2e48894b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/5_编译（device Release，未签名）.txt",
+   "bytes": 1434,
+   "sha256": "f1bb6a80dff9b29377a08235f9d97e89cc4292fd4a2725904509f8314f085288"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/6_出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致；URL scheme；无 App Group）.txt",
+   "bytes": 3239,
+   "sha256": "774d4e2ad05c449a46c7126d563a6aa8691bf1c2beff043f0d68e2a37c4464cd"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/7_打 IPA.txt",
+   "bytes": 1883,
+   "sha256": "37d47f63fe9a6ef7641eda2c580817ff5fc4c468814fab6c43bfc88911b9fed9"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/8_IPA 包内核验（audit_ipa_v3）.txt",
+   "bytes": 2532,
+   "sha256": "b1f22314404520923e10d4998e0d035c19e077a93d2892765f2325ee89d29af3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/9_留存 artifact.txt",
+   "bytes": 2466,
+   "sha256": "82dda8c1610a5f4eab44e52907d7a05318a891b1632d5cef99312ca66a57f915"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/logs-52802792995/system.txt",
+   "bytes": 589,
+   "sha256": "5b5e8a61bf76f9c3ea0712e2167cb114ac8df98fd3b543be673dc28d30736c6d"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/verify-fast-100-jobs.json",
+   "bytes": 9257,
+   "sha256": "d7e8aa6f34955d177d97a5261e072fe8aa21175ae14fb8d55349226bbee743e3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/verify-fast-100-run.json",
+   "bytes": 15221,
+   "sha256": "0586c7f9bc6c04d1a9f1871648e2be39cd17776ed3be2fd31f72d4fb37e0e0cc"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/verify-fast-98-jobs.json",
+   "bytes": 9251,
+   "sha256": "ddd890c7aa1ae896f49b2956ba9bb9f2dfa65a08e607da67d45e80123bfbe161"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/verify-fast-98-run.json",
+   "bytes": 15225,
+   "sha256": "d5d64fb214781138dd5bfa474fdd6f822ef8a945487b92b0cab8de1a9d3a3012"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/verify-fast-99-jobs.json",
+   "bytes": 9251,
+   "sha256": "9ff52ecace6f9ed5dea00aab3cda90c3c89eb17b232a00f3f3aecceadf1b6d5c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ci/verify-fast-99-run.json",
+   "bytes": 15146,
+   "sha256": "31a2cf44946f4aedd4451cb36a80d2bf052f80f6a6905ac6e30753e553bee6e9"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/delivery/github-release.json",
+   "bytes": 1456,
+   "sha256": "5d6e296614aed9c2d21907cf8dbff407b99a3e8f1cdb6cc19541c1d8e7b9fb91"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/delivery/release-notes.md",
+   "bytes": 4422,
+   "sha256": "1a4b5ef349437b0562e9f2a678e9fd258c6b259c7da82c10c78299087e909185"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/install-r40.log",
+   "bytes": 2910,
+   "sha256": "620ec3d88cc37ec89721e45dfa876efd691ef96ee1aad8d11c7bdb61025e42c6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/install-r41.log",
+   "bytes": 2894,
+   "sha256": "bbc2380dbc38fe0965336fb92f66d7181694cbe50ecca633a74a9a8b44eb2e65"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/install-r42.log",
+   "bytes": 2894,
+   "sha256": "cf852357c2fb9cd1bafa635657289097106b986823bf2209df1c90e219dd7d23"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-artist-jay-bottom.png",
+   "bytes": 468842,
+   "sha256": "f1cb0ded2470104994ac89baa2c13c48e1a74a36c276c8e001560dc48365b050"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-artist-jay-button.png",
+   "bytes": 514304,
+   "sha256": "71a053209c6f85f77755bf276eeb30440d2ab5aa3b1a128ba1dfdb1fdd3e71f7"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-artist-jay-loaded-more.png",
+   "bytes": 609684,
+   "sha256": "0940a8d61660e5c0d745fccde46018a8097ee6b29af8cb73c79f636450fb6230"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-artist-jay-more-rows.png",
+   "bytes": 614324,
+   "sha256": "421e0922a84526ce7eef16e7955facfb7efb3b2ef0ae717f35879d5ff1d39c40"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-artist-jay.png",
+   "bytes": 594028,
+   "sha256": "2a52264aca459f53bf19084ac13e5b6fd4c1e6f4d5905b5cf99a85db03ed62f5"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-artists.png",
+   "bytes": 935144,
+   "sha256": "d156a9281be67790e92754c73d1f26edf0da9ff752e4f7fe5e5e11cd3ca87866"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-t95-after-tap15.png",
+   "bytes": 1388287,
+   "sha256": "a8cf8f6673cde245c97dfe0541e6e32ba01286254915d13a5131e3a1fcbef7c0"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-t95-after-tap95.png",
+   "bytes": 1388811,
+   "sha256": "e19e85761139634be7296ec67ea3d0f5afc6cead0cd2f8276d03d38f51a0e42b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r41-t95-results.png",
+   "bytes": 560512,
+   "sha256": "72f9fecab82a82526dfa08757a07009552c38a80beb0266205e2fffb3a108d44"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-f2-artists.png",
+   "bytes": 927131,
+   "sha256": "e0c25837508677d0366f4eaa4df090a38b6d69175555c7135974afec0af4a392"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-f2-directory-1.png",
+   "bytes": 939517,
+   "sha256": "23e3facd1bafd2fe3ab268cbd5d7cc7c90489fc6b587fcc49ffa02fd0a6be128"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-f2-directory-paged.png",
+   "bytes": 979599,
+   "sha256": "ed3e251847c04366c660dac3b0eadc1c93b6df2b2faa08a3947a88ed7f063a9c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-f2-jay-more-bottom.png",
+   "bytes": 448813,
+   "sha256": "e077f2f99790bd4090dd4f0ea00f93ab7951bf353d3bc88e51cb87d855a2cd1c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-f2-jay-more.png",
+   "bytes": 592773,
+   "sha256": "98b7702e6e4046c1d1579461720bd96036511f729b221aef46744a982bf9c9a6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-f2-jay-scroll.png",
+   "bytes": 460362,
+   "sha256": "47d807258b0b098e7dd01597463a246520dde2869797bcc07cb3fc151bb27354"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-f2-jay.png",
+   "bytes": 584111,
+   "sha256": "498d1b4bc25f7748cb51afa4d51d629cc5e701b9d10b1ff691b07349d8342f5f"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-qingtian-results.png",
+   "bytes": 603009,
+   "sha256": "e29095aa8b09aa41256632317e0e7c188b4ee272386995f0f5f7cea7e3338930"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-t95-first-network-play.png",
+   "bytes": 1389078,
+   "sha256": "4d4862d38003434ae45c3ed462113ccc2bfa4800e6633e9d23fefa305ee1b0f1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-t95-jia-yi-bing-ding-results.png",
+   "bytes": 556507,
+   "sha256": "1829d0d20cda4acb9732efc50cb7e9b68bdc5141998e75fee5dc317945852681"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-t95-kugou-rep-play.png",
+   "bytes": 1587408,
+   "sha256": "59cf6ca5360fd34d2e791e6718279348fd47c6acdb5144db4bfce494f666fe60"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-t95-kugou-rep-source.png",
+   "bytes": 1879861,
+   "sha256": "91be2927c903e00e135c28c02fe91b2f3a8ec168d0d61d4831c385c5764fc4b6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-t95-qq-rep-play.png",
+   "bytes": 2233751,
+   "sha256": "9319f0371fff84ec5c8bcf3212a10711403a5e6102387cfa7b8bb81635376106"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/r42-t95-source-net.png",
+   "bytes": 474584,
+   "sha256": "26d6e17e8d51fe1af1f04f10ef91fe7b54cb821c1c4e2ba7c9dbed463f2f9b8e"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/Settings-after-favorites-shuffle-r40.json",
+   "bytes": 870,
+   "sha256": "e9e91e1e123e5dfaff8e33d0ca6f381ee50820cd090eb8b8631c161a105b50f6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t93-03-mode-listloop.png",
+   "bytes": 2039627,
+   "sha256": "7fa0e8d3bccc6b4051f7d45f2be78bba48d59fb03f8148e453d0c063cfaffc94"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t93-04-favorites.png",
+   "bytes": 555135,
+   "sha256": "ebd66b0a42ddb091f6bfe96d8d963667270f2c64e8874b51e46d4b38909f11b4"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t93-05-after-list-shuffle-player.png",
+   "bytes": 2018122,
+   "sha256": "95c97337a9c56737f25ba7841832d996d204279a72ec5263ecaebcda16c96855"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t94-04-lyrics-pure.png",
+   "bytes": 1592403,
+   "sha256": "07b319253114a0759f609b878c6f7b8b9b0d41b69ace3b74e457df66a3267b40"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t94r41-01-results.png",
+   "bytes": 615040,
+   "sha256": "154f251fbe92d1afdb4d92e0d94776002f658bd3346c9eae1e9534c9e4ecb5fb"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t94r41-02-lyrics.png",
+   "bytes": 1547631,
+   "sha256": "a0f69485942055d24cda8618df0bdbcd35f6b7606ab08375f9ff014d5afcd8a6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t94r42-02-lyrics.png",
+   "bytes": 1547172,
+   "sha256": "a1c7feb297f11ec0641b0c7bdc559eadfc897db3bde0c8e96136aca3555d761b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t94r42-03-normal-lyrics.png",
+   "bytes": 1715355,
+   "sha256": "a6aa1a49fedc92f5e3dddf96499e72900e9c1386886b1ed07abbcb1593c0cc2d"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/device/t94r42-04-normal-nolyrics.png",
+   "bytes": 1739125,
+   "sha256": "d9408f5fe45ee756b1d0f79dbad7d188ab62ff3fe562ba099cfca7d60a81d1e2"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ipa/audit-ipa-r42.json",
+   "bytes": 2657,
+   "sha256": "2c48e7071dea5338f738730808352beeac22c648dcd451bef64beb5401dc3add"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/ipa/JZ-Music-v2.5.23-4aa997f-r42-ios-unsigned.ipa",
+   "bytes": 7444408,
+   "sha256": "76a46bf0c4cb8031d951852a9e8ee5f9492c392ad889143e08c9102ba5d71157"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-evidence-round1.json",
+   "bytes": 2844,
+   "sha256": "3fbc566822eb6f86e0f5ca20d2109171592e3d612e8ed812b81a25c4b6c73605"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-evidence-round2.json",
+   "bytes": 3959,
+   "sha256": "c9769148930695543e8ae4bdf9fb554e299e0df036d0a94172564785a7a8cb41"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-evidence-round3.json",
+   "bytes": 3375,
+   "sha256": "14e0f6b2a2f29c69ef42de5b07fef788e59497ba3871b23e19321d0b200c29fb"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-evidence-round4.json",
+   "bytes": 2038,
+   "sha256": "45548d7885fd83856895e442a12e8d90dfddaee07ff48855d2f7185011f2f730"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-evidence.json",
+   "bytes": 2038,
+   "sha256": "45548d7885fd83856895e442a12e8d90dfddaee07ff48855d2f7185011f2f730"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-functional-round1.json",
+   "bytes": 5152,
+   "sha256": "29589f366abb3b6fbd8eddd5c633e4675f15b72668a661f84864351f2e81cb10"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-functional-round2.json",
+   "bytes": 4739,
+   "sha256": "9fc7564cbe6997efa94e7435fd9ceb594b4ee240485831ce667b8e80eec80162"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-functional-round3.json",
+   "bytes": 4019,
+   "sha256": "b4d54b7b9f8591ff80bfc32d567fe31615decd18bbd5a6cb02e943e740656ae1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/judge/verdict-functional.json",
+   "bytes": 4019,
+   "sha256": "b4d54b7b9f8591ff80bfc32d567fe31615decd18bbd5a6cb02e943e740656ae1"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/local/core-tests.log",
+   "bytes": 440528,
+   "sha256": "7a84aaa7f7cc481fedcf89b6e21014af59aac18a3ca178380f07e0c76207afef"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/local/gates.log",
+   "bytes": 4461,
+   "sha256": "5c997eb6928be5d22d0b611e3448ce4184cd58fd239b1546e86f4e6b8e3f35e3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/README.md",
+   "bytes": 12543,
+   "sha256": "26e9e6965ac7caa7a4d847322b45d4c8a84f9ef8413adeb1fdf0ef337dba5895"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/scripts/build_manifest.py",
+   "bytes": 18320,
+   "sha256": "aef5c7c3ce34912d2e09e0e73c8b433a589d563195edba6462072faae1099226"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/scripts/fetch_ci.py",
+   "bytes": 3396,
+   "sha256": "757c44537646c5f11a2b0bff14ed1757a05776fc1618a53950e6070798395ae3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/scripts/fetch_ipa_by_run_id.py",
+   "bytes": 2886,
+   "sha256": "2e4f83c7e42fdeea304c5574253c46e04335307667b04c524b934d19766cdd71"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/scripts/publish_github_release.py",
+   "bytes": 7381,
+   "sha256": "355f84ec3e6e697b6997261990fde6e29fb68cdf1fc36167cf6a9bed79b9838b"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/scripts/t95_merge_diff.py",
+   "bytes": 13096,
+   "sha256": "45ca8e680d43d2b7cc79c09d8223c1907e845dea78b1adebbc4391d08479219c"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-live/kugou_search.json",
+   "bytes": 41200,
+   "sha256": "8713ab42914a3418207fcfe0886857f83cd4f17faf565e2972328ac1cb215ad6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-live/kuwo_search.json",
+   "bytes": 52121,
+   "sha256": "81ec3399364b721848992731ddd7639944edbf4a354c5a025ae9cba249ceef73"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-live/manifest.json",
+   "bytes": 1844,
+   "sha256": "abe38cdb9b634f3c4fdb8ff27df4ae933c68fade8cab929d3a8ea27f0da40bd8"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-live/netease_search.json",
+   "bytes": 17773,
+   "sha256": "d25e41b19b3adb9d5e7a99b7b91c3720139fba1c369175f12ec889ec2af8e41d"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-live/qq_search.json",
+   "bytes": 18567,
+   "sha256": "27f25b1f15bbe316a2cc48c04794812090017849f9e16d696427ead8bcbf4ad6"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-live-row-data.json",
+   "bytes": 157,
+   "sha256": "c5ab71cc637bc5e7082d5a403e75b08649fcad523dcf6d194d6406993d879d6e"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-live-row-data.md",
+   "bytes": 611,
+   "sha256": "de86dd2444df4590500603c9ec3262c64bbd8373e00be84e60c856ab0bf71ee3"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-row-data.json",
+   "bytes": 189,
+   "sha256": "2b43cf586eea51412b890be1208ea26740e9680850a98d64eb4b5d39f9cc11de"
+  },
+  {
+   "path": "evidence/v3-M8-23/final/t95-row-data.md",
+   "bytes": 621,
+   "sha256": "4e2a59b35d2f2a454da21ee2120b29c347a94b43f49480594802b4d6e2fe41ae"
+  },
+  {
+   "path": "README.md",
+   "bytes": 30065,
+   "sha256": "7307051e56857cefeaf385b0372ca02e03610e7aea2bd75e895225e1cb35ee96"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "bytes": 744752,
+   "sha256": "f0be369b48d687f67c119b89c3c3e2d96d24ec4f01e037926f86b8ce0b7261fc"
+  },
+  {
+   "path": "docs/README.md",
+   "bytes": 2637,
+   "sha256": "9d9669fa1308ff57626a83b08d07e85df4611df85f4561f0b2b5f6144ef68d24"
+  },
+  {
+   "path": "docs/ARCHITECTURE.md",
+   "bytes": 12324,
+   "sha256": "256bfbd30b2ecb8e65c11f7312ec6af27dd9574fc7ea416add74d1c6b9a3ebbe"
+  },
+  {
+   "path": "docs/QUICKSTART.md",
+   "bytes": 4659,
+   "sha256": "607e89a61d18275dbd6c919874e32c1ef3f8965f55f624b3aaeea7236d5dff2f"
+  },
+  {
+   "path": "docs/RELEASE.md",
+   "bytes": 4654,
+   "sha256": "069cddf4aeefe2e53523f84c9bfdeb1044c358034481be5f185b012018fb9543"
+  },
+  {
+   "path": "docs/FAQ.md",
+   "bytes": 6480,
+   "sha256": "9ec4ddb5f6205aef84a834e7a9f9719df60d299675d667f3e46292ad7604177e"
+  },
+  {
+   "path": "ios-v3/README.md",
+   "bytes": 2155,
+   "sha256": "528405ef4a12caa74c26dc70a5b7e193a31f3a98f921517bf42422cdae440392"
+  },
+  {
+   "path": "ios-v3/App/Version.xcconfig",
+   "bytes": 56,
+   "sha256": "0b245c4e8cbae23e5b0db2fca4f4944bbdbc30291471ecf754f9cc08a38f7362"
+  },
+  {
+   "path": "docs/dev/v3-M8-23-plan.md",
+   "bytes": 53752,
+   "sha256": "1e9e97bc8242208c751e2a9490bf6b354a8a006a12e6dc93a27434cf66715b73"
+  },
+  {
+   "path": "docs/dev/HANDOFF.md",
+   "bytes": 8768,
+   "sha256": "d681804bf320913f27b35b68ac54d8534499b4a744760e53547a8d07ccd5707d"
+  },
+  {
+   "path": "docs/requirements/2026-12-31-列表随机与纯音乐歌词及搜索去重.md",
+   "bytes": 4404,
+   "sha256": "0601098a4739b493b77a20348a265f341af8321cd3f22d9c7f9ef22762dc7407"
+  },
+  {
+   "path": "docs/knowledge/index.json",
+   "bytes": 70164,
+   "sha256": "b8c4ee666b5ac102cdbe88a795f536838478961e0684676edbb6fab85d199284"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0046-play-mode-single-truth-snapshot-no-override.md",
+   "bytes": 5141,
+   "sha256": "f7fa12ce44e8919aee456a1f4656289795fc5949b6b354ed02dcac6945f990f2"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0050-instrumental-lyrics-empty-state.md",
+   "bytes": 4967,
+   "sha256": "99fa7acf81253afd76a140743f3b39c19fe7b547e47316a4a5e44643ea422bf4"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0051-search-dedupe-best-representative.md",
+   "bytes": 4594,
+   "sha256": "61df5c197332ee06dc6a4da9a40817771802ba67dfff9f179edb9ae9511ba223"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Lyrics.swift",
+   "bytes": 7987,
+   "sha256": "33f40e005b45c8fa3cc453148b1e9f9e3672320e47be829dd5ae2e8cd4950bbe"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/LyricsPolicy.swift",
+   "bytes": 9737,
+   "sha256": "7347758070b338d67b1c937d5a36431ca975c6ecbe6402e4b771b03517d59e28"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/FailureCopy.swift",
+   "bytes": 13912,
+   "sha256": "04b1f178a77c1216f38c7eb2a2544102503f5860ab306b1505821e9318676c73"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/GenreVocabulary.swift",
+   "bytes": 28547,
+   "sha256": "6673fa46b40fdc8ac147ad524e1f7ffc4d31f4e5dc283d36c48cdcc32938c412"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/SearchRules.swift",
+   "bytes": 5338,
+   "sha256": "4528bd1862403897eba0a266b3c6f6df0b71c0a570210f29abdbd06c2f0d972f"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/CoverPolicies.swift",
+   "bytes": 9494,
+   "sha256": "8fc2a5f82f0c384e85930365b301bace459cafada7dc8efa265c4bb269989d7d"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/IdentityPolicies.swift",
+   "bytes": 3378,
+   "sha256": "4f614011808efd62c4e2094984e82e858b617fc58151fa06e0fb7e659459ce44"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/LyricsPolicies.swift",
+   "bytes": 3320,
+   "sha256": "b1d2b8fab90af94c48e89df2efe8b322738fc7a75947d9b6f0da059221a71519"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/SearchPolicies.swift",
+   "bytes": 2634,
+   "sha256": "5d9c81bbfee2fa8778fbdf5ad8933d1c3ec8237e171d27ceb87f2f8b0d2d45b2"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LyricsEngine.swift",
+   "bytes": 6873,
+   "sha256": "96ad368b5fd5fe8ce83ce71f9258187eeea052c3979817da16c094f110db2014"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/QueueStarter.swift",
+   "bytes": 2561,
+   "sha256": "57029416499c9ba28f0f9c477391f12b413f4d7eda5fb4269033575e5339aec1"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift",
+   "bytes": 10757,
+   "sha256": "1fb782ae31702833b23c9e872ee18d081a5c0178ea294054dfe7e4d28ace629b"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchCoverBackfill.swift",
+   "bytes": 1679,
+   "sha256": "981372e18587e56c485adffeb43886cdfa57db4454a0f9dd47813485fa7d8683"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/LyricsPolicyTests.swift",
+   "bytes": 17132,
+   "sha256": "93f27c375908ce4c22547798e1b9962aef69ab687a79e766e2132b7805160fc9"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LyricsEngineTests.swift",
+   "bytes": 18594,
+   "sha256": "ceffc608464bd2c11f08370b14b8c78e71ae028455b74ed0e10c839829e4655f"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/QueueStarterShuffleTests.swift",
+   "bytes": 11042,
+   "sha256": "99dd5f896a252338a73cd5b5232029a5931707b4c2ab34b0d67ff084ab404e1b"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchEngineTests.swift",
+   "bytes": 22562,
+   "sha256": "010da2950f360e4d66ffae4177267e84f8952360341c54cd1e9660e9a3751f31"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricsPane.swift",
+   "bytes": 10513,
+   "sha256": "95c278a80d5014443a04ebccf8f2249604f8da6e5e950a9ea0b5f2c68f898c04"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerScreen.swift",
+   "bytes": 16998,
+   "sha256": "169ddce48bd9a670d57d219e41d65aea6a4feb5885d8d1ab42e56e1b1ab879f7"
+  },
+  {
+   "path": "tools/dev/test_baseline.txt",
+   "bytes": 18522,
+   "sha256": "a86954658be0eac105ba16105b9764eddaa81a2e711e1eea642f943b11dff36f"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/GenreStore-now.json",
+   "bytes": 76155,
+   "sha256": "e0aba870decb72222448676f128608f522b034765ce2f6135a46a85ee9415468"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/Settings-before.json",
+   "bytes": 869,
+   "sha256": "f59b47b7cae3a6d82168c37a5b32d8457d04861ebac78e2b5a96e0462c369684"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-02-results.png",
+   "bytes": 562522,
+   "sha256": "f8b357d106c6d18a3345ca1d48500a908bd03e12dcf473d73c0bf958807015e1"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-03-results2.png",
+   "bytes": 611616,
+   "sha256": "d9c999f32da5430c2ae04fe7e417df2ec3297d124d7e23da4225fe22dd29adab"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-04-results3.png",
+   "bytes": 569222,
+   "sha256": "effff027c0031ffc49b6f0268c590140c0f5968a20d3c4bffe2c2f5b6ac00768"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-06-after-tap1.png",
+   "bytes": 1391101,
+   "sha256": "514a7745f12fe012bf24d7c38ccc277ec442ffa62adc43ff059e4cfe9ebff7c7"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-07-after-tap10.png",
+   "bytes": 1390759,
+   "sha256": "0455b51b4a0e290274b583b417901301f99d8189e9ed77ea576263b3376675fd"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-08-source-sheet.png",
+   "bytes": 478958,
+   "sha256": "2e6ae57aaa7280d1acebc7cd6b905a9af94eb2572b1dbd66c48ddb936e2beaef"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-09-results4.png",
+   "bytes": 561030,
+   "sha256": "a33175e47185a8c6f213121ad5efe2f2a0b4123d39853c90f972ec25bbffbc73"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-10-results5.png",
+   "bytes": 562680,
+   "sha256": "b8dee3fa6bbd88c5228e5c4385f62d4400f01b065c7ee404cc8a5070baea8025"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/device/t95-11-results6.png",
+   "bytes": 475180,
+   "sha256": "340036e7d0f8cb89c3f42d7dfd4c432531bc25ad808aa252334181c63d16853d"
+  },
+  {
+   "path": "evidence/v3-M8-23/t95-search-quality/README.md",
+   "bytes": 2979,
+   "sha256": "aae1f0743747da27f5bb410ef00a5b46c4c67cbd4bcbfff48ce025eec09af399"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/kugou_search.json",
+   "bytes": 41175,
+   "sha256": "2d0b256e7af22294fa10cf78adf22862262012e8b2430174d4e535884848cde8"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/kuwo_search.json",
+   "bytes": 51589,
+   "sha256": "e4dd469184e6edeca52eb9fa3fd981c9ed2285722cb9d743b3eb27ddd5322b24"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/manifest.json",
+   "bytes": 1916,
+   "sha256": "2798d0424bd932cf3d8900be993061d9c83b0104fc8661e7228a545d533661d7"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/netease_search.json",
+   "bytes": 15073,
+   "sha256": "6a7200538a0b797468ba1ac496b4d661cd2ede857ccf303acc93bb49f4dc9b07"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/qq_search.json",
+   "bytes": 18546,
+   "sha256": "6fb94ffc111081c04137edd365663b9d4dc6aa6e879b54664df9dee8f1c88df0"
+  }
+ ]
+}

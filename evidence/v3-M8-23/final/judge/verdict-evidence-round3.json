@@ -1,0 +1,15 @@
+{
+  "role": "evidence",
+  "verdict": "FAIL",
+  "must_fix": [
+    {
+      "id": "E1",
+      "detail": "final/device/r42-f2-directory-1.png 不存在：它被 final/README.md §2 第 22 行、manifest.criteria[T95-search-best-representative].evidence（manifest.json 第 92 行）与 docs/dev/v3-M8-23-plan.md 第 245 行引用，且不在 manifest.files（255 条）里；同目录只有 r42-f2-directory-paged.png。该图实测存在于 .tmp_t89/shots/r42-f2-directory-1.png（939,517 B，2026-12-31 02:23:40 +08，晚于 r42 安装 01:38:46），属归档遗漏而非缺证。请把该图复制到 final/device/（或改名为与现有引用一致的 r42-f2-directory-1.png），随后重建 manifest 并重新冻结；若确有意不用，则同步删除 README、criteria、plan 三处引用并在提交说明中写明。"
+    },
+    {
+      "id": "E2",
+      "detail": "CHANGELOG.md 第 7 行 v2.5.23 条目（「测试与闸」行）仍写「T95 … 夹具行数据对比旧代表无封面/专辑、新代表为更完整酷狗行」，与最终证据相反：final/t95-row-data.json 的 diffs=[]（80 行→68 组）、t95-row-data.md 写「新旧代表不同 0 组」，t95-live-row-data.json diffs=[]（80 行→71 组），manifest 的 T95 detail 与 README/plan/HANDOFF 均已改口「0 组代表变化」；且两条酷狗副本封面是 CoverMatch 拒收的 singerimg/softhead 歌手头像，完整度与 QQ 同为 2、同分保持 QQ，代表并未变成酷狗行。请把 CHANGELOG v2.5.23 该句改成如实结论（0 组代表变化；规则效果仅单测覆盖），并重建 manifest。"
+    }
+  ],
+  "notes": "只读实测，未改任何文件，未读 .swift 业务源码。1. manifest.files 255/255 存在，bytes 与 sha256 全部一致；最大 mtime 02:26:25 早于 manifest.generated_at 2026-12-30T18:26:30Z；device.installed 已修正为 r40 00:48:29 / r41 01:15:14 / r42 01:38:46，与 install-r40/r41/r42.log 一致。2. IPA 7,444,408 B / sha256 76a46bf0…，audit 16/16、ok=true；包内 App/Widget 2.5.23 (30)；主二进制 24,643,816 B / f378381d…，与 manifest 一致；delivery/github-release.json 与 manifest.delivery 逐字段一致（v2.5.23、release_id 504330878、仅 r42 IPA 资产）。3. CI：#100 run 52802792957 head 4aa997f3 run_attempt=3 success、3/3 jobs success；attempt1 含 gates 66/66 全绿、adapters 53/0、logic Heartbeat 失败；attempt2 logic SleepPiano 失败；attempt3 logic 1,962/0；gates/adapters 只在 attempt 1 运行；ipa #42 success。E3 已解决。4. 本地 gates 66/66（622.8s）、core 1,962/0、baseline 1962、KB 51 张（kb.py check 通过）；文档统计一致；release-notes 与 CHANGELOG v2.5.23 条目无 {{、}}、老板、拍板（旧条目除外）。5. 时间链自洽（4aa997f3 01:29:20 < r42 安装 01:38:46 < r42 截图 01:40:14–02:24:38）。6. README §6 未点名终态 verdict 文件；manifest.judge_history 4 条 round1/round2 FAIL，judge_evidence/judge_functional 为 null（流程预期）；其余证据路径存在，唯一缺失见 E1。t95-row-data 与 t95-live-row-data 均为 0 diffs，与 README 一致。7. 非阻塞观察：final/t95-live/manifest.json 与 CoverPolicies.swift 未进 manifest.files（构建脚本全局跳过 manifest.json 且 extra 漏 CoverPolicies.swift）；scripts/__pycache__ 存在但未哈希；展示文档尚未提交。"
+}

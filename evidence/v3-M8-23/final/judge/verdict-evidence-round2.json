@@ -1,0 +1,19 @@
+{
+  "role": "evidence",
+  "verdict": "FAIL",
+  "must_fix": [
+    {
+      "id": "E1",
+      "detail": "final/manifest.json 的 device.installed 字段（第 128 行；由 final/scripts/build_manifest.py:209 写入）写「r42 4aa997f3 01:15:14（Installation succeed）」，但 final/device/install-r42.log 第 43-46 行实测「2026-12-31 01:38:46 … Installation succeed」；01:15:14 实际是 final/device/install-r41.log 第 43-46 行 r41（d4f06352）的安装时间。产品提交 4aa997f3 的提交时间为 2026-12-31T01:29:20+08:00，manifest 记载的 r42 安装时间因此早于最终提交 14 分 6 秒，时间链自相矛盾。请把 r42 改为 01:38:46（可另列 r41 01:15:14），随后重建 manifest 并重新冻结。"
+    },
+    {
+      "id": "E2",
+      "detail": "final/README.md §6（第 46 行）列出 judge/verdict-evidence-round2.json、judge/verdict-functional-round2.json、judge/verdict-evidence.json、judge/verdict-functional.json，但 final/judge/ 目前只有 verdict-evidence-round1.json 与 verdict-functional-round1.json 两个文件；manifest.judge_history 也只有这两条 round1 记录，manifest.judge_evidence/judge_functional 均为 null，docs/dev/HANDOFF.md 第 5 行还写「round2 双裁判进行中」。这四个文件目前不存在，README 指向空路径。请在本轮判决产生后补齐这些文件并重建 manifest，或先改 README 不点名尚不存在的路径。"
+    },
+    {
+      "id": "E3",
+      "detail": "final/ci/logs-52802792957/ 只有 logic job 的 11 个日志（0_logic…、5_Core_Domain…、system 等），没有 gates/adapters job 的日志；而 final/ci/verify-fast-100-jobs.json 有 gates/logic/adapters 3 个 success job。final/README.md §3 把「gates 66/66、adapters 53/0」归到 #100 的归档，但 #100 归档日志只有 logic 的 1,962/0；gates 66/66、adapters 53/0 的实测日志在 logs-52798353325（#99，head d4f06352）和 local/gates.log（仅 gates）。#100 的 gates/adapters 实际只在 attempt 1 运行（17:29-17:33），未随两次 rerun 重跑，#100 只有 jobs success。请补 #100 gates/adapters 的 job 日志并入 manifest，或把 README/manifest 引用改为 #99/本地，并说明 #100 只复跑了 logic。"
+    }
+  ],
+  "notes": "实际核对（只读，未改任何文件、未创建提交，未读任何 .swift 业务源码）：1. manifest.files 212/212 存在，bytes 与 sha256 全部匹配；round1 E1 已解决。2. IPA 7444408 B / sha256 76a46bf0c4cb8031d951852a9e8ee5f9492c392ad889143e08c9102ba5d71157；audit 16/16；包内 App/Widget 版本 2.5.23/30；主二进制 24643816 B / f378381dc2fa7e47325fe9e8add29b662d0a1f44667f71706131d86aa9e98e8d；release v2.5.23 与 manifest.delivery 一致（release_id 504330878，仅 1 个资产）。3. CI：#100 run 52802792957 head 4aa997f3 run_attempt=3 conclusion=success；jobs 3/3 success（logic attempt 3；gates/adapters attempt 1）；logic 日志 Executed 1962 tests, 0 failures；ipa #42 success。logs-52802792957/、logs-52802792995/ 存在；失败 attempt 的测试日志未归档；gates/adapters 未随 rerun 重跑（见 E3）。4. 本地：gates.log 66/66（622.8s）、core-tests.log 1,962/0、test_baseline min_tests=1962、KB 51 张（kb.py check 通过）。5. 时间链：7df81593 00:32:06 < r40 安装 00:48:29；d4f06352 01:04:25 < r41 安装 01:15:14；4aa997f3 01:29:20 < r42 安装 01:38:46 < r42 截图 01:40:14–02:04:36；manifest.device.installed 的 r42 时间错误见 E1。6. 文档统计一致；release-notes/CHANGELOG 新条目无 {{、老板、拍板；T95 证据目录 12 文件与录制夹具 5 文件已入 manifest。7. README 概览表表头顺序已修；分隔行 7 个 --- 对 6 列属小瑕疵。非阻塞观察：manifest.prior_product_commits 与 ipa.history 漏了 r41 的 d4f06352；根 README 链接的 evidence/v3-M8-23/README.md 止于 r49；本地 main ref 陈旧；Favorites 5 条无对应 manifest 文件。"
+}

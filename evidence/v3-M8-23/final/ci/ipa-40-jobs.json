@@ -1,0 +1,137 @@
+{
+ "total_count": 1,
+ "jobs": [
+  {
+   "id": 163409322277,
+   "run_id": 52792564488,
+   "workflow_name": "iOS v3 ipa",
+   "head_branch": "main",
+   "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/52792564488",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOVckzQ88AAAAmC_RhJQ",
+   "head_sha": "7df8159395b6f7155fd97beb497a4f0fd596d881",
+   "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/163409322277",
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52792564488/job/163409322277",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2026-12-30T16:32:37Z",
+   "started_at": "2026-12-30T16:32:42Z",
+   "completed_at": "2026-12-30T16:44:24Z",
+   "name": "ipa（未签名壳包 + 版本/嵌入闸）",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2026-12-30T16:32:45Z",
+     "completed_at": "2026-12-30T16:32:47Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2026-12-30T16:32:47Z",
+     "completed_at": "2026-12-30T16:32:53Z"
+    },
+    {
+     "name": "缓存 DerivedData / SPM（只加速，不影响判据）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2026-12-30T16:32:53Z",
+     "completed_at": "2026-12-30T16:33:03Z"
+    },
+    {
+     "name": "版本号（唯一源 Version.xcconfig）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2026-12-30T16:33:03Z",
+     "completed_at": "2026-12-30T16:33:03Z"
+    },
+    {
+     "name": "编译（device Release，未签名）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2026-12-30T16:33:03Z",
+     "completed_at": "2026-12-30T16:44:02Z"
+    },
+    {
+     "name": "出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致；URL scheme；无 App Group）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2026-12-30T16:44:02Z",
+     "completed_at": "2026-12-30T16:44:05Z"
+    },
+    {
+     "name": "打 IPA",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2026-12-30T16:44:05Z",
+     "completed_at": "2026-12-30T16:44:07Z"
+    },
+    {
+     "name": "IPA 包内核验（audit_ipa_v3）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2026-12-30T16:44:07Z",
+     "completed_at": "2026-12-30T16:44:09Z"
+    },
+    {
+     "name": "留存 artifact",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2026-12-30T16:44:09Z",
+     "completed_at": "2026-12-30T16:44:14Z"
+    },
+    {
+     "name": "失败时附编译日志",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 10,
+     "started_at": "2026-12-30T16:44:14Z",
+     "completed_at": "2026-12-30T16:44:14Z"
+    },
+    {
+     "name": "Post 缓存 DerivedData / SPM（只加速，不影响判据）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2026-12-30T16:44:14Z",
+     "completed_at": "2026-12-30T16:44:18Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2026-12-30T16:44:18Z",
+     "completed_at": "2026-12-30T16:44:20Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2026-12-30T16:44:20Z",
+     "completed_at": "2026-12-30T16:44:23Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/163409322277",
+   "labels": [
+    "macos-15-intel"
+   ],
+   "runner_id": 1000002594,
+   "runner_name": "GitHub Actions 1000002594",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  }
+ ]
+}

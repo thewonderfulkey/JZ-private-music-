@@ -1,7 +1,7 @@
 # 文档地图
 
-> 当前主端：`ios-v3/`（iOS 17+ · v2.5.22）。首页见 [根目录 README](../README.md)。
-> Android / Windows 旧端与本仓库 v2.4 旧线只作历史存档，不参与本轮更新与发布。
+> 当前主端：`ios-v3/`（iOS 17+ · v2.5.23）。首页见 [根目录 README](../README.md)。
+> Android / Windows 旧端与本仓库 v2.4 旧线只作历史存档，不参与更新与发布。
 
 ## 开始读（当前 iOS v3）
 
@@ -34,7 +34,7 @@
 
 ## 历史存档（读之前先知道）
 
-以下文档描述的是 **v2.4 旧线 / Android / Windows**，保留用于回溯，不代表当前 iOS v3 的实现：
+以下文档描述的是 **v2.4 旧线、Android 或 Windows**，保留用于回溯，不代表当前 iOS v3 的实现：
 
 - `ios/`、`IOS-*.md`、`FULL-TEST-CHECKLIST.md` 等：旧 iOS 线记录（旧线代码已冻结，`ios/FROZEN.md`）
 - `DESKTOP-WINDOWS.md`、`INSTALL.md`、`AUTOMATION.md`：旧 Windows 端文档
@@ -42,4 +42,4 @@
 - `podcast-sources-*.md`、`podcast-sources-compare.csv`：播客音源调研（未接入产品）
 - `HANDOFF.md`：旧版 2.1.91 接手说明
 
-> 旧端代码在 `android/`、`desktop/`、`ios/`，只读/存档；本轮发布只包含 iOS IPA。
+> 旧端代码在 `android/`、`desktop/`、`ios/`，只读存档；当前发布只包含 iOS IPA。

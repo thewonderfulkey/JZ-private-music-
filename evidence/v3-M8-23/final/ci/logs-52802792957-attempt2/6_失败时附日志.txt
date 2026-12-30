@@ -1,0 +1,24 @@
+﻿2026-12-30T17:43:17.1092480Z ##[group]Run actions/upload-artifact@v4
+2026-12-30T17:43:17.1093600Z with:
+2026-12-30T17:43:17.1094290Z   name: v3-logic-log
+2026-12-30T17:43:17.1095120Z   path: build/verify-logic.log
+2026-12-30T17:43:17.1096160Z   if-no-files-found: ignore
+2026-12-30T17:43:17.1097080Z   retention-days: 7
+2026-12-30T17:43:17.1097860Z   compression-level: 6
+2026-12-30T17:43:17.1098920Z   overwrite: false
+2026-12-30T17:43:17.1119590Z   include-hidden-files: false
+2026-12-30T17:43:17.1120540Z ##[endgroup]
+2026-12-30T17:43:17.6436730Z (node:5752) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T17:43:17.6439870Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T17:43:17.6522520Z With the provided path, there will be 1 file uploaded
+2026-12-30T17:43:17.6534530Z Artifact name is valid!
+2026-12-30T17:43:17.6536470Z Root directory input is valid!
+2026-12-30T17:43:17.9323810Z Beginning upload of artifact content to blob storage
+2026-12-30T17:43:17.9481610Z (node:5752) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-30T17:43:18.0291330Z Uploaded bytes 65400
+2026-12-30T17:43:18.0553950Z Finished uploading artifact content to blob storage!
+2026-12-30T17:43:18.0564690Z SHA256 digest of uploaded artifact zip is befe5a4c76928aa3ba1cdcf0a78e3640c62f7a96727a22ff8607ae65b3a0496e
+2026-12-30T17:43:18.0568210Z Finalizing artifact upload
+2026-12-30T17:43:18.4868340Z Artifact v3-logic-log.zip successfully finalized. Artifact ID 18262672775
+2026-12-30T17:43:18.4882080Z Artifact v3-logic-log has been successfully uploaded! Final size is 65400 bytes. Artifact ID is 18262672775
+2026-12-30T17:43:18.4909210Z Artifact download URL: https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52802792957/artifacts/18262672775

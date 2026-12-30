@@ -1,0 +1,5 @@
+﻿2026-12-30T17:07:35.8774036Z ##[group]Run python3 tools/ios/check_pbxproj_v3.py
+2026-12-30T17:07:35.8774325Z [36;1mpython3 tools/ios/check_pbxproj_v3.py[0m
+2026-12-30T17:07:35.8807463Z shell: /usr/bin/bash -e {0}
+2026-12-30T17:07:35.8807908Z ##[endgroup]
+2026-12-30T17:07:35.9292131Z ✅ pbxproj 检查通过：144 个对象，3 个 target

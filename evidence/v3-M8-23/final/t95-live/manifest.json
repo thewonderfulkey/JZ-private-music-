@@ -1,0 +1,47 @@
+{
+ "captured_at": "2026-12-30T18:22:14Z",
+ "query": "晴天",
+ "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1",
+ "entries": [
+  {
+   "platform": "qq",
+   "url": "https://shc.y.qq.com/soso/fcgi-bin/search_for_qq_cp?p=1&n=20&w=%E6%99%B4%E5%A4%A9&format=json&from=android",
+   "referer": "https://y.qq.com/",
+   "status": 200,
+   "content_type": "application/x-javascript;charset=utf-8",
+   "bytes": 18567,
+   "sha256": "27f25b1f15bbe316a2cc48c04794812090017849f9e16d696427ead8bcbf4ad6",
+   "file": "qq_search.json"
+  },
+  {
+   "platform": "netease",
+   "url": "https://music.163.com/api/search/get?s=%E6%99%B4%E5%A4%A9&type=1&offset=0&limit=20",
+   "referer": "https://music.163.com/",
+   "status": 200,
+   "content_type": "application/json;charset=UTF-8",
+   "bytes": 17773,
+   "sha256": "d25e41b19b3adb9d5e7a99b7b91c3720139fba1c369175f12ec889ec2af8e41d",
+   "file": "netease_search.json"
+  },
+  {
+   "platform": "kuwo",
+   "url": "https://search.kuwo.cn/r.s?all=%E6%99%B4%E5%A4%A9&ft=music&rn=20&pn=1&rformat=json&encoding=utf8&vipver=MUSIC_8.7.8.0_WX",
+   "referer": "https://www.kuwo.cn/",
+   "status": 200,
+   "content_type": "text/plain; charset=utf-8",
+   "bytes": 52121,
+   "sha256": "81ec3399364b721848992731ddd7639944edbf4a354c5a025ae9cba249ceef73",
+   "file": "kuwo_search.json"
+  },
+  {
+   "platform": "kugou",
+   "url": "https://mobiles.kugou.com/api/v3/search/song?format=json&keyword=%E6%99%B4%E5%A4%A9&page=1&pagesize=20&showtype=1",
+   "referer": "https://www.kugou.com/",
+   "status": 200,
+   "content_type": "text/html; charset=utf-8",
+   "bytes": 41200,
+   "sha256": "8713ab42914a3418207fcfe0886857f83cd4f17faf565e2972328ac1cb215ad6",
+   "file": "kugou_search.json"
+  }
+ ]
+}

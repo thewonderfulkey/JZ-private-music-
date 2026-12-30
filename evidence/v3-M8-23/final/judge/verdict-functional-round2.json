@@ -1,0 +1,15 @@
+{
+  "role": "functional",
+  "verdict": "FAIL",
+  "must_fix": [
+    {
+      "id": "F1",
+      "detail": "T95 的夹具行数据与最终包代码相反，round1 F1 要求的真实数据验证仍未成立。t95_merge_diff.py:225-235 的 completeness 只判断 cover 是否非空（酷狗取 union_cover，见 71-79 行），但最终包 SearchMerge.completeness 用的是 CoverMatch.acceptableRemoteURL（ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift:93-102），最终经 CoverPolicy.isRejectedCoverURL 拒收 singerimg/softhead（ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/CoverPolicies.swift:154-163、172-180；ImagePolicies.swift:121-124）。夹具中被判为“新代表”的两条酷狗行 union_cover 正是 http://singerimg.kugou.com/uploadpic/softhead/...（kugou_search.json 的“易广成/维也纳碎片”记录），在最终代码里封面计 0 分、完整度=2，与 QQ 行（封面 0、专辑空、时长 1、歌手 1=2）同分，按同分保持排序在前仍是 QQ。因此 t95-row-data.md、final/README.md、manifest T95 detail、docs/dev/v3-M8-23-plan.md、docs/dev/HANDOFF.md 的“旧/新代表不同 2 组、新代表为更完整酷狗行”在最终代码上不成立（这两组实际仍保留 QQ；其余组也需按同一封面闸重算，脚本结论整体不可用）。要补：按产品同一封面闸（最好直接用 Swift SearchMerge 跑真实夹具并断言）重做对比，据实改写 README/manifest/plan/HANDOFF；若夹具/线上确实没有可通过封面闸且能改变代表的组，就如实说明并交 lead 决定如何满足 round1 F1，不能把与代码不符的 2 组写成已验。建议补一条 singerimg/softhead 不计封面的用例，防止证据-实现再次分叉。"
+    },
+    {
+      "id": "F2",
+      "detail": "两处证据与结论不符须改正。① evidence/v3-M8-23/final/manifest.json:128 的 device.installed 写“r40 7df81593 00:48:29；r42 4aa997f3 01:15:14”，但 evidence/v3-M8-23/final/device/install-r42.log:43-46 的 r42 安装是 01:38:46，01:15:14 是 install-r41.log:43-46 的 r41（d4f06352）；按 install-r42.log，r42 的 T94/T95/F2 截图（≥01:40）时间链本身成立，但 manifest 文字必须改准（否则“r42 4aa997f3 01:15:14”早于 4aa997f3 的提交时间 01:29:20，不能自洽）。② final/README.md:20 与 HANDOFF:16 写“周杰伦《晴天》首行点行起播（r42-qingtian-results.png）”，但该图（01:41）是搜索结果页且 mini player 仍是《溺火》，没有周杰伦《晴天》的播放页/队列/音源证据；真正有起播证据的是蓝心羽酷狗代表行（r42-t95-kugou-rep-play.png，02:04）与王俊凯酷狗行（r42-t95-first-network-play.png，01:57）。请按截图改准“已验证”范围，或补周杰伦行的起播证据。"
+    }
+  ],
+  "notes": "1. T93 闭环：QueueStarter.swift:33-48 已删 setMode，只 startQueue；单测断言零 setMode；r40 真机 00:49 列表循环→收藏页点随机→播放页仍列表循环，Settings.playMode=listLoop。2. T94 闭环：r42（01:38:46 安装 4aa997f3）三态截图（01:40 纯音乐、01:47 普通有词 63 行 QQ、01:58 普通无词暂无歌词+重试）；规则只认显式版本词/曲风标签/短声明文档整行或完整短语；LyricsEngine 有可信词优先；LyricsPane 实时判定并隐藏重试。残余：短普通歌词若出现整行 instrumental/无歌词 仍会被当声明（4aa997f3 测试只覆盖包含式）；未显式声明的纯音乐仍显示暂无歌词+重试。3. T95：r42 01:57 清缓存后首次联网解析成功起播（0:04、M4A 98kbps），01:58 音源详情后端 qq.cyapi、来源平台酷狗、同一录音（经 alternates/SearchRescue）；用户原“首次失败→重试成功”未复现并如实写明；资源限制有实测。核心问题见 F1。4. F2：r42 01:59-02:02 歌手大全→周杰伦→20→40（r42-f2-jay-scroll.png、r42-f2-jay-more-bottom.png 新增行有封面/专辑/时长）；r41 另有更多行截图；但歌手大全整页自身 30/页滚动自动分页只拍到第一屏（r42-f2-artists.png），若按“歌手大全”字面仍未取样自动翻页后的歌手行。5. 回归：LyricsPane 共享改动只在 PlayerScreen 调用点加 genre；QueueStarter 仅删 setMode；搜索合并只换代表，补源/封面回填仍消费 alternates；本地 gates 66/66、Core 1962/0、CI #100/#42 success。未发现症状掩盖。6. 已知未验（T78/T90/T91/T76）在 README 与 manifest residuals 如实登记。7. 其它不一致见 F2；final/README 引用的 round2 verdict 文件当时不存在（流程预期）；T92 文档未提交、origin/main=4aa997f3、Release v2.5.23 已核对存在。"
+}
