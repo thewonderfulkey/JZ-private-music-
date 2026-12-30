@@ -175,8 +175,11 @@ struct CoverPane: View {
                 }
             }
             .frame(minHeight: 24)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.jzPress)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
         .accessibilityLabel("曲风：" + genre.displayTags.joined(separator: "，"))
         .accessibilityHint("点按编辑曲风")
         .accessibilityIdentifier("player.genre")

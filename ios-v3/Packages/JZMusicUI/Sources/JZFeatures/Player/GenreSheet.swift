@@ -27,7 +27,6 @@ struct GenreSheet: View {
                 VStack(alignment: .leading, spacing: Spacing.l) {
                     status
                     options
-                    actions
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Spacing.l)
@@ -35,6 +34,10 @@ struct GenreSheet: View {
                 .padding(.bottom, Spacing.l)
             }
             .scrollBounceBehavior(.basedOnSize)
+            actions
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.s)
+                .padding(.bottom, Spacing.l)
         }
         .onAppear { selected = genre.tags }
     }
