@@ -163,21 +163,7 @@ struct CoverPane: View {
         Button(action: onGenre) {
             FlowLayout(spacing: 6, alignment: .center) {
                 ForEach(Array(genre.displayTags.enumerated()), id: \.offset) { _, chip in
-                    let tint = Self.chipTint(for: chip)
-                    Text(chip)
-                        .font(Typography.micro.weight(.medium))
-                        .foregroundStyle(Color.white.opacity(
-                            tint == nil ? PlayerLayout.chipTextOpacity : PlayerLayout.chipTintTextOpacity))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(
-                            tint?.opacity(PlayerLayout.chipTintFillOpacity)
-                                ?? Color.white.opacity(PlayerLayout.chipFillOpacity)))
-                        .overlay(Capsule().strokeBorder(
-                            tint?.opacity(PlayerLayout.chipTintStrokeOpacity)
-                                ?? Color.white.opacity(PlayerLayout.chipStrokeOpacity),
-                            lineWidth: 0.5))
-                        .lineLimit(1)
+                    genreChip(chip)
                 }
             }
             .frame(minHeight: 24)
@@ -191,7 +177,36 @@ struct CoverPane: View {
         .accessibilityIdentifier("player.genre")
     }
 
-    /// 类别配色：与 `GenreVocabulary` 五类一一对应；未知（未分类）返回 nil → 中性白胶囊。
+    private struct ChipColors {
+        let foreground: Color
+        let fill: Color
+        let stroke: Color
+    }
+
+    private func genreChip(_ chip: String) -> some View {
+        let colors = Self.chipColors(for: chip)
+        return Text(chip)
+            .font(Typography.micro.weight(.medium))
+            .foregroundStyle(colors.foreground)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(colors.fill))
+            .overlay(Capsule().strokeBorder(colors.stroke, lineWidth: 0.5))
+            .lineLimit(1)
+    }
+
+    /// 类别配色：与 `GenreVocabulary` 五类一一对应；未知（未分类）用中性白胶囊。
+    private static func chipColors(for tag: String) -> ChipColors {
+        guard let tint = chipTint(for: tag) else {
+            return ChipColors(foreground: Color.white.opacity(PlayerLayout.chipTextOpacity),
+                              fill: Color.white.opacity(PlayerLayout.chipFillOpacity),
+                              stroke: Color.white.opacity(PlayerLayout.chipStrokeOpacity))
+        }
+        return ChipColors(foreground: Color.white.opacity(PlayerLayout.chipTintTextOpacity),
+                          fill: tint.opacity(PlayerLayout.chipTintFillOpacity),
+                          stroke: tint.opacity(PlayerLayout.chipTintStrokeOpacity))
+    }
+
     private static func chipTint(for tag: String) -> Color? {
         guard let category = GenreVocabulary.category(of: tag) else { return nil }
         switch category {

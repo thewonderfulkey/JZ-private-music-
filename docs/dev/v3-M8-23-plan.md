@@ -26,6 +26,10 @@
 | T80 | 助眠模式钢琴曲（最小切片已落码；待收尾） | 最小切片完成（1d30f273 + 5f3dee52） | 需求/设计 + A1（网易 12543759330/QQ 7796524496 匿名 200，`evidence/v3-M8-23/t80-piano/summary.json`）；最小切片：`SleepCategoryID.piano` + 1 个精选公开源（网易）+ 唯一引擎只读 `fetchPublicDraft`（不写用户歌单）+ `SleepPianoCatalogStore` TTL24h/失败冷却/缓存回退 + `SleepPianoQueue` 顺序随机不循环 + SleepEngine 独立钢琴层（与白噪音共用等响度/音量/30s淡出/定时/保留态/让位）+ `SleepPianoPlayerLive`（AVPlayer 非循环）+ 只对当前/下一首 resolve（预取复用）；UI 同款卡/控制/弹层/无下载/混音条。本地 Core 1910/0、gates 66/66；CI verify-fast #88 / fast-ipa #45 success、ui-targeted #88（SleepUITests）结果见 §17.5；真机 r45（5f3dee52）通过；KB-0044。切片外未做：3–5 源/换一批/组合含钢琴/下载内嵌写标签/锁屏下一首。证据 `evidence/v3-M8-23/t80-piano/README.md` |
 | T81 | 播放页风格类别标签 | 已验（r43 + ui-targeted #86） | 需求/设计完成；**第一切片**（提交 `da96e048`）：`GenreVocabulary`（受控词表/别名/ID3 数字码/未分类）、`GenreStore`（唯一真值：本地 GENRE/手改锁定/外部只补缺/落盘 `Data/GenreStore.json`）、`LocalFileFacts.genre` + FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；r41/r42 播放页胶囊/编辑/锁定/强杀持久化/音源详情真机通过；ui-targeted #84/#85 均失败在 `PlayerUITests.swift:66`（保存后弹层未关），r42 移出滚动区未解决，本轮改为保存按钮同步 dismiss + 测试等待标签刷新（见 §16）；T82 扩容已拍板并落码 |
 | T82 | 曲风标签体系扩容与准确性（五类受控词表/每首目标 5 不猜/参考四平台词表/本地+iTunes+预留 Last.fm） | 已验（695e743a；CI #86/#43 + 真机 r43） | 2026-12-30 10:00 老板拍板四口径（需求 §9）；落码见 §16；Core 1892/0、adapters 47/0；未验：CI/真机 |
+| T83 | 播放页曲风标签居中（当前靠左） | 已实现待真机 | 老板真机反馈；`FlowLayout` 加 `RowAlignment`（默认 leading）+ `CoverPane` 传 center；需求 `2026-12-30-标签与播放模式反馈.md` |
+| T84 | 曲风标签丰富且全自动（四平台平台自带字段，不手改） | 已实现待真机 | QQ genre/language/time_public + 酷狗 trans_param.language + 网易云专辑年份/tags + 既有 iTunes/Last.fm/本地；`GenreStore` 多来源按需合并（达目标线或曲风+语种+年代覆盖即停）、30 天 TTL、不批量、429 不重试；酷我公开搜索无标签字段不绕过；配色五类 |
+| T85 | 播放默认列表循环且记住上次模式（单一真值） | 已实现待真机 | 默认 listLoop 既有；修旧快照 `restore` 用 snapshot.mode 覆盖 Settings 的 bug（模式只认 `SettingsStore.playMode`）；单测 `testRestoreKeepsSettingsModeAndIgnoresLegacySnapshotMode`；真机已把手动设置切回列表循环并验证重启保持 |
+| T86 | 助眠钢琴层末首播完改为列表循环 | 已实现待真机 | `SleepPianoQueue.next/advance` 回绕；只有手动停/定时/失败/空队列停；单测更新；需求/设计注释同步 |
 
 ## 2 设备只读取证（2026-12-29，iPhone 15 / r38）
 
@@ -279,4 +283,16 @@
   - 未进下载库/未改用户文件：`Downloads.json` 681 条、`Download/Music` 681 文件；`ImportedPlaylists.json` sha256 前后一致 `e434392d…`；`GenreStore.json` 仍 `{"payload":{}}`；重置混音后 App force-kill。
 - **未验/边界**：末尾 167 首走完/设备定时 1min+30s 淡出/断网回放由引擎与仓库单测覆盖（设备未另跑长时）；共享 `MediaCacheLive` 仍按既有 LRU 保留旧条目（钢琴本身只 resolve/写当前+下一首，不建第二缓存）；切片外未做项见 §17.1。
 - **KB**：新增 **KB-0044**（`docs/knowledge/paths/KB-0044-sleep-piano-playlist-layer.md`；`kb.py check` 44 张通过）。
+
+## 18 2026-12-30 12:41 老板真机反馈（T83–T86）
+
+- **需求**：`docs/requirements/2026-12-30-标签与播放模式反馈.md`（T83 标签居中、T84 标签自动丰富参考四平台、T85 模式默认列表循环+记忆、T86 助眠钢琴列表循环）。
+- **历史查重（0-B/0-C）**：查 KB `标签` → KB-0043（T82 口径：五类词表/不猜/不逐首抓平台）与 KB-0026（旧版“标签居中”）；查 `CHANGELOG.md`/`SESSION-LESSONS.md` 2026-12 旧线“音质标签不居中”修复（v2 用横向滚动最小宽度居中；v3 重写后 FlowLayout 按容器宽左排 → **旧问题同类复发/回归**，本轮给 FlowLayout 增加行对齐，不另写第二套布局）。播放模式查无 KB 卡 → 新问题（旧快照 mode 覆盖设置）；助眠钢琴查 KB-0044 → 口径变更（不循环→列表循环）。
+- **落码（提交 `0d023309`）**：
+  - T83：`JZUI/FlowLayout.swift` 加 `RowAlignment`（默认 leading 保持搜索历史不变）；`CoverPane.swift` 标签行 `FlowLayout(spacing: 6, alignment: .center)`。
+  - T84：`JZCore/GenrePlatformTags.swift`（QQ genre/language、酷狗 language、年代毫秒、核心覆盖）；`JZNetwork/Genre/PlatformGenreLookups.swift`（QQGenreLookup/KugouGenreLookup/NeteaseGenreLookup，复用 SearchEndpoints/四平台解析器/IdentityEngine，403/429 不重试）；`GenreStore` 多来源合并 + `externalSources` + `GenreSource` 新来源；`AppContainer+Genre` 注入 Last.fm→iTunes→QQ→酷狗→网易；`GenreModel` 来源展示；`CoverPane` 五类配色 + `Palette.genre*`。
+  - T85：`PlaybackReducer.restore` 不再用 `snapshot.mode` 覆盖已读入的 `SettingsStore.playMode`；单测；手机实测设备 Settings 原为 `shuffle`（旧随机写入），已切回 `listLoop` 并验证 force-kill 重启保持。
+  - T86：`SleepPianoQueue.next/advance` 列表循环回绕；需求/设计要求与注释同步；`SleepPianoRulesTests`/`SleepPianoTests` 更新。
+- **本地判据**：Core **1915/0**（基线 1910→1915，+5）、adapters **52/0**（基线 47→52，+5）、gates **66/66**（G06 首红：GenreVocabulary 407 行 → 抽 `GenrePlatformTags.swift` 后绿）。
+- **CI/真机**：待补（r46 构建后验 T83–T86；`evidence/v3-M8-23/`）。
 

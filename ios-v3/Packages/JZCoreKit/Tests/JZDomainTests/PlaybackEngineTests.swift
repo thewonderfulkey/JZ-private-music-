@@ -1270,6 +1270,24 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertNil(restartedState.queue)
     }
 
+    func testRestartKeepsSettingsModeOverLegacySnapshotMode() async {
+        let queue = Fixture.queue(3)
+        let oldSnapshot = PlaybackSnapshot(items: queue.items, origin: .search, index: 0,
+                                           position: 30, duration: 200, mode: .shuffle,
+                                           savedAt: Date(), completedNaturally: false)
+        let settings = FakeSettings(mode: .repeatAll)
+        let snapshots = FakeSnapshots(initial: oldSnapshot)
+        let engine = makeEngine(audio: FakeAudio(),
+                                streams: FakeStreams(result: .resolved(fixtureAudio())),
+                                snapshots: snapshots, settings: settings)
+        await engine.start()
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.mode, .repeatAll, "模式唯一真值=SettingsStore；旧快照 shuffle 不得覆盖")
+        XCTAssertEqual(state.phase, .paused)
+        XCTAssertEqual(state.queue?.items.count, 3, "队列记忆照常恢复")
+        XCTAssertEqual(state.position, 30)
+    }
+
     func testModePersistsAcrossRestart() async {
         let settings = FakeSettings(mode: .repeatAll)
         let snapshots = FakeSnapshots()

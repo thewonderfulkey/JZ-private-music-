@@ -51,7 +51,7 @@
 # 适配器 runner 改为复制 JZNetworkTests 下全部 *.swift 并跑全部测试（不再只跑 PlaylistImportAdaptersTests）。
 min_adapter_tests=52
 # M8-23 T83–T86（2026-12-30）标签居中/配色 + 四平台自动标签 + 模式单一真值 + 钢琴列表循环：
-# Core 1910 → 1915（+5：GenreVocabulary 平台码映射/覆盖 2、GenreStore 多来源合并/来源列表 2、PlaybackReducer 旧快照不覆盖模式 1）；
+# Core 1910 → 1916（+6：GenreVocabulary 平台码映射/覆盖 2、GenreStore 多来源合并/来源列表 2、PlaybackReducer 旧快照不覆盖模式 1、PlaybackEngine 重启保持设置模式 1）；
 # 适配器 47 → 52（+5：QQ 搜索+详情/身份闸、酷狗语种、网易年代、429 不重试）；0 skip。
 # M8-23 T82（2026-12-30）五类受控词表 + 本地年份/年代 + iTunes/Last.fm 适配器：
 # 适配器 40 → 47（+7：ITunesGenreLookup 5（身份闸/本地化流派/未知丢弃/请求 URL/429 不重试）
@@ -137,4 +137,4 @@ min_adapter_tests=52
 # SleepPianoEngineTests +7（起播+只取当前下一首/播完自动下一首+末尾停+白噪音继续/共用音量淡出定时+retained
 # 恢复/暂停恢复+关层淡出释放 owner/失败提示不拖垮白噪音/预热只刷歌单/跳过+模式）、PlaylistImportEngineTests +1
 # （fetchPublicDraft 不写用户歌单、无 busy 残留）；0 skip）。
-min_tests=1915
+min_tests=1916
