@@ -1,4 +1,5 @@
 import Foundation
+import JZCore
 
 /// M4A：原子树里替换 `moov/udta/meta/ilst`，音频体（mdat payload）逐字节保留；
 /// moov 在 mdat 之前时按 moov 尺寸差整体修正 stco/co64。
@@ -53,6 +54,9 @@ enum MP4TagContainer {
                 fields.genre = genre
             } else if let item = items.first(where: { $0.isType("gnre") }) {
                 fields.genre = MP4TagCodec.itemGenreCode(data, item: item)
+            }
+            if let day = itemText(items, data: data, key: MP4TagCodec.yearKey) {
+                fields.year = GenreVocabulary.year(in: day)
             }
             if let item = items.first(where: { $0.isType(MP4TagCodec.coverKey) }) {
                 fields.cover = MP4TagCodec.itemCover(data, item: item)

@@ -12,6 +12,8 @@ public struct LocalFileFacts: Codable, Equatable, Sendable {
     public var lyrics: String?
     /// 文件内嵌 GENRE 原文（T81；读取口径，不参与写回对齐）。
     public var genre: String?
+    /// 文件内嵌年份（T82；只读，用于推导年代标签，不参与写回对齐）。
+    public var year: Int?
     public var duration: TimeInterval?
     public var hasCover: Bool
     public var container: AudioContainer?
@@ -19,7 +21,8 @@ public struct LocalFileFacts: Codable, Equatable, Sendable {
     public var unreadable: Bool
 
     public init(title: String? = nil, artist: String? = nil, album: String? = nil,
-                lyrics: String? = nil, genre: String? = nil, duration: TimeInterval? = nil,
+                lyrics: String? = nil, genre: String? = nil, year: Int? = nil,
+                duration: TimeInterval? = nil,
                 hasCover: Bool = false, container: AudioContainer? = nil,
                 unreadable: Bool = false) {
         self.title = title
@@ -27,6 +30,7 @@ public struct LocalFileFacts: Codable, Equatable, Sendable {
         self.album = album
         self.lyrics = lyrics
         self.genre = genre
+        self.year = year
         self.duration = duration
         self.hasCover = hasCover
         self.container = container

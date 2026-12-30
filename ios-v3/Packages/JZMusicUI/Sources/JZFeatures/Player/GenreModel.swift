@@ -3,14 +3,15 @@ import JZCore
 import JZDomain
 import Observation
 
-/// 播放页曲风视图状态（T81）：唯一真值仍是 `GenreStore`（JZDomain）；本类型只负责
-/// 当前曲目的异步读取与手改/解锁后的刷新，不另存一份持久化数据。
+/// 播放页曲风视图状态（T81/T82）：唯一真值仍是 `GenreStore`（JZDomain）；本类型只负责
+/// 当前曲目的异步读取（含按需外部补全的录音种子）与手改/解锁后的刷新，不另存一份持久化数据。
 @MainActor
 @Observable
 public final class GenreModel {
     public private(set) var trackID: TrackID?
     public private(set) var tags: [String] = []
     public private(set) var source: GenreSource?
+    public private(set) var externalSource: GenreSource?
     public private(set) var isLocked = false
 
     private let store: GenreStore
@@ -27,39 +28,48 @@ public final class GenreModel {
     public var summary: String { displayTags.joined(separator: "，") }
 
     public var sourceLabel: String {
-        switch source {
-        case .user: return "手动锁定"
-        case .localFile: return "本地标签"
-        case .itunes: return "iTunes 补全"
-        case .lastFM: return "Last.fm 补全"
-        case nil: return GenreVocabulary.unknown
+        if isLocked || source == .user { return "手动锁定" }
+        switch (source, externalSource) {
+        case (.localFile, .itunes): return "本地标签 + iTunes 补全"
+        case (.localFile, .lastFM): return "本地标签 + Last.fm 补全"
+        case (.localFile, _): return "本地标签"
+        case (.itunes, _): return "iTunes 补全"
+        case (.lastFM, _): return "Last.fm 补全"
+        case (nil, _): return GenreVocabulary.unknown
+        case (.user, _): return "手动锁定"
         }
     }
 
-    /// 读取当前曲目：先走 `GenreStore`（用户锁定/缓存 → 本地文件 GENRE），取不到即未分类。
-    public func load(for id: TrackID?) async {
+    /// 读取当前曲目：先走 `GenreStore`（用户锁定/缓存 → 本地标签），可靠标签不足目标线时
+    /// 用当前曲目的录音元数据按需补全（外部来源只在 Store 内按 TTL/会话去重调用）。
+    public func load(for track: DisplayedTrack?) async {
         generation &+= 1
         let token = generation
-        guard let id else {
+        guard let track else {
             trackID = nil
             tags = []
             source = nil
+            externalSource = nil
             isLocked = false
             return
         }
+        let id = track.id
         if trackID != id {
             trackID = id
             tags = []
             source = nil
+            externalSource = nil
             isLocked = false
         }
-        _ = await store.genres(for: id)
+        let seed = GenreLookupSeed(title: track.title, artists: track.artists,
+                                   album: track.album, duration: track.duration)
+        _ = await store.genres(for: id, seed: seed)
         let record = await store.record(for: id)
         guard token == generation, trackID == id else { return }
         apply(record)
     }
 
-    /// 用户手改并锁定（归一化与上限 3 只在 `GenreStore`/`GenreVocabulary`）。
+    /// 用户手改并锁定（归一化与配额只在 `GenreStore`/`GenreVocabulary`）。
     public func setUserGenres(_ raw: [String]) async {
         guard let id = trackID else { return }
         _ = await store.setUserGenres(raw, for: id)
@@ -68,7 +78,7 @@ public final class GenreModel {
         apply(record)
     }
 
-    /// 恢复自动：解除锁定并回到本地 GENRE/未分类。
+    /// 恢复自动：解除锁定并回到本地标签/未分类（下次加载可重新外部补全）。
     public func clearUserLock() async {
         guard let id = trackID else { return }
         await store.clearUserLock(for: id)
@@ -81,6 +91,7 @@ public final class GenreModel {
     private func apply(_ record: GenreRecord?) {
         tags = record?.tags ?? []
         source = record?.source
+        externalSource = record?.externalSource
         isLocked = record?.locked ?? false
     }
 }

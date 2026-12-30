@@ -7,6 +7,7 @@ enum MP4TagCodec {
     static let albumKey: [UInt8] = [0xA9] + Array("alb".utf8)
     static let lyricsKey: [UInt8] = [0xA9] + Array("lyr".utf8)
     static let genreKey: [UInt8] = [0xA9] + Array("gen".utf8)
+    static let yearKey: [UInt8] = [0xA9] + Array("day".utf8)
     static let coverKey: [UInt8] = Array("covr".utf8)
 
     // MARK: - 读

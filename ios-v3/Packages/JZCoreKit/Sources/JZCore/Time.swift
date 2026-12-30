@@ -125,3 +125,8 @@ public struct StreamTimingProfile: Equatable, Sendable {
         sniff: TimeBudget.downloadStreamSniff,
         sniffAttempt: TimeBudget.downloadStreamSniffAttempt)
 }
+
+public extension TimeBudget {
+    /// 曲风外部补全（iTunes/Last.fm）单次请求预算（T82）。
+    static let genreLookup = Duration.seconds(6)
+}

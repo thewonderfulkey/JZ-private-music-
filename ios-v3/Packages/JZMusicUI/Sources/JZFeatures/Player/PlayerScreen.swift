@@ -120,7 +120,7 @@ struct PlayerScreen: View {
             .onDisappear { dragOffset = 0 }
             .task { Haptics.prepare() }
             .task(id: model.current?.id) {
-                await genre.load(for: model.current?.id)
+                await genre.load(for: model.current)
             }
     }
 

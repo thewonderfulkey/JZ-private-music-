@@ -2,10 +2,12 @@ import Foundation
 import JZCore
 import JZDomain
 import JZFeatures
+import JZNetwork
 import JZPlatform
 
-/// T81 曲风装配：`GenreStore` 是唯一真值源（落盘 `Data/GenreStore.json`），
-/// 本地 GENRE 读取复用下载库的 `LocalAudioLocator` 与唯一 `TagReadingLive`。
+/// T81/T82 曲风装配：`GenreStore` 是唯一真值源（落盘 `Data/GenreStore.json`），
+/// 本地 GENRE/年份读取复用下载库的 `LocalAudioLocator` 与唯一 `TagReadingLive`；
+/// 外部补全按 Last.fm（有 key 才启用）→ iTunes（免 key 兜底）顺序注入。
 struct GenreServices {
     let store: GenreStore
     let model: GenreModel
@@ -18,10 +20,18 @@ extension AppContainer {
         files: any FileStore,
         local: any LocalAudioLocating,
         diagnostics: any DiagnosticsPort,
-        factory: FeatureFactory
+        factory: FeatureFactory,
+        network: any HTTPTransport,
+        externalLookups: Bool
     ) -> GenreServices {
+        let lastFMKey = (Bundle.main.object(forInfoDictionaryKey: "LastFMAPIKey") as? String) ?? ""
+        // demo/UI 测试环境不访问外部网络（与 demo 替换搜索/取流一致，保证确定性）。
+        let lookups: [any GenreLookupProviding] = externalLookups ? [
+            LastFMGenreLookup(transport: network, diagnostics: diagnostics, apiKey: lastFMKey),
+            ITunesGenreLookup(transport: network, diagnostics: diagnostics),
+        ] : []
         let store = GenreStore(files: files, reader: TagReadingLive(), locator: local,
-                               diagnostics: diagnostics)
+                               diagnostics: diagnostics, lookups: lookups)
         return GenreServices(store: store, model: factory.makeGenreModel(store: store))
     }
 }

@@ -157,11 +157,11 @@ struct CoverPane: View {
         .padding(.horizontal, Spacing.l)
     }
 
-    // MARK: - 曲风胶囊（T81：受控词表 1–3 个；未知显示「未分类」；点按编辑）
+    // MARK: - 曲风胶囊（T81/T82：受控词表最多 8 个，按需换行；未知显示「未分类」；点按编辑）
 
     private var genreRow: some View {
         Button(action: onGenre) {
-            HStack(spacing: 6) {
+            FlowLayout(spacing: 6) {
                 ForEach(Array(genre.displayTags.enumerated()), id: \.offset) { _, chip in
                     Text(chip)
                         .font(Typography.micro.weight(.medium))

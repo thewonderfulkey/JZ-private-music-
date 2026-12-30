@@ -44,6 +44,41 @@ final class GenreTagReadTests: XCTestCase {
         return tag
     }
 
+    private func flacWithGenreAndDate(_ genre: String, _ date: String) throws -> Data {
+        let original = try fixture("tag_fixture", "flac")
+        let layout = try XCTUnwrap(FLACTagCodec.parse(original))
+        let streamInfo = try XCTUnwrap(FLACTagCodec.streamInfo(layout))
+        let comment = try XCTUnwrap(FLACTagCodec.vorbisComment(
+            vendor: "test", pairs: [FLACComment(key: "GENRE", value: genre),
+                                    FLACComment(key: "DATE", value: date)]))
+        var data = Data("fLaC".utf8)
+        appendBlock(type: FLACTagCodec.streamInfoType, payload: streamInfo, last: false, to: &data)
+        appendBlock(type: FLACTagCodec.commentType, payload: comment, last: true, to: &data)
+        return data
+    }
+
+    private func mp3WithGenreAndDate(_ genre: String, _ date: String) throws -> Data {
+        let genreFrame = try XCTUnwrap(ID3TagCodec.textFrame(id: "TCON", text: genre))
+        let dateFrame = try XCTUnwrap(ID3TagCodec.textFrame(id: "TDRC", text: date))
+        let tag = try XCTUnwrap(ID3TagCodec.v23Tag(frames: [genreFrame, dateFrame]))
+        return tag
+    }
+
+    private func mp4WithGenreAndDate(_ genre: String, _ date: String) throws -> Data {
+        let genreItem = try XCTUnwrap(MP4TagCodec.textItem(key: MP4TagCodec.genreKey, text: genre))
+        let dateItem = try XCTUnwrap(MP4TagCodec.textItem(key: MP4TagCodec.yearKey, text: date))
+        let ilst = try XCTUnwrap(MP4Atoms.container(type: "ilst", children: [genreItem, dateItem]))
+        let hdlr = try XCTUnwrap(MP4TagCodec.handlerAtom())
+        var metaPayload = Data([0x00, 0x00, 0x00, 0x00])
+        metaPayload.append(hdlr)
+        metaPayload.append(ilst)
+        let meta = try XCTUnwrap(MP4Atoms.atom(type: "meta", payload: metaPayload))
+        let udta = try XCTUnwrap(MP4Atoms.container(type: "udta", children: [meta]))
+        let moov = try XCTUnwrap(MP4Atoms.container(type: "moov", children: [udta]))
+        let mdat = try XCTUnwrap(MP4Atoms.atom(type: "mdat", payload: Data([0x00, 0x00, 0x00, 0x00])))
+        return moov + mdat
+    }
+
     private func mp4WithGenre(_ genre: String) throws -> Data {
         let item = try XCTUnwrap(MP4TagCodec.textItem(key: MP4TagCodec.genreKey, text: genre))
         let ilst = try XCTUnwrap(MP4Atoms.container(type: "ilst", children: [item]))
@@ -116,6 +151,22 @@ final class GenreTagReadTests: XCTestCase {
         let facts = try JSONDecoder().decode(LocalFileFacts.self, from: Data(legacy.utf8))
         XCTAssertEqual(facts.title, "晴天")
         XCTAssertNil(facts.genre)
+        XCTAssertNil(facts.year)
         XCTAssertTrue(facts.hasCover)
+    }
+
+    func testYearReadsFromFLACID3AndMP4() throws {
+        let flac = TagContainerEditor.readFacts(try flacWithGenreAndDate("Rock", "2003"),
+                                                container: .flac)
+        XCTAssertEqual(flac.year, 2003)
+        XCTAssertEqual(GenreVocabulary.decadeName(for: flac.year ?? 0), "2000年代")
+        let mp3 = TagContainerEditor.readFacts(try mp3WithGenreAndDate("Pop", "1998-05-01"),
+                                               container: .mp3)
+        XCTAssertEqual(mp3.year, 1998)
+        let mp4 = TagContainerEditor.readFacts(try mp4WithGenreAndDate("Jazz", "2021-01-01T00:00:00Z"),
+                                               container: .m4a)
+        XCTAssertEqual(mp4.year, 2021)
+        let noDate = TagContainerEditor.readFacts(try mp3WithGenre("Blues"), container: .mp3)
+        XCTAssertNil(noDate.year)
     }
 }

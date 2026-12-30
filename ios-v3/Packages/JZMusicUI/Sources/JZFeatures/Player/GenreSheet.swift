@@ -2,8 +2,9 @@ import SwiftUI
 import JZCore
 import JZUI
 
-/// 曲风编辑弹层（T81）：受控词表多选（最多 3 个）→ 保存并锁定；已锁定时可恢复自动。
-/// 只调 `GenreModel`（真值在唯一 `GenreStore`），不在这里另写映射或持久化。
+/// 标签编辑弹层（T81/T82）：五类受控词表（曲风/流派、语言/地区、年代、情绪/场景、乐器）分组多选，
+/// 按每类上限与总上限选择 → 保存并锁定；已锁定时可恢复自动。只调 `GenreModel`（真值在唯一 `GenreStore`），
+/// 不在这里另写映射、配额或持久化。
 @MainActor
 struct GenreSheet: View {
     private let model: PlayerModel
@@ -26,7 +27,9 @@ struct GenreSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.l) {
                     status
-                    options
+                    ForEach(GenreCategory.allCases, id: \.self) { category in
+                        categorySection(category)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Spacing.l)
@@ -45,7 +48,7 @@ struct GenreSheet: View {
     private var header: some View {
         HStack(spacing: Spacing.s) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("编辑曲风")
+                Text("编辑曲风标签")
                     .font(Typography.title)
                     .foregroundStyle(Palette.primaryText)
                     .accessibilityIdentifier("sheet.genre")
@@ -75,37 +78,49 @@ struct GenreSheet: View {
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityIdentifier("sheet.genre.current")
-            Text("从受控词表选择，最多 \(GenreVocabulary.maxTagsPerTrack) 个；保存后锁定，自动补全不再覆盖。")
+            Text("已选 \(selected.count) 个，最多 \(GenreVocabulary.maxTagsPerTrack) 个（\(GenreVocabulary.quotaDescription)）；可靠来源不足 \(GenreVocabulary.targetMinimumTags) 个时只显示已有的，不猜；保存后锁定，自动补全不再覆盖。")
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("sheet.genre.hint")
         }
     }
 
-    private var options: some View {
-        FlowLayout(spacing: Spacing.s) {
-            ForEach(GenreVocabulary.canonicalTags, id: \.self) { tag in
-                let isSelected = selected.contains(tag)
-                Button {
-                    toggle(tag)
-                } label: {
-                    Text(tag)
-                        .font(Typography.body.weight(isSelected ? .semibold : .regular))
-                        .foregroundStyle(isSelected ? Palette.onAccent : Palette.primaryText)
-                        .padding(.horizontal, Spacing.m)
-                        .padding(.vertical, Spacing.xs)
-                        .frame(minHeight: 36)
-                        .background(Capsule().fill(isSelected ? Palette.accentFill : Palette.surface))
-                        .overlay(Capsule().strokeBorder(Palette.secondaryText.opacity(0.25),
-                                                        lineWidth: 1))
+    private func categorySection(_ category: GenreCategory) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(category.title)
+                .font(Typography.caption.weight(.semibold))
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("sheet.genre.category.\(category.rawValue)")
+            FlowLayout(spacing: Spacing.s) {
+                ForEach(GenreVocabulary.terms(in: category), id: \.name) { term in
+                    option(term.name)
                 }
-                .buttonStyle(.jzPress)
-                .disabled(!isSelected && selected.count >= GenreVocabulary.maxTagsPerTrack)
-                .opacity(!isSelected && selected.count >= GenreVocabulary.maxTagsPerTrack ? 0.4 : 1)
-                .accessibilityAddTraits(isSelected ? .isSelected : AccessibilityTraits())
-                .accessibilityIdentifier("sheet.genre.option.\(tag)")
             }
         }
+    }
+
+    private func option(_ tag: String) -> some View {
+        let isSelected = selected.contains(tag)
+        let canSelect = isSelected || GenreVocabulary.canAdd(tag, to: selected)
+        return Button {
+            selected = GenreVocabulary.toggling(tag, in: selected)
+        } label: {
+            Text(tag)
+                .font(Typography.body.weight(isSelected ? .semibold : .regular))
+                .foregroundStyle(isSelected ? Palette.onAccent : Palette.primaryText)
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, Spacing.xs)
+                .frame(minHeight: 36)
+                .background(Capsule().fill(isSelected ? Palette.accentFill : Palette.surface))
+                .overlay(Capsule().strokeBorder(Palette.secondaryText.opacity(0.25),
+                                                lineWidth: 1))
+        }
+        .buttonStyle(.jzPress)
+        .disabled(!canSelect)
+        .opacity(canSelect ? 1 : 0.4)
+        .accessibilityAddTraits(isSelected ? .isSelected : AccessibilityTraits())
+        .accessibilityIdentifier("sheet.genre.option.\(tag)")
     }
 
     private var actions: some View {
@@ -129,10 +144,11 @@ struct GenreSheet: View {
             }
             Spacer(minLength: 0)
             Button {
-                Task {
-                    await genre.setUserGenres(selected)
-                    dismiss()
-                }
+                // 保存页统一口径（CHANGELOG 6019）：本页立即收起，写入交给异步 Task；
+                // 不在 await 之后才 dismiss（弹层在写入期间会因锁定状态重排，dismiss 可能失效）。
+                let tags = selected
+                dismiss()
+                Task { await genre.setUserGenres(tags) }
             } label: {
                 Text("保存")
                     .font(Typography.body.weight(.semibold))
@@ -145,14 +161,6 @@ struct GenreSheet: View {
             .disabled(selected.isEmpty)
             .opacity(selected.isEmpty ? 0.4 : 1)
             .accessibilityIdentifier("sheet.genre.save")
-        }
-    }
-
-    private func toggle(_ tag: String) {
-        if let index = selected.firstIndex(of: tag) {
-            selected.remove(at: index)
-        } else if selected.count < GenreVocabulary.maxTagsPerTrack {
-            selected.append(tag)
         }
     }
 }

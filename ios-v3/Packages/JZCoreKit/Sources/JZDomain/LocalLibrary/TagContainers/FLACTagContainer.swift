@@ -1,4 +1,5 @@
 import Foundation
+import JZCore
 
 /// FLAC：STREAMINFO 原样、VORBIS_COMMENT/PICTURE 替换、metadata 块链之后的音频帧原样。
 enum FLACTagContainer {
@@ -106,6 +107,8 @@ enum FLACTagContainer {
                 if fields.lyrics == nil { fields.lyrics = TagBytes.cleanTextField(pair.value) }
             case "GENRE":
                 if fields.genre == nil { fields.genre = TagBytes.cleanTextField(pair.value) }
+            case "DATE", "YEAR":
+                if fields.year == nil { fields.year = GenreVocabulary.year(in: pair.value) }
             default:
                 break
             }

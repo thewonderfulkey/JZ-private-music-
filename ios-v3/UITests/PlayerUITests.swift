@@ -64,9 +64,10 @@ final class PlayerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["sheet.genre.save"].isEnabled, "选中后保存应可用")
         app.buttons["sheet.genre.save"].tap()
         XCTAssertTrue(waitForDisappear("sheet.genre"), "曲风编辑没关掉")
-        XCTAssertTrue(element("player.genre").waitForExistence(timeout: 5))
-        XCTAssertTrue(element("player.genre").label.contains("流行"),
-                      "保存后播放页曲风没刷新：\(element("player.genre").label)")
+        let chip = element("player.genre")
+        XCTAssertTrue(chip.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitUntil(timeout: 10) { chip.label.contains("流行") },
+                      "保存后播放页曲风没刷新：\(chip.label)")
 
         openMore()
         tapMoreRow("sheet.more.source")

@@ -49,7 +49,10 @@
 #   + SearchRescue 3 + StreamEngine 5 + 网易解析/仓库 playCount 与 10+20 补歌 2；0 skip）；
 # 适配器 14 → 31（实测 31 / 0 failures；+17：RetryAdaptersTests 11 + NeteaseDiscoverAdapterTests 6；0 skip）。
 # 适配器 runner 改为复制 JZNetworkTests 下全部 *.swift 并跑全部测试（不再只跑 PlaylistImportAdaptersTests）。
-min_adapter_tests=40
+min_adapter_tests=47
+# M8-23 T82（2026-12-30）五类受控词表 + 本地年份/年代 + iTunes/Last.fm 适配器：
+# 适配器 40 → 47（+7：ITunesGenreLookup 5（身份闸/本地化流派/未知丢弃/请求 URL/429 不重试）
+# 含 2 条 Last.fm（无 key 零请求/解析归一化/候选上限）→ 实际 7 条 GenreLookupAdaptersTests；0 skip）。
 
 # M8 片 1 系统面收尾 + 多人（Widget/Intents/深链/车载/通知/导出诊断/关于页/错误文案审计/冷启动执行闸）= 1495（实测 1495；S1 增量 120：
 # JZCore 82（IntentInbox 10 + LaunchGate 5 + AppLink 15 + WidgetPolicies 13 + CarAudioRules 15 + AboutCopy 8 + ExportPolicies 7 + ErrorCopyAudit 9）
@@ -122,4 +125,8 @@ min_adapter_tests=40
 # Core 1854 → 1880（WSL 实测 1880 / 0 failures；+7 LocalLosslessPlaybackPolicyTests
 # +5 GenreVocabularyTests +8 GenreStoreTests +5 GenreTagReadTests
 # +1 StreamEngine 同档候选顺序回归；0 skip）。
-min_tests=1880
+# M8-23 T82（2026-12-30）曲风标签五类词表/配额/年代 + GenreStore 外部补全合并/TTL + 年份读取：
+# Core 1880 → 1892（WSL 实测 1892 / 0 failures；+12：GenreVocabularyTests +5（五类/上限/繁体/iTunes 本地化/
+# 年代/选择规则/分组）、GenreStoreTests +6（年代标签/外部合并 TTL/目标线停止/锁定不查/会话去重/旧 JSON 兼容）、
+# GenreTagReadTests +1（FLAC/ID3/MP4 年份）；0 skip）。
+min_tests=1892

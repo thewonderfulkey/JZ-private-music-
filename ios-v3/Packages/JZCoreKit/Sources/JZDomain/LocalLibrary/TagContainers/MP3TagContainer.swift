@@ -1,4 +1,5 @@
 import Foundation
+import JZCore
 
 /// MP3：ID3v2.3/v2.4 标签重写 + 原始音频帧 + ID3v1 尾巴原样保留。
 enum MP3TagContainer {
@@ -27,6 +28,9 @@ enum MP3TagContainer {
             fields.album = ID3TagCodec.firstText(frames, id: "TALB")
             fields.lyrics = ID3TagCodec.firstLyrics(frames)
             fields.genre = ID3TagCodec.firstText(frames, id: "TCON")
+            let yearText = ID3TagCodec.firstText(frames, id: "TDRC")
+                ?? ID3TagCodec.firstText(frames, id: "TYER")
+            if let yearText { fields.year = GenreVocabulary.year(in: yearText) }
             fields.cover = ID3TagCodec.cover(frames)
         }
         fields.duration = MPEGFrame.duration(data, in: body)

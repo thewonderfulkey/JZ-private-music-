@@ -320,7 +320,7 @@ final class AppContainer {
             settings: settings, heartbeat: heartbeat.engine
         )
         self.downloads = factory.makeDownloadModel(serving: downloadService)
-        self.genre = Self.makeGenreServices(files: files, local: localAudio, diagnostics: diagnostics, factory: factory)
+        self.genre = Self.makeGenreServices(files: files, local: localAudio, diagnostics: diagnostics, factory: factory, network: network, externalLookups: !demo)
 
         // ── M7-S3 助眠（装配在 AppContainer+Sleep；demo 只换混音/资产/源，引擎/规则/仲裁不换）──
         self.sleep = Self.makeSleepServices(

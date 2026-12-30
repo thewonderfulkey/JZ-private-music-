@@ -1864,6 +1864,52 @@
         "kb:KB-0024"
       ],
       "source": "CI verify-fast #80 logic 日志（52560013370）+ 本地复现"
+    },
+    {
+      "id": "KB-0043",
+      "title": "曲风标签口径（T82）：五类受控词表、每首≤8/目标线 5 不猜、只参考四平台不抓取、iTunes 用 TW 店面",
+      "type": "rule",
+      "areas": [
+        "播放页",
+        "曲风标签",
+        "GenreStore"
+      ],
+      "keywords": [
+        "曲风标签",
+        "风格标签",
+        "genre",
+        "标签太少",
+        "每首最少5个",
+        "曲风不准",
+        "四大平台",
+        "受控词表",
+        "标签类别",
+        "语言地区",
+        "年代",
+        "情绪场景",
+        "乐器",
+        "GenreVocabulary",
+        "GenreStore",
+        "GenrePolicies",
+        "iTunes",
+        "Last.fm",
+        "TW",
+        "华语流行乐"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0043-genre-five-category-controlled-vocabulary.md",
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/GenreVocabulary.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/GenrePolicies.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Genre/GenreStore.swift",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Genre/GenreLookupAdapters.swift",
+        "file:docs/requirements/2026-12-29-播放页曲风标签.md",
+        "file:docs/design/2026-12-29-播放页曲风标签设计.md",
+        "evidence:evidence/v3-M8-23/t82-genre/README.md"
+      ],
+      "source": "老板 2026-12-30 09:46 反馈 + 10:00 拍板；iTunes CN/TW 只读探针"
     }
   ]
 }

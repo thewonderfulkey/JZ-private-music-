@@ -24,7 +24,8 @@
 | T78 | 歌词错源/错位修复（坏词质量闸 + 选词/对齐 + seek 真机复现） | 已实现待验（24bit/后台/静音/MP3 已过） | 歌词：`LyricsPolicy.qualityIssue` + `isDurationCompatible`（宁缺勿错，不再拉伸）+ 缓存复核 + 坏词不进写回（`a39cc068`）。seek：**已落码** `5cb67bf9`（`AVAudioFile`+`AVAudioPlayerNode` 采样帧后端 + `LocalLosslessPlaybackPolicy` 换算 + G34 R6 锚点/红例）；真机 2026-12-30 同刻复测：load(at:37) 偏差 −0.16s、播放中 seek 到 1:07 落点 −0.02s（旧 AVPlayer −5.1/+7.5s 不再复现，见 `evidence/v3-M8-23/t78-seek/device-verify-2026-12-30.md`）；本轮已验：24bit/96k FLAC、后台、静音、本地/在线 MP3（AVPlayer）；未验：锁屏/定时/打断/路由切换 |
 | T79 | 缺失封面修复 | 已实现待验（新下载即时补封面已过） | 与 T77 同一自动补全：缺封面→CoverResolver→图片管线→封面旁车→记录 coverURL 指向旁车（离线可见）；真机启动回填已为《别离开》补上本地封面旁车（见 T77 证据）；本轮已验：新下载即时补封面；未验：全部旧缺项逐项清单 |
 | T80 | 助眠模式钢琴曲（设计 + A1） | pending（需求门/设计完成；A1 只读通过） | `docs/requirements/2026-12-29-助眠钢琴.md`（含老板追加 3 条）+ 设计；**A1 实测**（2026-12-30，各 1 次匿名 GET）：网易 `12543759330`《【纯音乐】钢琴治愈助眠》200（trackCount 168）、QQ `7796524496`《舒缓助眠｜带您进入梦乡的钢琴曲》200（payload 30 首），无 token/无 Cookie，见 `evidence/v3-M8-23/t80-piano/summary.json`；代码未动 |
-| T81 | 播放页风格类别标签 | doing（第一切片已落码） | 需求/设计完成；**第一切片**（提交 `da96e048`）：`GenreVocabulary`（受控词表/别名/ID3 数字码/最多 3 个/未分类）、`GenreStore`（唯一真值：本地 GENRE/手改锁定/外部只补缺/落盘 `Data/GenreStore.json`）、`LocalFileFacts.genre` + FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；Core 1880/0；未做：播放页封面下曲风胶囊+“音源详情”挪技术事实、手改/锁定 UI、iTunes/Last.fm 适配器 |
+| T81 | 播放页风格类别标签 | doing（第一切片 r41/r42 真机通过） | 需求/设计完成；**第一切片**（提交 `da96e048`）：`GenreVocabulary`（受控词表/别名/ID3 数字码/未分类）、`GenreStore`（唯一真值：本地 GENRE/手改锁定/外部只补缺/落盘 `Data/GenreStore.json`）、`LocalFileFacts.genre` + FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；r41/r42 播放页胶囊/编辑/锁定/强杀持久化/音源详情真机通过；ui-targeted #84/#85 均失败在 `PlayerUITests.swift:66`（保存后弹层未关），r42 移出滚动区未解决，本轮改为保存按钮同步 dismiss + 测试等待标签刷新（见 §16）；T82 扩容已拍板并落码 |
+| T82 | 曲风标签体系扩容与准确性（五类受控词表/每首目标 5 不猜/参考四平台词表/本地+iTunes+预留 Last.fm） | doing（已落码，待 CI/真机） | 2026-12-30 10:00 老板拍板四口径（需求 §9）；落码见 §16；Core 1892/0、adapters 47/0；未验：CI/真机 |
 
 ## 2 设备只读取证（2026-12-29，iPhone 15 / r38）
 
@@ -210,3 +211,16 @@
 - 反馈：曲风标签定义太少、分配不准（截图《晴天》显示 流行+民谣——**民谣是设备测试时手动选择的，不是自动分配**）、每首歌最少 5 个标签，要求参考四大平台（网易/QQ/酷我/酷狗）的打标体系。
 - 需拍板：① 标签类别=仅曲风/流派 vs 含语言/地区、年代、情绪/场景、乐器；② 每首≥5 的口径（可靠来源不足 5 时：宁可少显示/未分类 vs 用其他可验证字段补，禁止猜）；③ 四平台是只参考其词表层级设计自有受控词表，还是每首歌读其公开标签（请求预算/只读/不改用户文件）；④ 外部来源取舍（Last.fm key 未到、iTunes、MusicBrainz/Discogs）。
 - 当前 T81 代码与真机证据见 §14；T82 未动代码。
+
+## 16 2026-12-30 T82 曲风标签体系扩容（拍板 + 落码）
+
+- **老板拍板（10:00，经管家）**：① 曲风/流派为主 + 多类补充（语言/地区、年代、情绪/场景、乐器）；② 每首≥5 = 可验证的才补，可靠来源不足就显示实际数量/未分类，不猜不硬凑；③ 四平台只参考词表层级/命名设计自有受控词表，不逐首抓平台标签；④ 外部来源 = 本地标签 + iTunes（免 key）+ 预留 Last.fm（key 到后接），不接 MusicBrainz/Discogs。
+- **词表（`GenreVocabulary`）**：162 个受控词 = 曲风 111（20 个大类 family，参考四平台常见分层）+ 语言/地区 12 + 年代 8 + 情绪/场景 20 + 乐器 11；繁体折叠（TextFold）+ iTunes 本地化流派名（华语流行乐/流行乐/摇滚乐…）+ ID3 数字码；配额总数 8（曲风≤3、语言/地区≤1、年代≤1、情绪/场景≤2、乐器≤1；`GenrePolicies` 唯一来源，UI 文案由 `quotaDescription` 生成）。
+- **本地标签**：`LocalFileFacts.year`（只读）+ FLAC `DATE/YEAR`、ID3 `TDRC/TYER`、MP4 `©day` → 年代受控词（1950–2029；缺失不填）。
+- **外部补全（`GenreStore` + `GenreLookupProviding`）**：只在播放页加载且未锁定、可靠标签 < 5、过 TTL（30 天）时按需查；Last.fm（有 key 才启用，`LastFMGenreLookup` 无 key 零请求）→ iTunes（`ITunesGenreLookup`，`IdentityEngine.verdict` 同录音判定；未知流派丢弃；429/失败只记诊断不重试）；外部只补缺/加标签，不删已有、不覆盖锁定；同一会话失败不重试；`GenreRecord` 新字段可选（旧 JSON 可解码）。
+- **外部探针（本会话 2 次只读 GET）**：iTunes CN 对《晴天》`resultCount=0`；TW `resultCount=5`（晴天/周杰倫/葉惠美/華語流行樂/2003）→ `GenrePolicies.iTunesStorefront = "TW"`。
+- **UI**：`GenreSheet` 按五类分组多选、保存按钮同步 dismiss → 异步写入（修 #84/#85「保存后弹层未关」；与 CHANGELOG 6019 保存页口径一致）；`CoverPane` 曲风胶囊改 FlowLayout（最多 8 个按需换行）；`GenreModel` 传录音种子、来源展示“本地标签 + iTunes 补全”。
+- **本地判据**：Core 1892/0（基线 1880，+12）、adapters 47/0（基线 40，+7）；静态闸见下；证据 `evidence/v3-M8-23/t82-genre/README.md`。
+- **UI #84/#85 结果**：#84（`333455dc`）failure、#85（`2af3926c`）failure，均在 `PlayerUITests.swift:66`「曲风编辑没关掉」；日志 `evidence/v3-M8-23/ci/ui-targeted-84-log.txt`、`ui-targeted-85-log.txt`、`ui-targeted-85-artifact/v3-uitest.log`（t=114.20s 点保存后弹层仍在）。r42「移出滚动区」没有解决根因；本轮改同步 dismiss 并让测试等待由异步写入触发的胶囊刷新。
+- **KB**：新增 **KB-0043**（五类词表/≥5 口径/四平台只参考/iTunes TW 店面）；`kb.py check` 待跑。
+- **未验**：新 head 的 verify-fast / ui-targeted / fast-ipa；真机 r43+（分类编辑、iTunes 真实补全路径、库只读）；Last.fm 真实请求（key 未到）。`git push` 未做。
