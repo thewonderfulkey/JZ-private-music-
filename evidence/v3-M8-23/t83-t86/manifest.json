@@ -1,0 +1,192 @@
+{
+ "round": "v3-M8-23/t83-t86",
+ "generated_at": "2026-12-30T06:55:23+00:00",
+ "branch": "fix/m811",
+ "product_head": "2cadc002",
+ "version": "2.5.22 (29)",
+ "candidate": {
+  "name": "r49",
+  "ipa": "JZ-Music-v2.5.22-2cadc00-r49-ios-unsigned.ipa",
+  "bytes": 7362763,
+  "sha256": "ed18e053ab7d2f19cb737656788e0cb504f3e3149cae44646638c2fac75bb9fd"
+ },
+ "ci": {
+  "verify-fast": {
+   "run_number": 92,
+   "run_id": 52696051309,
+   "conclusion": "success"
+  },
+  "fast-ipa": {
+   "run_number": 49,
+   "run_id": 52696055092,
+   "conclusion": "success"
+  }
+ },
+ "tasks": [
+  "T83",
+  "T84",
+  "T85",
+  "T86",
+  "T87",
+  "T88"
+ ],
+ "criteria": [
+  {
+   "id": "T83",
+   "ok": true,
+   "detail": "标签行居中实测 Δ=-0.5/-1.5px（measure-bestie.json / measure-hkt.json pass:true）"
+  },
+  {
+   "id": "T84",
+   "ok": true,
+   "detail": "r47/r48 自动标签 BESTie 舞曲/韩语/2010年代；海阔天空 粤语流行/1990年代/流行/粤语"
+  },
+  {
+   "id": "T85",
+   "ok": true,
+   "detail": "r48 模式记忆（listLoop→shuffle→重启仍 shuffle→回 listLoop→重启保持）；r49 仍 listLoop"
+  },
+  {
+   "id": "T86",
+   "ok": true,
+   "detail": "r47 2 首快照 toki→opus→toki 循环不停钢琴层"
+  },
+  {
+   "id": "T87",
+   "ok": true,
+   "detail": "r47 复现失败；r48 fresh resolve 1s 成功无重试页；自动重试由单测覆盖"
+  },
+  {
+   "id": "T88",
+   "ok": true,
+   "detail": "r48/r49 5 标签含技术标签（MP3/320 kbps）"
+  },
+  {
+   "id": "local-logic",
+   "ok": true,
+   "detail": "Core 1920/0、adapters 52/0（本地日志）；CI verify-fast #92 复验 1920/0、52/0"
+  },
+  {
+   "id": "gates",
+   "ok": true,
+   "detail": "CI verify-fast #92 gates 66/66"
+  }
+ ],
+ "files": [
+  {
+   "path": "evidence/v3-M8-23/t83-t86/README.md",
+   "bytes": 5994,
+   "sha256": "6d117df64b2e8e6faf8b032a2903410a6652a72c58db81f95f353e327460a13d"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/GenreStore-after-r48.json",
+   "bytes": 4066,
+   "sha256": "9da341681821e58b8c365dec78992c89a68fde54d814467cb345866b39c3bd5d"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/GenreStore-before-r48.json",
+   "bytes": 3812,
+   "sha256": "639ddf17b31ee4657e3847a0a29903902ec8c73355d52dbca084f3dae88ed1e5"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/SleepPiano.backup.json",
+   "bytes": 40051,
+   "sha256": "851eea8a45740286611c8a81c90d12717d3551997f86f2cb736097fc4d311b5d"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/before-r45-player-left-tags.jpg",
+   "bytes": 282933,
+   "sha256": "70c9018a0421e8e3fce8ab3e78988cc55d0c7af26efe37367b31960bc370e4ee"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/diagnostics-r47-failure-then-retry.txt",
+   "bytes": 19756,
+   "sha256": "5915f15dec091eddfaf89aba09beae164520d13d4f3309750ebc3cd93ba2369f"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/diagnostics-r48-fresh-resolve.txt",
+   "bytes": 20728,
+   "sha256": "6ddb6a91948494656aae64bbfc45090e6674cfb41af52ca17e242f32f3776110"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/install-r47-sign.log",
+   "bytes": 2918,
+   "sha256": "aa142d32a7f0be888bd2691754c1b233043b4f3e29dd71695929ea5877365ff4"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/install-r48-sign.log",
+   "bytes": 2874,
+   "sha256": "42fcab72a7006b9922f0edb53612c774441db36259693a16b43dfdb579e15f32"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/install-r49-sign.log",
+   "bytes": 2894,
+   "sha256": "c779919ecd5b07f3a238fcc82c37c87520202c71df9f4561d8cc68af9a725b8e"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/measure-bestie.json",
+   "bytes": 304,
+   "sha256": "92a56109a74ff6212dff5726611dab17ac1c5548c3083caa0ec50df244502963"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/measure-hkt.json",
+   "bytes": 313,
+   "sha256": "bf1b94b4562ed296c7a9c89d37d4965882afd4c6e23d95496c328c68034c3da6"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/r47-home.jpg",
+   "bytes": 325543,
+   "sha256": "d35985353abc592943877a4c2e0ad0d4f7dc3e45492e6d3f57ac543f0c8c5c7e"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/r47-player-3tags.jpg",
+   "bytes": 295681,
+   "sha256": "22fb8218b65169e276d416bd208ad48ae8eadbac6f2ebd418a2cefefd4cc2f27"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/r47-player-4tags.jpg",
+   "bytes": 256401,
+   "sha256": "1f897e56304653c07bac9944f2dae8120ad5f4b41494d094960675f05702a84f"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/r48-home.jpg",
+   "bytes": 319051,
+   "sha256": "38d837dce3c469be030f6a1622ee90861ac54c694e472c624b21ab4ee2a6438f"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/r48-player-5tags-kbps.jpg",
+   "bytes": 301929,
+   "sha256": "ff4aa45b096c9ee4b06b7ab84ff6db1ef6b54ccf3ecfb34bae908990d4b44762"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/r48-player-fresh-resolve-5tags.jpg",
+   "bytes": 260692,
+   "sha256": "55ed552df0f0759e5c889cae5bd3c3cbcb1e56121b894f8fc605b4740a22ab6c"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/r49-player-5tags.jpg",
+   "bytes": 261220,
+   "sha256": "f3d098b475b42531fa3db88b370f8123cd8348151ff1fdda38e07741ef3a8896"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/t85-play-mode.json",
+   "bytes": 351,
+   "sha256": "e0a05aed9c336f15aac5e0d2e6979984682c6c46afc9ca21e74a8564480c6f04"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/t86-piano-1of2.jpg",
+   "bytes": 235633,
+   "sha256": "549a6faa76d293412009f1682d374ea0deaaf47d3ce6453a1fa9660312b5a54b"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/t86-piano-2of2.jpg",
+   "bytes": 232151,
+   "sha256": "d3ed7f90baf69111e54bd68eef403f06774c94379eee199974e73fdd7da24830"
+  },
+  {
+   "path": "evidence/v3-M8-23/t83-t86/device/t86-piano-loop-1of2.jpg",
+   "bytes": 235976,
+   "sha256": "33dda6241376d3ae7cf6a766130c209ad2681c570f57a451130fc1acc7e2b2e0"
+  }
+ ]
+}

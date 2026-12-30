@@ -1,0 +1,11 @@
+{
+  "note": "T85 手机 Settings.json playMode 实测序列（r48 上点模式按钮切换后杀进程重启）",
+  "samples": {
+    "before_r45": "shuffle",
+    "after_tap1_r48": "shuffle",
+    "after_restart_r48": "shuffle",
+    "after_3taps_r48": "listLoop",
+    "after_restart2_r48": "listLoop",
+    "r49_after_install": "listLoop"
+  }
+}

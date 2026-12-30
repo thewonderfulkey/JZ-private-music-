@@ -57,3 +57,9 @@
 
 - 「点下一首失败 / 偶发加载失败 / 预取失败 / 要人工重试 / 点重试才能放 / 断网恢复不自动播 / 预取 URL 过期 / 换源没生效」→ 先看这张；检查 `PlaybackReducer.loadFailed`、`StreamRejecting`、`PlaybackEngine.subscribeNetwork`、`prefetchFailed` 的瞬态判定。
 - 如果用户报「点歌失败不该自动跳」：那是 FR-PLAY-006 的另一面，别把 `loadFailed` 的同曲换源改成自动换歌。
+
+## 2026-12-30 补充（T87）：解析阶段（未 resolved）`noSource` 的自动重试
+
+- 新发现：T46 只覆盖“已有 resolved 后装载/播放失败”的同曲换源；解析阶段 `resolveFailed(.noSource)` 仍直接停失败页（T46 记录中的残余）。
+- 真机 r47 复现：B 站榜行《海阔天空》在切歌瞬间 + T84 曲风外部补全并发时 8s 内 `stream.nosource` → 页面显示“重试”；再点同一首（标签已缓存）秒播。详见 `KB-0047`。
+- 追加修法：`PlaybackEngine` 对解析阶段 noSource/timeout/decodeFailed/5xx 做 1 次 800ms 退避的同曲自动重试（用户主动点 / 未 resolved / 同代次；403/429/离线/取消/身份拒绝不重试）；标签补全等进入 playing/paused 才发外部请求。阈值 `PlaybackPolicies.maxResolveRetries` / `resolveRetryDelay`。

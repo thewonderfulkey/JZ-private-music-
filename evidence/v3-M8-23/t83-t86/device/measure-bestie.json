@@ -1,0 +1,18 @@
+{
+  "image": "evidence/v3-M8-23/t83-t86/device/r48-player-5tags-kbps.jpg",
+  "image_size": [
+    1179,
+    2556
+  ],
+  "band_y": [
+    1630,
+    1730
+  ],
+  "threshold": 75,
+  "left": 180,
+  "right": 998,
+  "center": 589.0,
+  "image_center": 589.5,
+  "delta_px": -0.5,
+  "pass": true
+}

@@ -1,6 +1,6 @@
 # v3-M8-23 计划（2026-12-29：下载库无损替换 / 下载写标签 / 歌词错源错位 / 缺封面 / 助眠钢琴与风格标签设计）
 
-> 状态：**M8-23 续做中（2026-12-30）**：T77/T78/T79 已落码并部分真机验证；T81/T82 已完成；**T80 助眠钢琴最小切片已落码并验证（CI #88/#45/#88 + 真机 r45）**；T76 未开始。当前设备 r45 / 代码 `5f3dee52`；HEAD 与任务详情见 `docs/dev/HANDOFF.md`。
+> 状态：**M8-23 续做中（2026-12-30）**：T83–T88 已完成并真机验证（r47–r49，产品 head `2cadc002`）；T81/T82 已完成；**T80 助眠钢琴最小切片已落码并验证（CI #88/#45/#88 + 真机 r45）**；T77/T78/T79 已落码并部分真机验证，残留项见台账；T76 未开始。当前设备 r49 / 代码 `2cadc002`；HEAD 与任务详情见 `docs/dev/HANDOFF.md`。
 > 基线：`fix/m811` / main @ `a74beab8`（v2.5.22 (29) / r38 已交付）。
 > 来源：老板 2026-12-29 六条原话；群录屏 `tools/notify/inbox/12-29_184917_175444175.mov.mov`（154s）+ `12-29_100003_2197953687.mov.mov`（9s）。
 
@@ -26,10 +26,12 @@
 | T80 | 助眠模式钢琴曲（最小切片已落码；待收尾） | 最小切片完成（1d30f273 + 5f3dee52） | 需求/设计 + A1（网易 12543759330/QQ 7796524496 匿名 200，`evidence/v3-M8-23/t80-piano/summary.json`）；最小切片：`SleepCategoryID.piano` + 1 个精选公开源（网易）+ 唯一引擎只读 `fetchPublicDraft`（不写用户歌单）+ `SleepPianoCatalogStore` TTL24h/失败冷却/缓存回退 + `SleepPianoQueue` 顺序随机不循环 + SleepEngine 独立钢琴层（与白噪音共用等响度/音量/30s淡出/定时/保留态/让位）+ `SleepPianoPlayerLive`（AVPlayer 非循环）+ 只对当前/下一首 resolve（预取复用）；UI 同款卡/控制/弹层/无下载/混音条。本地 Core 1910/0、gates 66/66；CI verify-fast #88 / fast-ipa #45 success、ui-targeted #88（SleepUITests）结果见 §17.5；真机 r45（5f3dee52）通过；KB-0044。切片外未做：3–5 源/换一批/组合含钢琴/下载内嵌写标签/锁屏下一首。证据 `evidence/v3-M8-23/t80-piano/README.md` |
 | T81 | 播放页风格类别标签 | 已验（r43 + ui-targeted #86） | 需求/设计完成；**第一切片**（提交 `da96e048`）：`GenreVocabulary`（受控词表/别名/ID3 数字码/未分类）、`GenreStore`（唯一真值：本地 GENRE/手改锁定/外部只补缺/落盘 `Data/GenreStore.json`）、`LocalFileFacts.genre` + FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；r41/r42 播放页胶囊/编辑/锁定/强杀持久化/音源详情真机通过；ui-targeted #84/#85 均失败在 `PlayerUITests.swift:66`（保存后弹层未关），r42 移出滚动区未解决，本轮改为保存按钮同步 dismiss + 测试等待标签刷新（见 §16）；T82 扩容已拍板并落码 |
 | T82 | 曲风标签体系扩容与准确性（五类受控词表/每首目标 5 不猜/参考四平台词表/本地+iTunes+预留 Last.fm） | 已验（695e743a；CI #86/#43 + 真机 r43） | 2026-12-30 10:00 老板拍板四口径（需求 §9）；落码见 §16；Core 1892/0、adapters 47/0；未验：CI/真机 |
-| T83 | 播放页曲风标签居中（当前靠左） | 已实现待真机 | 老板真机反馈；`FlowLayout` 加 `RowAlignment`（默认 leading）+ `CoverPane` 传 center；需求 `2026-12-30-标签与播放模式反馈.md` |
-| T84 | 曲风标签丰富且全自动（四平台平台自带字段，不手改） | 已实现待真机 | QQ genre/language/time_public + 酷狗 trans_param.language + 网易云专辑年份/tags + 既有 iTunes/Last.fm/本地；`GenreStore` 多来源按需合并（达目标线或曲风+语种+年代覆盖即停）、30 天 TTL、不批量、429 不重试；酷我公开搜索无标签字段不绕过；配色五类 |
-| T85 | 播放默认列表循环且记住上次模式（单一真值） | 已实现待真机 | 默认 listLoop 既有；修旧快照 `restore` 用 snapshot.mode 覆盖 Settings 的 bug（模式只认 `SettingsStore.playMode`）；单测 `testRestoreKeepsSettingsModeAndIgnoresLegacySnapshotMode`；真机已把手动设置切回列表循环并验证重启保持 |
-| T86 | 助眠钢琴层末首播完改为列表循环 | 已实现待真机 | `SleepPianoQueue.next/advance` 回绕；只有手动停/定时/失败/空队列停；单测更新；需求/设计注释同步 |
+| T83 | 播放页曲风标签居中（当前靠左） | 已验（r48 测量） | 老板真机反馈；`FlowLayout` 加 `RowAlignment`（默认 leading）+ `CoverPane` 传 center；实测 Δ=-0.5/-1.5px（`measure-bestie.json`/`measure-hkt.json` pass:true）；需求 `2026-12-30-标签与播放模式反馈.md` |
+| T84 | 曲风标签丰富且全自动（四平台平台自带字段，不手改） | 已验（r47/r48） | QQ genre/language/time_public + 酷狗 trans_param.language + 网易云专辑年份/tags + 既有 iTunes/Last.fm/本地；`GenreStore` 多来源按需合并（达目标线或曲风+语种+年代覆盖即停）、30 天 TTL、不批量、429 不重试；酷我公开搜索无标签字段不绕过；配色五类；真机 BESTie `舞曲/韩语/2010年代`、海阔天空 `粤语流行/1990年代/流行/粤语` |
+| T85 | 播放默认列表循环且记住上次模式（单一真值） | 已验（r48/r49） | 默认 listLoop 既有；修旧快照 `restore` 用 snapshot.mode 覆盖 Settings 的 bug（模式只认 `SettingsStore.playMode`）；单测 `testRestoreKeepsSettingsModeAndIgnoresLegacySnapshotMode`；真机 listLoop→shuffle→重启仍 shuffle→回 listLoop→重启保持，r49 仍 listLoop |
+| T86 | 助眠钢琴层末首播完改为列表循环 | 已验（r47） | `SleepPianoQueue.next/advance` 回绕；只有手动停/定时/失败/空队列停；单测更新；真机 2 首快照 toki→opus→toki 仍播放（测后恢复 167 首）；需求/设计注释同步 |
+| T87 | 播放加载失败显示重试（T84 后真机复现） | 已验（r47 复现→r48 恢复） | r47 真机取证：`bili.seed.resolved -> qq_...` 后 8s `stream.nosource`/`resolve.fail noSource`；根因=曲风外部补全与取流并发抢网络（切歌瞬间 iTunes+QQ 搜索+详情）+ T46 未覆盖解析阶段；修=曲风补全等播放态 + PlaybackEngine 解析瞬态 1 次自动重试（800ms；429/403/离线/取消不重试）；Core 1920/0；需求 §6 |
+| T88 | 标签更多 + 内容不足补技术标签 | 已验（r48/r49） | 内容标签 <5 时补容器/码率/平台/品质/已下载（`PlayerTechnicalFacts` 与音源详情共用）；不写假值；中性白技术标签 + 五类彩色内容标签；真机 5 标签含 MP3/320 kbps |
 
 ## 2 设备只读取证（2026-12-29，iPhone 15 / r38）
 
@@ -295,4 +297,15 @@
   - T86：`SleepPianoQueue.next/advance` 列表循环回绕；需求/设计要求与注释同步；`SleepPianoRulesTests`/`SleepPianoTests` 更新。
 - **本地判据**：Core **1915/0**（基线 1910→1915，+5）、adapters **52/0**（基线 47→52，+5）、gates **66/66**（G06 首红：GenreVocabulary 407 行 → 抽 `GenrePlatformTags.swift` 后绿）。
 - **CI/真机**：待补（r46 构建后验 T83–T86；`evidence/v3-M8-23/`）。
+
+## 19 2026-12-30 14:0x–14:50 T83–T88 真机验证与收尾（r47/r48/r49）
+
+- **T83–T86 首轮（r47 = `5f3c73ca`）**：标签 3→4 个、模式记忆、钢琴 2 首快照列表循环；`evidence/v3-M8-23/t83-t86/device/t86-piano-*.jpg`、`install-r47-sign.log`。
+- **T87/T88（r48 = `9062eae4`）**：T87 先复现 `bili.seed.resolved -> qq_...` 后 8s `stream.nosource`，清该曲 GenreStore/Media cache 后 fresh resolve 1s 成功（qq.luoyue）；T88 标签补到 5 个（含 MP3/320 kbps）；标签行居中测量 Δ=-0.5/-1.5px；模式记忆 listLoop↔shuffle 重启保持；`device/diagnostics-r47-failure-then-retry.txt`、`device/diagnostics-r48-fresh-resolve.txt`、`device/GenreStore-after-r48.json`、`device/t85-play-mode.json`、`device/measure-*.json`、r48 截图。
+- **r49 = `2cadc002`**（拆 `PlaybackEngine+ResolveRetry.swift` 过 G06）：签名安装 iPhone 15，r49 仍 5 标签、模式仍 listLoop；`device/install-r49-sign.log`、`device/r49-player-5tags.jpg`。
+- **CI**：verify-fast **#92 success**（run `52696051309`；gates 66/66 + logic 1920/0 + adapters 52/0）、fast-ipa **#49 success**（run `52696055092`；r49）。run/jobs/log 归档 `evidence/v3-M8-23/ci/verify-fast-92-*`、`fast-ipa-49-*`。历史 verify-fast #91 gates 失败 G06（PlaybackEngine 459 行）→ 拆分后 #92 绿。
+- **r49 IPA**：`.tmp_art/49/JZ-Music-v2.5.22-2cadc00-r49-ios-unsigned.ipa`，7,362,763 B，sha256 `ed18e053ab7d2f19cb737656788e0cb504f3e3149cae44646638c2fac75bb9fd`。
+- **证据包**：`evidence/v3-M8-23/t83-t86/README.md` + `manifest.json`（23 文件 sha256 + 判据 + CI/IPA）。
+- **收尾**：docs/KB/evidence/工具（`tools/dev/measure_tag_row_center.py`）提交并 push；`python tools/dev/kb.py check` 47 张通过。
+- **未验/边界**：T87 自动重试仅单测（真机未强制触发）；UI 回归未跑；酷我逐曲标签不做（公开无字段/需登录不绕过）；标签情绪/乐器只有 Last.fm（无 key 零请求）；未升版本/未改 CHANGELOG/未发 Release/未做双裁判。
 

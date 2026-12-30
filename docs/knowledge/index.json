@@ -1416,14 +1416,15 @@
       "status": "active",
       "card": "docs/knowledge/paths/KB-0032-playback-load-failure-source-switch-and-network-recovery.md",
       "created": "2026-12-27",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "links": [
         "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/PlaybackReducer.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/PlaybackEngine.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
         "file:ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/NetworkStatusLive.swift",
         "kb:KB-0027",
-        "kb:KB-0024"
+        "kb:KB-0024",
+        "file:docs/knowledge/paths/KB-0047-playback-resolve-no-source-lookup-contention-and-auto-retry.md"
       ]
     },
     {
@@ -2044,6 +2045,47 @@
         "file:docs/requirements/2026-12-30-标签与播放模式反馈.md"
       ],
       "source": "老板 2026-12-30 12:41 实机反馈 + 手机 Settings.json 实测"
+    },
+    {
+      "id": "KB-0047",
+      "title": "切歌瞬间“暂无音源”重试页：曲风外部补全与取流抢网络 + 解析阶段无自动重试（T87）",
+      "type": "bug",
+      "areas": [
+        "播放",
+        "取流",
+        "曲风标签",
+        "网络预算"
+      ],
+      "keywords": [
+        "暂无音源",
+        "换一首再试",
+        "重试",
+        "加载失败",
+        "下一首失败",
+        "resolve noSource",
+        "stream.nosource",
+        "bili.seed.resolved",
+        "切歌失败",
+        "自动重试",
+        "PlaybackEngine",
+        "GenreModel",
+        "PlayerScreen",
+        "genreTaskID",
+        "T46 复发",
+        "标签补全抢网络"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0047-playback-resolve-no-source-lookup-contention-and-auto-retry.md",
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/PlaybackEngine.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/PlaybackPolicies.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/GenreModel.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerScreen.swift",
+        "file:docs/requirements/2026-12-30-标签与播放模式反馈.md"
+      ],
+      "source": "老板 2026-12-30 测试反馈 + r47 真机诊断"
     }
   ]
 }
