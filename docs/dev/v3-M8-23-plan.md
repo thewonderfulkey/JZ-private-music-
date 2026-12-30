@@ -226,4 +226,4 @@
 - **CI（head `695e743a`）**：verify-fast **#86 success**（gates 66/66 + logic 1892/0 + adapters 47/0）、fast-ipa **#43 success**（IPA 7,193,620 B / sha256 `A34BDCCF…` / audit 16/16）、ui-targeted **#86 success**（`PlayerUITests/testGenreChipAndSourceDetails` + `testEveryPanelOpens` = 2/0 / TEST SUCCEEDED）；证据 `evidence/v3-M8-23/ci/*-86/*-43-*`、`evidence/v3-M8-23/ipa/`。
 - **真机（r43 / `695e743a`，2026-12-30 10:52–10:58）**：签名安装成功；《青花瓷》自动 iTunes 补全为 **华语流行 + 2000年代**（`GenreStore.json`: source=itunes, externalSource=itunes, releaseYear=2007, locked=false）；编辑弹层五类分组/配额提示/固定保存按钮；跨类选择（含乐器类上限 1：选二胡后其它乐器置灰）→ 保存**同步关闭**并显示 4 胶囊（locked=true, source=user）；force-kill 重启后仍保留（弹层显示手动锁定 + 恢复自动）；恢复自动后 `GenreStore.json` 回到 `{"payload":{}}`，App 已 force-kill，库 681 条未动、未改用户文件。证据 `evidence/v3-M8-23/t82-genre/device/`。
 - **未验**：本地文件 GENRE 真机可用样本（Core 单测覆盖）；Last.fm 真实请求（key 未到）；全库批量补全（设计不做，只按需）；其它歌曲 iTunes 命中率抽查。
-- **提交**：`695e743a`（已 push fix/m811）；本段 CI/真机证据随后 docs 提交。
+- **提交**：`695e743a`（代码/测试/文档，已 push fix/m811，CI 被验 head）→ `16cef2a3`（CI/真机证据、HANDOFF、本 plan，已 push）。

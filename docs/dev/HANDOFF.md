@@ -1,4 +1,4 @@
-# HANDOFF · M8-23 T82 曲风五类词表已拍板落码/CI/真机通过 + T81 #85 修复（2026-12-30 11:05，HEAD 695e743a）
+# HANDOFF · M8-23 T82 曲风五类词表已拍板落码/CI/真机通过 + T81 #85 修复（2026-12-30 11:10，HEAD 16cef2a3）
 
 ## 0 一句话状态
 
@@ -30,7 +30,7 @@
 
 ## 4 当前分支 / worktree / 版本
 
-- 分支 `fix/m811` @ HEAD **`695e743a`**（已 push；本交接 docs/evidence 提交在其上，未 push 则先 push）。提交链：`fcaec6be`（上一轮交接）→ `695e743a`（T82 落码 + T81 #85 修复首包）。
+- 分支 `fix/m811` @ HEAD **`16cef2a3`**（已 push；CI/真机证据 + HANDOFF 文档提交）。提交链：`fcaec6be`（上一轮交接）→ `695e743a`（T82 落码 + T81 #85 修复首包，CI 被验 head）→ `16cef2a3`（docs/evidence）。
 - 版本/构建：`2.5.22 (29)` 未改；未出最终候选/Release。r43 = `JZ-Music-v2.5.22-695e743-r43-ios-unsigned.ipa`（7,193,620 B，sha256 `A34BDCCF…`；`evidence/v3-M8-23/ipa/` + `audit-fast-ipa-43.json`），fast-ipa #43 success；签名包 `.tmp_t82/signed_r43/`，安装日志 `evidence/v3-M8-23/device/install-r43-sign.log`（10:52:50 安装成功）。
 - 手机：iPhone 15 `00008120-0014286E36C2601E` 在线（USB，iOS 27.2.1）；App **已 force-kill**；库 681 条；`Documents/Data/GenreStore.json` 为 `{"payload":{},"savedAt":…,"schema":1}`（测试记录已恢复自动清除）；未改用户文件。
 
