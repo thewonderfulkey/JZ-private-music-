@@ -84,13 +84,17 @@ public final class DownloadModel {
     private(set) var requestFailure: AppFailure?
 
     private let service: any DownloadServing
+    /// T76 无损升级服务（可选：demo/旧接线不注入时不显示入口，不影响下载本身）。
+    public let losslessUpgrade: (any LosslessUpgradeServing)?
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var listener: Task<Void, Never>?
     @ObservationIgnored private var autoDismissTask: Task<Void, Never>?
 
-    public init(service: any DownloadServing) {
+    public init(service: any DownloadServing,
+                losslessUpgrade: (any LosslessUpgradeServing)? = nil) {
         self.service = service
+        self.losslessUpgrade = losslessUpgrade
     }
 
     /// 默认档：跟设置里的音质口径一致（`SettingsPolicies.defaultQuality`）。

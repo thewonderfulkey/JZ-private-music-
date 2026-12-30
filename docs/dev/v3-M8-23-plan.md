@@ -19,7 +19,7 @@
 
 | ID | 任务 | 状态 | 备注 |
 |---|---|---|---|
-| T76 | 下载库非无损文件替换为真无损 | pending | 设备实测 34 首 MP3；含 9 首 `SUNO V5` AI 生成与多首翻唱/R&B 版，不能盲删盲替 |
+| T76 | 下载库非无损文件替换为真无损 | 已实现待验（单测/CI/真机待做） | 设备实测 34 首 MP3；含 9 首 `SUNO V5` AI 生成与多首翻唱/R&B 版，不能盲删盲替。本轮落码：需求/设计 `docs/requirements/2026-12-30-下载库无损升级.md`、`docs/design/2026-12-30-下载库无损升级设计.md`；`LosslessUpgradeRules`（候选/真无损/中止口径）+ `LosslessUpgradeEngine`（手动批次逐首：唯一 StreamEngine.resolve(.lossless)+身份闸→唯一传输→DownloadVerifier+容器嗅探→验真后才经 DownloadEngine 交换记录并删旧）+ 下载页 ⋯ 菜单「无损升级 N 首」+ `LosslessUpgradeSheet` 进度/停止/结果；Wi-Fi 闸/目标冲突拒绝/失败只清残留；`LosslessUpgradeTests` 13 条（Core 1933/0） |
 | T77 | 下载完成自动内嵌歌词/封面/歌手/专辑（旧能力迁移），再考虑淘汰手动写回 | 完成（2026-12-30） | 落码（2026-12-29 晚，提交 `a39cc068`）：`LocalLibrary+AutoFill`（下载完成/启动只补缺、歌词过质量闸、封面走 CoverResolver+图片管线、唯一 TagWriteback、保留手动写回）+ `DownloadMetadataAutoFill` 观察器 + AppContainer 接线；真机：r38 启动回填《别离开》封面+歌词（Cover 680→681 / Lyrics 662→663，coverURL 指本地旁车，lyrics 827 字）、r40 新下载 Timber 即时写回（USLT 3,084 字/APIC 306,340 B/TIT2·TPE1·TALB）、坏词界面；旧线 14 项能力逐项清单见 `evidence/v3-M8-23/t77-t79/README.md`；手动“写回所选 1 首”入口 r49 真机复验（`downloads-more-writeback-entry-r49.png`，未执行未改文件；功能沿用 M5-S3 E/F/G 真机） |
 | T78 | 歌词错源/错位修复（坏词质量闸 + 选词/对齐 + seek 真机复现） | 已实现待验（24bit/后台/静音/MP3 已过） | 歌词：`LyricsPolicy.qualityIssue` + `isDurationCompatible`（宁缺勿错，不再拉伸）+ 缓存复核 + 坏词不进写回（`a39cc068`）。seek：**已落码** `5cb67bf9`（`AVAudioFile`+`AVAudioPlayerNode` 采样帧后端 + `LocalLosslessPlaybackPolicy` 换算 + G34 R6 锚点/红例）；真机 2026-12-30 同刻复测：load(at:37) 偏差 −0.16s、播放中 seek 到 1:07 落点 −0.02s（旧 AVPlayer −5.1/+7.5s 不再复现，见 `evidence/v3-M8-23/t78-seek/device-verify-2026-12-30.md`）；本轮已验：24bit/96k FLAC、后台、静音、本地/在线 MP3（AVPlayer）；未验：锁屏/定时/打断/路由切换 |
 | T79 | 缺失封面修复 | 完成（2026-12-30） | 与 T77 同一自动补全：缺封面→CoverResolver→图片管线→封面旁车→记录 coverURL 指向旁车（离线可见）；真机 r38 启动回填《别离开》补本地封面旁车、r40 新下载 Timber APIC 306,340 B + 旁车；2026-12-30 r49 只读统计 681 条缺失封面 0（`evidence/v3-M8-23/t77-t79/library-summary-2026-12-30.json`）；旧能力清单同 T77 |
@@ -316,4 +316,12 @@
 - **库状态只读统计（r49）**：681 completed = FLAC 647 + MP3 34；origin localFile 680 + network 1；缺失封面 0、缺歌词 0、缺专辑 21（记录与文件同空；见 T76 需求/设计）。`evidence/v3-M8-23/t77-t79/library-summary-2026-12-30.json`。
 - **任务台账**：T77→done、T79→done（handoff_tasks 已更新）；T76/T78/T80 仍未完成。
 - **KB 本轮：未更新**（原因：复用 KB-0018「旧能力未迁移」与 KB-0039 已覆盖；本轮为逐项核对与真机入口取证，无新根因/口径/结构约束）。
+
+## 21 2026-12-30 15:1x T76 下载库无损升级（手动批次）
+
+- **需求/设计**：`docs/requirements/2026-12-30-下载库无损升级.md`、`docs/design/2026-12-30-下载库无损升级设计.md`（requirement-gate：复用唯一引擎，最小切片=手动批次；明确不做自动后台升级）。
+- **落码**：`JZDomain/Download/LosslessUpgrade.swift`（模型/协议/规则）、`LosslessUpgradeEngine.swift`（actor 批次：resolve `.lossless` → 真无损+网络源判定 → 目标路径冲突拒绝 → 传输 → `DownloadVerifier` + 容器嗅探 → `applyLosslessUpgrade`）、`DownloadEngine+LosslessUpgrade.swift`（候选/记录交换：改记录→persist→broadcast→删旧；旧旁车仅基名变化才删）、`DownloadEngine.swift` 仅放开内部访问；`DownloadModel` 注入可选服务；`DownloadMoreMenu` 增「无损升级 N 首」；`LosslessUpgradeSheet` 进度/停止/报告；`AppContainer+Download.swift`（拆出下载工厂满足 G06；pbxproj 登记）。
+- **本地判据**：Core **1933/0**（基线 1920→1933，+13 `LosslessUpgradeTests`）；G06 首红（AppContainer 607 行/401 行）→ 拆工厂文件后通过；待全量 gates/adapters。
+- **本轮 KB 判定**：待收尾填（复用/新增）。
+- **真机待做**：受控测试记录（晴天=可替换、无源=保留）验证成功替换/保留/清理；不碰用户原文件（先备份 Downloads.json 与测试文件）。
 

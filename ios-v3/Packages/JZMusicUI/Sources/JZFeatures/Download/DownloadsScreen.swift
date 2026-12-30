@@ -26,6 +26,8 @@ public struct DownloadsScreen: View {
     @State private var asksDelete = false
     @State private var showsImport = false
     @State private var showsBatchWriteback = false
+    @State private var showsLosslessUpgrade = false
+    @State private var losslessTargets: [TrackID] = []
     /// 三点菜单浮层（T43：应用内菜单，不再用 SwiftUI Menu，避免高层临时窗口吞掉选择器呈现/拖出 1.5s 等待）。
     @State private var showsMoreMenu = false
     @State private var editingTrack: DisplayedTrack?
@@ -97,6 +99,7 @@ public struct DownloadsScreen: View {
             if showsMoreMenu, let library {
                 DownloadMoreMenu(
                     writebackCount: model.selection.isEmpty ? 0 : model.selection.count,
+                    losslessCount: losslessMenuTargets.count,
                     onImport: {
                         showsMoreMenu = false
                         showsImport = true
@@ -109,6 +112,11 @@ public struct DownloadsScreen: View {
                         library.prepareWriteback(total: targets.count)
                         showsBatchWriteback = true
                         Task { await library.writeback(targets) }
+                    },
+                    onLosslessUpgrade: {
+                        showsMoreMenu = false
+                        losslessTargets = losslessMenuTargets
+                        showsLosslessUpgrade = true
                     },
                     onDismiss: { showsMoreMenu = false }
                 )
@@ -148,6 +156,13 @@ public struct DownloadsScreen: View {
             if let library {
                 BatchWritebackSheet(model: library) {
                     showsBatchWriteback = false
+                }
+            }
+        }
+        .sheet(isPresented: $showsLosslessUpgrade) {
+            if let service = model.losslessUpgrade {
+                LosslessUpgradeSheet(service: service, trackIDs: losslessTargets) {
+                    showsLosslessUpgrade = false
                 }
             }
         }
@@ -208,6 +223,15 @@ extension DownloadsScreen {
         .buttonStyle(.jzPress)
         .accessibilityIdentifier("downloads.more")
         .accessibilityLabel("更多")
+    }
+
+    /// T76：⋯ 菜单的数量/目标——编辑态有选中只算所选里的候选，否则算全部候选。
+    private var losslessMenuTargets: [TrackID] {
+        let candidates = model.items.filter { LosslessUpgradeRules.isCandidate($0) }
+        guard !model.selection.isEmpty else { return candidates.map(\.track.id) }
+        return candidates
+            .filter { model.selection.contains($0.id.rawValue.uuidString) }
+            .map(\.track.id)
     }
 
     /// 定位（U53 同一 `JZListLocator`）：当前曲被搜索词挡住时，先在下载库里确认它存在，

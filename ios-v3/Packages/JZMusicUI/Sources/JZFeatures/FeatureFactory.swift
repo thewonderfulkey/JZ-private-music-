@@ -63,8 +63,9 @@ public struct FeatureFactory {
         FavoriteModel(store: store)
     }
 
-    public func makeDownloadModel(serving: any DownloadServing) -> DownloadModel {
-        DownloadModel(service: serving)
+    public func makeDownloadModel(serving: any DownloadServing,
+                                  losslessUpgrade: (any LosslessUpgradeServing)? = nil) -> DownloadModel {
+        DownloadModel(service: serving, losslessUpgrade: losslessUpgrade)
     }
 
     /// T81 曲风视图模型：唯一真值源 `GenreStore` 由 App 组合根构造后注入。

@@ -10,8 +10,10 @@ import JZUI
 @MainActor
 struct DownloadMoreMenu: View {
     let writebackCount: Int
+    let losslessCount: Int
     let onImport: () -> Void
     let onWriteback: () -> Void
+    let onLosslessUpgrade: () -> Void
     let onDismiss: () -> Void
 
     var body: some View {
@@ -35,6 +37,15 @@ struct DownloadMoreMenu: View {
                             systemImage: "square.and.arrow.down.on.square",
                             identifier: "downloads.writebackSelected",
                             action: onWriteback)
+                }
+                if losslessCount > 0 {
+                    Divider()
+                        .opacity(0.3)
+                        .padding(.horizontal, 12)
+                    menuRow(title: "无损升级 \(losslessCount) 首",
+                            systemImage: "arrow.triangle.2.circlepath",
+                            identifier: "downloads.losslessUpgrade",
+                            action: onLosslessUpgrade)
                 }
             }
             .padding(.vertical, 6)

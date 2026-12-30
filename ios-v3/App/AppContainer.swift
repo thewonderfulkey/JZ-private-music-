@@ -172,7 +172,7 @@ final class AppContainer {
         let downloadNotifications = Self.makeDownloadNotifications(
             demo: demo, settings: settings, diagnostics: diagnostics)
         self.downloadNotifications = downloadNotifications
-        let (downloadService, downloadRecords) = Self.makeDownloadService(
+        let (downloadService, downloadRecords, losslessUpgradeService) = Self.makeDownloadService(
             demo: demo, settings: settings, files: files, downloadFiles: downloadFiles,
             notifications: downloadNotifications,
             streams: qualityStreams, diagnostics: diagnostics, seeds: seedProvider
@@ -319,7 +319,7 @@ final class AppContainer {
             offsets: offsets,
             settings: settings, heartbeat: heartbeat.engine
         )
-        self.downloads = factory.makeDownloadModel(serving: downloadService)
+        self.downloads = factory.makeDownloadModel(serving: downloadService, losslessUpgrade: losslessUpgradeService)
         self.genre = Self.makeGenreServices(files: files, local: localAudio, diagnostics: diagnostics, factory: factory, network: network, externalLookups: !demo)
 
         // ── M7-S3 助眠（装配在 AppContainer+Sleep；demo 只换混音/资产/源，引擎/规则/仲裁不换）──
@@ -503,57 +503,6 @@ private static var demoEnabled: Bool {
     #else
     return false
     #endif
-}
-
-/// 下载完成通知唯一真值源：设置页与 `DownloadNotifierLive` 共用 AppContainer 的同一实例。
-/// demo（仅 DEBUG + `JZ_DEMO=1`）注入恒授权假权限，避免模拟器 UI 用例弹系统通知权限窗；
-/// 真实路径（Release 与 DEBUG 非 demo）注入 `DownloadNotificationPermissionLive`。
-private static func makeDownloadNotifications(demo: Bool, settings: SettingsStore,
-                                              diagnostics: any DiagnosticsPort)
-    -> DownloadNotificationCenter {
-    #if DEBUG
-    let permission: any DownloadNotificationPermissioning
-    if demo {
-        permission = DemoDownloadNotificationPermission()
-    } else {
-        permission = DownloadNotificationPermissionLive()
-    }
-    #else
-    let permission: any DownloadNotificationPermissioning = DownloadNotificationPermissionLive()
-    #endif
-    return DownloadNotificationCenter(settings: settings, permission: permission,
-                                      diagnostics: diagnostics)
-}
-
-private static func makeDownloadService(demo: Bool, settings: SettingsStore,
-                                        files: any FileStore,
-                                        downloadFiles: DownloadFileWriter,
-                                        notifications: DownloadNotificationCenter,
-                                        streams: any QualityStreamServing,
-                                        diagnostics: any DiagnosticsPort,
-                                        seeds: any TrackSeedProviding)
-    -> (any DownloadServing, any LocalRecordWriting) {
-    #if DEBUG
-    if demo {
-        // G-3 空态 CTA 的 UI 判据：`JZ_DEMO_EMPTY_DOWNLOADS=1` 时用空下载列表（仅 DEBUG，不影响其它 demo 用例）。
-        let empty = ProcessInfo.processInfo.environment["JZ_DEMO_EMPTY_DOWNLOADS"] == "1"
-        let demoService = DemoDownloadServing(items: empty ? [] : DemoDownloadServing.seed())
-        return (demoService, demoService)
-    }
-    #endif
-    let records = DownloadRecordStore(files: files, diagnostics: diagnostics)
-    let engine = DownloadEngine(
-        streams: streams,
-        transport: BackgroundDownloadTransfer.shared,
-        files: downloadFiles,
-        records: records,
-        network: DownloadNetworkLive(),
-        settings: DownloadSettingsAdapter(settings: settings, diagnostics: diagnostics),
-        notifier: DownloadNotifierLive(center: notifications, diagnostics: diagnostics),
-        diagnostics: diagnostics,
-        seeds: seeds
-    )
-    return (engine, engine)
 }
 
 private static func makeAudio(demo: Bool,

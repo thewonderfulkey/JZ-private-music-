@@ -16,6 +16,7 @@
 		AA00000000000000000000BF /* DemoHeartbeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000BE /* DemoHeartbeat.swift */; };
 		AA00000000000000000000C3 /* DemoSleep.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C2 /* DemoSleep.swift */; };
 		AA00000000000000000000C5 /* AppContainer+Sleep.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C4 /* AppContainer+Sleep.swift */; };
+		AA00000000000000000000E1 /* AppContainer+Download.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E0 /* AppContainer+Download.swift */; };
 		AA00000000000000000000DF /* AppContainer+Genre.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000DE /* AppContainer+Genre.swift */; };
 		AA00000000000000000000B0 /* AppContainerRecognize.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AF /* AppContainerRecognize.swift */; };
 		AA00000000000000000000BD /* AppContainer+Heartbeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000BC /* AppContainer+Heartbeat.swift */; };
@@ -102,6 +103,7 @@
 		AA00000000000000000000BE /* DemoHeartbeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHeartbeat.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C2 /* DemoSleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSleep.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C4 /* AppContainer+Sleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Sleep.swift"; sourceTree = "<group>"; };
+		AA00000000000000000000E0 /* AppContainer+Download.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Download.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000DE /* AppContainer+Genre.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Genre.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000AF /* AppContainerRecognize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainerRecognize.swift; sourceTree = "<group>"; };
 		AA00000000000000000000BC /* AppContainer+Heartbeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Heartbeat.swift"; sourceTree = "<group>"; };
@@ -188,6 +190,7 @@
 				AA0000000000000000000014 /* AppDelegate.swift */,
 				AA00000000000000000000C8 /* JZIntents.swift */,
 				AA0000000000000000000015 /* AppContainer.swift */,
+				AA00000000000000000000E0 /* AppContainer+Download.swift */,
 				AA00000000000000000000DA /* AppContainer+Lyrics.swift */,
 				AA00000000000000000000B1 /* DemoRecognize.swift */,
 				AA00000000000000000000BE /* DemoHeartbeat.swift */,
@@ -428,6 +431,7 @@
 				AA0000000000000000000021 /* AppDelegate.swift in Sources */,
 				AA00000000000000000000C9 /* JZIntents.swift in Sources */,
 				AA0000000000000000000022 /* AppContainer.swift in Sources */,
+				AA00000000000000000000E1 /* AppContainer+Download.swift in Sources */,
 				AA00000000000000000000DB /* AppContainer+Lyrics.swift in Sources */,
 				AA00000000000000000000B2 /* DemoRecognize.swift in Sources */,
 				AA00000000000000000000BF /* DemoHeartbeat.swift in Sources */,

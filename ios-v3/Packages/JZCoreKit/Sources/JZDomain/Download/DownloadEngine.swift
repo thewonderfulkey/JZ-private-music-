@@ -6,7 +6,7 @@ import JZCore
 public actor DownloadEngine: DownloadServing {
     private let streams: any QualityStreamServing
     private let transport: any DownloadTransporting
-    private let files: any DownloadFilePort
+    let files: any DownloadFilePort
     private let records: DownloadRecordStore
     private let network: any DownloadNetworkPort
     private let settings: any DownloadSettingsPort
@@ -15,8 +15,8 @@ public actor DownloadEngine: DownloadServing {
     /// 取流种子来源（S2：B 站榜行下载经同一 `TrackSeedProviding` 解析四平台 seed；普通记录走默认实现）。
     private let seeds: any TrackSeedProviding
 
-    private var machines: [DownloadID: DownloadMachine] = [:]
-    private var order: [DownloadID] = []
+    var machines: [DownloadID: DownloadMachine] = [:]
+    var order: [DownloadID] = []
     private var continuations: [UUID: AsyncStream<[DownloadItem]>.Continuation] = [:]
     private var lastProgress: [DownloadID: Double] = [:]
     private var started = false
@@ -350,15 +350,15 @@ public actor DownloadEngine: DownloadServing {
 
     // MARK: - 落盘 / 广播
 
-    private func persistAll() async {
+    func persistAll() async {
         await records.save(itemsInternal())
     }
 
-    private func itemsInternal() -> [DownloadItem] {
+    func itemsInternal() -> [DownloadItem] {
         order.compactMap { machines[$0]?.item }
     }
 
-    private func broadcast() {
+    func broadcast() {
         let snapshot = itemsInternal()
         for continuation in continuations.values {
             continuation.yield(snapshot)
