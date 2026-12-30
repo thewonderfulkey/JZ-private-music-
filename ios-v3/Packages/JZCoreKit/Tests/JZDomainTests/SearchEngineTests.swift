@@ -58,6 +58,7 @@ private func makeCandidate(_ platform: MusicPlatform,
                            artists: [String] = ["周杰伦"],
                            album: String = "叶惠美",
                            duration: TimeInterval = 200,
+                           coverURL: String? = nil,
                            rank: Int = 0) -> SearchCandidate {
     SearchCandidate(platform: platform,
                     platformID: id,
@@ -65,7 +66,7 @@ private func makeCandidate(_ platform: MusicPlatform,
                     artists: artists,
                     album: album,
                     duration: duration,
-                    coverURL: nil,
+                    coverURL: coverURL,
                     platformRank: rank)
 }
 
@@ -216,6 +217,32 @@ final class SearchEngineTests: XCTestCase {
         let alternates = outcome.alternates[kept.id] ?? []
         XCTAssertEqual(alternates.count, 1)
         XCTAssertNotEqual(alternates.first?.platform, kept.platform)
+    }
+
+    /// T95：同一首歌四平台都有时，保留信息最完整的一条（封面/专辑/时长/歌手），
+    /// 其它平台仍进 alternates 供补源与封面回填；组的位置不因替换代表而改变。
+    func testMergeKeepsMostCompleteRepresentativeAcrossPlatforms() async {
+        let adapters: [any SearchAdapting] = [
+            StubAdapter(platform: .qq, candidates: [
+                makeCandidate(.qq, id: "q1", title: "晴天", album: "", duration: 0,
+                              coverURL: nil, rank: 0),
+            ]),
+            StubAdapter(platform: .netease, candidates: [
+                makeCandidate(.netease, id: "n1", title: "晴天", album: "叶惠美", duration: 269,
+                              coverURL: "https://img.example/cover.jpg", rank: 0),
+            ]),
+        ]
+        let engine = SearchEngine(adapters: adapters)
+        let outcome = await engine.search(SearchRequest(text: "晴天"))
+
+        XCTAssertEqual(outcome.songs.count, 1, "同一首只保留一条")
+        guard let kept = outcome.songs.first else { return XCTFail("必须保留一条") }
+        XCTAssertEqual(kept.platform, .netease, "信息更完整的平台行成为代表")
+        XCTAssertEqual(kept.album, "叶惠美")
+        XCTAssertEqual(kept.duration, 269)
+        XCTAssertEqual(kept.coverURL, "https://img.example/cover.jpg")
+        let alternates = outcome.alternates[kept.id] ?? []
+        XCTAssertEqual(alternates.map(\.platform), [.qq], "原 QQ 行进 alternates 供补源/封面回填")
     }
 
     func testMergeKeepsBracketedLiveVersionSeparate() async {

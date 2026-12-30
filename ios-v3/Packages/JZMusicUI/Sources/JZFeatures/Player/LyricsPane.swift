@@ -9,16 +9,31 @@ import JZUI
 @MainActor
 struct LyricsPane: View {
     private let model: PlayerModel
+    private let genre: GenreModel
     private let onReturnToCover: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
 
-    init(model: PlayerModel, onReturnToCover: @escaping () -> Void) {
+    init(model: PlayerModel, genre: GenreModel, onReturnToCover: @escaping () -> Void) {
         self.model = model
+        self.genre = genre
         self.onReturnToCover = onReturnToCover
     }
 
     private var l: LyricVisualTuning { tuning?.values.lyrics ?? LyricVisualTuning() }
+
+    /// T94：曲风标签（唯一 GenreStore）声明为「纯音乐」；有可信词时仍以词为准。
+    private var instrumentalDeclared: Bool {
+        if case .loaded = model.lyricsPhase { return false }
+        guard let track = model.current else { return false }
+        return LyricsPolicy.isInstrumental(title: track.title, album: track.album,
+                                           genreTags: genre.tags)
+    }
+
+    private var instrumentalEmpty: Bool {
+        if case .empty(.instrumental) = model.lyricsPhase { return true }
+        return instrumentalDeclared
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -70,7 +85,7 @@ struct LyricsPane: View {
         }
         switch model.lyricsPhase {
         case .idle, .loading: return "正在取歌词…"
-        case .loaded, .empty, .failed: return "还没取到歌词"
+        case .loaded, .empty, .failed: return instrumentalEmpty ? "纯音乐" : "还没取到歌词"
         }
     }
 
@@ -179,11 +194,20 @@ struct LyricsPane: View {
                 LyricsList(model: model, onReturnToCover: onReturnToCover)
             }
         case .empty(let reason):
-            placeholder(message: FailureCopy.lyricsEmpty(reason),
-                        identifier: "player.lyrics.empty")
+            let instrumental = reason == .instrumental || instrumentalEmpty
+            let copy: LyricsEmptyReason = instrumental ? .instrumental : reason
+            placeholder(message: FailureCopy.lyricsEmpty(copy),
+                        identifier: "player.lyrics.empty",
+                        showsRetry: !instrumental)
         case .failed(let failure):
-            placeholder(message: FailureCopy.message(for: failure),
-                        identifier: "player.lyrics.failed")
+            if instrumentalEmpty {
+                placeholder(message: FailureCopy.lyricsEmpty(.instrumental),
+                            identifier: "player.lyrics.empty",
+                            showsRetry: false)
+            } else {
+                placeholder(message: FailureCopy.message(for: failure),
+                            identifier: "player.lyrics.failed")
+            }
         }
     }
 
@@ -201,7 +225,8 @@ struct LyricsPane: View {
         .onTapGesture(count: 2) { onReturnToCover() }
     }
 
-    private func placeholder(message: String, identifier: String) -> some View {
+    private func placeholder(message: String, identifier: String,
+                             showsRetry: Bool = true) -> some View {
         VStack(spacing: Spacing.m) {
             Image(systemName: "quote.bubble")
                 .font(Typography.sectionTitle)
@@ -212,14 +237,16 @@ struct LyricsPane: View {
                 .foregroundStyle(Color.white.opacity(0.82))
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier(identifier)
-            Button {
-                Task { await model.retryLyrics() }
-            } label: {
-                Text(FailureCopy.retry)
-                    .font(Typography.body)
+            if showsRetry {
+                Button {
+                    Task { await model.retryLyrics() }
+                } label: {
+                    Text(FailureCopy.retry)
+                        .font(Typography.body)
+                }
+                .jzPrimaryButton()
+                .accessibilityIdentifier("player.lyrics.retry")
             }
-            .jzPrimaryButton()
-            .accessibilityIdentifier("player.lyrics.retry")
         }
         .padding(.horizontal, CGFloat(l.horizontalPadding))
         .frame(maxWidth: .infinity, maxHeight: .infinity)

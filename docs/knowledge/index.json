@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "entries": [
     {
       "id": "KB-0001",
@@ -2039,17 +2039,23 @@
         "restore",
         "mode",
         "SettingsStore",
-        "FR-PLAY-002"
+        "FR-PLAY-002",
+        "列表随机",
+        "shuffleAll",
+        "setMode",
+        "T93"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0046-play-mode-single-truth-snapshot-no-override.md",
       "created": "2026-12-30",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "links": [
         "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/PlaybackReducer.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Playback.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/PlaybackEngine.swift",
-        "file:docs/requirements/2026-12-30-标签与播放模式反馈.md"
+        "file:docs/requirements/2026-12-30-标签与播放模式反馈.md",
+        "task:T93",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/QueueStarter.swift"
       ],
       "source": "老板 2026-12-30 12:41 实机反馈 + 手机 Settings.json 实测"
     },
@@ -2166,6 +2172,83 @@
         "evidence:evidence/v3-M8-23/t89-t91/"
       ],
       "source": "r53 真机 T90 验证（2026-12-30）"
+    },
+    {
+      "id": "KB-0050",
+      "title": "纯音乐歌词页显示『没找到+重试』：缺『本来就没有歌词』的空态（T94）",
+      "type": "rule",
+      "areas": [
+        "歌词",
+        "纯音乐",
+        "播放页"
+      ],
+      "keywords": [
+        "纯音乐",
+        "伴奏",
+        "instrumental",
+        "歌词空态",
+        "暂无歌词",
+        "重试",
+        "双击封面",
+        "LyricsEmptyReason",
+        "GenreStore",
+        "T94"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0050-instrumental-lyrics-empty-state.md",
+      "created": "2026-12-31",
+      "updated": "2026-12-31",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/LyricsPolicy.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Lyrics.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/FailureCopy.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/GenreVocabulary.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LyricsEngine.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricsPane.swift",
+        "task:T94"
+      ],
+      "source": "用户 2026-12-30 真机反馈"
+    },
+    {
+      "id": "KB-0051",
+      "title": "搜索去重保留信息最完整的跨平台代表；演唱会录音的低码率/无封面/无歌词属源侧资源限制（T95）",
+      "type": "solution",
+      "areas": [
+        "搜索",
+        "去重",
+        "音源",
+        "封面",
+        "歌词"
+      ],
+      "keywords": [
+        "搜索去重",
+        "保留最好",
+        "封面",
+        "专辑",
+        "信息不全",
+        "SearchMerge",
+        "completeness",
+        "alternates",
+        "甲乙丙丁",
+        "王俊凯",
+        "演唱会",
+        "98kbps",
+        "音质",
+        "资源限制",
+        "T95"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0051-search-dedupe-best-representative.md",
+      "created": "2026-12-31",
+      "updated": "2026-12-31",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchCoverBackfill.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/SearchRules.swift",
+        "task:T95",
+        "session:session-fd701b4d-1a45-4060-99d1-c02cf33c69d2"
+      ],
+      "source": "用户 2026-12-30 真机反馈 + r54 设备取证"
     }
   ]
 }

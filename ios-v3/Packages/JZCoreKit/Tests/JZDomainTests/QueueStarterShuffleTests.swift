@@ -42,6 +42,8 @@ private actor PIShufflePlayback: PlaybackControlling {
         }
         return nil
     }
+
+    func recordedEvents() -> [PlaybackEvent] { events }
 }
 
 /// T32：记录 QueueStarter 发出的原始事件，用于断言「同曲只发 adoptQueue」/「失败回退 startQueue」。
@@ -132,6 +134,29 @@ final class QueueStarterShuffleTests: XCTestCase {
         let started = await engine.lastStart()
         XCTAssertEqual(started?.index, 0)
         XCTAssertEqual(started?.queue.items, visible)
+    }
+
+    /// T93：列表「随机」是一次性打乱队列，不得发送 setMode(.shuffle) 改写播放模式。
+    func testShuffleAllOnlyStartsQueueAndNeverChangesPlayMode() async {
+        let visible = tracks(6)
+        let engine = PIShufflePlayback()
+        let starter = QueueStarter(engine: engine)
+        await starter.shuffleAll(visible, origin: .favorites)
+
+        let events = await engine.recordedEvents()
+        let changedMode = events.contains { event in
+            if case .command(.setMode(_)) = event { return true }
+            return false
+        }
+        XCTAssertFalse(changedMode, "列表随机不得改写播放模式（默认/已选模式保持不变）")
+        XCTAssertEqual(events.count, 1, "列表随机只发一条 startQueue（队列本身已打乱）")
+        guard let first = events.first,
+              case .startQueue(let queue, _, let intent) = first else {
+            return XCTFail("第一条事件必须是 startQueue")
+        }
+        XCTAssertEqual(queue.origin, .favorites)
+        XCTAssertEqual(queue.count, visible.count)
+        XCTAssertEqual(intent, .userTap)
     }
 
     // MARK: - T32：再点当前播放歌曲只换队列

@@ -68,6 +68,25 @@ final class LyricsPolicyTests: XCTestCase {
                        .empty(.noCandidate))
     }
 
+    // MARK: - T94 纯音乐声明
+
+    func testInstrumentalDeclarationFromTitleAlbumAndGenre() {
+        XCTAssertTrue(LyricsPolicy.isInstrumental(title: "晴天（纯音乐）"))
+        XCTAssertTrue(LyricsPolicy.isInstrumental(title: "晴天 (伴奏)"))
+        XCTAssertTrue(LyricsPolicy.isInstrumental(title: "Song (Instrumental)"))
+        XCTAssertTrue(LyricsPolicy.isInstrumental(title: "Song (Inst.)"))
+        XCTAssertTrue(LyricsPolicy.isInstrumental(title: "Song", album: "钢琴曲精选"))
+        XCTAssertTrue(LyricsPolicy.isInstrumental(title: "晴天", genreTags: ["纯音乐"]))
+        XCTAssertTrue(LyricsPolicy.isInstrumental(title: "晴天", genreTags: ["Instrumental"]))
+        XCTAssertFalse(LyricsPolicy.isInstrumental(title: "吉他手", album: "吉他手"),
+                       "裸『吉他/钢琴』是歌名用词，不代表纯音乐")
+        XCTAssertFalse(LyricsPolicy.isInstrumental(title: "晴天", genreTags: ["流行", "华语"]))
+    }
+
+    func testInstrumentalEmptyCopy() {
+        XCTAssertEqual(FailureCopy.lyricsEmpty(.instrumental), "该歌曲为纯音乐，没有歌词")
+    }
+
     func testDecideRejectedByIdentityWhenEveryCandidateFailsGate() {
         let live = RecordingRef(title: "晴天 (Live)", artists: ["周杰伦"], duration: 200)
         let candidate = makeCandidate(makeDocument(lineCount: 20), role: .nameSearch,

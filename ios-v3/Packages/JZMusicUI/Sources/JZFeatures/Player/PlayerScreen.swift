@@ -210,7 +210,7 @@ struct PlayerScreen: View {
                 }
                 ZStack {
                     if showsLyrics {
-                        LyricsPane(model: model, onReturnToCover: hideLyrics)
+                        LyricsPane(model: model, genre: genre, onReturnToCover: hideLyrics)
                             .transition(.opacity)
                     } else {
                         CoverPane(model: model,

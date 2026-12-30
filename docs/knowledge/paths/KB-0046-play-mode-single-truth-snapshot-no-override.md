@@ -45,3 +45,10 @@
 
 - “默认随机/模式重启丢/切了列表循环又变随机/记住播放模式/playMode 不生效/旧快照覆盖设置” → 先看这张。
 - 相关：FR-PLAY-002（四模式固定顺序 + 持久化）；KB-0026（设置/播放口径变更）。
+
+## T93 追加（2026-12-30 夜）：列表「随机」被写成播放模式
+
+- 现象：在歌曲列表点「随机」后，打开播放页看到播放模式变成随机；用户要求列表随机只是一次性打乱队列，不应改变播放模式（默认仍是列表循环）。
+- 根因：`QueueStarter.shuffleAll` 在 `startQueue(shuffled)` 之前多发了一条 `.command(.setMode(.shuffle))`，把“怎么起播”写进了“播放模式”这个唯一真值源。
+- 有效解法：删除该命令，只发 `startQueue`（队列本身已按 seed 打乱）；播放模式仍只由用户在播放页/设置切换。
+- 防再犯：单测 `QueueStarterShuffleTests.testShuffleAllOnlyStartsQueueAndNeverChangesPlayMode` 断言只有一条 `startQueue`、没有任何 `setMode`。口径：列表「随机」= 一次性随机队列，播放模式保持当前选择。

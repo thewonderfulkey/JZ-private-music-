@@ -32,6 +32,9 @@
 | T86 | 助眠钢琴层末首播完改为列表循环 | 已验（r47） | `SleepPianoQueue.next/advance` 回绕；只有手动停/定时/失败/空队列停；单测更新；真机 2 首快照 toki→opus→toki 仍播放（测后恢复 167 首）；需求/设计注释同步 |
 | T87 | 播放加载失败显示重试（T84 后真机复现） | 已验（r47 复现→r48 恢复） | r47 真机取证：`bili.seed.resolved -> qq_...` 后 8s `stream.nosource`/`resolve.fail noSource`；根因=曲风外部补全与取流并发抢网络（切歌瞬间 iTunes+QQ 搜索+详情）+ T46 未覆盖解析阶段；修=曲风补全等播放态 + PlaybackEngine 解析瞬态 1 次自动重试（800ms；429/403/离线/取消不重试）；Core 1920/0；需求 §6 |
 | T88 | 标签更多 + 内容不足补技术标签 | 已验（r48/r49） | 内容标签 <5 时补容器/码率/平台/品质/已下载（`PlayerTechnicalFacts` 与音源详情共用）；不写假值；中性白技术标签 + 五类彩色内容标签；真机 5 标签含 MP3/320 kbps |
+| T92 | 出最终包 2.5.23 (30) + GitHub 仓库/Release 更新 + 展示文档 humanize | 进行中 | 展示文档重写（去内部关系措辞与 AI 腔、保留图、更新到 M8-23 与当前统计）、版本 2.5.23 (30)、CI/ipa 最终包、证据与双裁判、GitHub Release v2.5.23 + main；不发飞书群。详见 §24 |
+| T93 | 歌曲列表「随机」为一次性随机队列，不改变播放模式 | 已实现待验证 | 根因：`QueueStarter.shuffleAll` 起播前发 `.command(.setMode(.shuffle))`；修法：删除该命令，只 `startQueue` 打乱后的队列（播放模式只认 `SettingsStore.playMode`/播放页手动切换）；单测 `QueueStarterShuffleTests.testShuffleAllOnlyStartsQueueAndNeverChangesPlayMode` |
+| T94 | 纯音乐歌词空态显示「该歌曲为纯音乐」而非没找到/重试 | 已实现待验证 | 显式纯音乐信号：标题/专辑明确版本词（纯音乐/伴奏/Instrumental/Inst. 等，不收裸「钢琴/吉他」）与曲风标签「纯音乐」（`GenreVocabulary.declaresInstrumental`）；`LyricsPolicy.isInstrumental` 唯一判定；`LyricsEngine` 未拿到可信词时改判 `.empty(.instrumental)`；`LyricsPane` 结合 `GenreModel.tags` 实时判定，显示「该歌曲为纯音乐，没有歌词」且隐藏重试；有可信词仍显示词。详见 §24 |
 
 ## 2 设备只读取证（2026-12-29，iPhone 15 / r38）
 
@@ -221,3 +224,21 @@
   - 数据安全：Downloads payload hash 前后一致（681 条）、Favorites 字节一致；收尾暂停播放、无 locked/user；证据 `evidence/v3-M8-23/t89-t91/device/summary.json` 与 README。
 - **KB 本轮**：已更新 **KB-0045**（T89/T90：推翻不批量、只读/迁移、预取队列/限流/防再犯）、**KB-0047**（T90/T91：单队列+解析空闲闸+autoNext 重试+残留风险），新增 **KB-0049**（DownloadEngine 启动重入空列表，T90 真机发现）；`kb.py check` 49 张通过。
 - **未完成/残留**：T78（等硬件：锁屏/来电/蓝牙路由）；T90 全库补齐受 iTunes 429 限制（单次会话 131 首后停批）；T91 用户原偶发失败 r52/r53/r54 未复现（按已知结构收口）；歌词网络并发未动；`LosslessUpgradeTests.testStopCancelsTransferAndNeverApplies` 本地偶发一次时序失败（单测连跑 5 次与 CI 全绿，本轮未改）。
+
+## 24 2026-12-30 夜 T92/T93/T94：最终包 2.5.23 (30) + 展示文档 humanize + 列表随机/纯音乐歌词
+
+- **T92（进行中）**：出最终包 2.5.23 (30)、更新 GitHub 仓库 main + Release、展示文档 humanize（README/docs/README/ARCHITECTURE/QUICKSTART/RELEASE/FAQ/CHANGELOG 新版条目，保留图；docs/dev、requirements、knowledge、evidence 只更新本轮内容）。详细证据与 CI 见 `evidence/v3-M8-23/final/`。
+- **T93（已实现待验证）**：列表「随机」应只是一次性打乱队列，不改播放模式。根因：`QueueStarter.shuffleAll` 先发 `.command(.setMode(.shuffle))` 再 `startQueue`，导致播放页模式显示随机且设置被写成 shuffle。修法：删掉 `setMode`，只发 `startQueue(shuffled)`；默认/已选模式保持不变。单测：`QueueStarterShuffleTests.testShuffleAllOnlyStartsQueueAndNeverChangesPlayMode`（只发 startQueue、无 setMode）。
+- **T94（已实现待验证）**：纯音乐没有歌词是正常状态。方案：只按显式纯音乐信号判定，不按“找不到词”猜。
+  - 唯一规则 `LyricsPolicy.isInstrumental(title:album:genreTags:)`：标题/专辑明确版本词（纯音乐、伴奏、消音、八音盒、钢琴版/钢琴曲、吉他版、古筝版、演奏版、轻音乐、instrumental、karaoke、off vocal、ktv、inst. 等；不收裸「钢琴/吉他」以免误伤《吉他手》类歌名）+ 曲风标签「纯音乐」（`GenreVocabulary.declaresInstrumental`，接受 Instrumental 等别名）。
+  - `LyricsEmptyReason.instrumental`；`FailureCopy.lyricsEmpty` → 「该歌曲为纯音乐，没有歌词」。
+  - `LyricsEngine.finalOutcome`：未拿到可信词时（含源不可用）若声明纯音乐则 `.empty(.instrumental)`；有可信词仍以词为准。
+  - `LyricsPane`：顶部 meta 显示「纯音乐」；结合 `GenreModel.tags`（后台补到的 QQ/酷狗 language=纯音乐 等）实时判定，显示纯音乐文案且隐藏 `player.lyrics.retry`；普通歌无词仍显示原原因与重试。
+  - 单测：`LyricsPolicyTests` 纯音乐声明正反例 + 文案；`LyricsEngineTests` 纯音乐无候选/源不可用改判、普通歌保持 noCandidate。
+- **验证与交付**：本地 Core/gates、CI verify-fast/ipa、真机 r55、GitHub Release/证据/双裁判的结果在完成后回填到本节与 `evidence/v3-M8-23/final/README.md`。
+
+- **T95（2026-12-30 夜追加，已实现+真机取证）**：用户反馈搜索「甲乙丙丁 王俊凯」首载失败后重试成功、封面歌词缺失、音质差。
+  - 真机 r54 取证（`evidence/v3-M8-23/t95-search-quality/`）：唯一王俊凯版本是酷狗《甲乙丙丁 (2026 当潮汐漫溢巡回演唱会贵阳站)》——现场录音、M4A 实测 98 kbps、无专辑、无封面；四平台首屏无录音室版本。音质/封面/歌词属源侧资源限制。点击时命中用户此前留下的 playbackCache，首次联网失败未复现；Settings.json 实测 play_mode=shuffle（历史遗留）。
+  - 落码：`SearchMerge` 组内按信息完整度择优代表（可用封面 +4、非空专辑 +2、正时长 +1、有歌手 +1；同分保持排序在前），其余行进 alternates；组位置不变；单测 `SearchEngineTests.testMergeKeepsMostCompleteRepresentativeAcrossPlatforms`。Core 1960/0。
+  - 记录为潜在优化（未落码）：歌手页（酷我单源）跨源封面/信息补全；接入更多音源寻找现场录音更好版本。
+- **KB 本轮**：更新 KB-0046（T93 列表随机不改模式）；新增 KB-0050（T94 纯音乐歌词空态）、KB-0051（T95 搜索去重保留最完整代表 + 现场录音资源限制）；kb.py check 51 张通过。

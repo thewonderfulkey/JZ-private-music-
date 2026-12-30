@@ -146,6 +146,8 @@ public enum LyricsEmptyReason: String, Codable, Sendable, Equatable, CaseIterabl
     case rejectedByQuality
     /// 词源声明的时长与实际音频相差超过同录音容差（版本对不上，宁缺勿错）
     case rejectedByDuration
+    /// 显式声明为纯音乐（标题/专辑版本词或曲风标签），没有歌词属于正常状态
+    case instrumental
 }
 
 /// 歌词内容质量闸的拦截原因（纯函数判定，全部词源统一过闸）。

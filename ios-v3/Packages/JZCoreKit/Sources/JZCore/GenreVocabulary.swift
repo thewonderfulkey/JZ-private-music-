@@ -288,6 +288,14 @@ public enum GenreVocabulary {
         return out
     }
 
+    /// 纯音乐是“没有歌词属于正常状态”的曲风声明（T94）：唯一判定只看受控词表里的「纯音乐」。
+    public static let instrumentalTagName = "纯音乐"
+
+    /// 标签里是否声明了纯音乐（既接受已归一化标签，也接受 instrumental 等别名）。
+    public static func declaresInstrumental(_ tags: [String]) -> Bool {
+        tags.contains(instrumentalTagName) || normalize(tags).contains(instrumentalTagName)
+    }
+
     /// 展示用标签：没有可靠来源时显示「未分类」。
     public static func display(_ tags: [String]) -> [String] {
         tags.isEmpty ? [unknown] : Array(tags.prefix(GenrePolicies.maxTagsPerTrack))

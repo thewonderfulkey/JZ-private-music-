@@ -19,6 +19,28 @@ public enum LyricsPolicy {
         return backward.isSame
     }
 
+    // MARK: - 纯音乐声明（T94）
+
+    /// 标题/专辑里的显式纯音乐版本词。只收明确声明，不按“找不到词”猜，
+    /// 也不收裸的“钢琴/吉他”（例如《吉他手》是有人声的歌）。
+    private static let instrumentalMarkers: [String] = [
+        "纯音乐", "伴奏", "消音", "八音盒", "钢琴版", "钢琴曲", "吉他版", "古筝版", "演奏版", "轻音乐",
+        "instrumental", "karaoke", "off vocal", "offvocal", "ktv",
+        "inst.", "(inst)", "（inst）", "[inst]",
+    ]
+
+    /// 这首歌是否被显式声明为纯音乐：标题/专辑的明确版本词，或曲风标签里的「纯音乐」。
+    /// 纯音乐被词源找不到歌词是正常状态，不该提示“没找到 + 重试”。
+    public static func isInstrumental(title: String, album: String = "",
+                                      genreTags: [String] = []) -> Bool {
+        if GenreVocabulary.declaresInstrumental(genreTags) { return true }
+        let text = (title + " " + album)
+            .precomposedStringWithCanonicalMapping
+            .lowercased()
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        return instrumentalMarkers.contains { text.contains($0) }
+    }
+
     // MARK: - 内容质量闸（KB-0039：本地坏词也统一过闸，宁缺勿错）
 
     /// 一字一行展开的坏 LRC 检查（纯函数，全部词源含本地旁车统一过闸）。

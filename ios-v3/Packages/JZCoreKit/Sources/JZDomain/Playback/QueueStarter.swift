@@ -43,7 +43,7 @@ public actor QueueStarter: QueueStarting {
            let different = queue.items.firstIndex(where: { $0.id != current }) {
             start = different
         }
-        await engine.send(.command(.setMode(.shuffle)))
+        // T93：列表「随机」只是一次性打乱队列，不修改播放模式（模式只认播放页/设置里的选择）。
         await engine.send(.startQueue(queue, index: start, intent: .userTap))
     }
 

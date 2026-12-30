@@ -122,6 +122,35 @@ final class LyricsEngineTests: XCTestCase {
         XCTAssertEqual(entry?.identity.title, "晴天", "缓存条目必须带身份")
     }
 
+    // MARK: - T94 纯音乐空态
+
+    func testInstrumentalTrackWithNoCandidatesReportsInstrumental() async {
+        let adapter = FakeLyricsAdapter(source: .qq, role: .official, result: .candidates([]))
+        let engine = LyricsEngine(adapters: [adapter], cache: FakeLyricsCache(),
+                                  diagnostics: FakeLyricsDiagnostics())
+        let outcome = await engine.lyrics(for: lyricsSong(title: "晴天（纯音乐）", duration: 200),
+                                          audioDuration: 200)
+        XCTAssertEqual(outcome, .empty(.instrumental))
+    }
+
+    func testInstrumentalTrackOverridesUnavailableSources() async {
+        let adapter = FakeLyricsAdapter(source: .qq, role: .official, result: .unavailable(.timeout))
+        let engine = LyricsEngine(adapters: [adapter], cache: FakeLyricsCache(),
+                                  diagnostics: FakeLyricsDiagnostics())
+        let outcome = await engine.lyrics(for: lyricsSong(title: "Song (Instrumental)", duration: 200),
+                                          audioDuration: 200)
+        XCTAssertEqual(outcome, .empty(.instrumental),
+                       "已声明纯音乐时，源不可用也不应显示「没找到 + 重试」")
+    }
+
+    func testNormalTrackWithNoCandidatesKeepsNoCandidate() async {
+        let adapter = FakeLyricsAdapter(source: .qq, role: .official, result: .candidates([]))
+        let engine = LyricsEngine(adapters: [adapter], cache: FakeLyricsCache(),
+                                  diagnostics: FakeLyricsDiagnostics())
+        let outcome = await engine.lyrics(for: lyricsSong(duration: 200), audioDuration: 200)
+        XCTAssertEqual(outcome, .empty(.noCandidate), "普通歌没有词仍按原原因说明")
+    }
+
     func testCacheHitSkipsEveryAdapter() async {
         let adapter = FakeLyricsAdapter(source: .qq, role: .official,
                                         result: .candidates([lyricsCandidate(lines: 8)]))

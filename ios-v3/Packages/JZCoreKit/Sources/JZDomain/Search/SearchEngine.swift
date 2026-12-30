@@ -46,20 +46,39 @@ public enum SearchMerge {
         }
         let order = SearchRanker.sortedIndices(inputs, keyword: keyword)
 
-        var keyToIndex: [String: Int] = [:]
-        var songs: [DisplayedTrack] = []
-        var alternates: [TrackID: [DisplayedTrack]] = [:]
+        // T95：同一首歌跨平台去重时保留信息最完整的一条（有可用封面 > 有专辑 > 有时长 > 有歌手），
+        // 同等完整度保持排序在前者；组的位置仍按该组排名最高的候选决定，不改变整页顺序。
+        var groups: [[SearchCandidate]] = []
+        var keyToGroup: [String: Int] = [:]
         for index in order {
             let candidate = filtered[index]
             let key = SearchDedupePolicy.key(title: candidate.title, artists: candidate.artists,
                                              versionClass: IdentityEngine.classifyVersion(candidate.title))
-            let displayed = candidate.displayedTrack
-            if let keptIndex = keyToIndex[key] {
-                alternates[songs[keptIndex].id, default: []].append(displayed)
-                continue
+            if let groupIndex = keyToGroup[key] {
+                groups[groupIndex].append(candidate)
+            } else {
+                keyToGroup[key] = groups.count
+                groups.append([candidate])
             }
-            keyToIndex[key] = songs.count
-            songs.append(displayed)
+        }
+
+        var songs: [DisplayedTrack] = []
+        var alternates: [TrackID: [DisplayedTrack]] = [:]
+        for members in groups {
+            var bestIndex = 0
+            var bestScore = completeness(members[0])
+            for (index, member) in members.enumerated() where index > 0 {
+                let score = completeness(member)
+                if score > bestScore {
+                    bestIndex = index
+                    bestScore = score
+                }
+            }
+            let kept = members[bestIndex].displayedTrack
+            songs.append(kept)
+            for (index, member) in members.enumerated() where index != bestIndex {
+                alternates[kept.id, default: []].append(member.displayedTrack)
+            }
         }
 
         // T42：手头已有其它平台同曲的封面，先回填给缺封面行（零额外请求；复用 CoverMatch 身份闸）。
@@ -67,6 +86,19 @@ public enum SearchMerge {
         return Merged(songs: songs, alternates: alternates,
                       mergedCount: mergedCount, dedupedCount: filtered.count - songs.count,
                       displayCoverURLs: displayCovers)
+    }
+
+    /// 搜索候选的信息完整度（T95）：封面、专辑、时长、歌手。
+    /// 用来在同一首录音的跨平台重复行中保留更完整的一条；不猜质量、不发请求。
+    private static func completeness(_ candidate: SearchCandidate) -> Int {
+        var score = 0
+        if CoverMatch.acceptableRemoteURL(candidate.coverURL) != nil { score += 4 }
+        if !candidate.album.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { score += 2 }
+        if candidate.duration > 0 { score += 1 }
+        if candidate.artists.contains(where: {
+            !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }) { score += 1 }
+        return score
     }
 }
 

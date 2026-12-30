@@ -35,8 +35,9 @@ public actor LyricsEngine: LyricsServing {
         let deadline = Deadline.after(budget)
         let task = Task { await self.collect(song, audioDuration: audioDuration, before: deadline) }
         inFlight[key] = task
-        let outcome = await task.value
+        let collected = await task.value
         inFlight[key] = nil
+        let outcome = finalOutcome(collected, for: song)
         if case .loaded(let document) = outcome,
            !localTrack, document.source != .local {
             let entry = LyricsCacheEntry(identity: song.recordingRef, document: document,
@@ -44,6 +45,15 @@ public actor LyricsEngine: LyricsServing {
             await cache.store(entry, for: song.id)
         }
         return outcome
+    }
+
+    /// T94：纯音乐（标题/专辑显式声明或曲风标签「纯音乐」）没有歌词是正常状态；
+    /// 只有在没拿到可用歌词时改判 `.empty(.instrumental)`，有可信词仍以词为准。
+    private func finalOutcome(_ outcome: LyricsOutcome, for song: DisplayedTrack) -> LyricsOutcome {
+        if case .loaded = outcome { return outcome }
+        guard LyricsPolicy.isInstrumental(title: song.title, album: song.album) else { return outcome }
+        diagnostics.record("lyrics.instrumental \(song.id.key)", level: .info)
+        return .empty(.instrumental)
     }
 
     // MARK: - 缓存
