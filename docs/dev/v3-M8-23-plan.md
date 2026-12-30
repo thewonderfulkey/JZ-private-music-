@@ -194,3 +194,19 @@
 - **仍未验**：锁屏（需机主解锁）、来电/系统音频打断（无第二路真实系统音频）、耳机/蓝牙路由切换（无硬件）。
 - **KB**：更新 KB-0041 残留清单（定时已验，剩锁屏/打断/路由）。
 - **T81**：未动代码；影响面已报，等老板点头后再做最小切片。
+
+## 14 2026-12-30 T81 最小切片落码与真机验证（r41/r42）
+
+- **落码（提交 `333455dc`，r41）**：`GenreModel`（JZMusicUI）、`GenreSheet`（曲风编辑/锁定/恢复自动）、播放页 `CoverPane` 曲风胶囊、`SourceSheet` 承接技术事实（平台/品质/已下载）+ 曲风来源/编辑；`AppContainer+Genre` 装配唯一 `GenreStore`（`Data/GenreStore.json`）+ `FeatureFactory.makeGenreModel` → `RootShellView` → `PlayerScreen`；UI 用例 `PlayerUITests.testGenreChipAndSourceDetails`；G33 锚点随 T81 移到 `SourceSheet`（含红例）。
+- **修复（提交 `2af3926c`，r42）**：曲风胶囊加 `contentShape(Rectangle())` + 44pt 命中区（r41 设备上点胶囊无响应，r42 可打开）；`GenreSheet` 底部保存按钮固定不随滚动（ui-targeted #84 保存后弹层未关）。
+- **真机（r42 / `2af3926c`）**：曲风胶囊显示`未分类`；点击打开编辑弹层；多选 流行+民谣→保存→播放页显示两胶囊；force-kill 重启仍保留（GenreStore.json source=user, locked=true）；再打开显示`手动锁定`+`恢复自动`；恢复自动→`未分类`。r41 验证音源详情技术事实（playbackCache/flac/876kbps/25.0MB/本地文件实测/身份结论/来源平台酷我/品质无损/已下载未下载）与来源行`手动锁定`；从音源详情编辑保存后播放页胶囊同步。测试记录已清空（GenreStore.json payload={}），误触收藏已还原。
+- **CI**：verify-fast #85（`2af3926c`）success；fast-ipa #42（`2af3926c`）success；ui-targeted #84（`333455dc`）failure（保存后弹层未关）→ r42 修复；ui-targeted #85（`2af3926c`）见 `evidence/v3-M8-23/ci/`。
+- **未做**：iTunes/Last.fm 外部补全（Last.fm key 未到）；本地 GENRE 真机样本（抽查 4 首下载 MP3 无 TCON，Core 单测覆盖）；词表扩容（T82 待拍板）。
+- **证据**：`evidence/v3-M8-23/t81-genre/README.md` + 截图；`evidence/v3-M8-23/device/install-r41-sign.log`、`install-r42-sign.log`。
+- **KB 本轮**：未更新（原因：T81 装配/UI 为常规实现；胶囊命中区修复的精确因果未隔离验证，不把猜测固化成卡；证据已归档）。
+
+## 15 2026-12-30 09:46 老板新反馈（T82，待拍板，未落码）
+
+- 反馈：曲风标签定义太少、分配不准（截图《晴天》显示 流行+民谣——**民谣是设备测试时手动选择的，不是自动分配**）、每首歌最少 5 个标签，要求参考四大平台（网易/QQ/酷我/酷狗）的打标体系。
+- 需拍板：① 标签类别=仅曲风/流派 vs 含语言/地区、年代、情绪/场景、乐器；② 每首≥5 的口径（可靠来源不足 5 时：宁可少显示/未分类 vs 用其他可验证字段补，禁止猜）；③ 四平台是只参考其词表层级设计自有受控词表，还是每首歌读其公开标签（请求预算/只读/不改用户文件）；④ 外部来源取舍（Last.fm key 未到、iTunes、MusicBrainz/Discogs）。
+- 当前 T81 代码与真机证据见 §14；T82 未动代码。
