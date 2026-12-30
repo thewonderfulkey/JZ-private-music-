@@ -328,3 +328,21 @@
 - **KB 本轮**：新增 **KB-0048**（无损升级口径 + 验真后交换 + 取消不发传输事件坑；`kb.py check` 48 张通过）。
 - **真机待做/边界**：未对真实 34 首整批跑（避免替用户真正删旧/下载大文件）；停止/仅 Wi-Fi/目标冲突/验真失败清理仅单测覆盖；自动后台升级不做（手动入口）。
 
+## 22 2026-12-30 16:1x T80 续做：多源 5 个公开钢琴歌单 + 换一批（池内轮换不联网）
+
+- **口径校正**：按 `docs/requirements/2026-12-29-助眠钢琴.md` §3.3/§7「不下载/不内嵌/不写标签/不做离线整曲缓存」——旧台账 note 把这三项列为未做属误列，已按需求校正（handoff_tasks T80 更新）；`自定义组合含钢琴`、`锁屏下一首` 不在需求文档，本轮不做、待老板另行拍板。
+- **历史查重（0-B/0-C）**：`kb.py search 助眠` → KB-0044（现有 T80 实现，复用并更新）；多源歌单/换一批无旧卡；旧线 `ios/` Sleep 无钢琴 → 属 T80 新切片，非旧问题复发。
+- **A1 只读探测**：3 个新候选各 1 次匿名 GET（顺序、间隔 1.5s、不重试）+ 酷狗同目标 `special/info` 第 2 次（≤2/目标）；全部 200：网易 `9390820200`（trackCount 40，payload 10 + trackIds 40）、QQ `6995718306`（payload 33 首）、酷狗 `8873779`（26 首，info 也 200）；连同既有网易 `12543759330`、QQ `7796524496` → 5 源。证据 `evidence/v3-M8-23/t80-piano/multi-source/`。
+- **落码（`f8b0ce0f`）**：
+  - `SleepPianoCatalog.sources` 5 个 curated 源 + `fingerprint`（全部 id 顺序拼接）；快照 `sourceID` 存指纹，TTL 内源配置变化也会重拉（旧单源快照升级即重拉）。
+  - `SleepPianoCatalogStore`：按源顺序串行取数（每源 1 次唯一 `fetchPublicDraft`，不并发/不重试）；每源过滤后 `SleepPianoRules.merge` 按第 N 首轮询交错 + TrackID/`IdentityEngine` 录音身份去重 + 截断 200；部分源失败保留成功源；全失败/过滤后为空保留旧快照 + 冷却 1h；任一源 403/429 立即停后续源并冷却；本地 busy/取消整轮中止不冷却。
+  - 换一批：`SleepPianoPolicies.batchSize=60`；`SleepPianoQueue.nextBatch` 批跳/批末回开头/池不足两批退化下一首/单曲空池无操作；`SleepEngine.pianoNextBatch` 复用 `movePiano`（下一首、播完、换一批同一路径；只读本地快照、只对新当前/下一首取流）；`SleepPorts`/`SleepModel`/`SleepCopy`/`SleepPianoTile`/`SleepPianoSheet` 增「换一批」按钮（`sleep.piano.nextBatch`、`sleep.piano.sheetNextBatch`）。
+- **本地判据**：定向 `--filter SleepPiano` **26/0**；`verify.sh --core-only` **1942/0**（基线 1933→1942，+9）；`verify.sh --gates-only` **66/66**（33 闸 + 33 考试 + pbxproj + 旧线冻结）；日志 `evidence/v3-M8-23/t80-piano/multi-source/local-core.log`；`tools/dev/test_baseline.txt` 已更新。
+- **CI**：verify-fast **#95 success**（run `52713467391`；gates 66/66 + logic 1942/0 + adapters 52/0）；fast-ipa **#52 success**（run `52713471404`；r52 IPA 7,440,425 B / sha256 `b22c2f70…`）；ui-targeted **#89**（scope `SleepUITests`，run `52713620110`）见收尾记录。
+- **真机（r52，16:48:05 签名安装）**：
+  - 进助眠页 16:48:26 `SleepPiano.json` 刷新为 5 源快照：200 首（netease 111 / qq 63 / kugou 26），`sourceID` = 5 源指纹；前 5 首按源交错 `toki → Endless Love → Nocturne…(QQ) → 深夜的思绪(QQ) → 花海(酷狗)`（证据 `evidence/v3-M8-23/t80-piano/multi-source/device/`）。
+  - 换一批：`toki`（1/200）→ `Waves That Sound Like You`（61/200）→ 与「大雨」两层共存 → `Before You Left`（121/200）仍两层；两次 `SleepPiano.json` mtime 均不变（未重拉歌单）；Media 缓存新增恰为每次的当前+下一首（`1814460094/1312097701`、`1408854372/569688251`）；弹层含「换一批」无溢出；收尾重置两层并 force-kill。
+  - 数据安全：Downloads 681 条 payload 哈希前后一致（仅信封 savedAt 重写）；ImportedPlaylists 文件 sha 与旧证据一致；未下载/未写标签/未改用户歌单。
+  - 未验/边界：音频分析不做（精选按元数据）；自定义组合含钢琴、锁屏下一首不在需求文档，未做待老板拍板；末尾回绕/定时由既有单测与 r40 定时真机证据覆盖。
+- **KB 本轮**：已更新 **KB-0044**（新增「2026-12-30 多源 + 换一批」小节：源配置指纹失效重拉、多源串行/部分失败/403·429 立即停、轮询合并 + IdentityEngine 去重、换一批批跳不重拉歌单）；`kb.py check` 见收尾记录。
+

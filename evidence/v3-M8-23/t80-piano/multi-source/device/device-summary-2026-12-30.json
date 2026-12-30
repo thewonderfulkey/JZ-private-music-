@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-12-30T16:53:26+08:00",
+  "device": "iPhone 15 (iPhone15,4) / iOS 27.2.1 / USB",
+  "app": "r52 = 2.5.22 (29) / f8b0ce0f / unsigned IPA 7,440,425 B / sha256 b22c2f70b8ef086dddfbcd9110e224e63775068e9e85bc18bcd3b1478c292f7f",
+  "snapshotBefore": {
+    "tracks": 167,
+    "sourceID": "netease-12543759330",
+    "sourceName": "【纯音乐】钢琴治愈助眠",
+    "fetchedAt": 820296401.751174,
+    "stat_mtime": "2026-12-30 14:23:11.949775"
+  },
+  "snapshotAfter": {
+    "tracks": 200,
+    "sourceID": "netease-12543759330,netease-9390820200,qq-7796524496,qq-6995718306,kugou-8873779",
+    "sourceName": "【纯音乐】钢琴治愈助眠 / 助眠欧美钢琴 | 流行舒缓节拍伴你入睡 / 舒缓助眠｜带您进入梦乡的钢琴曲 / 钢琴纯音：工作后的解压良药 / 「安静时光」舒缓钢琴曲畅享愉悦心情",
+    "platforms": {
+      "netease": 111,
+      "qq": 63,
+      "kugou": 26
+    },
+    "firstFive": [
+      {
+        "position": 1,
+        "platform": "netease",
+        "platformID": "28679443",
+        "name": "toki",
+        "singer": "hideyuki hashimoto"
+      },
+      {
+        "position": 2,
+        "platform": "netease",
+        "platformID": "1228542",
+        "name": "Endless Love",
+        "singer": "David Osborne"
+      },
+      {
+        "position": 3,
+        "platform": "qq",
+        "platformID": "002haZ4o1wbu0l",
+        "name": "Nocturne No. 2 in E-Flat Major, Op. 9 No. 2 (降E大调第二号夜曲，Op. 9 No. 2)",
+        "singer": "Maria João Pires"
+      },
+      {
+        "position": 4,
+        "platform": "qq",
+        "platformID": "002uwx5f3sgAa3",
+        "name": "深夜的思绪",
+        "singer": "北陂孤雁"
+      },
+      {
+        "position": 5,
+        "platform": "kugou",
+        "platformID": "E292CACCF35C7EE257730D0E7BE37B8F",
+        "name": "花海 (纯音乐钢琴版)",
+        "singer": "耀温顺"
+      }
+    ],
+    "stat": {
+      "size": 49165,
+      "mtime": "2026-12-30 16:48:26.037097"
+    }
+  },
+  "batchSwitch": {
+    "policyBatchSize": 60,
+    "first": {
+      "before": "toki — hideyuki hashimoto (1/200)",
+      "after": "Waves That Sound Like You — BigRicePiano (61/200)",
+      "snapshotMtimeUnchanged": "2026-12-30 16:48:26.037097",
+      "mediaCacheAdded": [
+        "netease_1312097701.json",
+        "netease_1312097701.mp3",
+        "netease_1814460094.json",
+        "netease_1814460094.mp3"
+      ],
+      "snapshotTracks": {
+        "current": {
+          "platformID": "1814460094",
+          "name": "Waves That Sound Like You"
+        },
+        "next": {
+          "platformID": "1312097701",
+          "name": "My Heart Will Go On"
+        }
+      }
+    },
+    "secondWithRain": {
+      "before": "Waves That Sound Like You — BigRicePiano (61/200) + 大雨",
+      "after": "Before You Left — Yehezkel Raz (121/200) + 大雨",
+      "snapshotMtimeUnchanged": "2026-12-30 16:48:26.037097",
+      "mediaCacheAdded": [
+        "netease_1408854372.json",
+        "netease_1408854372.mp3",
+        "netease_569688251.json",
+        "netease_569688251.mp3"
+      ],
+      "snapshotTracks": {
+        "current": {
+          "platformID": "1408854372",
+          "name": "Before You Left"
+        },
+        "next": {
+          "platformID": "569688251",
+          "name": "Need You Now"
+        }
+      },
+      "mixBar": "正在播放（2）大雨 + 助眠钢琴"
+    },
+    "mediaCacheCountBeforeAndAfter": 100
+  },
+  "dataSafety": {
+    "downloadsRecordsBeforeAfter": [
+      681,
+      681
+    ],
+    "downloadsPayloadSha256BeforeAfter": [
+      "2179c0d81a6b0260fa5897d663bf4b5984ac26382b49873d85db18103789838b",
+      "2179c0d81a6b0260fa5897d663bf4b5984ac26382b49873d85db18103789838b"
+    ],
+    "downloadsEnvelopeSavedAt": [
+      820310802.158368,
+      820313316.047268
+    ],
+    "importedPlaylistsPayloadSha256": "6656d03f777c4656394eee229765606a75337da2bb4e6e9b65021852b8ed2e90",
+    "importedPlaylistsFileSha256": "e434392dc56b969e873c46a87ad734c2d6b5b7784be7de08f58fe9595b7c230f",
+    "note": "Downloads 仅信封 savedAt 被 App 重写，payload 681 条逐字节等价；导入歌单文件与旧证据 e434392d… 一致。"
+  },
+  "files": {
+    "sleep-piano-after-multisource.json": {
+      "bytes": 49165,
+      "sha256": "a4ffbbf3828c8aafd7d3f6c7307645ffdffad502a1849d6ab5e93e9967334dc7"
+    },
+    "r52-piano-category-with-nextbatch.png": {
+      "bytes": 221019,
+      "sha256": "2a352aba7aa6cf638448ff526b195e3a1576085d255bf04043957cafdfd8d93e"
+    },
+    "r52-piano-playing-1-of-200.png": {
+      "bytes": 259750,
+      "sha256": "ac93c9e9f6980831e0e4e1c24452f4d4baf6233f14c4a0cdac2bb52028e13368"
+    },
+    "r52-piano-nextbatch-61-of-200.png": {
+      "bytes": 266012,
+      "sha256": "b785145778c2b7da921805bcbdefacfbc2303e9f92791cadabf268feefa18765"
+    },
+    "r52-rain-category-piano-playing.png": {
+      "bytes": 268470,
+      "sha256": "9f063f5ba42b3a65952de9d6c56448d88824eb30fbd435bbb4e60348e83c9a4a"
+    },
+    "r52-piano-plus-rain.png": {
+      "bytes": 275831,
+      "sha256": "3407c1abe039c0a160f4924a2bbb60d47a5a0c32cf7de13c326b0d12aa6d6ed5"
+    },
+    "r52-piano-with-rain-61-of-200.png": {
+      "bytes": 268966,
+      "sha256": "29d22d93860f302b162248217a4e22f49fe730ddb0aefcd41b395017555daadd"
+    },
+    "r52-piano-nextbatch-121-of-200-with-rain.png": {
+      "bytes": 262071,
+      "sha256": "d4305a7202cfef0074ed72fbce61f7b43ec9901e59308fda1ff1c1627b9e7839"
+    },
+    "r52-piano-sheet-with-nextbatch.png": {
+      "bytes": 260853,
+      "sha256": "53a5ab80119ccabe8be2ce49af5789f53eafff0b3c69d80ed78256118285efa8"
+    },
+    "r52-after-reset.png": {
+      "bytes": 220229,
+      "sha256": "331e47c916db295bc877e6c43bbbd37bca4ca0d8421632bedddabbcd8fbdcd93"
+    },
+    "media-cache-before-first-nextbatch.txt": {
+      "bytes": 2309,
+      "sha256": "a6f80775298648eb0d368be6aea096edb45d755ac685cd33b3b7a32035a85f0c"
+    },
+    "media-cache-after-first-nextbatch.txt": {
+      "bytes": 2317,
+      "sha256": "fa03a209cc1358d9d45a6413e74d759cfc954a1be315b9b0c91f921613197af0"
+    },
+    "media-cache-after-second-nextbatch.txt": {
+      "bytes": 2319,
+      "sha256": "3ef2325142ad3efa7e836c761bc3e09a7ea0a54cb202c6523eee2531ad90e1aa"
+    },
+    "install-r52-sign.log": {
+      "bytes": 2894,
+      "sha256": "7a0773aefb4e8711a5b75d39d4b2431861c9c6a999690fb7fbc4faa8a13cac3c"
+    }
+  }
+}

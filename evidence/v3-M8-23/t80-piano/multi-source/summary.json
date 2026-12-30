@@ -1,0 +1,221 @@
+{
+  "requestedAt": "2026-12-30T16:15:06.577708",
+  "policy": "one GET per target, sequential, no retry, no login",
+  "targets": {
+    "netease-9390820200": {
+      "platform": "netease",
+      "playlist_id": "9390820200",
+      "url": "https://music.163.com/api/v6/playlist/detail?id=9390820200&n=1000&s=8",
+      "status": 200,
+      "bytes": 37872,
+      "summary": {
+        "name": "助眠欧美钢琴 | 流行舒缓节拍伴你入睡",
+        "trackCount": 40,
+        "tracksInPayload": 10,
+        "code": 200,
+        "sample": [
+          {
+            "name": "Endless Love",
+            "artist": "David Osborne",
+            "duration_ms": 195506
+          },
+          {
+            "name": "Someone Like You",
+            "artist": "Piano Covers Club",
+            "duration_ms": 277387
+          },
+          {
+            "name": "Last Christmas",
+            "artist": "Relax α Wave",
+            "duration_ms": 199807
+          },
+          {
+            "name": "Beautiful day",
+            "artist": "Heather Riley",
+            "duration_ms": 182270
+          },
+          {
+            "name": "Rockstar",
+            "artist": "Aleron Lapointe",
+            "duration_ms": 175537
+          },
+          {
+            "name": "jocelyn flores",
+            "artist": "main character melodies",
+            "duration_ms": 126000
+          },
+          {
+            "name": "Stay with Me",
+            "artist": "Steve Wingfield",
+            "duration_ms": 203813
+          },
+          {
+            "name": "When I Was Your Man",
+            "artist": "Steve Wingfield",
+            "duration_ms": 237973
+          },
+          {
+            "name": "When You're Gone",
+            "artist": "Piano Tribute Players",
+            "duration_ms": 246360
+          },
+          {
+            "name": "Voice in the Eyes",
+            "artist": "Luigi Rubino",
+            "duration_ms": 242680
+          }
+        ]
+      }
+    },
+    "qq-6995718306": {
+      "platform": "qq",
+      "playlist_id": "6995718306",
+      "url": "https://c.y.qq.com/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg?type=1&json=1&utf8=1&onlysong=0&new_format=1&format=json&disstid=6995718306",
+      "status": 200,
+      "bytes": 49487,
+      "summary": {
+        "name": "钢琴纯音：工作后的解压良药",
+        "songCount": null,
+        "songsInPayload": 33,
+        "code": 0,
+        "sample": [
+          {
+            "name": null,
+            "artist": "北陂孤雁",
+            "duration_s": 223
+          },
+          {
+            "name": null,
+            "artist": "Crepe",
+            "duration_s": 228
+          },
+          {
+            "name": null,
+            "artist": "李闰珉",
+            "duration_s": 228
+          },
+          {
+            "name": null,
+            "artist": "张一益",
+            "duration_s": 185
+          },
+          {
+            "name": null,
+            "artist": "忘乡",
+            "duration_s": 118
+          },
+          {
+            "name": null,
+            "artist": "Suzanne Ciani",
+            "duration_s": 236
+          },
+          {
+            "name": null,
+            "artist": "神山純一J.Project",
+            "duration_s": 253
+          },
+          {
+            "name": null,
+            "artist": "川上ミネ",
+            "duration_s": 258
+          },
+          {
+            "name": null,
+            "artist": "May Second",
+            "duration_s": 218
+          },
+          {
+            "name": null,
+            "artist": "李伟菘",
+            "duration_s": 226
+          },
+          {
+            "name": null,
+            "artist": "妹尾武",
+            "duration_s": 206
+          },
+          {
+            "name": null,
+            "artist": "西村由纪江",
+            "duration_s": 205
+          }
+        ]
+      }
+    },
+    "kugou-8873779": {
+      "platform": "kugou",
+      "playlist_id": "8873779",
+      "url": "https://mobiles.kugou.com/api/v3/special/song?specialid=8873779&page=1&pagesize=100&version=8000&plat=0",
+      "status": 200,
+      "bytes": 41688,
+      "summary": {
+        "songCount": 26,
+        "songsInPayload": 26,
+        "code": 1,
+        "err": "",
+        "sample": [
+          {
+            "name": "耀温顺 - 花海 (纯音乐钢琴版)",
+            "artist": null,
+            "duration_s": 61
+          },
+          {
+            "name": "dylanf - 夜的钢琴曲",
+            "artist": null,
+            "duration_s": 216
+          },
+          {
+            "name": "Pianoboy高至豪 - 安静的午后",
+            "artist": null,
+            "duration_s": 148
+          },
+          {
+            "name": "出羽良彰 - Cry for the Moon",
+            "artist": null,
+            "duration_s": 179
+          },
+          {
+            "name": "Peter Jeremias - Dusk",
+            "artist": null,
+            "duration_s": 125
+          },
+          {
+            "name": "Capo Productions - Journey",
+            "artist": null,
+            "duration_s": 180
+          },
+          {
+            "name": "羽肿 - 花火が瞬く夜に (烟花闪烁的夜晚)",
+            "artist": null,
+            "duration_s": 270
+          },
+          {
+            "name": "Thomas Greenberg - The Right Path",
+            "artist": null,
+            "duration_s": 148
+          },
+          {
+            "name": "Maker、听风Xyi - 昔年时光",
+            "artist": null,
+            "duration_s": 182
+          },
+          {
+            "name": "老伙计 - 所念皆星河 (钢琴版)",
+            "artist": null,
+            "duration_s": 100
+          },
+          {
+            "name": "张宇桦 - 风中的蒲公英",
+            "artist": null,
+            "duration_s": 208
+          },
+          {
+            "name": "纯音乐 - 起风了 (钢琴版)",
+            "artist": null,
+            "duration_s": 208
+          }
+        ]
+      }
+    }
+  }
+}

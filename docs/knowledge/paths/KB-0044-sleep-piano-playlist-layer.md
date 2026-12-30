@@ -2,10 +2,10 @@
 
 - **类型**：rule
 - **领域**：助眠 / 钢琴 / 歌单导入 / 混音
-- **关键词**：助眠钢琴, 钢琴分类, 公开歌单, 白噪音叠加, 定时淡出, 只缓存当前下一首, 只缓存当前/下一首, SleepCategoryID.piano, SleepPianoCatalogStore, SleepPianoQueue, SleepPianoPlayerLive, fetchPublicDraft, StreamTargets, 歌单导入, TTL, 缓存回退, 不单曲循环
+- **关键词**：助眠钢琴, 钢琴分类, 公开歌单, 白噪音叠加, 定时淡出, 只缓存当前下一首, 只缓存当前/下一首, SleepCategoryID.piano, SleepPianoCatalogStore, SleepPianoQueue, SleepPianoPlayerLive, SleepPianoCatalog, fetchPublicDraft, StreamTargets, 歌单导入, TTL, 缓存回退, 不单曲循环, 多源歌单, 换一批, nextBatch, 源配置指纹
 - **状态**：active
 - **首次发现**：2026-12-30
-- **关联**：`docs/requirements/2026-12-29-助眠钢琴.md`、`docs/design/2026-12-29-助眠钢琴设计.md`、`docs/dev/v3-M8-23-plan.md` §17、commit `1d30f273` / `5f3dee52`、`evidence/v3-M8-23/t80-piano/`、单测 `SleepPianoRulesTests` / `SleepPianoCatalogStoreTests` / `SleepPianoEngineTests` / `PlaylistImportEngineTests.fetchPublicDraft`、G23/G26
+- **关联**：`docs/requirements/2026-12-29-助眠钢琴.md`、`docs/design/2026-12-29-助眠钢琴设计.md`、`docs/dev/v3-M8-23-plan.md` §17/§22、commit `1d30f273` / `5f3dee52` / `f8b0ce0f`、`evidence/v3-M8-23/t80-piano/`（多源/换一批：`evidence/v3-M8-23/t80-piano/multi-source/`）、单测 `SleepPianoRulesTests` / `SleepPianoCatalogStoreTests` / `SleepPianoEngineTests` / `PlaylistImportEngineTests.fetchPublicDraft`、G23/G26
 
 ## 现象（用户可观察）
 
@@ -48,7 +48,7 @@
 - G23：`PlaybackTarget(` 唯一允许在 Stream/Playback/Download 层；钢琴曲目 → 目标统一走 `StreamTargets.target(for:)`（复用 `DownloadRecordCodec.displayTrack`）。
 - G01：所有阈值/时长窗口/冷却/队列参数在 `SleepPianoPolicies`（Policies 目录），不在调用点内联数字。
 - 单测：`SleepPianoRulesTests`（过滤/队列/不循环/随机不立即重复）、`SleepPianoCatalogStoreTests`（TTL/失败回退/冷却/落盘/过滤空回退）、`SleepPianoEngineTests`（起播只取当前下一首/播完自动下一首+末尾停/共用音量淡出定时/retained 恢复/暂停恢复+关层/失败不拖垮白噪音/预热/跳过+模式）、`PlaylistImportEngineTests.testFetchPublicDraftDoesNotWriteUserPlaylists`。
-- 后续扩展约束：新增歌单源只加 `SleepPianoCatalog.sources` 配置且先过人工精选/A1 只读探测（不自动抓取/不绕过 403/429）；多源/换一批/自定义组合包含钢琴属于下一片需求，不在此切片默认实现。
+- 后续扩展约束：新增歌单源只加 `SleepPianoCatalog.sources` 配置且先过人工精选/A1 只读探测（不自动抓取/不绕过 403/429）；多源/换一批见下节（2026-12-30 已落码）；自定义组合包含钢琴、锁屏下一首不在需求文档，未做且不默认真加（待老板另行拍板）。
 
 ## 检索提示（下次遇到什么先看这张）
 
@@ -60,3 +60,12 @@
 - 老板原话：“助眠模式的钢琴层，最后一首播完现在是停下，但是我不希望停下除非手动停，因此可以改为列表循环”。
 - 口径：`SleepPianoQueue.next` 末首的下一首=开头；`advance()` 末首回绕到 0（空队列仍 false）；顺序/随机都列表循环，不单曲循环；只有用户手动关闭/手动停、定时到点、失败或空歌单才停钢琴层。旧“清单播完停钢琴层”被本小节取代（需求/设计已同步）。
 - 证据/测试：`SleepPianoRulesTests`（顺序末首回绕/单曲 next 自身）、`SleepPianoTests`（末首播完回绕第一首并继续、手动跳到末尾回到开头）；`SleepEngine+Piano` 仅在 `advance()` false（空队列/资源无效）时 `turnOffPiano`。
+
+## 2026-12-30 多源 5 歌单 + 换一批（T80 续做）
+
+- **精选源（5 个，均 `curated=true`，匿名只读 200）**：网易 `12543759330` / `9390820200`、QQ `7796524496` / `6995718306`、酷狗 `8873779`（探测见 `evidence/v3-M8-23/t80-piano/multi-source/`；3 新目标各 1 次 GET + 酷狗同目标 info 第 2 次，顺序、不重试、无登录）。
+- **源配置指纹 = 快照新鲜度的一部分**：`SleepPianoCatalog.fingerprint`（全部源 id 顺序拼接）写入 `SleepPianoSnapshot.sourceID`；`refreshIfNeeded` 只在「指纹一致 + TTL 24h 内」复用，配置增删源后即使未过 TTL 也重拉（旧单源快照升级即重拉，离线失败则回退旧快照并冷却）。**不要只用 TTL 判断新鲜**，否则新增源最长 24h 不生效。
+- **多源刷新语义**：按 `SleepPianoCatalog.sources` 顺序串行 **每源 1 次** 唯一 `fetchPublicDraft`（不并发/不重试）；每源各自过滤；合并用 `SleepPianoRules.merge`：按第 N 首轮询交错（各源都有机会进快照）→ TrackID + 唯一 `IdentityEngine.verdict` 录音身份去重 → 截断 `maxTracks=200`；部分源失败跳过该源仍保存成功源；**全部失败/过滤后为空**保留旧快照 + 冷却 1h；**任一源 403/429（`ImportFailureCode.rateLimited` 或 httpStatus）立即中止本轮并冷却**（不换方法重试）；本地 `busy`/取消整轮中止且**不冷却**。`sourceID` 记完整配置指纹，部分失败也算本轮已刷新，TTL 内不反复打。
+- **换一批**：`SleepPianoPolicies.batchSize=60`；`SleepPianoQueue.nextBatch` 在当前 `order` 内跳到 `((position / batch) + 1) * batch`（到尾回 0）；池不足两批退化为 `advance()`（下一首）；单曲/空池返回 false 不操作；**不重新拉歌单**。`SleepEngine.pianoNextBatch` 复用与下一首/播完同一个 `movePiano`（先算新队列、真前进才停旧播放器→取流，只对新当前+下一首 resolve）。UI 在钢琴状态行与弹层各有一个「换一批」。
+- **验证**：`SleepPianoRulesTests` +3、`SleepPianoCatalogStoreTests` +5、`SleepPianoEngineTests` +1（Core 1933→1942，0 失败）；gates 66/66；CI verify-fast #95、fast-ipa #52（r52）；真机 r52：进页刷新 5 源 200 首（netease 111 / qq 63 / kugou 26，前 5 首交错来自 5 源），1/200→61/200→121/200 两次换一批且与大雨两层共存，`SleepPiano.json` mtime 不变、Media 缓存每次只新增当前+下一首 2 首；Downloads/ImportedPlaylists 未变。证据 `evidence/v3-M8-23/t80-piano/multi-source/`。
+- **不做（待老板另行拍板）**：自定义组合含钢琴、锁屏下一首（不在 `docs/requirements/2026-12-29-助眠钢琴.md`）。

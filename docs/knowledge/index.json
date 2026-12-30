@@ -1938,12 +1938,18 @@
         "SleepPianoCatalogStore",
         "SleepPianoQueue",
         "SleepPianoPlayerLive",
+        "SleepPianoCatalog",
         "fetchPublicDraft",
         "StreamTargets",
         "歌单导入",
         "TTL",
         "缓存回退",
-        "不单曲循环"
+        "不单曲循环",
+        "多源歌单",
+        "换一批",
+        "nextBatch",
+        "源配置指纹",
+        "403/429 立即停"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0044-sleep-piano-playlist-layer.md",
@@ -1961,6 +1967,7 @@
         "file:docs/design/2026-12-29-助眠钢琴设计.md",
         "file:docs/dev/v3-M8-23-plan.md",
         "evidence:evidence/v3-M8-23/t80-piano/",
+        "evidence:evidence/v3-M8-23/t80-piano/multi-source/",
         "file:docs/requirements/2026-12-30-标签与播放模式反馈.md"
       ]
     },

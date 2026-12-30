@@ -1,0 +1,14 @@
+{
+  "platform": "kugou",
+  "playlist_id": "8873779",
+  "url": "https://mobiles.kugou.com/api/v3/special/info?specialid=8873779&version=8000&plat=0",
+  "requestedAt": "2026-12-30T16:41:00.907297",
+  "status": 200,
+  "bytes": 930,
+  "error": null,
+  "summary": {
+    "name": "「安静时光」舒缓钢琴曲畅享愉悦心情",
+    "songCount": 26,
+    "code": 1
+  }
+}
