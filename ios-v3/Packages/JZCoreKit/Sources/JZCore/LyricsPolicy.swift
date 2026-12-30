@@ -42,17 +42,23 @@ public enum LyricsPolicy {
     }
 
     /// 平台把「纯音乐，请欣赏」+ 制作名单当作歌词返回（T94）：这不是可唱的歌词，按纯音乐处理。
-    /// 只对短文档（≤ instrumentalNoticeMaxLines 行）识别，普通长歌词不受影响。
+    /// 只对短文档（≤ instrumentalNoticeMaxLines 行）且命中完整声明短语/整行声明才判定，
+    /// 避免把短歌词里偶然出现“纯音乐/无歌词”的句子误判。
     public static func isInstrumentalNotice(_ document: LyricsDocument) -> Bool {
-        let lines = document.lines.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
+        let lines = document.lines.map {
+            $0.text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        }.filter { !$0.isEmpty }
         guard !lines.isEmpty, lines.count <= LyricsPolicies.instrumentalNoticeMaxLines else {
             return false
         }
-        let markers = ["纯音乐", "请欣赏", "没有填词", "无歌词", "instrumental"]
+        let exactLines: Set<String> = ["纯音乐", "纯音乐版", "instrumental", "无歌词", "没有填词"]
+        let phrases = [
+            "纯音乐，请欣赏", "纯音乐请欣赏", "纯音乐,请欣赏", "纯音乐 请欣赏",
+            "此歌曲为没有填词的纯音乐", "没有填词的纯音乐", "纯音乐，无歌词", "纯音乐无歌词",
+            "此歌曲为纯音乐", "这首歌是纯音乐", "本歌曲为纯音乐",
+        ]
         return lines.contains { line in
-            let lower = line.lowercased()
-            return markers.contains { lower.contains($0) }
+            exactLines.contains(line) || phrases.contains(where: { line.contains($0) })
         }
     }
 

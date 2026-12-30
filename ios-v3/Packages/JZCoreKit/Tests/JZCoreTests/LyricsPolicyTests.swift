@@ -106,6 +106,12 @@ final class LyricsPolicyTests: XCTestCase {
         }, source: .qq)
         XCTAssertFalse(LyricsPolicy.isInstrumentalNotice(longWithWord), "长歌词里偶然出现关键词不误判")
         XCTAssertFalse(LyricsPolicy.isInstrumentalNotice(LyricsDocument(lines: [], source: .qq)))
+        let shortNormal = LyricsDocument(lines: (0..<6).map {
+            LyricLine(startMs: $0 * 1_000, text: $0 == 2 ? "像纯音乐一样安静" : "第\($0)句歌词")
+        }, source: .qq)
+        XCTAssertFalse(LyricsPolicy.isInstrumentalNotice(shortNormal), "短歌词里出现『纯音乐』字句不误判")
+        XCTAssertTrue(LyricsPolicy.isInstrumentalNotice(LyricsDocument(
+            lines: [LyricLine(startMs: 0, text: "纯音乐")], source: .netease)))
     }
 
     func testDecideRejectedByIdentityWhenEveryCandidateFailsGate() {
