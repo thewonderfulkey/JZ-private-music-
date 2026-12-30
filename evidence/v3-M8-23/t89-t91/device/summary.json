@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-30",
+  "device": {
+    "model": "iPhone 15",
+    "os": "iOS 27.2.1"
+  },
+  "builds": {
+    "r53": {
+      "head": "a8c934e1",
+      "ipa_bytes": 7433316,
+      "ipa_sha256": "fee9d548f0d4affd01a6792014f81f9bce4aa0e9ab8bdce7e253ee1cf31bc370",
+      "signed_bytes": 7638803,
+      "installed_at": "2026-12-30T22:14:30+08:00"
+    },
+    "r54": {
+      "head": "2b1692aa",
+      "ipa_bytes": 7435388,
+      "ipa_sha256": "6c6144779f2570f6b6bb63961ebb28da2985fe45dd121339b9b85507a45e5d34",
+      "signed_bytes": 7639350,
+      "installed_at": "2026-12-30T23:05:38+08:00"
+    }
+  },
+  "t89_readonly": {
+    "tag_tap_opens_sheet": false,
+    "source_sheet_has_edit_entry": false,
+    "evidence": [
+      "r53-03-tag-tapped-readonly-no-sheet.png",
+      "r53-04-source-sheet-no-edit.png"
+    ]
+  },
+  "t89_migration": {
+    "injected_keys": [
+      "kuwo_682682442",
+      "kuwo_1035026",
+      "kuwo_611237221"
+    ],
+    "injected_locked_or_user_count": 3,
+    "diagnostic": "genre-store:manual-migrated:3",
+    "diagnostic_found": true,
+    "after_source": {
+      "kuwo_682682442": "itunes",
+      "kuwo_1035026": "itunes",
+      "kuwo_611237221": "itunes"
+    },
+    "after_locked": {
+      "kuwo_682682442": false,
+      "kuwo_1035026": false,
+      "kuwo_611237221": false
+    },
+    "after_tags": {
+      "kuwo_682682442": [
+        "华语流行",
+        "2020年代",
+        "流行",
+        "粤语"
+      ],
+      "kuwo_1035026": [
+        "华语流行",
+        "2000年代",
+        "流行",
+        "华语"
+      ],
+      "kuwo_611237221": [
+        "华语流行",
+        "2020年代",
+        "流行",
+        "华语"
+      ]
+    },
+    "locked_total_after_r54": 0,
+    "user_source_total_after_r54": 0
+  },
+  "t90_prefetch": {
+    "r53_records_before": 23,
+    "r53_records_after_15s": 51,
+    "r53_progress_logs": [
+      "genre.prefetch:progress:done=25",
+      "genre.prefetch:progress:done=50"
+    ],
+    "r54_records_after_70s": 105,
+    "r54_records_final": 132,
+    "r54_local_records_final": 101,
+    "r54_first_download_record": {
+      "checkedAt": 820335949.283756,
+      "externalCheckedAt": 820335949.283756,
+      "externalSource": "qq",
+      "externalSources": [
+        "qq"
+      ],
+      "locked": false,
+      "releaseYear": 2021,
+      "source": "qq",
+      "tags": [
+        "流行",
+        "日语",
+        "2020年代"
+      ]
+    },
+    "r54_progress_logs": [
+      "genre.prefetch:progress:done=25",
+      "genre.prefetch:progress:done=50",
+      "genre.prefetch:progress:done=75",
+      "genre.prefetch:progress:done=100",
+      "genre.prefetch:progress:done=125"
+    ],
+    "r54_rate_limit": [
+      "genre-rate-limited:local_汪苏泷 - 三国杀 2.flac",
+      "genre.prefetch:rate-limited:stopped:done=131"
+    ],
+    "r54_rate_limit_source": [
+      "genre-itunes-http-429"
+    ],
+    "note": "r54 修复 DownloadEngine 并发启动后，后台预取覆盖下载库；到 done=131 时 iTunes 返回 HTTP 429，按设计立即停整批。"
+  },
+  "t91_stress": {
+    "r54_resolve_ok": 11,
+    "r54_resolve_origins": {
+      "playbackCache": 6,
+      "network": 5
+    },
+    "r54_resolve_fail": 0,
+    "r54_resolve_retry": 0,
+    "r54_stream_nosource": 0,
+    "r54_playback_failure": 0,
+    "visible_retry_page": false,
+    "note": "r54 连点下一首 10 次（1.1s 间隔，图表队列）；6 首 playbackCache + 5 首网络取流（kugou.xinghai/kuwo.yaohu/kuwo.xinghai/qq.luoyue）全部 resolve.ok；0 fail/retry/stream.nosource。压测开始时标签预取已于 15:07:47 因 iTunes 429 停批（未形成预取并发，并发让路由单测覆盖）。"
+  },
+  "data_safety": {
+    "downloads_count": 681,
+    "downloads_payload_sha256_before": "e42a31a621bc396d29b4d5f61212981ba78f6413a964df7b8cb2ac6148337da6",
+    "downloads_payload_sha256_after": "e42a31a621bc396d29b4d5f61212981ba78f6413a964df7b8cb2ac6148337da6",
+    "downloads_payload_equal": true,
+    "favorites_unchanged": true
+  },
+  "residual": [
+    "T90：全库 681 首未在单次会话内补完；iTunes 429 后按老板口径立即停整批（本次 done=131），剩余下次启动继续；这是受控红线的预期行为。",
+    "T91：用户原“偶发点击重试”在 r52/r53/r54 压力切歌均未复现；本轮按已知争用源 + autoNext 重试结构收口；tags 预取与网络解析的真并发未在 r54 压测中同时发生（预取已停），由单测 gate 覆盖。",
+    "歌词网络（LyricsEngine 在切歌即发）仍与解析并发，本轮未动、未证明其导致失败。"
+  ]
+}

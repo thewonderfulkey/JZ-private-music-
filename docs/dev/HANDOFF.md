@@ -1,78 +1,69 @@
-# HANDOFF · M8-23 承接轮：T80 多源 5 歌单 + 换一批（2026-12-30，产品 head `f8b0ce0f` / r52；仓库 HEAD：本轮文档提交见 `git log`，T80 证据 `10c07024` / HANDOFF 更新随后提交）
+# HANDOFF · M8-23：T89/T90/T91 标签只读全自动 + 后台预取缓存 + 加载失败兜底（2026-12-30，产品/CI head `2b1692aa` / r54；文档证据收尾见本次提交）
 
 ## 0 一句话状态
 
-本轮目标：按 `docs/requirements/2026-12-29-助眠钢琴.md` 完成 T80 剩余需求「3–5 个公开钢琴歌单源」+「换一批（池内轮换、不重拉歌单）」。**已完成并验证**：5 个精选公开源、多源串行刷新/指纹/TTL/失败回退、换一批（批 60）；本地 Core 1942/0 + gates 66/66；CI verify-fast #95 / fast-ipa #52（r52）绿；r52 真机验证 5 源 200 首快照、两次换一批 1/200→61/200→121/200 与大雨叠加、缓存每次只新增当前+下一首。**老板 17:29 拍板：① 需求文档外两项建议（自定义组合含钢琴、锁屏下一首）暂不做，T80 按需求收口（台账已 done）；② T78 硬件三项先保留，等有条件再验（仍 doing）。** T78 本轮未动（仍缺锁屏/来电打断/耳机蓝牙路由；无硬件条件，不伪造）。ui-targeted #89（SleepUITests）结果见 §5。未改版本号/CHANGELOG/Release、未发群、未做最终双裁判（本轮非最终候选）。设备已恢复：两层关闭、App force-kill；`Downloads.json` payload 681 条未变。
+本轮目标：完成上一轮交接的 **T89 / T90 / T91**。完成度：**T89、T90、T91 全部完成并验证**；台账未完成项仅剩 **T78（等硬件条件，老板 17:29 选保留，本轮未动）**。T90 真机验证发现并修复了 `DownloadEngine` 启动并发 `items()` 返回空列表（**KB-0049**），r54 已验证后台标签预取覆盖下载库；T90 在 `done=131` 时因 iTunes HTTP 429 按口径停整批（残留见 §3/§6）。T91 原「点击重试」现场在 r52/r53/r54 均未复现，已按已知结构收口（标签单队列 + 解析空闲让路 + autoNext 瞬态重试）。未 bump 版本/CHANGELOG/Release（延续 M8-23 中间轮，仍 2.5.22 (29)，r54 为候选包）。
 
 ## 1 本轮目标与非目标
 
-- 要做：T80 剩余需求（多源 3–5 个公开歌单 + 换一批）；按流程先只读探测新源、落码、单测/闸、CI、真机、证据、KB。
-- 明确不做：T78 代码/硬件项本轮不动；T80 下载/内嵌/写标签/离线整曲缓存（需求 §3.3/§7 明确不做；旧台账 note 误列，已校正）；自定义组合含钢琴、锁屏下一首（不在需求文档，未做，待老板拍板）；不改旧线 `ios/`/用户文件/共享播放链；不 bump 版本/CHANGELOG/Release/飞书群；不做最终双裁判。
+- 要做什么：T89 标签去手动编辑（只读、旧手改迁移回自动）；T90 标签后台预取缓存（本地库、播放直接读、受控逐首、403/429 立即停）；T91 偶发加载失败/点击重试复现诊断并结构收口。
+- 明确不做：固定内置静态标签表、手动编辑/锁定、付费分类/猜标签/写回音频、第二套标签库/网络引擎；T78 硬件项（无硬件不伪造）；T80 需求外两项；发布/版本/CHANGELOG/Release/发群（本轮未做）；旧线 `ios/`、歌词/封面/下载/搜索主体（除 `PlaybackEngine` resolve 闸/重试与 `DownloadEngine` KB-0049 修复）。
 
 ## 2 任务台账（逐项，不得省略）
 
-- **[进行中] T78 歌词错源/错位** — 本轮未动。既有落码与 r40 真机证据未变（歌词质量闸/时长闸、AVAudioFile seek、后台/静音/MP3/24bit/定时已验证）；**仍未验：锁屏、来电/系统音频打断、耳机/蓝牙路由（无硬件/机主条件，不伪造）**。老板 17:29 选择「先保留，等有条件再验」；T78 保持 doing。
-- **[完成] T80 助眠钢琴** — 本轮完成并验证（见下）；老板 17:29 拍板按需求收口（台账已标 done），需求文档外两项（自定义组合含钢琴、锁屏下一首）暂不做：
-  - 5 个公开源（均匿名只读 200、`curated=true`）：网易 `12543759330` / `9390820200`、QQ `7796524496` / `6995718306`、酷狗 `8873779`；探测 `evidence/v3-M8-23/t80-piano/multi-source/`。
-  - 多源刷新：`SleepPianoCatalog.sources` 5 源 + `fingerprint`；`SleepPianoSnapshot.sourceID` 存指纹（TTL 内源配置变也重拉，旧单源快照升级即重拉）；`SleepPianoCatalogStore` 顺序串行逐源（每源 1 次 `fetchPublicDraft`，不并发/不重试）；每源过滤 → `SleepPianoRules.merge` 第 N 首轮询交错 + TrackID/`IdentityEngine` 录音身份去重 + 截断 200；部分源失败保留成功源；全失败/过滤后为空保留旧快照 + 冷却 1h；403/429 立即停后续源并冷却；busy/取消中止不冷却。
-  - 换一批：`SleepPianoPolicies.batchSize=60`；`SleepPianoQueue.nextBatch` 批跳/批末回开头/池不足两批退化下一首/单曲空池无操作；`SleepEngine.pianoNextBatch` 复用 `movePiano`（不重拉歌单，只对新当前/下一首取流）；`SleepPorts`/`SleepModel`/`SleepCopy`/`SleepPianoTile`/`SleepPianoSheet` 增「换一批」。
-  - 判据：定向 26/0；Core **1942/0**（基线 1933→1942，+9）；gates 66/66；CI verify-fast #95 success（gates 66/66+logic 1942/0+adapters 52/0）、fast-ipa #52 success（r52 7,440,425 B sha256 `b22c2f70…`）；真机 r52：进助眠页 16:48:26 快照 200 首（netease 111 / qq 63 / kugou 26），前 5 首按源交错；换一批 `toki 1/200 → Waves That Sound Like You 61/200 → Before You Left 121/200`，第二次与「大雨」两层共存；两次 `SleepPiano.json` mtime 不变、Media 缓存每次只新增当前+下一首 2 首；Downloads payload 哈希前后一致；导入歌单 sha 与旧证据一致。
-  - 证据：`evidence/v3-M8-23/t80-piano/multi-source/`（README/探测原始响应/device 摘要与 9 张截图/CI 归档/local-core.log）；代码 `f8b0ce0f`；文档/证据 `10c07024`（已 push `fix/m811`）；KB-0044。
-  - 老板拍板：自定义组合含钢琴、锁屏下一首（不在需求文档）**暂不做**；T80 按需求收口。
-- **[完成，前轮] T76/T77/T79/T83–T88** — 见 `docs/dev/v3-M8-23-plan.md` §17–§21 与上一轮 HANDOFF；本轮未改这些功能。
-- **[未做，前轮残留] T76 真实 34 首整批验收** — 仍未在真机整批跑（只在 r51 受控 2 条记录）；保留在老板侧/后续轮，不在本轮范围。
+- **[完成] T89 播放页标签去手动编辑（只读、全自动；历史手动锁定改回自动）** — 改：删 `GenreSheet.swift`；`CoverPane` 胶囊只读（非 Button，保留 `player.genre`）；`PlayerScreen`/`SourceSheet` 去编辑入口；`GenreStore` 删手动 API、加载迁移丢弃 `locked || source == .user`（诊断 `genre-store:manual-migrated:N`）；`GenreModel` 删手动方法。验：Core 1953/0、adapters 53/0、gates 66/66（CI #97）、ui-targeted #91（`PlayerUITests/testGenreChipAndSourceDetails` 1/0，98.262s）；r53 真机点标签不弹编辑、音源详情无「编辑曲风」；注入 3 条旧 user/locked 记录 → 诊断 `manual-migrated:3`、均变自动、locked 0/user 0。证据 `evidence/v3-M8-23/t89-t91/`、KB-0045。
+- **[完成] T90 标签后台预取缓存（内置本地，播放页不再出现可见加载过程）** — 改：`GenrePrefetchEngine` 唯一后台队列（逐首串行/当前曲插队/解析空闲等待/403·429 停批并唤醒等待者/300ms 让出/每 25 首进度）；`GenreLookupOutcome` + 5 适配器 403/429 回报；`GenreStore.cachedGenres/enrichIfNeeded/.auto+externalCheckedAt`；`GenreModel` 先读缓存立即显示 + 后台静默刷新；`AppContainer+Genre` 装配 `LibraryGenreTargetSource`（收藏+最近+已完成下载）+ 启动触发 + `waitForResolveIdle` 闸；`DownloadEngine` 启动并发等待修复（KB-0049）。验：Core 1953/0、adapters 53/0、gates 66/66、verify-fast #97、fast-ipa #54、ui #91；r54 真机启动 70s GenreStore 52→105（local 74），首条下载曲自动补 `[流行,日语,2020年代]`；`done=131` 时 iTunes HTTP 429 → `genre-rate-limited` → `genre.prefetch:rate-limited:stopped:done=131`（按设计立即停整批），最终 132 条 locked 0/user 0；Downloads payload hash 前后一致、Favorites 字节一致。证据 `evidence/v3-M8-23/t89-t91/`、KB-0045/0049。
+- **[完成] T91 偶发播放加载失败/点击重试** — 改：`PlaybackEngine.waitUntilResolveIdle()`（`resolveBusy`=当前曲或下一首预取 `.resolving`；`publish()` 空闲唤醒；拆 `PlaybackEngine+ResolveIdleGate.swift` 满足 G06）；`shouldRetryResolve` 覆盖 `.autoNext`（1 次 800ms 同曲重试；403/429/离线/取消/身份拒绝不重试；心动接续不变）；标签网络统一进 `GenrePrefetchEngine` 且每次外部查询前等解析空闲。验：r53 连点 8 次、r54 图表队列连点 10 次（1.1s 间隔）均无可见失败页；r54 诊断 11 次 `playback.resolve.ok`（6 playbackCache + 5 网络取流 kugou.xinghai/kuwo.yaohu/kuwo.xinghai/qq.luoyue），`resolve.fail=0/retry=0/stream.nosource=0/playback.failure=0`；单测 `PlaybackEngineTests`（autoNext 重试/429 不重试/解析空闲闸）+ `GenrePrefetchEngineTests`（让路/串行/停批/插队）+ `GenreStoreTests`（限流/迁移/无结果 TTL）。证据 `evidence/v3-M8-23/t89-t91/`、KB-0047。
+- **[进行中] T78 歌词错源/错位修复** — 既有落码与 r40 真机证据；未验锁屏/来电打断/耳机蓝牙路由（无硬件条件，不伪造）；本轮未动；老板 17:29 选「先保留，等有条件再验」。
+- **[完成，前轮] T76/T77/T79/T80/T81–T88** — 见 plan §17–§22；本轮未动。T76 真实 34 首整批真机验收仍未做（前轮残留）；T80 老板 17:29 已按需求收口。
 
 ## 3 未完成 / 阻塞 / 半成品（新会话先做）
 
-1. **T80 两项切片外建议 — 老板已拍板暂不做**：① 自定义组合包含钢琴；② 锁屏下一首。不要再默认实现；如老板以后要，另立需求/设计（组合含钢琴会动 SleepPreset/持久化与 applyPreset；锁屏下一首属新链路）。T80 台账已 done。
-2. **T78 硬件残留（老板选择先保留，等有条件再验）**：锁屏、来电/系统音频打断、耳机/蓝牙路由切换；需老板安排机主解锁/第二路系统音频/蓝牙耳机，或明确书面接受 residual（不能静默 RESIDUAL）。本轮未动，台账仍 doing。
-3. **UI-targeted #89（SleepUITests）**：dispatch 于 16:39；编译步已完成（16:52–17:02），UI 测试步交接时仍在运行/较慢（run 52713620110；scope SleepUITests 3 条）。结果待查并补进 plan §22/证据；它只验既有 SleepUITests + 编译，不覆盖钢琴（demo 钢琴目录为空）；真机已验增按钮与弹层无溢出。
-4. **收尾边界**：本轮未跑最终双裁判、未升版本/CHANGELOG/Release、未发飞书群；`.tmp_t80/` 含原始 Downloads.json/ImportedPlaylists（勿入库/勿乱发）；`ios-v3/README.md` 旧修改与大量历史未跟踪项保持不动；**严禁 `git add -A`**。
+1. **T78（唯一未完成项）**：等老板提供锁屏/来电打断/蓝牙耳机条件或书面 residual；不要伪造。
+2. **T90 残留（非阻塞，按口径）**：全库 681 首未在单次会话补完——`done=131` 时 iTunes HTTP 429，按老板「遇 403/429 立即停整批」口径整批停止（本次运行不再后台查询）。同一 429 曲未写 `externalCheckedAt`，下次启动会在该曲再次触发停止；如老板后续要「跨会话补齐」，建议拍板加「限流冷却 + 跳过该首」策略（本轮未加）。
+3. **T91 残留（如实记录）**：用户原「偶发加载不出来/点击重试」现场在 r52/r53/r54 压测均未复现（0 fail/retry/failure）；r54 压测开始时标签预取已因 iTunes 429 停批，**预取网络与网络解析的真并发未在真机上同时发生**，让路由单测覆盖。歌词网络（`LyricsEngine` 切歌即发）仍与解析并发，本轮未动、未证明其造成失败。
+4. **UI 全类**：`PlayerUITests` 全类 #90（run `52748016255`，head `a8c934e1`）runner 40+ 分钟未出结果，被 #91 concurrency 取消（非断言失败）；#91（改动测试）绿；#92（`testGenreChipAndSourceDetails` + `testEveryPanelOpens`，head `2b1692aa`，run `52776414287`）**success 2/0**（`testEveryPanelOpens` 241.509s + `testGenreChipAndSourceDetails` 149.169s；`evidence/v3-M8-23/ci/ui-targeted-92/`）。上一轮 #89（SleepUITests）取消（同上）；其余 4 条 PlayerUITests 本轮 UI/逻辑未触及。
+5. **本地偶发**：`LosslessUpgradeTests.testStopCancelsTransferAndNeverApplies` 全量跑曾 1 次时序失败（与本次改动无关；`--filter LosslessUpgradeTests` 连跑 5 次全 0 失败，本地复跑全量 1953/0，CI #96/#97 全绿）；本轮未改其代码，若 CI 偶发红可重跑或后续单独做确定性改造。
+6. **未收尾**：未 bump 版本/CHANGELOG/Release/发群；正式发布需另走交付门（双裁判等）。本会话未创建 goal。
 
 ## 4 当前分支 / worktree / 版本
 
-- 分支 `fix/m811`，仓库 HEAD `10c07024`（docs/证据/KB，已 push）；产品代码 HEAD `f8b0ce0f`（已 push，CI 被验 head）。版本仍 `2.5.22 (29)`（未 bump）。
-- 最终候选 **r52**：`.tmp_art/52/JZ-Music-v2.5.22-f8b0ce0-r52-ios-unsigned.ipa` **7,440,425 B** / sha256 `b22c2f70b8ef086dddfbcd9110e224e63775068e9e85bc18bcd3b1478c292f7f`；签名包 `.tmp_t80/signed_r52/JZ 音乐_2.5.22_20261230164745.ipa` 7,646,186 B，16:48:05 安装成功。
-- 未提交（保持不动）：`ios-v3/README.md` 旧修改；大量历史未跟踪项（`.tmp-*`、旧 evidence、archive/* 等）；`.tmp_t80/` 本轮临时（含原始用户数据，勿入库）。
-- 设备：iPhone 15 / iOS 27.2.1 USB 在线；已装 r52；App force-kill（PID 61877/61875）；助眠两层已重置关闭；`SleepPiano.json` 为 5 源 200 首新快照（T80 自身缓存，非用户数据，保留）；`Downloads.json` 681 条 payload 未变（仅信封 savedAt 重写）；`ImportedPlaylists.json` sha `e434392d…` 未变；全能签无线传输地址 `http://192.168.2.241:8080` 保留。
+- 分支 `fix/m811`；产品/CI HEAD `2b1692aa`（已 push）；收尾 docs/evidence/KB 提交在本 HANDOFF 之后、已 push（以 `git log` 最新为准）。未提交：无（本收尾提交后）。
+- 版本 `2.5.22 (29)`（未 bump）。候选包 **r54**：`.tmp_art/54/JZ-Music-v2.5.22-2b1692a-r54-ios-unsigned.ipa` **7,435,388 B**，sha256 `6c6144779f2570f6b6bb63961ebb28da2985fe45dd121339b9b85507a45e5d34`，audit 16/16；签名包 `.tmp_t89/signed_r54/JZ 音乐_2.5.22_20261230230505.ipa` 7,639,350 B。历史候选 r53：`.tmp_art/53/...` 7,433,316 B sha256 `fee9d548…`。
+- 手机与真机：iPhone 15 / iOS 27.2.1 USB 在线；**r54 已装**（23:05:38）；App 当前暂停在「关于」页（`evidence/v3-M8-23/t89-t91/device/r54-04-final-paused-about.png`）；GenreStore 已后台更新到 132 条（locked 0/user 0），Downloads 681 条 payload 未变、Favorites 未变；`.tmp_t89/` 为本轮临时（备份/截图/诊断/签名包，勿入库勿外发）。手机已交回老板使用，未留占用。
 
 ## 5 已验证据 / 判据
 
-- 本地：定向 `swift test --filter SleepPiano` **26/0**；`verify.sh --core-only` **1942/0**（基线 1933→1942）；`verify.sh --gates-only` **66/66**；`python tools/dev/kb.py check` **48 张通过**；日志 `evidence/v3-M8-23/t80-piano/multi-source/local-core.log`（`build/verify-logic.log` 副本）。
-- CI：verify-fast **#95 success**（run `52713467391`，gates 66/66 + logic 1942/0 + adapters 52/0）；fast-ipa **#52 success**（run `52713471404`，r52 7,440,425 B）；归档 `evidence/v3-M8-23/t80-piano/multi-source/ci/`。ui-targeted **#89**（run `52713620110`，scope `SleepUITests`）结果待查/补写。
-- 真机：见 §2 T80；证据 `evidence/v3-M8-23/t80-piano/multi-source/device/`（`device-summary-2026-12-30.json`、`sleep-piano-after-multisource.json`、`r52-*.png`、缓存 diff 文本、`install-r52-sign.log`）。点 A1 探测：5 源均匿名 200（本会话 4 次 GET：3 新目标各 1 + 酷狗 info 第 2 次；顺序/不重试/无登录）。
-- 未验/边界：精选仅按歌单主题（元数据负关键词/时长/身份去重），不做音频分析；平台歌单未来可能改/删/限流（TTL+旧快照+冷却兜底）；自定义组合含钢琴、锁屏下一首未做；T78 三项硬件未验；UI #89 待查。
+- 本地：Core **1953/0**（`evidence/v3-M8-23/t89-t91/local-core.log`；基线 1942→1953，+11）；adapters **53/0**（`local-adapters.log`）；gates **66/66**（run_all 603.0s + CI #96/#97）；kb check **49 张**；`tools/dev/test_baseline.txt` min_tests=1953。
+- CI（head `2b1692aa`）：verify-fast **#97 success**（run `52774337195`：gates 66/66 + logic 1953/0 + adapters 53/0）；fast-ipa **#54 success**（run `52774341629` → r54）；head `a8c934e1`：verify-fast **#96 success**（1952/0）、fast-ipa **#53 success**（r53）、ui-targeted **#91 success**（run `52767269172`，`testGenreChipAndSourceDetails` 1/0，98.262s）；ui-targeted **#92 success**（run `52776414287`，head `2b1692aa`，scope `testGenreChipAndSourceDetails + testEveryPanelOpens`，2/0，`testEveryPanelOpens` 241.509s + `testGenreChipAndSourceDetails` 149.169s）；归档 `evidence/v3-M8-23/ci/`。
+- 真机：r53（T89 只读/迁移、T91 8 次压测、T90 首版发现 KB-0049）与 r54（T90 覆盖下载库 52→105→132、done=131 遇 iTunes 429 停批、T91 10 次压测 11 resolve.ok / 0 fail）——`evidence/v3-M8-23/t89-t91/README.md`、`device/summary.json` 与截图/诊断/日志。
+- 独立裁判：未做（延续 M8-23 中间轮：本地+CI+真机+证据；正式发布需另走双裁判门）。
 
-## 5b 本轮 KB（知识库本体，必填；规则见 AGENTS.md §0-C 与 docs/knowledge/README.md §0f）
+## 5b 本轮 KB（知识库本体，必填）
 
-- 开工前查重：`kb.py search 助眠` → KB-0044（复用并更新）；多源歌单/换一批无旧卡；旧线 `ios/` 无钢琴。
-- 判定门结论：**KB 本轮：已更新 KB-0044**（新增「2026-12-30 多源 5 歌单 + 换一批」：源配置指纹是新鲜度一部分、多源串行/部分失败/403·429 立即停、轮询合并 + IdentityEngine 去重、换一批批跳不重拉歌单；并补关联/关键词）；`kb.py check` 48 张通过。索引 `keywords`/`links` 已补多源/换一批/nextBatch/源配置指纹/证据目录。
-- 未新增卡：范围/口径属 T80 既有卡扩展，不另造第二张；无新的独立根因（多源合并/指纹失效为本轮新规则，已并入 KB-0044）。
+- 开工前已查：`python tools/dev/kb.py search 标签` → KB-0043/0045/0047；`重试` → KB-0024/0032/0047；`暂无音源` → KB-0047；CHANGELOG/SESSION-LESSONS/旧线 `ios/` 无同类批量标签预取先例。T91 属 KB-0047 同类变体/残留（非 T46 原样复发）；T90 推翻 KB-0045「不批量抓全库」旧口径（老板 19:29 确认后台预取）。
+- **KB 本轮：已更新 KB-0045、KB-0047，新增 KB-0049**（原因：T89/T90 是口径变更+删入口+预取队列/限流防再犯；T91 是同类变体收口与真机补证；KB-0049 是 r53 真机发现的非显然根因——`DownloadEngine.start()` 启动标记提前置位导致并发 `items()` 返回空列表，后台预取漏 681 首下载库）。
+- 更新明细：`docs/knowledge/paths/KB-0045-genre-tags-centered-platform-auto.md`（T89/T90 段）、`KB-0047-playback-resolve-no-source-lookup-contention-and-auto-retry.md`（T90/T91 段）、`KB-0049-download-engine-start-reentrancy-empty-items.md`（新卡）；`index.json` 已登记（49 张）。
+- 校验：`python tools/dev/kb.py check` 通过。
+- 旧卡被推翻：KB-0045 的「不要批量抓全库」被 T90 新口径取代（已在卡内注明）；旧卡未删除。
 
 ## 6 允许改 / 未动文件 / 风险
 
-- 允许改（本轮）：`ios-v3/Packages/JZCoreKit/Sources/JZCore/{Policies/SleepPianoPolicies.swift,Policies/SleepCopy.swift,SleepPianoRules.swift}`、`JZCoreKit/Sources/JZDomain/Sleep/{SleepPianoModels.swift,SleepPianoCatalogStore.swift,SleepEngine+Piano.swift,SleepPorts.swift}`、`JZMusicUI/Sources/JZFeatures/Sleep/{SleepModel.swift,SleepPianoSheet.swift,SleepPianoTile.swift}`、对应测试、`tools/dev/test_baseline.txt`、`docs/design/2026-12-29-助眠钢琴设计.md`、`docs/dev/v3-M8-23-plan.md`、`docs/knowledge/{index.json,paths/KB-0044-*.md}`、`evidence/v3-M8-23/t80-piano/multi-source/**`、`docs/dev/HANDOFF.md`。
-- 未动：旧线 `ios/`、`android/`、`desktop/`；搜索/身份/取流/播放/混音/白噪音/下载/用户库；`ios-v3/README.md` 旧修改；版本号/CHANGELOG；未 `git add -A`。
+- 允许改：Genre 相关 `JZCoreKit/JZCore`（Policies/Playback）、`JZDomain/Genre`、`JZDomain/Playback`、`JZDomain/Download/DownloadEngine.swift`（KB-0049 真机所需）、`JZMusicAdapters/JZNetwork/Genre`、`JZMusicUI/Features/Player`（GenreModel/CoverPane/PlayerScreen/SourceSheet 删除 GenreSheet）、`App/AppContainer(+Genre)`、`FeatureFactory`、相关测试/UI 测试、docs（requirements/plan/evidence/KB）与 `tools/dev/test_baseline.txt`。
+- 未动：旧线 `ios/`/`android/`/`desktop/`；歌词/封面/搜索/下载主体（除上述）；用户下载/收藏数据（payload hash 已验证不变）；版本号/CHANGELOG/Release。
 - 风险与未知（每条给建议）：
-  1. 5 个歌单内容/可达性会变：建议保留 TTL+旧快照+冷却与 403/429 立即停；如某源长期失效，后续只替换配置并补 A1 探测，不改引擎。
-  2. 精选只做元数据过滤（精选源信任歌单主题，不做音频分析，可能混入不够困的曲）：建议老板听感反馈后调整源名单或加曲目黑名单，不偷偷做音频分析。
-  3. 「换一批」语义为「在当前队列顺序内跳到下一批开头（批 60），池不足两批退化下一首」；若老板期望的是「重新洗牌」或「网络换新歌单」，需要另立口径（当前不联网重拉）。
-  4. T80 两项切片外建议（组合含钢琴/锁屏下一首）未做：建议先问老板是否要做，做则走需求门/设计，不默认加。
-  5. T78 硬件三项：建议老板安排机主解锁/第二路系统音频/蓝牙耳机实测，或书面接受 residual。
-  6. 未跑最终双裁判/版本/Release：本轮不是最终候选；建议最终交付前按流程补 UI 回归、双裁判、版本/CHANGELOG/Release。
-  7. 设备 `SleepPiano.json` 已是 5 源 200 首快照（正常缓存）；如要回到旧 167 首单源，需手动清缓存，不建议（当前即期望状态）。
+  1. **T90 全库补齐**：iTunes 429 后按口径整批停（本次 done=131），且下次启动会在同一 429 曲再次停批；建议：若老板要单次尽量补齐，拍板加「限流冷却 + 跳过该首（短 TTL）」策略；代价是可能跨会话仍在 429 后停，但不会卡死在同一首。
+  2. **T91 原现场未复现**：本轮按已知争用源 + autoNext 重试收口；建议：老板若再遇到，记录歌名/时间并导出诊断（关于→导出诊断文件），按 KB-0047 继续定位。
+  3. **歌词网络并发**：`LyricsEngine` 切歌即发仍与解析并发；建议：后续如再有加载失败证据，评估让歌词查询也走解析空闲让路（本轮未动避免扩面）。
+  4. **Lossless 单测偶发时序**：本地全量曾 1 次失败、单跑/CI 绿；建议：后续单独做确定性改造（不阻塞本轮）。
+  5. **UI 全类未跑完**：#90 被 runner 容量取消；改动直接相关的 #91/#92 覆盖；建议：如要发正式版走全量 UI/双裁判门。
 
 ## 7 新会话第一件事（≤3 条，可直接执行）
 
-1. 查 ui-targeted #89（run `52713620110`，scope `SleepUITests`，3 条）最终结论并补进 plan §22/证据；读 `docs/dev/v3-M8-23-plan.md` §22 与本 HANDOFF §2/§3。
-2. T80 已按老板拍板收口（done；两项需求外建议暂不做）；T78 保持 doing 等老板提供硬件条件或书面 residual。未确认前不要扩做 T80 两项，也不要伪造 T78 证据。
-3. T78 收口后/UI #89 结果出来后按流程补文档与证据；若要做新最终候选再走版本/CHANGELOG/双裁判/Release。
-
-## 9 老板 2026-12-30 17:29 拍板记录
-
-- T80 两项需求文档外建议（自定义组合含钢琴、锁屏下一首）：**暂不做，T80 按需求收口**（handoff_tasks T80→done）。
-- T78 三项硬件验证：**先保留，等有条件再验**（T78 保持 doing；需机主解锁/第二路系统音频/蓝牙设备）。
+1. 本轮无待做代码项（T89/T90/T91 已交付验证，台账仅 T78 等硬件）；读 `docs/dev/v3-M8-23-plan.md` §23 与 `evidence/v3-M8-23/t89-t91/README.md` 确认状态，`git status` 确认干净/push 状态。
+2. 如老板提新反馈或要「跨会话补齐标签」：先按 `private-music-dev-loop` 需求确认/拍板（限流冷却策略）再改，按 KB 先查 `KB-0045/0047/0049`。
+3. 如要继续 M8-23 正式交付：补齐 T78 硬件条件或书面 residual、决定是否 bump 版本/CHANGELOG/Release/飞书群与双裁判（本轮均未做）。
 
 ## 8 旧会话 goal 状态
 
-- 本会话未 create_goal（`get_goal` 未创建）；无 active goal。旧会话未并行改本工作区。
+- 本会话未创建 goal（无 active goal）；交接/收尾无需 pause。

@@ -54,6 +54,7 @@
   - `waitUntilResolveIdle` 拆到 `PlaybackEngine+ResolveIdleGate.swift`（G06）；`GenrePrefetchEngine` 当前曲插队、停批唤醒等待者。
 - 防再犯单测：`GenrePrefetchEngineTests` 6 条、`PlaybackEngineTests`（`testAutoNextTransientFailureRetriesSameTrackAndPlays` / `testAutoNext429StillNoRetry` / `testWaitUntilResolveIdleBlocksDuringResolveAndResumes`）、`GenreStoreTests.testRateLimitedStopsRemainingProvidersAndReports`。
 - 仍未知/不冒充：用户原反馈的「点击重试」页在 r52 未复现；本轮按已知争用源 + 自动下一首无重试收口，真机继续压力切歌验证；歌词网络（`LyricsEngine` 在切歌即发）仍与解析并发，本轮未动、未证明它造成失败，作为残留风险记录。
+- **2026-12-30 r53/r54 真机补证**：r53 连点下一首 8 次、r54 B 站榜队列连点 10 次（1.1s 间隔）均无可见失败页；r54 诊断 11 次 `playback.resolve.ok`（6 首 playbackCache + 5 首网络取流：kugou.xinghai / kuwo.yaohu / kuwo.xinghai / qq.luoyue），`playback.resolve.fail=0`、`playback.resolve.retry=0`、`stream.nosource=0`、`playback.failure=0`（`evidence/v3-M8-23/t89-t91/device/r54-diagnostics-prefetch-rate-limit-and-stress.json`）。注意 r54 压测开始时标签预取已因 iTunes 429 停批（`done=131`），**预取网络与网络解析的真并发未在真机上同时发生**，让路逻辑由 `PlaybackEngineTests.testWaitUntilResolveIdleBlocksDuringResolveAndResumes`、`GenrePrefetchEngineTests.testPrefetchWaitsForPlaybackIdleBeforeLookup` 与 `GenreStoreTests` 单测覆盖。
 
 ## 检索提示（下次遇到什么先看这张）
 

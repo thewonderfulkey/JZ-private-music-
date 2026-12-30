@@ -1,0 +1,601 @@
+{
+  "app" : {
+    "build" : "29",
+    "version" : "2.5.22"
+  },
+  "counts" : {
+    "downloadFailuresIncluded" : 0,
+    "downloadFailuresTotal" : 0,
+    "favoritesIncluded" : 2,
+    "favoritesTotal" : 2,
+    "logsIncluded" : 37,
+    "logsTotal" : 37,
+    "recentPlaysIncluded" : 50,
+    "recentPlaysTotal" : 50,
+    "truncated" : false
+  },
+  "device" : {
+    "modelIdentifier" : "iPhone15,4",
+    "modelName" : "iPhone",
+    "systemName" : "iOS",
+    "systemVersion" : "27.2.1"
+  },
+  "downloadFailures" : [
+
+  ],
+  "favorites" : [
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    },
+    {
+      "album" : "别离开",
+      "artist" : "HENRY刘宪华",
+      "platform" : "qq",
+      "title" : "别离开",
+      "trackID" : "qq_002hwtIV2QWZNl"
+    }
+  ],
+  "format" : "jz-diagnostics",
+  "generatedAt" : "2026-12-30T14:17:34Z",
+  "lastLaunch" : {
+    "cleanExit" : false,
+    "stage" : "ready"
+  },
+  "logs" : [
+    {
+      "at" : "2026-12-30T14:14:42Z",
+      "event" : "car.monitor:started",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:42Z",
+      "event" : "audio-session-route-observe:on",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:42Z",
+      "event" : "metadata.backfill-done selected=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:42Z",
+      "event" : "metadata.auto-start initial=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:42Z",
+      "event" : "genre-store:manual-migrated:3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:43Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 在加纳共和国离婚.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:44Z",
+      "event" : "metadata.auto-written local_Versutus - fuzzy wuzzy ＋3 2.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:46Z",
+      "event" : "metadata.auto-written local_阿YueYue 刘兆宇 - 冬眠 2.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:48Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 就让这大雨全都落下.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:48Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:49Z",
+      "event" : "metadata.auto-written local_黑屋乐队 - 穿过星空拥抱你.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:50Z",
+      "event" : "metadata.auto-written local_DinDin - 烟花易冷(R&B).mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:51Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 跳楼机.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:52Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:53Z",
+      "event" : "genre.prefetch:progress:done=25",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:53Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:53Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 我不难过.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:55Z",
+      "event" : "metadata.auto-written local_大头针 - 海屿你 2.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:56Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 我的滑板鞋.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:14:58Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 淘金小镇（Eng.）.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:00Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 不值得.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:00Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:00Z",
+      "event" : "metadata.auto-written local_接个吻_开一枪 火鸡 吕口口 Lambert凌杰 杨胖雨 - 春风十里报新年.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:01Z",
+      "event" : "metadata.auto-written local_SUNO V5 - Simon.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:02Z",
+      "event" : "lyrics.outcome local_周深 - 空壳 2.flac empty(JZCore.LyricsEmptyReason.rejectedByQuality)",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:02Z",
+      "event" : "metadata.auto-written local_张杰 - 我们都一样.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:03Z",
+      "event" : "metadata.auto-written local_EXO - 6.5.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:04Z",
+      "event" : "metadata.auto-written local_魏爱梓欣 - 锁（R&B女生版）.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:05Z",
+      "event" : "metadata.auto-written local_SUNO V5 - Letting Go.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:05Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:05Z",
+      "event" : "metadata.auto-written local_G.E.M.邓紫棋 - 红蔷薇白玫瑰.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:06Z",
+      "event" : "metadata.auto-written local_梨冻紧 Wiz_H张子豪 - 罗生门(Follow) 2.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:06Z",
+      "event" : "metadata.auto-written local_G.E.M.邓紫棋 - 一路逆风.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:07Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:10Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:11Z",
+      "event" : "genre-netease-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T14:15:16Z",
+      "event" : "genre.prefetch:progress:done=50",
+      "level" : "info"
+    }
+  ],
+  "recentPlays" : [
+    {
+      "album" : "情绪幻影",
+      "artist" : "UM/只是情绪交织",
+      "platform" : "qq",
+      "title" : "情绪幻影",
+      "trackID" : "qq_0047roJv2igI8X"
+    },
+    {
+      "album" : "白日梦醒",
+      "artist" : "陈小春",
+      "platform" : "kuwo",
+      "title" : "白日梦醒",
+      "trackID" : "kuwo_682682442"
+    },
+    {
+      "album" : "雨爱",
+      "artist" : "杨丞琳",
+      "platform" : "kuwo",
+      "title" : "雨爱",
+      "trackID" : "kuwo_1035026"
+    },
+    {
+      "album" : "甲乙丙丁",
+      "artist" : "李佳薇",
+      "platform" : "kuwo",
+      "title" : "甲乙丙丁 (你我怎么两清)",
+      "trackID" : "kuwo_611237221"
+    },
+    {
+      "album" : "蓝色土耳其",
+      "artist" : "周传雄",
+      "platform" : "kuwo",
+      "title" : "青花",
+      "trackID" : "kuwo_320462"
+    },
+    {
+      "album" : "街角的晚风",
+      "artist" : "陈小春",
+      "platform" : "kuwo",
+      "title" : "街角的晚风",
+      "trackID" : "kuwo_521282545"
+    },
+    {
+      "album" : "人生路漫漫",
+      "artist" : "白小白",
+      "platform" : "kuwo",
+      "title" : "人生路漫漫",
+      "trackID" : "kuwo_550221152"
+    },
+    {
+      "album" : "天龙八部之宿敌",
+      "artist" : "许嵩",
+      "platform" : "kuwo",
+      "title" : "天龙八部之宿敌",
+      "trackID" : "kuwo_1090336"
+    },
+    {
+      "album" : "Transfer",
+      "artist" : "周传雄",
+      "platform" : "kuwo",
+      "title" : "黄昏",
+      "trackID" : "kuwo_1044318"
+    },
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    },
+    {
+      "album" : "初学者",
+      "artist" : "薛之谦",
+      "platform" : "kuwo",
+      "title" : "我好像在哪见过你",
+      "trackID" : "kuwo_7201115"
+    },
+    {
+      "album" : "白日梦醒",
+      "artist" : "周太初",
+      "platform" : "kuwo",
+      "title" : "白日梦醒",
+      "trackID" : "kuwo_672520743"
+    },
+    {
+      "album" : "慌啥子嘛 (赵本山版)",
+      "artist" : "赵本山",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛 (赵本山版)",
+      "trackID" : "kuwo_668801544"
+    },
+    {
+      "album" : "乐与怒",
+      "artist" : "Beyond",
+      "platform" : "local",
+      "title" : "海阔天空",
+      "trackID" : "bilibili_MA406539207595563698"
+    },
+    {
+      "album" : "연애의 조건 (Love Options)",
+      "artist" : "BESTie",
+      "platform" : "local",
+      "title" : "연애의 조건(LOVE OPTIONS)",
+      "trackID" : "bilibili_MA407125693952995610"
+    },
+    {
+      "album" : "TVアニメ「進撃の巨人」オリジナルサウンドトラック",
+      "artist" : "澤野弘之,mpi,CASG",
+      "platform" : "local",
+      "title" : "Call your name",
+      "trackID" : "bilibili_MA413130567186441138"
+    },
+    {
+      "album" : "海屿你",
+      "artist" : "马也_Crabbit",
+      "platform" : "local",
+      "title" : "海屿你",
+      "trackID" : "bilibili_MA480115070962027904"
+    },
+    {
+      "album" : "莫问归期",
+      "artist" : "蒋雪儿",
+      "platform" : "local",
+      "title" : "莫问归期",
+      "trackID" : "bilibili_MA400016685391686859"
+    },
+    {
+      "album" : "半山腰",
+      "artist" : "冯子晨",
+      "platform" : "local",
+      "title" : "半山腰",
+      "trackID" : "local_冯子晨 - 半山腰 2.flac"
+    },
+    {
+      "album" : "上古情歌 电视剧原声带",
+      "artist" : "G.E.M. 邓紫棋",
+      "platform" : "local",
+      "title" : "桃花诺",
+      "trackID" : "local_G.E.M. 邓紫棋 - 桃花诺 2.flac"
+    },
+    {
+      "album" : "离地十公分·A面",
+      "artist" : "银临",
+      "platform" : "local",
+      "title" : "眉南边",
+      "trackID" : "local_银临 - 眉南边 2.flac"
+    },
+    {
+      "album" : "别离开",
+      "artist" : "HENRY刘宪华",
+      "platform" : "qq",
+      "title" : "别离开",
+      "trackID" : "qq_002hwtIV2QWZNl"
+    },
+    {
+      "album" : "Backstreet's Back",
+      "artist" : "Backstreet Boys",
+      "platform" : "local",
+      "title" : "As Long As You Love Me",
+      "trackID" : "local_Backstreet Boys - As Long As You Love Me 2.flac"
+    },
+    {
+      "album" : "十一月的萧邦",
+      "artist" : "周杰伦/林迈可",
+      "platform" : "local",
+      "title" : "四面楚歌",
+      "trackID" : "local_周杰伦_林迈可 - 四面楚歌.flac"
+    },
+    {
+      "album" : "茶花开了，该回家了",
+      "artist" : "王睿卓/加木",
+      "platform" : "local",
+      "title" : "茶花开了，该回家了",
+      "trackID" : "local_王睿卓_加木 - 茶花开了，该回家了.flac"
+    },
+    {
+      "album" : "十一月的萧邦",
+      "artist" : "周杰伦",
+      "platform" : "local",
+      "title" : "枫",
+      "trackID" : "local_周杰伦 - 枫 2.flac"
+    },
+    {
+      "album" : "蝴蝶夫人",
+      "artist" : "黄霄雲/王赫野",
+      "platform" : "local",
+      "title" : "蝴蝶夫人",
+      "trackID" : "local_黄霄雲_王赫野 - 蝴蝶夫人.flac"
+    },
+    {
+      "album" : "I Like That",
+      "artist" : "Before You Exit/ANTH",
+      "platform" : "local",
+      "title" : "Settle For Less",
+      "trackID" : "local_Before You Exit_ANTH - Settle For Less.flac"
+    },
+    {
+      "album" : "Universe – Winter Special Album, 2017",
+      "artist" : "EXO",
+      "platform" : "local",
+      "title" : "顺其自然 (Been Through)",
+      "trackID" : "local_EXO - 顺其自然 (Been Through).flac"
+    },
+    {
+      "album" : "新的心跳",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "local",
+      "title" : "来自天堂的魔鬼",
+      "trackID" : "local_G.E.M.邓紫棋 - 来自天堂的魔鬼 2.flac"
+    },
+    {
+      "album" : "JJ陆",
+      "artist" : "林俊杰",
+      "platform" : "local",
+      "title" : "醉赤壁",
+      "trackID" : "local_林俊杰 - 醉赤壁 2.flac"
+    },
+    {
+      "album" : "周杰伦的床边故事",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "告白气球",
+      "trackID" : "kuwo_7149583"
+    },
+    {
+      "album" : "魔杰座",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "兰亭序",
+      "trackID" : "kuwo_440616"
+    },
+    {
+      "album" : "跨时代",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "烟花易冷",
+      "trackID" : "kuwo_728677"
+    },
+    {
+      "album" : "我很忙",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "青花瓷",
+      "trackID" : "kuwo_324244"
+    },
+    {
+      "album" : "叶惠美",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "晴天",
+      "trackID" : "kuwo_228908"
+    },
+    {
+      "album" : "十一月的萧邦",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "枫",
+      "trackID" : "kuwo_118987"
+    },
+    {
+      "album" : "范特西",
+      "artist" : "周杰伦",
+      "platform" : "local",
+      "title" : "安静",
+      "trackID" : "local_周杰伦 - 安静 2.flac"
+    },
+    {
+      "album" : "Timber",
+      "artist" : "CDM Project",
+      "platform" : "netease",
+      "title" : "Timber",
+      "trackID" : "netease_1340890767"
+    },
+    {
+      "album" : "反深代词",
+      "artist" : "周深",
+      "platform" : "local",
+      "title" : "空壳",
+      "trackID" : "local_周深 - 空壳 2.flac"
+    },
+    {
+      "album" : "同桌的你",
+      "artist" : "胡夏",
+      "platform" : "local",
+      "title" : "同桌的你",
+      "trackID" : "local_胡夏 - 同桌的你 2.mp3"
+    },
+    {
+      "album" : "音乐斌潮",
+      "artist" : "胡彦斌",
+      "platform" : "local",
+      "title" : "月光",
+      "trackID" : "local_胡彦斌 - 月光 2.flac"
+    },
+    {
+      "album" : "胆小鬼",
+      "artist" : "盐汐/大头钉",
+      "platform" : "local",
+      "title" : "胆小鬼 (R&B男生版)",
+      "trackID" : "local_盐汐_大头钉 - 胆小鬼 (R&B男生版).flac"
+    },
+    {
+      "album" : "因为你还喜欢",
+      "artist" : "知晏",
+      "platform" : "netease",
+      "title" : "因为你还喜欢",
+      "trackID" : "netease_3472139655"
+    },
+    {
+      "album" : "光年之外",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "光年之外",
+      "trackID" : "kuwo_15195332"
+    },
+    {
+      "album" : "",
+      "artist" : "HENRY刘宪华",
+      "platform" : "qq",
+      "title" : "别离开 (DJ 阿若版)",
+      "trackID" : "qq_0035ZpvW4LUe5v"
+    },
+    {
+      "album" : "AIZO",
+      "artist" : "King Gnu",
+      "platform" : "local",
+      "title" : "AIZO",
+      "trackID" : "bilibili_MA601289434305946976"
+    },
+    {
+      "album" : "夏至未至 电视剧原声带",
+      "artist" : "胡夏",
+      "platform" : "local",
+      "title" : "夏至未至",
+      "trackID" : "local_胡夏 - 夏至未至 2.flac"
+    },
+    {
+      "album" : "她说 概念自选辑",
+      "artist" : "林俊杰",
+      "platform" : "local",
+      "title" : "她说",
+      "trackID" : "local_林俊杰 - 她说 2.flac"
+    },
+    {
+      "album" : "心里学",
+      "artist" : "徐佳莹",
+      "platform" : "local",
+      "title" : "到此为止",
+      "trackID" : "local_徐佳莹 - 到此为止 2.flac"
+    }
+  ],
+  "schemaVersion" : 1,
+  "settings" : {
+    "appearance" : "system",
+    "backgroundDownload" : true,
+    "carAutoPlay" : true,
+    "heartbeatOldShare" : 0.35000000000000003,
+    "iCloudBackup" : false,
+    "lyricFont" : "system",
+    "lyricsCacheLimit" : 200,
+    "playMode" : "listLoop",
+    "playbackCacheLimit" : 50,
+    "recognizeSeconds" : 12,
+    "wifiOnlyDownload" : true
+  }
+}

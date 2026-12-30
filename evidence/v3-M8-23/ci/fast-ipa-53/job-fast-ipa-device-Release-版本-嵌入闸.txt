@@ -1,0 +1,378 @@
+﻿2026-12-30T12:16:11.3118480Z Current runner version: '2.338.2'
+2026-12-30T12:16:11.3176340Z ##[group]Runner Image Provisioner
+2026-12-30T12:16:11.3178270Z Hosted Compute Agent
+2026-12-30T12:16:11.3179930Z Version: 20261207.648
+2026-12-30T12:16:11.3182060Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-30T12:16:11.3183980Z Build Date: 2026-12-07T12:11:09Z
+2026-12-30T12:16:11.3185790Z Worker ID: {606d17eb-2181-47a5-8dff-c42121e69644}
+2026-12-30T12:16:11.3187420Z Region: westus
+2026-12-30T12:16:11.3188660Z Cloud: MacCloud
+2026-12-30T12:16:11.3189850Z ##[endgroup]
+2026-12-30T12:16:11.3193900Z ##[group]Operating System
+2026-12-30T12:16:11.3195360Z macOS
+2026-12-30T12:16:11.3196440Z 15.8.3
+2026-12-30T12:16:11.3197620Z 24H241
+2026-12-30T12:16:11.3198800Z ##[endgroup]
+2026-12-30T12:16:11.3200080Z ##[group]Runner Image
+2026-12-30T12:16:11.3201390Z Image: macos-15
+2026-12-30T12:16:11.3202850Z Version: 20261215.0925.1
+2026-12-30T12:16:11.3206190Z Included Software: https://github.com/actions/runner-images/blob/macos-15/20261215.0925/images/macos/macos-15-Readme.md
+2026-12-30T12:16:11.3210140Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15%2F20261215.0925
+2026-12-30T12:16:11.3213570Z ##[endgroup]
+2026-12-30T12:16:11.3216110Z ##[group]GITHUB_TOKEN Permissions
+2026-12-30T12:16:11.3222050Z Contents: read
+2026-12-30T12:16:11.3223280Z Metadata: read
+2026-12-30T12:16:11.3224500Z ##[endgroup]
+2026-12-30T12:16:11.3230500Z Secret source: Actions
+2026-12-30T12:16:11.3232450Z Cache mode: write
+2026-12-30T12:16:11.3234080Z Prepare workflow directory
+2026-12-30T12:16:11.4035370Z Prepare all required actions
+2026-12-30T12:16:11.4210700Z Getting action download info
+2026-12-30T12:16:11.9018050Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-30T12:16:12.3295470Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-30T12:16:12.9113580Z Complete job name: fast-ipa（device Release + 版本/嵌入闸）
+2026-12-30T12:16:13.1373100Z ##[group]Run actions/checkout@v4
+2026-12-30T12:16:13.1380200Z with:
+2026-12-30T12:16:13.1384190Z   fetch-depth: 1
+2026-12-30T12:16:13.1387730Z   filter: blob:none
+2026-12-30T12:16:13.1392750Z   sparse-checkout: ios-v3
+tools/dev
+
+2026-12-30T12:16:13.1397260Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-30T12:16:13.1429910Z   token: ***
+2026-12-30T12:16:13.1432540Z   ssh-strict: true
+2026-12-30T12:16:13.1434970Z   ssh-user: git
+2026-12-30T12:16:13.1437480Z   persist-credentials: true
+2026-12-30T12:16:13.1442080Z   clean: true
+2026-12-30T12:16:13.1445300Z   sparse-checkout-cone-mode: true
+2026-12-30T12:16:13.1448360Z   fetch-tags: false
+2026-12-30T12:16:13.1451080Z   show-progress: true
+2026-12-30T12:16:13.1454000Z   lfs: false
+2026-12-30T12:16:13.1456780Z   submodules: false
+2026-12-30T12:16:13.1459510Z   set-safe-directory: true
+2026-12-30T12:16:13.1462230Z   allow-unsafe-pr-checkout: false
+2026-12-30T12:16:13.1466630Z ##[endgroup]
+2026-12-30T12:16:14.6550020Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-30T12:16:14.6563040Z ##[group]Getting Git version info
+2026-12-30T12:16:14.6568640Z Working directory is '/Users/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-30T12:16:14.6576570Z [command]/usr/local/bin/git version
+2026-12-30T12:16:14.6580570Z git version 2.55.0
+2026-12-30T12:16:14.6615250Z ##[endgroup]
+2026-12-30T12:16:14.6642880Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/c7f806e5-50b8-4ec1-ae9c-350434b378c6/.gitconfig'
+2026-12-30T12:16:14.6675400Z Temporarily overriding HOME='/Users/runner/work/_temp/c7f806e5-50b8-4ec1-ae9c-350434b378c6' before making global git config changes
+2026-12-30T12:16:14.6705340Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T12:16:14.6897040Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-30T12:16:14.7054790Z Deleting the contents of '/Users/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-30T12:16:14.7092690Z ##[group]Initializing the repository
+2026-12-30T12:16:14.7303480Z [command]/usr/local/bin/git init /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-30T12:16:15.0001600Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-30T12:16:15.0010440Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-30T12:16:15.0137820Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-30T12:16:15.0145150Z hint: call:
+2026-12-30T12:16:15.0150810Z hint:
+2026-12-30T12:16:15.0173900Z hint: 	git config --global init.defaultBranch <name>
+2026-12-30T12:16:15.0183030Z hint:
+2026-12-30T12:16:15.0190660Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-30T12:16:15.0204770Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-30T12:16:15.0212840Z hint:
+2026-12-30T12:16:15.0215650Z hint: 	git branch -m <name>
+2026-12-30T12:16:15.0219960Z hint:
+2026-12-30T12:16:15.0225570Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-30T12:16:15.0234900Z Initialized empty Git repository in /Users/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-30T12:16:15.0249000Z [command]/usr/local/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-30T12:16:15.0262340Z ##[endgroup]
+2026-12-30T12:16:15.0267080Z ##[group]Disabling automatic garbage collection
+2026-12-30T12:16:15.0272170Z [command]/usr/local/bin/git config --local gc.auto 0
+2026-12-30T12:16:15.0460480Z ##[endgroup]
+2026-12-30T12:16:15.0465350Z ##[group]Setting up auth
+2026-12-30T12:16:15.0470760Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T12:16:15.0659210Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T12:16:15.9001360Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T12:16:15.9497740Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T12:16:16.5765110Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T12:16:16.5779520Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T12:16:17.1931060Z [command]/usr/local/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-30T12:16:17.2086070Z ##[endgroup]
+2026-12-30T12:16:17.2131800Z ##[group]Fetching the repository
+2026-12-30T12:16:17.2183470Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +a8c934e19685a6f838d0fc584331ffcbce304955:refs/remotes/origin/fix/m811
+2026-12-30T12:16:17.9996480Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-30T12:16:18.0009760Z  * [new ref]         a8c934e19685a6f838d0fc584331ffcbce304955 -> origin/fix/m811
+2026-12-30T12:16:18.0021720Z ##[endgroup]
+2026-12-30T12:16:18.0025980Z ##[group]Determining the checkout info
+2026-12-30T12:16:18.0030480Z ##[endgroup]
+2026-12-30T12:16:18.0036990Z ##[group]Setting up sparse checkout
+2026-12-30T12:16:18.0042920Z [command]/usr/local/bin/git sparse-checkout set ios-v3 tools/dev
+2026-12-30T12:16:18.0214800Z ##[endgroup]
+2026-12-30T12:16:18.0217030Z ##[group]Checking out the ref
+2026-12-30T12:16:18.0223930Z [command]/usr/local/bin/git checkout --progress --force -B fix/m811 refs/remotes/origin/fix/m811
+2026-12-30T12:16:19.5024010Z Updating files:   0% (1/1114)
+2026-12-30T12:16:19.5095800Z Updating files:   1% (12/1114)
+2026-12-30T12:16:19.5177960Z Updating files:   2% (23/1114)
+2026-12-30T12:16:19.5241420Z Updating files:   3% (34/1114)
+2026-12-30T12:16:19.5295250Z Updating files:   4% (45/1114)
+2026-12-30T12:16:19.5341020Z Updating files:   5% (56/1114)
+2026-12-30T12:16:19.5394850Z Updating files:   6% (67/1114)
+2026-12-30T12:16:19.5446130Z Updating files:   7% (78/1114)
+2026-12-30T12:16:19.5499880Z Updating files:   8% (90/1114)
+2026-12-30T12:16:19.5550080Z Updating files:   9% (101/1114)
+2026-12-30T12:16:19.5589800Z Updating files:  10% (112/1114)
+2026-12-30T12:16:19.5634330Z Updating files:  11% (123/1114)
+2026-12-30T12:16:19.5683600Z Updating files:  12% (134/1114)
+2026-12-30T12:16:19.5729390Z Updating files:  13% (145/1114)
+2026-12-30T12:16:19.5779540Z Updating files:  14% (156/1114)
+2026-12-30T12:16:19.5828930Z Updating files:  15% (168/1114)
+2026-12-30T12:16:19.5876190Z Updating files:  16% (179/1114)
+2026-12-30T12:16:19.5931490Z Updating files:  17% (190/1114)
+2026-12-30T12:16:19.5982300Z Updating files:  18% (201/1114)
+2026-12-30T12:16:19.6031190Z Updating files:  19% (212/1114)
+2026-12-30T12:16:19.6093500Z Updating files:  20% (223/1114)
+2026-12-30T12:16:19.6148530Z Updating files:  21% (234/1114)
+2026-12-30T12:16:19.6200910Z Updating files:  22% (246/1114)
+2026-12-30T12:16:19.6254020Z Updating files:  23% (257/1114)
+2026-12-30T12:16:19.6310210Z Updating files:  24% (268/1114)
+2026-12-30T12:16:19.6359810Z Updating files:  25% (279/1114)
+2026-12-30T12:16:19.6416190Z Updating files:  26% (290/1114)
+2026-12-30T12:16:19.6470140Z Updating files:  27% (301/1114)
+2026-12-30T12:16:19.6530950Z Updating files:  28% (312/1114)
+2026-12-30T12:16:19.6576090Z Updating files:  29% (324/1114)
+2026-12-30T12:16:19.6636240Z Updating files:  30% (335/1114)
+2026-12-30T12:16:19.6699110Z Updating files:  31% (346/1114)
+2026-12-30T12:16:19.6796150Z Updating files:  32% (357/1114)
+2026-12-30T12:16:19.6812650Z Updating files:  33% (368/1114)
+2026-12-30T12:16:19.6856960Z Updating files:  34% (379/1114)
+2026-12-30T12:16:19.6924890Z Updating files:  35% (390/1114)
+2026-12-30T12:16:19.6989780Z Updating files:  36% (402/1114)
+2026-12-30T12:16:19.7036140Z Updating files:  37% (413/1114)
+2026-12-30T12:16:19.7087730Z Updating files:  38% (424/1114)
+2026-12-30T12:16:19.7141500Z Updating files:  39% (435/1114)
+2026-12-30T12:16:19.7202910Z Updating files:  40% (446/1114)
+2026-12-30T12:16:19.7260750Z Updating files:  41% (457/1114)
+2026-12-30T12:16:19.7337130Z Updating files:  42% (468/1114)
+2026-12-30T12:16:19.7398570Z Updating files:  43% (480/1114)
+2026-12-30T12:16:19.7457740Z Updating files:  44% (491/1114)
+2026-12-30T12:16:19.7518650Z Updating files:  45% (502/1114)
+2026-12-30T12:16:19.7560530Z Updating files:  46% (513/1114)
+2026-12-30T12:16:19.7618370Z Updating files:  47% (524/1114)
+2026-12-30T12:16:19.7676210Z Updating files:  48% (535/1114)
+2026-12-30T12:16:19.7722880Z Updating files:  49% (546/1114)
+2026-12-30T12:16:19.7775790Z Updating files:  50% (557/1114)
+2026-12-30T12:16:19.7829090Z Updating files:  51% (569/1114)
+2026-12-30T12:16:19.7893350Z Updating files:  52% (580/1114)
+2026-12-30T12:16:19.7960330Z Updating files:  53% (591/1114)
+2026-12-30T12:16:19.8040050Z Updating files:  54% (602/1114)
+2026-12-30T12:16:19.8083280Z Updating files:  55% (613/1114)
+2026-12-30T12:16:19.8131510Z Updating files:  56% (624/1114)
+2026-12-30T12:16:19.8188840Z Updating files:  57% (635/1114)
+2026-12-30T12:16:19.8242530Z Updating files:  58% (647/1114)
+2026-12-30T12:16:19.8304640Z Updating files:  59% (658/1114)
+2026-12-30T12:16:19.8356260Z Updating files:  60% (669/1114)
+2026-12-30T12:16:19.8414800Z Updating files:  61% (680/1114)
+2026-12-30T12:16:19.8497360Z Updating files:  62% (691/1114)
+2026-12-30T12:16:19.8517000Z Updating files:  63% (702/1114)
+2026-12-30T12:16:19.8567980Z Updating files:  64% (713/1114)
+2026-12-30T12:16:19.8614820Z Updating files:  65% (725/1114)
+2026-12-30T12:16:19.8663160Z Updating files:  66% (736/1114)
+2026-12-30T12:16:19.8727130Z Updating files:  67% (747/1114)
+2026-12-30T12:16:19.8787970Z Updating files:  68% (758/1114)
+2026-12-30T12:16:19.8845910Z Updating files:  69% (769/1114)
+2026-12-30T12:16:19.8901130Z Updating files:  70% (780/1114)
+2026-12-30T12:16:19.8993920Z Updating files:  71% (791/1114)
+2026-12-30T12:16:19.9064490Z Updating files:  72% (803/1114)
+2026-12-30T12:16:19.9108560Z Updating files:  73% (814/1114)
+2026-12-30T12:16:19.9171840Z Updating files:  74% (825/1114)
+2026-12-30T12:16:19.9210110Z Updating files:  75% (836/1114)
+2026-12-30T12:16:19.9261180Z Updating files:  76% (847/1114)
+2026-12-30T12:16:19.9305370Z Updating files:  77% (858/1114)
+2026-12-30T12:16:19.9355950Z Updating files:  78% (869/1114)
+2026-12-30T12:16:19.9402130Z Updating files:  79% (881/1114)
+2026-12-30T12:16:19.9450170Z Updating files:  80% (892/1114)
+2026-12-30T12:16:19.9501410Z Updating files:  81% (903/1114)
+2026-12-30T12:16:19.9552130Z Updating files:  82% (914/1114)
+2026-12-30T12:16:19.9601010Z Updating files:  83% (925/1114)
+2026-12-30T12:16:19.9640100Z Updating files:  84% (936/1114)
+2026-12-30T12:16:19.9694310Z Updating files:  85% (947/1114)
+2026-12-30T12:16:19.9790480Z Updating files:  86% (959/1114)
+2026-12-30T12:16:19.9830490Z Updating files:  87% (970/1114)
+2026-12-30T12:16:19.9871770Z Updating files:  88% (981/1114)
+2026-12-30T12:16:19.9912710Z Updating files:  89% (992/1114)
+2026-12-30T12:16:20.0643670Z Updating files:  90% (1003/1114)
+2026-12-30T12:16:20.0773530Z Updating files:  91% (1014/1114)
+2026-12-30T12:16:20.1165620Z Updating files:  91% (1016/1114)
+2026-12-30T12:16:20.1246970Z Updating files:  92% (1025/1114)
+2026-12-30T12:16:20.1332280Z Updating files:  93% (1037/1114)
+2026-12-30T12:16:20.1433180Z Updating files:  94% (1048/1114)
+2026-12-30T12:16:20.1579890Z Updating files:  95% (1059/1114)
+2026-12-30T12:16:20.1622360Z Updating files:  96% (1070/1114)
+2026-12-30T12:16:20.1707970Z Updating files:  97% (1081/1114)
+2026-12-30T12:16:20.1771230Z Updating files:  98% (1092/1114)
+2026-12-30T12:16:20.1851290Z Updating files:  99% (1103/1114)
+2026-12-30T12:16:20.1856080Z Updating files: 100% (1114/1114)
+2026-12-30T12:16:20.1860440Z Updating files: 100% (1114/1114), done.
+2026-12-30T12:16:20.2309250Z Switched to a new branch 'fix/m811'
+2026-12-30T12:16:20.2389980Z branch 'fix/m811' set up to track 'origin/fix/m811'.
+2026-12-30T12:16:20.2419020Z ##[endgroup]
+2026-12-30T12:16:20.2617410Z [command]/usr/local/bin/git log -1 --format=%H
+2026-12-30T12:16:20.2842220Z a8c934e19685a6f838d0fc584331ffcbce304955
+2026-12-30T12:16:20.3469800Z ##[group]Run set -euo pipefail
+2026-12-30T12:16:20.3471200Z [36;1mset -euo pipefail[0m
+2026-12-30T12:16:20.3472980Z [36;1mVERSION=$(grep -E '^MARKETING_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ' | tr -d '\r')[0m
+2026-12-30T12:16:20.3476880Z [36;1mCODE=$(grep -E '^CURRENT_PROJECT_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ' | tr -d '\r')[0m
+2026-12-30T12:16:20.3479180Z [36;1mtest -n "$VERSION"[0m
+2026-12-30T12:16:20.3480160Z [36;1mtest -n "$CODE"[0m
+2026-12-30T12:16:20.3481150Z [36;1mecho "VERSION=$VERSION" >> "$GITHUB_ENV"[0m
+2026-12-30T12:16:20.3482440Z [36;1mecho "CODE=$CODE" >> "$GITHUB_ENV"[0m
+2026-12-30T12:16:20.3483790Z [36;1mecho "版本：v$VERSION (build $CODE)"[0m
+2026-12-30T12:16:20.3655800Z shell: /bin/bash -e {0}
+2026-12-30T12:16:20.3656590Z ##[endgroup]
+2026-12-30T12:16:20.4305490Z 版本：v2.5.22 (build 29)
+2026-12-30T12:16:20.4474360Z ##[group]Run set -euo pipefail
+2026-12-30T12:16:20.4475540Z [36;1mset -euo pipefail[0m
+2026-12-30T12:16:20.4476450Z [36;1mmkdir -p build[0m
+2026-12-30T12:16:20.4477270Z [36;1mset +e[0m
+2026-12-30T12:16:20.4478040Z [36;1mxcodebuild build \[0m
+2026-12-30T12:16:20.4479080Z [36;1m  -project ios-v3/JZMusicHelper.xcodeproj \[0m
+2026-12-30T12:16:20.4480260Z [36;1m  -target JZMusicHelper \[0m
+2026-12-30T12:16:20.4481510Z [36;1m  -configuration Release \[0m
+2026-12-30T12:16:20.4482720Z [36;1m  -sdk iphoneos \[0m
+2026-12-30T12:16:20.4483860Z [36;1m  SYMROOT="$PWD/build/products" \[0m
+2026-12-30T12:16:20.4485010Z [36;1m  OBJROOT="$PWD/build/obj" \[0m
+2026-12-30T12:16:20.4486070Z [36;1m  CODE_SIGNING_ALLOWED=NO \[0m
+2026-12-30T12:16:20.4487000Z [36;1m  CODE_SIGNING_REQUIRED=NO \[0m
+2026-12-30T12:16:20.4489560Z [36;1m  CODE_SIGN_IDENTITY="" \[0m
+2026-12-30T12:16:20.4491310Z [36;1m  2>&1 | tee build/v3-ipa-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true[0m
+2026-12-30T12:16:20.4492890Z [36;1mset -e[0m
+2026-12-30T12:16:20.4493890Z [36;1mgrep -q "BUILD SUCCEEDED" build/v3-ipa-build.log[0m
+2026-12-30T12:16:20.4620650Z shell: /bin/bash -e {0}
+2026-12-30T12:16:20.4621520Z env:
+2026-12-30T12:16:20.4622250Z   VERSION: 2.5.22
+2026-12-30T12:16:20.4623020Z   CODE: 29
+2026-12-30T12:16:20.4623860Z ##[endgroup]
+2026-12-30T12:27:20.4407520Z 2026-12-30 12:27:15.330 appintentsnltrainingprocessor[17219:47981] error: Unable to parse extract.actionsdata
+2026-12-30T12:27:20.4412160Z ** BUILD SUCCEEDED **
+2026-12-30T12:27:20.6150300Z ##[group]Run set -euo pipefail
+2026-12-30T12:27:20.6155840Z [36;1mset -euo pipefail[0m
+2026-12-30T12:27:20.6158800Z [36;1mAPP=build/products/Release-iphoneos/JZMusicHelper.app[0m
+2026-12-30T12:27:20.6162490Z [36;1mtest -d "$APP" || { echo "::error::没找到 .app"; exit 1; }[0m
+2026-12-30T12:27:20.6171220Z [36;1mAPP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")[0m
+2026-12-30T12:27:20.6176540Z [36;1mAPP_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")[0m
+2026-12-30T12:27:20.6179430Z [36;1mtest "$APP_VERSION" = "$VERSION" || { echo "::error::包内版本 $APP_VERSION != $VERSION"; exit 1; }[0m
+2026-12-30T12:27:20.6181770Z [36;1mtest "$APP_BUILD" = "$CODE" || { echo "::error::包内构建号 $APP_BUILD != $CODE"; exit 1; }[0m
+2026-12-30T12:27:20.6185280Z [36;1mtest -d "$APP/PlugIns/JZWidgets.appex" || { echo "::error::Widget 没被嵌入"; exit 1; }[0m
+2026-12-30T12:27:20.6188660Z [36;1mWIDGET_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/PlugIns/JZWidgets.appex/Info.plist")[0m
+2026-12-30T12:27:20.6190840Z [36;1mtest "$WIDGET_VERSION" = "$VERSION" || { echo "::error::Widget 版本 $WIDGET_VERSION != $VERSION"; exit 1; }[0m
+2026-12-30T12:27:20.6193770Z [36;1mWIDGET_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/PlugIns/JZWidgets.appex/Info.plist")[0m
+2026-12-30T12:27:20.6195550Z [36;1mtest "$WIDGET_BUILD" = "$CODE" || { echo "::error::Widget 构建号 $WIDGET_BUILD != $CODE"; exit 1; }[0m
+2026-12-30T12:27:20.6198240Z [36;1mWIDGET_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/PlugIns/JZWidgets.appex/Info.plist")[0m
+2026-12-30T12:27:20.6201670Z [36;1mtest "$WIDGET_ID" = "com.jz.musichelper.widgets" || { echo "::error::Widget bundle id $WIDGET_ID != com.jz.musichelper.widgets"; exit 1; }[0m
+2026-12-30T12:27:20.6206120Z [36;1mSCHEME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP/Info.plist")[0m
+2026-12-30T12:27:20.6209120Z [36;1mtest "$SCHEME" = "jzmusic" || { echo "::error::App 缺 URL scheme jzmusic（实际 $SCHEME）"; exit 1; }[0m
+2026-12-30T12:27:20.6210860Z [36;1mif grep -rqE "application-groups|group\.com\.jz" "$APP" 2>/dev/null; then[0m
+2026-12-30T12:27:20.6211910Z [36;1m  echo "::error::包内出现 App Group 字样（M8 不做 App Group）"; exit 1[0m
+2026-12-30T12:27:20.6216120Z [36;1mfi[0m
+2026-12-30T12:27:20.6219670Z [36;1mif find "$APP" -name '*.entitlements' | grep -q .; then[0m
+2026-12-30T12:27:20.6221930Z [36;1m  echo "::error::包内出现 entitlements（M8 不做 App Group / CarPlay / Live Activity）"; exit 1[0m
+2026-12-30T12:27:20.6224560Z [36;1mfi[0m
+2026-12-30T12:27:20.6225460Z [36;1mecho "✔ 版本单一源、Widget 嵌入/构建号/id、URL scheme、无 App Group 都通过"[0m
+2026-12-30T12:27:20.6851090Z shell: /bin/bash -e {0}
+2026-12-30T12:27:20.6852240Z env:
+2026-12-30T12:27:20.6853520Z   VERSION: 2.5.22
+2026-12-30T12:27:20.6854730Z   CODE: 29
+2026-12-30T12:27:20.6855770Z ##[endgroup]
+2026-12-30T12:27:22.2655390Z ✔ 版本单一源、Widget 嵌入/构建号/id、URL scheme、无 App Group 都通过
+2026-12-30T12:27:22.2888110Z ##[group]Run set -euo pipefail
+2026-12-30T12:27:22.2889680Z [36;1mset -euo pipefail[0m
+2026-12-30T12:27:22.2892050Z [36;1mAPP=build/products/Release-iphoneos/JZMusicHelper.app[0m
+2026-12-30T12:27:22.2893930Z [36;1mrm -rf out && mkdir -p out/Payload[0m
+2026-12-30T12:27:22.2903210Z [36;1mcp -R "$APP" out/Payload/[0m
+2026-12-30T12:27:22.2904660Z [36;1mSTAMP="${GITHUB_SHA:0:7}-r${GITHUB_RUN_NUMBER}"[0m
+2026-12-30T12:27:22.2906140Z [36;1mIPA="JZ-Music-v${VERSION}-${STAMP}-ios-unsigned.ipa"[0m
+2026-12-30T12:27:22.2907690Z [36;1m(cd out && zip -qry "$IPA" Payload)[0m
+2026-12-30T12:27:22.2908590Z [36;1mSIZE=$(stat -f%z "out/$IPA")[0m
+2026-12-30T12:27:22.2909350Z [36;1mSHA=$(shasum -a 256 "out/$IPA" | cut -d' ' -f1)[0m
+2026-12-30T12:27:22.2910140Z [36;1mecho "ipa=$IPA" >> "$GITHUB_OUTPUT"[0m
+2026-12-30T12:27:22.2911260Z [36;1mecho "sha=$SHA" >> "$GITHUB_OUTPUT"[0m
+2026-12-30T12:27:22.2912320Z [36;1mecho "size=$SIZE" >> "$GITHUB_OUTPUT"[0m
+2026-12-30T12:27:22.2986470Z shell: /bin/bash -e {0}
+2026-12-30T12:27:22.2987190Z env:
+2026-12-30T12:27:22.2988330Z   VERSION: 2.5.22
+2026-12-30T12:27:22.2989500Z   CODE: 29
+2026-12-30T12:27:22.2990460Z ##[endgroup]
+2026-12-30T12:27:23.8970310Z ##[group]Run set -euo pipefail
+2026-12-30T12:27:23.8972120Z [36;1mset -euo pipefail[0m
+2026-12-30T12:27:23.8974460Z [36;1mIPA="JZ-Music-v2.5.22-a8c934e-r53-ios-unsigned.ipa"[0m
+2026-12-30T12:27:23.8975870Z [36;1mtest -n "$IPA" || { echo "::error::打 IPA 步骤没有输出 ipa 文件名"; exit 1; }[0m
+2026-12-30T12:27:23.8977570Z [36;1mpython3 tools/dev/audit_ipa_v3.py --ipa "out/$IPA" --out build/ipa-audit.json[0m
+2026-12-30T12:27:23.9114020Z shell: /bin/bash -e {0}
+2026-12-30T12:27:23.9115010Z env:
+2026-12-30T12:27:23.9115800Z   VERSION: 2.5.22
+2026-12-30T12:27:23.9116730Z   CODE: 29
+2026-12-30T12:27:23.9117570Z ##[endgroup]
+2026-12-30T12:27:24.7207820Z written /Users/runner/work/JZ-private-music-/JZ-private-music-/build/ipa-audit.json
+2026-12-30T12:27:24.7211830Z ✅ xcconfig - Version.xcconfig MARKETING_VERSION='2.5.22' CURRENT_PROJECT_VERSION='29'
+2026-12-30T12:27:24.7213720Z ✅ zip.readable - 22 个条目
+2026-12-30T12:27:24.7214790Z ✅ app.info_plist - 可解析，bundle id='com.jz.musichelper'
+2026-12-30T12:27:24.7216520Z ✅ widget.info_plist - 可解析，bundle id='com.jz.musichelper.widgets'
+2026-12-30T12:27:24.7218540Z ✅ app.bundle_id - CFBundleIdentifier='com.jz.musichelper' 期望 'com.jz.musichelper'
+2026-12-30T12:27:24.7220020Z ✅ app.version_matches_xcconfig - App='2.5.22' ('29')；xcconfig='2.5.22' ('29')
+2026-12-30T12:27:24.7221290Z ✅ app.url_scheme - CFBundleURLSchemes=['jzmusic'] 期望 ['jzmusic']
+2026-12-30T12:27:24.7222390Z ✅ app.background_audio - UIBackgroundModes=['audio']
+2026-12-30T12:27:24.7224050Z ✅ app.orientations - iPad=4 方向（期望 4）；iPhone=['UIInterfaceOrientationPortrait']（期望仅竖屏）
+2026-12-30T12:27:24.7225770Z ✅ widget.bundle_id - CFBundleIdentifier='com.jz.musichelper.widgets' 期望 'com.jz.musichelper.widgets'
+2026-12-30T12:27:24.7227920Z ✅ widget.version_matches_xcconfig - Widget='2.5.22' ('29')；xcconfig='2.5.22' ('29')
+2026-12-30T12:27:24.7229960Z ✅ widget.extension_point - NSExtensionPointIdentifier='com.apple.widgetkit-extension' 期望 'com.apple.widgetkit-extension'
+2026-12-30T12:27:24.7232700Z ✅ widget.executable - Payload/JZMusicHelper.app/PlugIns/JZWidgets.appex/JZWidgets 3222048 bytes
+2026-12-30T12:27:24.7234060Z ✅ no.entitlements - entitlements=[]
+2026-12-30T12:27:24.7234830Z ✅ no.app_group - App Group 字样=[]
+2026-12-30T12:27:24.7235680Z ✅ no.carplay_live_activity - CarPlay/LiveActivity 字样=[]
+2026-12-30T12:27:24.7236500Z ✅ IPA 审计通过
+2026-12-30T12:27:24.8044360Z ##[group]Run actions/upload-artifact@v4
+2026-12-30T12:27:24.8045160Z with:
+2026-12-30T12:27:24.8045940Z   name: JZ-Music-v3-fast-ipa
+2026-12-30T12:27:24.8047160Z   path: out/*.ipa
+build/ipa-audit.json
+
+2026-12-30T12:27:24.8050890Z   if-no-files-found: error
+2026-12-30T12:27:24.8052520Z   retention-days: 7
+2026-12-30T12:27:24.8055370Z   compression-level: 6
+2026-12-30T12:27:24.8057220Z   overwrite: false
+2026-12-30T12:27:24.8058680Z   include-hidden-files: false
+2026-12-30T12:27:24.8060340Z env:
+2026-12-30T12:27:24.8061710Z   VERSION: 2.5.22
+2026-12-30T12:27:24.8062890Z   CODE: 29
+2026-12-30T12:27:24.8064140Z ##[endgroup]
+2026-12-30T12:27:26.6337800Z (node:17540) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T12:27:26.6343350Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T12:27:26.6521200Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-30T12:27:26.6525440Z The least common ancestor is /Users/runner/work/JZ-private-music-/JZ-private-music-. This will be the root directory of the artifact
+2026-12-30T12:27:26.6527800Z With the provided path, there will be 2 files uploaded
+2026-12-30T12:27:26.6536910Z Artifact name is valid!
+2026-12-30T12:27:26.6538400Z Root directory input is valid!
+2026-12-30T12:27:27.0143790Z Beginning upload of artifact content to blob storage
+2026-12-30T12:27:27.4367560Z (node:17540) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-30T12:27:28.0284630Z Uploaded bytes 7364738
+2026-12-30T12:27:28.0754640Z Finished uploading artifact content to blob storage!
+2026-12-30T12:27:28.0756840Z SHA256 digest of uploaded artifact zip is 7708ce90bfe24671b75bcf5cde7cde1d87017a3287081bf2f79db8d5f6545186
+2026-12-30T12:27:28.0758640Z Finalizing artifact upload
+2026-12-30T12:27:28.4673190Z Artifact JZ-Music-v3-fast-ipa.zip successfully finalized. Artifact ID 18240756062
+2026-12-30T12:27:28.4675100Z Artifact JZ-Music-v3-fast-ipa has been successfully uploaded! Final size is 7364738 bytes. Artifact ID is 18240756062
+2026-12-30T12:27:28.4695090Z Artifact download URL: https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52748000733/artifacts/18240756062
+2026-12-30T12:27:28.5156410Z Post job cleanup.
+2026-12-30T12:27:28.6880820Z [command]/usr/local/bin/git version
+2026-12-30T12:27:28.7524150Z git version 2.55.0
+2026-12-30T12:27:28.7580290Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/af71302a-40ce-493a-b46d-b2a88ad8a600/.gitconfig'
+2026-12-30T12:27:28.7595200Z Temporarily overriding HOME='/Users/runner/work/_temp/af71302a-40ce-493a-b46d-b2a88ad8a600' before making global git config changes
+2026-12-30T12:27:28.7597830Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T12:27:28.7606480Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-30T12:27:28.7784160Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T12:27:28.7929590Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T12:27:28.9873720Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T12:27:28.9980000Z http.https://github.com/.extraheader
+2026-12-30T12:27:29.0002040Z [command]/usr/local/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-30T12:27:29.0177770Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T12:27:29.1890980Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T12:27:29.2018330Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T12:27:29.3910560Z Cleaning up orphan processes
+2026-12-30T12:27:29.6439250Z Terminate orphan process: pid (15482) (ibtoold)
+2026-12-30T12:27:29.6790020Z Terminate orphan process: pid (15438) (ibtoold)
+2026-12-30T12:27:29.7069000Z Terminate orphan process: pid (15437) (ibtoold)
+2026-12-30T12:27:31.3748020Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

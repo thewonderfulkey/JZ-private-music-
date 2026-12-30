@@ -1,0 +1,1256 @@
+{
+  "app" : {
+    "build" : "29",
+    "version" : "2.5.22"
+  },
+  "counts" : {
+    "downloadFailuresIncluded" : 0,
+    "downloadFailuresTotal" : 0,
+    "favoritesIncluded" : 2,
+    "favoritesTotal" : 2,
+    "logsIncluded" : 168,
+    "logsTotal" : 168,
+    "recentPlaysIncluded" : 50,
+    "recentPlaysTotal" : 50,
+    "truncated" : false
+  },
+  "device" : {
+    "modelIdentifier" : "iPhone15,4",
+    "modelName" : "iPhone",
+    "systemName" : "iOS",
+    "systemVersion" : "27.2.1"
+  },
+  "downloadFailures" : [
+
+  ],
+  "favorites" : [
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    },
+    {
+      "album" : "别离开",
+      "artist" : "HENRY刘宪华",
+      "platform" : "qq",
+      "title" : "别离开",
+      "trackID" : "qq_002hwtIV2QWZNl"
+    }
+  ],
+  "format" : "jz-diagnostics",
+  "generatedAt" : "2026-12-30T15:14:56Z",
+  "lastLaunch" : {
+    "cleanExit" : false,
+    "stage" : "ready"
+  },
+  "logs" : [
+    {
+      "at" : "2026-12-30T15:05:47Z",
+      "event" : "car.monitor:started",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:47Z",
+      "event" : "audio-session-route-observe:on",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:48Z",
+      "event" : "genre.prefetch:progress:done=25",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:48Z",
+      "event" : "genre.prefetch:progress:done=50",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:48Z",
+      "event" : "lyrics.outcome local_毛不易 - 像我这样的人.flac loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 14930, text: \"像我这样优秀的人\", words: []), JZCore.LyricLine(startMs: 19230, text: \"本该灿烂过一生\", words: []), JZCore.LyricLine(startMs: 22940, text: \"怎么二十多年到头来\", words: []), JZCore.LyricLine(startMs: 26970, text: \"还在人海里浮沉\", words: []), JZCore.LyricLine(startMs: 30850, text: \"像我这样聪明的人\", words: []), JZCore.LyricLine(startMs: 34890, text: \"早就告别了单纯\", words: []), JZCore.LyricLine(startMs: 38680, text: \"怎么还是用了一段情\", words: []), JZCore.LyricLine(startMs: 42730, text: \"去换一身伤痕\", words: []), JZCore.LyricLine(startMs: 46160, text: \"像我这样迷茫的人\", words: []), JZCore.LyricLine(startMs: 50100, text: \"像我这样寻找的人\", words: []), JZCore.LyricLine(startMs: 53970, text: \"像我这样碌碌无为的人\", words: []), JZCore.LyricLine(startMs: 57980, text: \"你还见过多少人\", words: []), JZCore.LyricLine(startMs: 79410, text: \"像我这样庸俗的人\", words: []), JZCore.LyricLine(startMs: 82670, text: \"从不喜欢装深沉\", words: []), JZCore.LyricLine(startMs: 87000, text: \"怎么偶尔听到老歌时\", words: []), JZCore.LyricLine(startMs: 90950, text: \"忽然也晃了神\", words: []), JZCore.LyricLine(startMs: 94640, text: \"像我这样懦弱的人\", words: []), JZCore.LyricLine(startMs: 98350, text: \"凡事都要留几分\", words: []), JZCore.LyricLine(startMs: 102270, text: \"怎么曾经也会为了谁\", words: []), JZCore.LyricLine(startMs: 106570, text: \"想过奋不顾身\", words: []), JZCore.LyricLine(startMs: 109740, text: \"像我这样迷茫的人\", words: []), JZCore.LyricLine(startMs: 113770, text: \"像我这样寻找的人\", words: []), JZCore.LyricLine(startMs: 117870, text: \"像我这样碌碌无为的人\", words: []), JZCore.LyricLine(startMs: 121780, text: \"你还见过多少人\", words: []), JZCore.LyricLine(startMs: 125530, text: \"像我这样孤单的人\", words: []), JZCore.LyricLine(startMs: 129430, text: \"像我这样傻的人\", words: []), JZCore.LyricLine(startMs: 133280, text: \"像我这样不甘平凡的人\", words: []), JZCore.LyricLine(startMs: 137360, text: \"世界上有多少人\", words: []), JZCore.LyricLine(startMs: 147020, text: \"像我这样迷茫的人\", words: []), JZCore.LyricLine(startMs: 150870, text: \"像我这样寻找的人\", words: []), JZCore.LyricLine(startMs: 1",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:48Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:48Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 在加纳共和国离婚.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:50Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 就让这大雨全都落下.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:51Z",
+      "event" : "metadata.auto-written local_黑屋乐队 - 穿过星空拥抱你.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:52Z",
+      "event" : "metadata.auto-written local_DinDin - 烟花易冷(R&B).mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:52Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 跳楼机.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:54Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 我不难过.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:56Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:56Z",
+      "event" : "metadata.auto-written local_大头针 - 海屿你 2.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:57Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 我的滑板鞋.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:58Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 淘金小镇（Eng.）.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:59Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:05:59Z",
+      "event" : "genre-qq-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:00Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 不值得.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:01Z",
+      "event" : "metadata.auto-written local_SUNO V5 - Simon.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:02Z",
+      "event" : "lyrics.outcome local_周深 - 空壳 2.flac empty(JZCore.LyricsEmptyReason.rejectedByQuality)",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:03Z",
+      "event" : "metadata.auto-written local_魏爱梓欣 - 锁（R&B女生版）.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:03Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:04Z",
+      "event" : "metadata.auto-written local_SUNO V5 - Letting Go.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:04Z",
+      "event" : "metadata.backfill-done selected=19",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:04Z",
+      "event" : "metadata.auto-start initial=681",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:05Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:05Z",
+      "event" : "genre-qq-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:05Z",
+      "event" : "genre-kugou-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:06Z",
+      "event" : "genre-netease-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:06Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:09Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:10Z",
+      "event" : "genre-qq-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:10Z",
+      "event" : "genre-kugou-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:11Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:19Z",
+      "event" : "genre-itunes-timeout",
+      "level" : "warning"
+    },
+    {
+      "at" : "2026-12-30T15:06:20Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:29Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:29Z",
+      "event" : "genre.prefetch:progress:done=75",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:36Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:38Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:44Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:45Z",
+      "event" : "genre-netease-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:46Z",
+      "event" : "genre-qq-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:46Z",
+      "event" : "genre-kugou-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:51Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:51Z",
+      "event" : "genre-qq-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:06:51Z",
+      "event" : "genre-kugou-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:07Z",
+      "event" : "genre.prefetch:progress:done=100",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:09Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:10Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:13Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:16Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:17Z",
+      "event" : "genre-netease-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:23Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:23Z",
+      "event" : "genre-qq-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:24Z",
+      "event" : "genre-kugou-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:24Z",
+      "event" : "genre-netease-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:38Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:38Z",
+      "event" : "genre-qq-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:38Z",
+      "event" : "genre-kugou-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:39Z",
+      "event" : "genre-netease-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:39Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:40Z",
+      "event" : "genre.prefetch:progress:done=125",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:42Z",
+      "event" : "genre-itunes-no-match",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:07:47Z",
+      "event" : "genre-itunes-http-429",
+      "level" : "warning"
+    },
+    {
+      "at" : "2026-12-30T15:07:47Z",
+      "event" : "genre-rate-limited:local_汪苏泷 - 三国杀 2.flac",
+      "level" : "warning"
+    },
+    {
+      "at" : "2026-12-30T15:07:47Z",
+      "event" : "genre.prefetch:rate-limited:stopped:done=131",
+      "level" : "warning"
+    },
+    {
+      "at" : "2026-12-30T15:08:21Z",
+      "event" : "playback.resolve.start track=bilibili_MA407125693952995610 index=1 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:21Z",
+      "event" : "bili.seed.cached bilibili_MA407125693952995610",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:21Z",
+      "event" : "stream.cache bilibili_MA407125693952995610",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:21Z",
+      "event" : "playback.resolve.ok track=bilibili_MA407125693952995610 generation=2 backend=playbackCache origin=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:21Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:21Z",
+      "event" : "playback.load.start track=bilibili_MA407125693952995610 generation=2 origin=playbackCache backend=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:21Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:22Z",
+      "event" : "lyrics.outcome bilibili_MA407125693952995610 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 2780, text: \"Ladies and Gentleman\", words: []), JZCore.LyricLine(startMs: 4550, text: \"Welcome to the show-off\", words: []), JZCore.LyricLine(startMs: 6990, text: \"Brave Sound and BESTie\", words: []), JZCore.LyricLine(startMs: 9640, text: \"Whoa, oh, oh, oh, oh, oh, oh\", words: []), JZCore.LyricLine(startMs: 14080, text: \"Whoa, oh, oh, oh, oh, BESTie!\", words: []), JZCore.LyricLine(startMs: 18320, text: \"그 애는 너무 키가 작고 얼굴이 너무 너무 커\", words: []), JZCore.LyricLine(startMs: 22060, text: \"그 애는 너무 성격 좋아 여자가 많을 것 같아\", words: []), JZCore.LyricLine(startMs: 26060, text: \"그 애는 너무 하루 종일 잘난 척만 해요\", words: []), JZCore.LyricLine(startMs: 29670, text: \"저 바라는 거 없어요 별로 바라는 거 없어요\", words: []), JZCore.LyricLine(startMs: 33330, text: \"키 조금 크고 강동원 살짝 닮고\", words: []), JZCore.LyricLine(startMs: 36960, text: \"여자 맘을 조금만 이해해주는 그런 사람\", words: []), JZCore.LyricLine(startMs: 41440, text: \"돈 조금 많고 큰 이벤트는 말고\", words: []), JZCore.LyricLine(startMs: 45120, text: \"장미백송이 다이아 목걸이나 반지\", words: []), JZCore.LyricLine(startMs: 48740, text: \"내가 사랑 못하는 이유\", words: []), JZCore.LyricLine(startMs: 52310, text: \"나 혼자만 솔로인 이유\", words: []), JZCore.LyricLine(startMs: 55610, text: \"다 있는 거야 다 있을 거야 다 있는 거야\", words: []), JZCore.LyricLine(startMs: 61310, text: \"Hey 저 별로 바라는 거 없어요\", words: []), JZCore.LyricLine(startMs: 64230, text: \"내가 연애 못하는 이유\", words: []), JZCore.LyricLine(startMs: 67940, text: \"나 혼자 모임에 나가는 이유\", words: []), JZCore.LyricLine(startMs: 71490, text: \"다 있는 거야 다 있을 거야 다 있는 거야\", words: []), JZCore.LyricLine(startMs: 76880, text: \"Hey 저 정말 바라는 거 없어요\", words: []), JZCore.LyricLine(startMs: 80370, text: \"Ddududdudu, ddududdudu\", words: []), JZCore.LyricLine(startMs: 83550, text: \"Ddududdudu, ddududdudu\", words: []), JZCore.LyricLine(startMs: 85910, text: \"저 별로 바라는 거 없어요\", words: []), JZCore.LyricLine(startMs: 87730, text: \"Ddududdudu, ddududdudu\", words: []), JZCore.LyricLine(startMs: 89740, text: \"Ddud",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:58Z",
+      "event" : "playback.resolve.start track=bilibili_MA406539207595563698 index=2 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:58Z",
+      "event" : "bili.seed.cached bilibili_MA406539207595563698",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:58Z",
+      "event" : "stream.cache bilibili_MA406539207595563698",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:58Z",
+      "event" : "playback.resolve.ok track=bilibili_MA406539207595563698 generation=3 backend=playbackCache origin=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:58Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:58Z",
+      "event" : "playback.load.start track=bilibili_MA406539207595563698 generation=3 origin=playbackCache backend=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:58Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:08:58Z",
+      "event" : "lyrics.outcome bilibili_MA406539207595563698 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 18280, text: \"今天我寒夜里看雪飘过\", words: []), JZCore.LyricLine(startMs: 24890, text: \"怀著冷却了的心窝漂远方\", words: []), JZCore.LyricLine(startMs: 30600, text: \"风雨里追赶 雾里分不清影踪\", words: []), JZCore.LyricLine(startMs: 36930, text: \"天空海阔 你与我可会变 (谁没在变)\", words: []), JZCore.LyricLine(startMs: 43260, text: \"多少次迎著冷眼与嘲笑\", words: []), JZCore.LyricLine(startMs: 49660, text: \"从没有放弃过心中的理想\", words: []), JZCore.LyricLine(startMs: 55790, text: \"一刹那恍惚 若有所失的感觉\", words: []), JZCore.LyricLine(startMs: 61920, text: \"不知不觉已变淡心里爱 (谁明白我)\", words: []), JZCore.LyricLine(startMs: 68580, text: \"原谅我这一生不羁放纵 爱自由\", words: []), JZCore.LyricLine(startMs: 75280, text: \"也会怕有一天会跌倒 oh, no\", words: []), JZCore.LyricLine(startMs: 81660, text: \"背弃了理想 谁人都可以\", words: []), JZCore.LyricLine(startMs: 88030, text: \"哪会怕有一天只你共我\", words: []), JZCore.LyricLine(startMs: 102530, text: \"今天我寒夜里看雪飘过\", words: []), JZCore.LyricLine(startMs: 109040, text: \"怀著冷却了的心窝漂远方\", words: []), JZCore.LyricLine(startMs: 114970, text: \"风雨里追赶 雾里分不清影踪\", words: []), JZCore.LyricLine(startMs: 121150, text: \"天空海阔 你与我可会变 (谁没在变)\", words: []), JZCore.LyricLine(startMs: 127890, text: \"原谅我这一生不羁放纵 爱自由\", words: []), JZCore.LyricLine(startMs: 134680, text: \"也会怕有一天会跌倒 oh, no\", words: []), JZCore.LyricLine(startMs: 140930, text: \"背弃了理想 谁人都可以\", words: []), JZCore.LyricLine(startMs: 147160, text: \"哪会怕有一天只你共我 oh, yeah\", words: []), JZCore.LyricLine(startMs: 188300, text: \"仍然自由自我 永远高唱我歌\", words: []), JZCore.LyricLine(startMs: 194870, text: \"走遍千里\", words: []), JZCore.LyricLine(startMs: 199580, text: \"原谅我这一生不羁放纵 爱自由\", words: []), JZCore.LyricLine(startMs: 206610, text: \"也会怕有一天会跌倒 oh, no\", words: []), JZCore.LyricLine(startMs: 212770, text: \"背弃了理想 谁人都可以\", words: []), JZCore.LyricLine(startMs: 219010, text: \"哪会怕有一天只你共我\", words: []), JZCore.LyricLine(startMs: 225350, text: \"背弃了理想 谁人都可以\", words: []), JZCore.LyricLine(startMs: 231550, text: \"哪会怕有一天只你共我 oh, yeah\", words: [])",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:19Z",
+      "event" : "playback.resolve.start track=bilibili_MA480115070962027904 index=3 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:19Z",
+      "event" : "bili.seed.cached bilibili_MA480115070962027904",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:19Z",
+      "event" : "stream.cache bilibili_MA480115070962027904",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:19Z",
+      "event" : "playback.resolve.ok track=bilibili_MA480115070962027904 generation=4 backend=playbackCache origin=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:19Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:19Z",
+      "event" : "playback.load.start track=bilibili_MA480115070962027904 generation=4 origin=playbackCache backend=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:19Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:20Z",
+      "event" : "lyrics.outcome bilibili_MA480115070962027904 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 5760, text: \"从不主动示弱\", words: []), JZCore.LyricLine(startMs: 18900, text: \"我们的过去分分合合太多\", words: []), JZCore.LyricLine(startMs: 25450, text: \"伤人的话难说 却觉得很洒脱\", words: []), JZCore.LyricLine(startMs: 32000, text: \"曾经的那些发生过的开心和难过\", words: []), JZCore.LyricLine(startMs: 38730, text: \"就像开败的花 浪也拍打著沙\", words: []), JZCore.LyricLine(startMs: 44160, text: \"我却对你情有独钟\", words: []), JZCore.LyricLine(startMs: 47040, text: \"我陪你留下 说最浪漫的话\", words: []), JZCore.LyricLine(startMs: 50390, text: \"即便是青春的懵懂\", words: []), JZCore.LyricLine(startMs: 53480, text: \"但是我们渐行渐远\", words: []), JZCore.LyricLine(startMs: 55840, text: \"逐渐带上现实的枷锁\", words: []), JZCore.LyricLine(startMs: 58720, text: \"信任在短短解释后崩塌\", words: []), JZCore.LyricLine(startMs: 65600, text: \"我不知为何疯狂对你执著\", words: []), JZCore.LyricLine(startMs: 72470, text: \"我们之间的故事还不多\", words: []), JZCore.LyricLine(startMs: 76790, text: \"这回忆的漩涡快要把我吞没\", words: []), JZCore.LyricLine(startMs: 82730, text: \"求你别离开我 whoa-whoa\", words: []), JZCore.LyricLine(startMs: 89740, text: \"因为我欠你太多\", words: []), JZCore.LyricLine(startMs: 95360, text: \"手松开的沉默 连著我这颗心也死了\", words: []), JZCore.LyricLine(startMs: 102240, text: \"对于你是解脱 而我如此落魄\", words: []), JZCore.LyricLine(startMs: 108320, text: \"求你别离开我\", words: []), JZCore.LyricLine(startMs: 117280, text: \"开败的花 浪也拍打著沙\", words: []), JZCore.LyricLine(startMs: 120630, text: \"我却对你情有独钟\", words: []), JZCore.LyricLine(startMs: 123830, text: \"我陪你留下 说最浪漫的话\", words: []), JZCore.LyricLine(startMs: 127040, text: \"即便是青春的懵懂\", words: []), JZCore.LyricLine(startMs: 130240, text: \"但是我们渐行渐远\", words: []), JZCore.LyricLine(startMs: 132660, text: \"逐渐带上现实的枷锁\", words: []), JZCore.LyricLine(startMs: 135020, text: \"信任在短短解释后崩塌\", words: []), JZCore.LyricLine(startMs: 142360, text: \"我不知为何疯狂对你执著\", words: []), JZCore.LyricLine(startMs: 149230, text: \"我们之间的故事还不多\", words: []), JZCore.LyricLine(startMs: 153690, text: \"这回忆的漩涡快要把我吞没\", words: []), JZCore.Lyr",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:40Z",
+      "event" : "playback.resolve.start track=bilibili_MA400016685391686859 index=4 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:40Z",
+      "event" : "bili.seed.cached bilibili_MA400016685391686859",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:40Z",
+      "event" : "stream.cache bilibili_MA400016685391686859",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:40Z",
+      "event" : "playback.resolve.ok track=bilibili_MA400016685391686859 generation=5 backend=playbackCache origin=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:40Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:40Z",
+      "event" : "playback.load.start track=bilibili_MA400016685391686859 generation=5 origin=playbackCache backend=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:09:40Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:01Z",
+      "event" : "playback.resolve.start track=bilibili_MA406539342954118646 index=5 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:01Z",
+      "event" : "bili.seed.cached bilibili_MA406539342954118646",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:01Z",
+      "event" : "stream.cache bilibili_MA406539342954118646",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:01Z",
+      "event" : "playback.resolve.ok track=bilibili_MA406539342954118646 generation=6 backend=playbackCache origin=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:01Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:01Z",
+      "event" : "playback.load.start track=bilibili_MA406539342954118646 generation=6 origin=playbackCache backend=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:01Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:02Z",
+      "event" : "lyrics.outcome bilibili_MA406539342954118646 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 31420, text: \"又站在你家的门口\", words: []), JZCore.LyricLine(startMs: 34570, text: \"我们重复沉默\", words: []), JZCore.LyricLine(startMs: 37640, text: \"这样子单方面的守候\", words: []), JZCore.LyricLine(startMs: 41450, text: \"还能多久\", words: []), JZCore.LyricLine(startMs: 46750, text: \"终于你开口向我诉说\", words: []), JZCore.LyricLine(startMs: 50090, text: \"她有多温柔\", words: []), JZCore.LyricLine(startMs: 52820, text: \"虽然你还握着我的手\", words: []), JZCore.LyricLine(startMs: 56560, text: \"但我已不在你心中\", words: []), JZCore.LyricLine(startMs: 61440, text: \"我真的懂\", words: []), JZCore.LyricLine(startMs: 64630, text: \"你不是喜新厌旧\", words: []), JZCore.LyricLine(startMs: 68690, text: \"是我没有\", words: []), JZCore.LyricLine(startMs: 71880, text: \"陪在你身边\", words: []), JZCore.LyricLine(startMs: 73690, text: \"当你寂寞时候\", words: []), JZCore.LyricLine(startMs: 77320, text: \"别再看着我\", words: []), JZCore.LyricLine(startMs: 79690, text: \"说着你爱过\", words: []), JZCore.LyricLine(startMs: 82190, text: \"别太伤痛\", words: []), JZCore.LyricLine(startMs: 84000, text: \"我不难过\", words: []), JZCore.LyricLine(startMs: 85250, text: \"这不算什么\", words: []), JZCore.LyricLine(startMs: 87060, text: \"只是为什么眼泪会流\", words: []), JZCore.LyricLine(startMs: 90130, text: \"我也不懂\", words: []), JZCore.LyricLine(startMs: 91320, text: \"就让我走\", words: []), JZCore.LyricLine(startMs: 94440, text: \"让我开始享受自由\", words: []), JZCore.LyricLine(startMs: 98750, text: \"回忆很多\", words: []), JZCore.LyricLine(startMs: 101880, text: \"你的影子也会充满我生活\", words: []), JZCore.LyricLine(startMs: 107190, text: \"我并不懦弱\", words: []), JZCore.LyricLine(startMs: 109820, text: \"你比谁都懂\", words: []), JZCore.LyricLine(startMs: 112130, text: \"虽然寂寞\", words: []), JZCore.LyricLine(startMs: 113820, text: \"这会是我\", words: []), JZCore.LyricLine(startMs: 117500, text: \"最后的宽容\", words: []), JZCore.LyricLine(startMs: 135750, text: \"终于你开口向我诉说\", words: []), JZCore.LyricLine(startMs: 139130, text: \"她有多温柔\", words: []), JZCore.LyricLine(star",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:20Z",
+      "event" : "playback.resolve.start track=bilibili_MA406552804707027312 index=6 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:21Z",
+      "event" : "bili.seed.resolved bilibili_MA406552804707027312 -> qq_001hUNRP0P8g7x",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:22Z",
+      "event" : "lyrics.outcome bilibili_MA406552804707027312 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 1080, text: \"(雪下得那么深 下得那么认真)\", words: []), JZCore.LyricLine(startMs: 6620, text: \"倒映出我躺在雪中的伤痕)\", words: []), JZCore.LyricLine(startMs: 24080, text: \"夜深人静 那是爱情\", words: []), JZCore.LyricLine(startMs: 33430, text: \"偷偷的控制著我的心\", words: []), JZCore.LyricLine(startMs: 36360, text: \"提醒我爱你要随时待命\", words: []), JZCore.LyricLine(startMs: 42590, text: \"音乐安静 还是爱情啊\", words: []), JZCore.LyricLine(startMs: 51210, text: \"一步一步吞噬著我的心\", words: []), JZCore.LyricLine(startMs: 54810, text: \"爱上你我失去了我自己\", words: []), JZCore.LyricLine(startMs: 60740, text: \"爱得那么认真 爱得那么认真\", words: []), JZCore.LyricLine(startMs: 65960, text: \"可还是听见了你说不可能\", words: []), JZCore.LyricLine(startMs: 70170, text: \"已经十几年 没下雪的上海\", words: []), JZCore.LyricLine(startMs: 73410, text: \"突然飘雪 就在你说了分手的瞬间\", words: []), JZCore.LyricLine(startMs: 79160, text: \"雪下得那么深 下得那么认真\", words: []), JZCore.LyricLine(startMs: 84290, text: \"倒映出我躺在雪中的伤痕\", words: []), JZCore.LyricLine(startMs: 88770, text: \"我并不在乎自己究竟多伤痕累累\", words: []), JZCore.LyricLine(startMs: 93500, text: \"可我在乎今后你让谁陪\", words: []), JZCore.LyricLine(startMs: 124630, text: \"音乐安静 还是爱情啊\", words: []), JZCore.LyricLine(startMs: 133790, text: \"一步一步吞噬著我的心\", words: []), JZCore.LyricLine(startMs: 137110, text: \"爱上你我失去了我自己\", words: []), JZCore.LyricLine(startMs: 142760, text: \"爱得那么认真 爱得那么认真\", words: []), JZCore.LyricLine(startMs: 148380, text: \"可还是听见了你说不可能\", words: []), JZCore.LyricLine(startMs: 152390, text: \"已经十几年 没下雪的上海\", words: []), JZCore.LyricLine(startMs: 155750, text: \"突然飘雪 就在你说了分手的瞬间\", words: []), JZCore.LyricLine(startMs: 161310, text: \"雪下得那么深 下得那么认真\", words: []), JZCore.LyricLine(startMs: 166470, text: \"倒映出我躺在雪中的伤痕\", words: []), JZCore.LyricLine(startMs: 170970, text: \"我并不在乎自己究竟多伤痕累累\", words: []), JZCore.LyricLine(startMs: 175940, text: \"可我在乎今后你让谁陪\", words: []), JZCore.LyricLine(startMs: 182020, text: \"爱得那么深 爱得那么认真\", words: []), JZCore.LyricLine(startMs: 187120, text: \"可还",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:27Z",
+      "event" : "stream.resolved target=bilibili_MA406552804707027312 stage=rescue backend=kugou.xinghai source=kugou_d2e00cc158db4da18927ac3b01cc371b sourceDuration=259 kbps=320 container=mp3 bytes=10364539",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:27Z",
+      "event" : "playback.resolve.ok track=bilibili_MA406552804707027312 generation=7 backend=kugou.xinghai origin=network",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:27Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:27Z",
+      "event" : "playback.load.start track=bilibili_MA406552804707027312 generation=7 origin=network backend=kugou.xinghai",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:27Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:32Z",
+      "event" : "media-cache.evicted:netease_3447979084",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:41Z",
+      "event" : "playback.resolve.start track=bilibili_MA601289434305946976 index=7 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:41Z",
+      "event" : "bili.seed.cached bilibili_MA601289434305946976",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:41Z",
+      "event" : "stream.cache bilibili_MA601289434305946976",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:41Z",
+      "event" : "playback.resolve.ok track=bilibili_MA601289434305946976 generation=8 backend=playbackCache origin=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:41Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:41Z",
+      "event" : "playback.load.start track=bilibili_MA601289434305946976 generation=8 origin=playbackCache backend=playbackCache",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:41Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:10:43Z",
+      "event" : "lyrics.outcome bilibili_MA601289434305946976 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 0, text: \"LUV ME! LUV ME!\", words: []), JZCore.LyricLine(startMs: 2500, text: \"HATE ME! HATE ME!\", words: []), JZCore.LyricLine(startMs: 5000, text: \"LUV ME! LUV ME!\", words: []), JZCore.LyricLine(startMs: 7500, text: \"KILL ME! KILL ME!\", words: []), JZCore.LyricLine(startMs: 10000, text: \"(Oww!)\", words: []), JZCore.LyricLine(startMs: 12000, text: \"爱憎爱憎涡巻いて\", words: []), JZCore.LyricLine(startMs: 15500, text: \"大东京狂騒歌って\", words: []), JZCore.LyricLine(startMs: 19000, text: \"回れ回れ时代の\", words: []), JZCore.LyricLine(startMs: 22500, text: \"生き耻にずぶ濡れで\", words: []), JZCore.LyricLine(startMs: 26000, text: \"爱憎爱憎を喰らって\", words: []), JZCore.LyricLine(startMs: 29500, text: \"参ろう大层な様で\", words: []), JZCore.LyricLine(startMs: 33000, text: \"离れ离れで终いよ\", words: []), JZCore.LyricLine(startMs: 36500, text: \"然らば又逢いましょう\", words: []), JZCore.LyricLine(startMs: 40000, text: \"ドラマチックに溺れて\", words: []), JZCore.LyricLine(startMs: 43500, text: \"未完成な私を认めて\", words: []), JZCore.LyricLine(startMs: 47000, text: \"気休めのフィクション\", words: []), JZCore.LyricLine(startMs: 50500, text: \"嘘と真の不协和音\", words: []), JZCore.LyricLine(startMs: 54000, text: \"出来损な爱でも许して\", words: []), JZCore.LyricLine(startMs: 57500, text: \"构わない 此の舞台生き抜いて\", words: []), JZCore.LyricLine(startMs: 61000, text: \"咬ませ狗の武者震い\", words: []), JZCore.LyricLine(startMs: 64500, text: \"ヤラレっぱなしじゃ大人しくはなれない\", words: []), JZCore.LyricLine(startMs: 68000, text: \"(LUV ME! LUV ME!)\", words: []), JZCore.LyricLine(startMs: 69500, text: \"正しさばかりで\", words: []), JZCore.LyricLine(startMs: 71000, text: \"(HATE ME! HATE ME!)\", words: []), JZCore.LyricLine(startMs: 72500, text: \"全部夺って\", words: []), JZCore.LyricLine(startMs: 74000, text: \"(LUV ME! LUV ME!)\", words: []), JZCore.LyricLine(startMs: 75500, text: \"爱憎涂れで\", words: []), JZCore.LyricLine(startMs: 77000, text: \"(KILL ME! KILL ME!)\", words: []), JZCore.LyricLine(startMs: 79000, text: \"爱憎爱憎涡巻いて\", words: []), JZCore.L",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:02Z",
+      "event" : "playback.resolve.start track=bilibili_MA640033680777043825 index=8 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:03Z",
+      "event" : "bili.seed.resolved bilibili_MA640033680777043825 -> qq_000rh0dE2TyUic",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:03Z",
+      "event" : "lyrics.outcome bilibili_MA640033680777043825 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 16770, text: \"窗外的天气\", words: []), JZCore.LyricLine(startMs: 21250, text: \"就像是 你多变的表情\", words: []), JZCore.LyricLine(startMs: 27010, text: \"下雨了 雨陪我哭泣\", words: []), JZCore.LyricLine(startMs: 33210, text: \"看不清 我也不想看清\", words: []), JZCore.LyricLine(startMs: 38350, text: \"离开你 我安静的抽离\", words: []), JZCore.LyricLine(startMs: 42750, text: \"不忍揭晓的剧情\", words: []), JZCore.LyricLine(startMs: 45750, text: \"我的泪流在心里\", words: []), JZCore.LyricLine(startMs: 48710, text: \"学会放弃\", words: []), JZCore.LyricLine(startMs: 51630, text: \"听雨的声音 一滴滴清晰\", words: []), JZCore.LyricLine(startMs: 54670, text: \"你的呼吸像雨滴渗入我的爱里\", words: []), JZCore.LyricLine(startMs: 60070, text: \"真希望雨能下不停\", words: []), JZCore.LyricLine(startMs: 63750, text: \"让想念继续 让爱变透明\", words: []), JZCore.LyricLine(startMs: 69830, text: \"我爱上给我勇气的 Rainie love\", words: []), JZCore.LyricLine(startMs: 75630, text: \"窗外的雨滴 一滴滴累积\", words: []), JZCore.LyricLine(startMs: 78790, text: \"屋内的湿气像储存爱你的记忆\", words: []), JZCore.LyricLine(startMs: 84110, text: \"真希望雨能下不停\", words: []), JZCore.LyricLine(startMs: 87030, text: \"雨爱的秘密 能一直延续\", words: []), JZCore.LyricLine(startMs: 93570, text: \"我相信我将会看到彩虹的美丽\", words: []), JZCore.LyricLine(startMs: 124120, text: \"冷冷的空气\", words: []), JZCore.LyricLine(startMs: 129200, text: \"很窒息 我无法呼吸\", words: []), JZCore.LyricLine(startMs: 134480, text: \"一万颗 雨滴的距离\", words: []), JZCore.LyricLine(startMs: 141200, text: \"看不清 眼泪消失无息\", words: []), JZCore.LyricLine(startMs: 146380, text: \"离开你 我安静的抽离\", words: []), JZCore.LyricLine(startMs: 150730, text: \"不忍揭晓的剧情\", words: []), JZCore.LyricLine(startMs: 153890, text: \"我的泪流在心里\", words: []), JZCore.LyricLine(startMs: 156730, text: \"学会放弃\", words: []), JZCore.LyricLine(startMs: 162610, text: \"听雨的声音 一滴滴清晰\", words: []), JZCore.LyricLine(startMs: 165890, text: \"你的呼吸像雨滴渗入我的爱里\", words: []), JZCore.LyricLine(startMs: 171010, text: \"真希望雨能下不停\", words: []), JZCore.LyricLine(startMs: 174810, text",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:07Z",
+      "event" : "stream.resolved target=bilibili_MA640033680777043825 stage=rescue backend=kugou.xinghai source=kugou_2592ffa57a2d8b1a16f18d991b7098cd sourceDuration=260 kbps=321 container=mp3 bytes=10421564",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:07Z",
+      "event" : "playback.resolve.ok track=bilibili_MA640033680777043825 generation=9 backend=kugou.xinghai origin=network",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:07Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:07Z",
+      "event" : "playback.load.start track=bilibili_MA640033680777043825 generation=9 origin=network backend=kugou.xinghai",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:07Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:10Z",
+      "event" : "media-cache.evicted:kuwo_165753496",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:24Z",
+      "event" : "playback.resolve.start track=bilibili_MA410404974481172900 index=9 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:25Z",
+      "event" : "bili.seed.resolved bilibili_MA410404974481172900 -> qq_000VN6gV2Xn1pb",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:26Z",
+      "event" : "lyrics.outcome bilibili_MA410404974481172900 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 31030, text: \"When I was young and stupid\", words: []), JZCore.LyricLine(startMs: 33810, text: \"My love left to be a rock and roll star\", words: []), JZCore.LyricLine(startMs: 38820, text: \"He told me, \\\"Please don\\'t worry\\\"\", words: []), JZCore.LyricLine(startMs: 42330, text: \"Wise little smile that spoke so safely\", words: []), JZCore.LyricLine(startMs: 46440, text: \"He booked a one-way ticket\", words: []), JZCore.LyricLine(startMs: 50240, text: \"Out West, that\\'s where they make it\", words: []), JZCore.LyricLine(startMs: 53910, text: \"Six kids stuck in a bedsit\", words: []), JZCore.LyricLine(startMs: 57560, text: \"To sun swept poolside riches\", words: []), JZCore.LyricLine(startMs: 68580, text: \"He met a girl who wore Versace\", words: []), JZCore.LyricLine(startMs: 72360, text: \"Pink feather coats and jumbo jewellery\", words: []), JZCore.LyricLine(startMs: 76090, text: \"Gonna be a hoop phenomenon\", words: []), JZCore.LyricLine(startMs: 79970, text: \"He\\'s gonna be Hakeem Olajuwan\", words: []), JZCore.LyricLine(startMs: 83750, text: \"He\\'s got a gold Camaro\", words: []), JZCore.LyricLine(startMs: 87680, text: \"He said over the payphone\", words: []), JZCore.LyricLine(startMs: 91440, text: \"I try to keep my cool but\", words: []), JZCore.LyricLine(startMs: 95220, text: \"My life turns in slow motion\", words: []), JZCore.LyricLine(startMs: 98620, text: \"Bye-bye, baby blue\", words: []), JZCore.LyricLine(startMs: 101380, text: \"I wish you could see the wicked truth\", words: []), JZCore.LyricLine(startMs: 104970, text: \"Caught up in a rush, it\\'s killing you\", words: []), JZCore.LyricLine(startMs: 108740, text: \"Screaming at the sun you blow into\", words: []), JZCore.LyricLine(startMs: 112660, text: \"Curled up in a grip when we were us\", words: []), JZCore.LyricLine(startMs: 116350, text: \"Fingers in a fist like you might run\", words: []), JZCore.LyricLine(startMs:",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:30Z",
+      "event" : "stream.resolved target=bilibili_MA410404974481172900 stage=rescue backend=kuwo.yaohu source=kuwo_453235401 sourceDuration=320 kbps=1641 container=flac bytes=65634210",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:30Z",
+      "event" : "playback.resolve.ok track=bilibili_MA410404974481172900 generation=10 backend=kuwo.yaohu origin=network",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:30Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:30Z",
+      "event" : "playback.load.start track=bilibili_MA410404974481172900 generation=10 origin=network backend=kuwo.yaohu",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:31Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:45Z",
+      "event" : "media-cache.evicted:kuwo_147914346",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:45Z",
+      "event" : "playback.resolve.start track=bilibili_MA471147799266752339 index=10 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:46Z",
+      "event" : "bili.seed.resolved bilibili_MA471147799266752339 -> qq_001kv1XK2QvZSy",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:48Z",
+      "event" : "lyrics.outcome bilibili_MA471147799266752339 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 9960, text: \"去到每一度 点解总会有得嘈\", words: []), JZCore.LyricLine(startMs: 13950, text: \"难度继续困死阴湿小气岛\", words: []), JZCore.LyricLine(startMs: 19360, text: \"我有一路 清楚找我有幅图\", words: []), JZCore.LyricLine(startMs: 23620, text: \"闲话素来任你讲卡都好储\", words: []), JZCore.LyricLine(startMs: 28890, text: \"走 去一个冇压力嘅地方\", words: []), JZCore.LyricLine(startMs: 31630, text: \"尽情释放 唔驶理人哋眼光\", words: []), JZCore.LyricLine(startMs: 33850, text: \"黑色白色 唔驶睇人面色\", words: []), JZCore.LyricLine(startMs: 36240, text: \"意识空间 拥有无穷面积\", words: []), JZCore.LyricLine(startMs: 38780, text: \"日出 日落\", words: []), JZCore.LyricLine(startMs: 40930, text: \"升空 降落\", words: []), JZCore.LyricLine(startMs: 43420, text: \"一幕又一幕 如梦生命片段重现\", words: []), JZCore.LyricLine(startMs: 45940, text: \"边一幕最值得回味快乐\", words: []), JZCore.LyricLine(startMs: 48000, text: \"世世代代 一个一个部落起落\", words: []), JZCore.LyricLine(startMs: 50680, text: \"边度着落 降临福地\", words: []), JZCore.LyricLine(startMs: 52970, text: \"地球人 已经忘记\", words: []), JZCore.LyricLine(startMs: 55420, text: \"幸福 气味\", words: []), JZCore.LyricLine(startMs: 57230, text: \"太空旅程 一步内\", words: []), JZCore.LyricLine(startMs: 59020, text: \"由呢度去到𠮶度 两道光线引导\", words: []), JZCore.LyricLine(startMs: 61410, text: \"启动星际航导 随意门 去边度就边度\", words: []), JZCore.LyricLine(startMs: 64690, text: \"感应天路 走佬\", words: []), JZCore.LyricLine(startMs: 67310, text: \"On a boat, on a train, or in an airplane\", words: []), JZCore.LyricLine(startMs: 71830, text: \"There\\'s nothing I\\'d rather do\", words: []), JZCore.LyricLine(startMs: 76770, text: \"When we fly in the sky and we go so high\", words: []), JZCore.LyricLine(startMs: 81560, text: \"I\\'ve got the world with you\", words: []), JZCore.LyricLine(startMs: 85820, text: \"去到每一度 点解总会有得嘈\", words: []), JZCore.LyricLine(startMs: 90120, text: \"难度继续困死阴湿小气岛\", words: []), JZCore.LyricLine(startMs: 95380, text: \"我有一路 清楚找我有幅图\", words: []), JZCore.LyricLine(startMs: 99590, text: \"闲话素来任你讲卡都好储\"",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:51Z",
+      "event" : "stream.resolved target=bilibili_MA471147799266752339 stage=rescue backend=kugou.xinghai source=kugou_eb7a5e281896807dbad6178936a409b9 sourceDuration=259 kbps=321 container=mp3 bytes=10376727",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:51Z",
+      "event" : "playback.resolve.ok track=bilibili_MA471147799266752339 generation=11 backend=kugou.xinghai origin=network",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:51Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:51Z",
+      "event" : "playback.load.start track=bilibili_MA471147799266752339 generation=11 origin=network backend=kugou.xinghai",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:51Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:11:56Z",
+      "event" : "media-cache.evicted:kuwo_198554068",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:06Z",
+      "event" : "playback.resolve.start track=bilibili_MA409252925253151070 index=11 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:06Z",
+      "event" : "image.disk-evicted:06b11deff98d436d49e1235a88d1914a",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:07Z",
+      "event" : "bili.seed.resolved bilibili_MA409252925253151070 -> kuwo_366845999",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:07Z",
+      "event" : "lyrics.outcome bilibili_MA409252925253151070 loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 7540, text: \"I know you\\'re somewhere out there, somewhere far away\", words: []), JZCore.LyricLine(startMs: 12950, text: \"I want you back, I want you back\", words: []), JZCore.LyricLine(startMs: 21040, text: \"My neighbors think I\\'m crazy, but they don\\'t understand\", words: []), JZCore.LyricLine(startMs: 26400, text: \"You\\'re all I had, you\\'re all I had\", words: []), JZCore.LyricLine(startMs: 34600, text: \"At night, when the stars light up my room\", words: []), JZCore.LyricLine(startMs: 41300, text: \"I sit by myself\", words: []), JZCore.LyricLine(startMs: 44270, text: \"Talking to the moon\", words: []), JZCore.LyricLine(startMs: 50570, text: \"Tryna get to you\", words: []), JZCore.LyricLine(startMs: 58030, text: \"In hopes you\\'re on the other side talking to me too\", words: []), JZCore.LyricLine(startMs: 64750, text: \"Or am I a fool who sits alone talking to the moon\", words: []), JZCore.LyricLine(startMs: 73550, text: \"Oh\", words: []), JZCore.LyricLine(startMs: 79430, text: \"I\\'m feelin\\' like I\\'m famous, the talk of the town\", words: []), JZCore.LyricLine(startMs: 85280, text: \"They say I\\'ve gone mad, yeah, I\\'ve gone mad\", words: []), JZCore.LyricLine(startMs: 91880, text: \"But they don\\'t know what I know, \\'cause when the sun goes down\", words: []), JZCore.LyricLine(startMs: 98010, text: \"Someone\\'s talking back, yeah, they\\'re talking back, oh\", words: []), JZCore.LyricLine(startMs: 105750, text: \"At night, when the stars light up my room\", words: []), JZCore.LyricLine(startMs: 112610, text: \"I sit by myself\", words: []), JZCore.LyricLine(startMs: 116780, text: \"Talking to the moon\", words: []), JZCore.LyricLine(startMs: 122060, text: \"Tryna get to you\", words: []), JZCore.LyricLine(startMs: 129470, text: \"In hopes you\\'re on the other side talking to me too\", words: []), JZCore.LyricLine(startMs: 137180, text: \"Or am I a fool who sits alone talking to",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:11Z",
+      "event" : "stream.resolved target=bilibili_MA409252925253151070 stage=platform backend=kuwo.xinghai source=kuwo_366845999 sourceDuration=59 kbps=323 container=mp3 bytes=2384694",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:11Z",
+      "event" : "playback.resolve.ok track=bilibili_MA409252925253151070 generation=12 backend=kuwo.xinghai origin=network",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:11Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:11Z",
+      "event" : "playback.load.start track=bilibili_MA409252925253151070 generation=12 origin=network backend=kuwo.xinghai",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:13Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:14Z",
+      "event" : "media-cache.evicted:kuwo_317730",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:54Z",
+      "event" : "bili.seed.resolved bilibili_MA406539458750463478 -> qq_004K6Ne61a1VA8",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:12:57Z",
+      "event" : "stream.resolved target=bilibili_MA406539458750463478 stage=platform backend=qq.luoyue source=qq_004K6Ne61a1VA8 sourceDuration=272 kbps=321 container=mp3 bytes=10920681",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:13:01Z",
+      "event" : "media-cache.evicted:kuwo_1038994",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:13:13Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:13:13Z",
+      "event" : "playback.load.start track=bilibili_MA406539458750463478 generation=13 origin=network backend=qq.luoyue",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:13:13Z",
+      "event" : "image.disk-evicted:009fc0db44e11b49737df0f35339ed14",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-30T15:13:13Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    }
+  ],
+  "recentPlays" : [
+    {
+      "album" : "崇拜",
+      "artist" : "梁静茹",
+      "platform" : "local",
+      "title" : "会呼吸的痛",
+      "trackID" : "bilibili_MA406539458750463478"
+    },
+    {
+      "album" : "Doo-Wops & Hooligans (Deluxe Version)",
+      "artist" : "Bruno Mars",
+      "platform" : "local",
+      "title" : "Talking To The Moon",
+      "trackID" : "bilibili_MA409252925253151070"
+    },
+    {
+      "album" : "三角度",
+      "artist" : "MC仁,厨房仔,应采儿,陈冠希",
+      "platform" : "local",
+      "title" : "Everywhere We Go",
+      "trackID" : "bilibili_MA471147799266752339"
+    },
+    {
+      "album" : "How to Be a Human Being",
+      "artist" : "Glass Animals",
+      "platform" : "local",
+      "title" : "The Other Side of Paradise",
+      "trackID" : "bilibili_MA410404974481172900"
+    },
+    {
+      "album" : "思绪回到那年秋",
+      "artist" : "杨丞琳",
+      "platform" : "local",
+      "title" : "雨爱",
+      "trackID" : "bilibili_MA640033680777043825"
+    },
+    {
+      "album" : "AIZO",
+      "artist" : "King Gnu",
+      "platform" : "local",
+      "title" : "AIZO",
+      "trackID" : "bilibili_MA601289434305946976"
+    },
+    {
+      "album" : "薛之谦",
+      "artist" : "薛之谦",
+      "platform" : "local",
+      "title" : "认真的雪",
+      "trackID" : "bilibili_MA406552804707027312"
+    },
+    {
+      "album" : "未完成",
+      "artist" : "孙燕姿",
+      "platform" : "local",
+      "title" : "我不难过",
+      "trackID" : "bilibili_MA406539342954118646"
+    },
+    {
+      "album" : "莫问归期",
+      "artist" : "蒋雪儿",
+      "platform" : "local",
+      "title" : "莫问归期",
+      "trackID" : "bilibili_MA400016685391686859"
+    },
+    {
+      "album" : "海屿你",
+      "artist" : "马也_Crabbit",
+      "platform" : "local",
+      "title" : "海屿你",
+      "trackID" : "bilibili_MA480115070962027904"
+    },
+    {
+      "album" : "乐与怒",
+      "artist" : "Beyond",
+      "platform" : "local",
+      "title" : "海阔天空",
+      "trackID" : "bilibili_MA406539207595563698"
+    },
+    {
+      "album" : "연애의 조건 (Love Options)",
+      "artist" : "BESTie",
+      "platform" : "local",
+      "title" : "연애의 조건(LOVE OPTIONS)",
+      "trackID" : "bilibili_MA407125693952995610"
+    },
+    {
+      "album" : "平凡的一天",
+      "artist" : "毛不易",
+      "platform" : "local",
+      "title" : "像我这样的人",
+      "trackID" : "local_毛不易 - 像我这样的人.flac"
+    },
+    {
+      "album" : "白日梦醒",
+      "artist" : "周太初",
+      "platform" : "kuwo",
+      "title" : "白日梦醒",
+      "trackID" : "kuwo_672520743"
+    },
+    {
+      "album" : "初学者",
+      "artist" : "薛之谦",
+      "platform" : "kuwo",
+      "title" : "我好像在哪见过你",
+      "trackID" : "kuwo_7201115"
+    },
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    },
+    {
+      "album" : "Transfer",
+      "artist" : "周传雄",
+      "platform" : "kuwo",
+      "title" : "黄昏",
+      "trackID" : "kuwo_1044318"
+    },
+    {
+      "album" : "天龙八部之宿敌",
+      "artist" : "许嵩",
+      "platform" : "kuwo",
+      "title" : "天龙八部之宿敌",
+      "trackID" : "kuwo_1090336"
+    },
+    {
+      "album" : "人生路漫漫",
+      "artist" : "白小白",
+      "platform" : "kuwo",
+      "title" : "人生路漫漫",
+      "trackID" : "kuwo_550221152"
+    },
+    {
+      "album" : "街角的晚风",
+      "artist" : "陈小春",
+      "platform" : "kuwo",
+      "title" : "街角的晚风",
+      "trackID" : "kuwo_521282545"
+    },
+    {
+      "album" : "蓝色土耳其",
+      "artist" : "周传雄",
+      "platform" : "kuwo",
+      "title" : "青花",
+      "trackID" : "kuwo_320462"
+    },
+    {
+      "album" : "甲乙丙丁",
+      "artist" : "李佳薇",
+      "platform" : "kuwo",
+      "title" : "甲乙丙丁 (你我怎么两清)",
+      "trackID" : "kuwo_611237221"
+    },
+    {
+      "album" : "雨爱",
+      "artist" : "杨丞琳",
+      "platform" : "kuwo",
+      "title" : "雨爱",
+      "trackID" : "kuwo_1035026"
+    },
+    {
+      "album" : "情绪幻影",
+      "artist" : "UM/只是情绪交织",
+      "platform" : "qq",
+      "title" : "情绪幻影",
+      "trackID" : "qq_0047roJv2igI8X"
+    },
+    {
+      "album" : "白日梦醒",
+      "artist" : "陈小春",
+      "platform" : "kuwo",
+      "title" : "白日梦醒",
+      "trackID" : "kuwo_682682442"
+    },
+    {
+      "album" : "慌啥子嘛 (赵本山版)",
+      "artist" : "赵本山",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛 (赵本山版)",
+      "trackID" : "kuwo_668801544"
+    },
+    {
+      "album" : "TVアニメ「進撃の巨人」オリジナルサウンドトラック",
+      "artist" : "澤野弘之,mpi,CASG",
+      "platform" : "local",
+      "title" : "Call your name",
+      "trackID" : "bilibili_MA413130567186441138"
+    },
+    {
+      "album" : "半山腰",
+      "artist" : "冯子晨",
+      "platform" : "local",
+      "title" : "半山腰",
+      "trackID" : "local_冯子晨 - 半山腰 2.flac"
+    },
+    {
+      "album" : "上古情歌 电视剧原声带",
+      "artist" : "G.E.M. 邓紫棋",
+      "platform" : "local",
+      "title" : "桃花诺",
+      "trackID" : "local_G.E.M. 邓紫棋 - 桃花诺 2.flac"
+    },
+    {
+      "album" : "离地十公分·A面",
+      "artist" : "银临",
+      "platform" : "local",
+      "title" : "眉南边",
+      "trackID" : "local_银临 - 眉南边 2.flac"
+    },
+    {
+      "album" : "别离开",
+      "artist" : "HENRY刘宪华",
+      "platform" : "qq",
+      "title" : "别离开",
+      "trackID" : "qq_002hwtIV2QWZNl"
+    },
+    {
+      "album" : "Backstreet's Back",
+      "artist" : "Backstreet Boys",
+      "platform" : "local",
+      "title" : "As Long As You Love Me",
+      "trackID" : "local_Backstreet Boys - As Long As You Love Me 2.flac"
+    },
+    {
+      "album" : "十一月的萧邦",
+      "artist" : "周杰伦/林迈可",
+      "platform" : "local",
+      "title" : "四面楚歌",
+      "trackID" : "local_周杰伦_林迈可 - 四面楚歌.flac"
+    },
+    {
+      "album" : "茶花开了，该回家了",
+      "artist" : "王睿卓/加木",
+      "platform" : "local",
+      "title" : "茶花开了，该回家了",
+      "trackID" : "local_王睿卓_加木 - 茶花开了，该回家了.flac"
+    },
+    {
+      "album" : "十一月的萧邦",
+      "artist" : "周杰伦",
+      "platform" : "local",
+      "title" : "枫",
+      "trackID" : "local_周杰伦 - 枫 2.flac"
+    },
+    {
+      "album" : "蝴蝶夫人",
+      "artist" : "黄霄雲/王赫野",
+      "platform" : "local",
+      "title" : "蝴蝶夫人",
+      "trackID" : "local_黄霄雲_王赫野 - 蝴蝶夫人.flac"
+    },
+    {
+      "album" : "I Like That",
+      "artist" : "Before You Exit/ANTH",
+      "platform" : "local",
+      "title" : "Settle For Less",
+      "trackID" : "local_Before You Exit_ANTH - Settle For Less.flac"
+    },
+    {
+      "album" : "Universe – Winter Special Album, 2017",
+      "artist" : "EXO",
+      "platform" : "local",
+      "title" : "顺其自然 (Been Through)",
+      "trackID" : "local_EXO - 顺其自然 (Been Through).flac"
+    },
+    {
+      "album" : "新的心跳",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "local",
+      "title" : "来自天堂的魔鬼",
+      "trackID" : "local_G.E.M.邓紫棋 - 来自天堂的魔鬼 2.flac"
+    },
+    {
+      "album" : "JJ陆",
+      "artist" : "林俊杰",
+      "platform" : "local",
+      "title" : "醉赤壁",
+      "trackID" : "local_林俊杰 - 醉赤壁 2.flac"
+    },
+    {
+      "album" : "周杰伦的床边故事",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "告白气球",
+      "trackID" : "kuwo_7149583"
+    },
+    {
+      "album" : "魔杰座",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "兰亭序",
+      "trackID" : "kuwo_440616"
+    },
+    {
+      "album" : "跨时代",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "烟花易冷",
+      "trackID" : "kuwo_728677"
+    },
+    {
+      "album" : "我很忙",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "青花瓷",
+      "trackID" : "kuwo_324244"
+    },
+    {
+      "album" : "叶惠美",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "晴天",
+      "trackID" : "kuwo_228908"
+    },
+    {
+      "album" : "十一月的萧邦",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "枫",
+      "trackID" : "kuwo_118987"
+    },
+    {
+      "album" : "范特西",
+      "artist" : "周杰伦",
+      "platform" : "local",
+      "title" : "安静",
+      "trackID" : "local_周杰伦 - 安静 2.flac"
+    },
+    {
+      "album" : "Timber",
+      "artist" : "CDM Project",
+      "platform" : "netease",
+      "title" : "Timber",
+      "trackID" : "netease_1340890767"
+    },
+    {
+      "album" : "反深代词",
+      "artist" : "周深",
+      "platform" : "local",
+      "title" : "空壳",
+      "trackID" : "local_周深 - 空壳 2.flac"
+    },
+    {
+      "album" : "同桌的你",
+      "artist" : "胡夏",
+      "platform" : "local",
+      "title" : "同桌的你",
+      "trackID" : "local_胡夏 - 同桌的你 2.mp3"
+    }
+  ],
+  "schemaVersion" : 1,
+  "settings" : {
+    "appearance" : "system",
+    "backgroundDownload" : true,
+    "carAutoPlay" : true,
+    "heartbeatOldShare" : 0.35000000000000003,
+    "iCloudBackup" : false,
+    "lyricFont" : "system",
+    "lyricsCacheLimit" : 200,
+    "playMode" : "listLoop",
+    "playbackCacheLimit" : 50,
+    "recognizeSeconds" : 12,
+    "wifiOnlyDownload" : true
+  }
+}
