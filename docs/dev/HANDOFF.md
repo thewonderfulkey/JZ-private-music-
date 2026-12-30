@@ -1,4 +1,4 @@
-# HANDOFF · M8-23 T80 助眠钢琴最小切片落码 + 真机 r45 + CI 验证（2026-12-30，HEAD = fix/m811 代码 5f3dee52 + docs 提交待收尾）
+# HANDOFF · M8-23 T80 助眠钢琴最小切片落码 + 真机 r45 + CI 验证（2026-12-30，HEAD = fix/m811 `9cf14878`；代码 head `5f3dee52`）
 
 ## 0 一句话状态
 
@@ -31,7 +31,7 @@
 
 ## 4 当前分支 / worktree / 版本
 
-- 分支 `fix/m811` @ 代码 head **`5f3dee52`**（已 push；其前 `1d30f273` = 最小切片主体）。工作区未提交：本轮 docs/evidence/KB/HANDOFF（将 docs-only 提交并 push；`ios-v3/README.md` 的旧修改与大量旧未跟踪项保持不动，禁止整目录 add）。
+- 分支 `fix/m811`：代码 head **`5f3dee52`**（CI 被验 head），本轮 docs/KB/证据提交 **`9cf14878`**（已 push；其前 `1d30f273` = 最小切片主体）。`ios-v3/README.md` 的旧修改与大量旧未跟踪项保持不动，禁止整目录 add。
 - 版本/构建：`2.5.22 (29)` 未改；未出最终候选/Release。r45 = `evidence/v3-M8-23/ipa/JZ-Music-v2.5.22-5f3dee5-r45-ios-unsigned.ipa`（7,331,763 B / sha256 `766bee4faa945edb21546d9848da69654f9c17cf9ac5f328883cb79e7ba355bd` / audit 通过）；签名包 `.tmp_t80/signed_r45/JZ 音乐_2.5.22_20261230121541.ipa`（安装日志 `evidence/v3-M8-23/device/install-r45-sign.log`，12:16:02 安装成功）。r44（1d30f273）为首轮设备验证包：`evidence/v3-M8-23/ipa/JZ-Music-v2.5.22-1d30f27-r44-ios-unsigned.ipa`。
 - 手机：iPhone 15 `00008120-0014286E36C2601E` 在线（USB，iOS 27.2.1）；**已装 r45**；App **已 force-kill**；库 681 条；`Downloads.json` 681；`ImportedPlaylists.json` sha256 `e434392dc56b969e873c46a87ad734c2d6b5b7784be7de08f58fe9595b7c230f` 未变；`GenreStore.json` 仍 `{"payload":{}}`；`Documents/Data/SleepPiano.json` 为 T80 自身缓存（167 首，40,049 B，TTL 内保留；非用户文件）；未改用户文件/库。
 
