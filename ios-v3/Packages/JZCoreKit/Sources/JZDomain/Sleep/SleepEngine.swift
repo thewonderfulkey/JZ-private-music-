@@ -77,7 +77,7 @@ public actor SleepEngine: SleepServing {
     /// 用户已打开钢琴层（准备中/播放中/暂停/定时保留/让位保留）。
     var pianoActive = false
     var pianoPreparing = false
-    /// 播放器里已装载当前曲（播放/暂停；定时停/让位/播完后为 false，恢复时重新取流）。
+    /// 播放器里已装载当前曲（播放/暂停；定时停/让位/失败后为 false，列表循环播完自动续下一首）。
     var pianoLive = false
     /// 当前确实在出声（暂停/定时停/让位/淡出中不算）。
     var pianoSounding = false

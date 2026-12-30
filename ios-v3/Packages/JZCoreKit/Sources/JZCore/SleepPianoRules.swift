@@ -54,11 +54,12 @@ public enum SleepPianoRules {
     }
 }
 
-/// T80 钢琴播放队列：顺序/随机、不单曲循环、播完返回 false（引擎据此停钢琴层）。
+/// T80/T86 钢琴播放队列：顺序/随机；列表循环（末尾回到开头，不单曲循环；
+/// 只有用户手动关闭或定时结束才停钢琴层）。
 public struct SleepPianoQueue: Equatable, Sendable {
     public let tracks: [Track]
     public private(set) var order: [Int]
-    /// 指向 `order` 的当前下标；等于 `order.count` 表示已播完。
+    /// 指向 `order` 的当前下标；空队列为 0（`current == nil`）。
     public private(set) var position: Int
     public private(set) var mode: SleepPianoMode
 
@@ -76,27 +77,25 @@ public struct SleepPianoQueue: Equatable, Sendable {
         self.position = 0
     }
 
-    /// 当前曲目；已播完/空队列为 nil。
+    /// 当前曲目；空队列为 nil（列表循环下播完也会回绕到开头）。
     public var current: Track? {
         guard position >= 0, position < order.count, order[position] < tracks.count else { return nil }
         return tracks[order[position]]
     }
 
-    /// 下一首（预取用）；没有下一首为 nil。
+    /// 下一首（预取用）：列表循环，末尾的下一首是开头；空队列为 nil。
     public var next: Track? {
-        let nextPosition = position + 1
-        guard nextPosition < order.count, order[nextPosition] < tracks.count else { return nil }
+        guard current != nil, !order.isEmpty else { return nil }
+        let nextPosition = (position + 1) % order.count
+        guard order[nextPosition] < tracks.count else { return nil }
         return tracks[order[nextPosition]]
     }
 
-    /// 还有下一首则前进一步返回 true；已到末尾返回 false（不循环、不回绕）。
+    /// 前进一步；列表循环，末尾回绕到开头。空队列返回 false（引擎据此停钢琴层）。
     @discardableResult
     public mutating func advance() -> Bool {
-        guard current != nil, position + 1 < order.count else {
-            position = order.count
-            return false
-        }
-        position += 1
+        guard current != nil, !order.isEmpty else { return false }
+        position = (position + 1) % order.count
         return current != nil
     }
 

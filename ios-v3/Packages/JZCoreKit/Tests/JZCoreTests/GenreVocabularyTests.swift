@@ -109,4 +109,36 @@ final class GenreVocabularyTests: XCTestCase {
         XCTAssertEqual(groups.map(\.category), [.genre, .language, .era, .mood, .instrument])
         XCTAssertEqual(groups.first { $0.category == .mood }?.tags, ["放松", "治愈"])
     }
+
+    // MARK: - T84 平台自带标签映射
+
+    func testQQGenreAndLanguageCodesMapOnlyKnownValues() {
+        XCTAssertEqual(GenreVocabulary.qqGenre(1), "流行")
+        XCTAssertEqual(GenreVocabulary.qqGenre(3), "爵士")
+        XCTAssertEqual(GenreVocabulary.qqGenre(36), "摇滚")
+        XCTAssertEqual(GenreVocabulary.qqGenre(34), "嘻哈")
+        XCTAssertEqual(GenreVocabulary.qqGenre(22), "电子")
+        XCTAssertEqual(GenreVocabulary.qqGenre(37), "OST")
+        XCTAssertNil(GenreVocabulary.qqGenre(0), "0=未知不猜")
+        XCTAssertNil(GenreVocabulary.qqGenre(12), "Other 不硬映射")
+        XCTAssertNil(GenreVocabulary.qqGenre(999))
+        XCTAssertEqual(GenreVocabulary.qqLanguage(0), "国语")
+        XCTAssertEqual(GenreVocabulary.qqLanguage(1), "粤语")
+        XCTAssertEqual(GenreVocabulary.qqLanguage(3), "日语")
+        XCTAssertEqual(GenreVocabulary.qqLanguage(4), "韩语")
+        XCTAssertEqual(GenreVocabulary.qqLanguage(5), "英语")
+        XCTAssertEqual(GenreVocabulary.qqLanguage(9), "纯音乐")
+        XCTAssertNil(GenreVocabulary.qqLanguage(99))
+    }
+
+    func testKugouLanguageAndEpochYearAndCoreCoverage() {
+        XCTAssertEqual(GenreVocabulary.kugouLanguage("国语"), "华语")
+        XCTAssertEqual(GenreVocabulary.kugouLanguage("纯音乐"), "纯音乐")
+        XCTAssertNil(GenreVocabulary.kugouLanguage("未知语种"))
+        XCTAssertEqual(GenreVocabulary.year(epochMilliseconds: 1_059_580_800_000), 2003)
+        XCTAssertNil(GenreVocabulary.year(epochMilliseconds: 0))
+        XCTAssertFalse(GenreVocabulary.hasCoreCoverage(["流行"]))
+        XCTAssertFalse(GenreVocabulary.hasCoreCoverage(["流行", "2000年代"]))
+        XCTAssertTrue(GenreVocabulary.hasCoreCoverage(["流行", "华语", "2000年代"]))
+    }
 }

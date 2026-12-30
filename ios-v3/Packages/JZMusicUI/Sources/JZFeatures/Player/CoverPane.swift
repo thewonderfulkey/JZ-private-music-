@@ -161,16 +161,22 @@ struct CoverPane: View {
 
     private var genreRow: some View {
         Button(action: onGenre) {
-            FlowLayout(spacing: 6) {
+            FlowLayout(spacing: 6, alignment: .center) {
                 ForEach(Array(genre.displayTags.enumerated()), id: \.offset) { _, chip in
+                    let tint = Self.chipTint(for: chip)
                     Text(chip)
                         .font(Typography.micro.weight(.medium))
-                        .foregroundStyle(Color.white.opacity(PlayerLayout.chipTextOpacity))
+                        .foregroundStyle(Color.white.opacity(
+                            tint == nil ? PlayerLayout.chipTextOpacity : PlayerLayout.chipTintTextOpacity))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(Color.white.opacity(PlayerLayout.chipFillOpacity)))
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(PlayerLayout.chipStrokeOpacity),
-                                                        lineWidth: 0.5))
+                        .background(Capsule().fill(
+                            tint?.opacity(PlayerLayout.chipTintFillOpacity)
+                                ?? Color.white.opacity(PlayerLayout.chipFillOpacity)))
+                        .overlay(Capsule().strokeBorder(
+                            tint?.opacity(PlayerLayout.chipTintStrokeOpacity)
+                                ?? Color.white.opacity(PlayerLayout.chipStrokeOpacity),
+                            lineWidth: 0.5))
                         .lineLimit(1)
                 }
             }
@@ -183,5 +189,17 @@ struct CoverPane: View {
         .accessibilityLabel("曲风：" + genre.displayTags.joined(separator: "，"))
         .accessibilityHint("点按编辑曲风")
         .accessibilityIdentifier("player.genre")
+    }
+
+    /// 类别配色：与 `GenreVocabulary` 五类一一对应；未知（未分类）返回 nil → 中性白胶囊。
+    private static func chipTint(for tag: String) -> Color? {
+        guard let category = GenreVocabulary.category(of: tag) else { return nil }
+        switch category {
+        case .genre: return Palette.genreGenre
+        case .language: return Palette.genreLanguage
+        case .era: return Palette.genreEra
+        case .mood: return Palette.genreMood
+        case .instrument: return Palette.genreInstrument
+        }
     }
 }

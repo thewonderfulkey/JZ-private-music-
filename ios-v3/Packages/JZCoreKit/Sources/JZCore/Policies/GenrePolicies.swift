@@ -18,6 +18,9 @@ public enum GenrePolicies {
     /// Last.fm `getTopTags` 取前若干个候选标签（归一化后仍受每类上限约束）。
     public static let lastFMCandidateTagCount = 8
 
+    /// 平台标签查询（QQ/酷狗/网易）每次搜索候选数；与封面/搜索同一量级，只用于身份闸。
+    public static let platformSearchLimit = 10
+
     /// 毫秒 → 秒换算（iTunes `trackTimeMillis` → 时长；阈值集中，G01）。
     public static let millisecondsPerSecond: TimeInterval = 1000
 

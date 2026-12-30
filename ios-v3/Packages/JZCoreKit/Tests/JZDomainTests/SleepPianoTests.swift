@@ -351,7 +351,7 @@ final class SleepPianoEngineTests: XCTestCase {
         XCTAssertEqual(owner, .sleep)
     }
 
-    func testItemEndAdvancesAndStopsAtEndWhileWhiteNoiseContinues() async {
+    func testItemEndAdvancesAndLoopsAtEndWhileWhiteNoiseContinues() async {
         let rig = await PianoRig(tracks: [pianoTrack("1", title: "T1"),
                                     pianoTrack("2", title: "T2"),
                                     pianoTrack("3", title: "T3")])
@@ -374,10 +374,11 @@ final class SleepPianoEngineTests: XCTestCase {
         }
         XCTAssertTrue(third)
         await rig.player.emit(.itemEnded)
-        let stopped = await rig.waitUntil {
-            await rig.snapshot().piano.phase == .idle
+        let looped = await rig.waitUntil {
+            let snap = await rig.snapshot()
+            return snap.piano.current?.title == "T1" && snap.piano.phase == .playing
         }
-        XCTAssertTrue(stopped, "清单播完停钢琴层（不单曲循环）")
+        XCTAssertTrue(looped, "列表循环：末尾播完回到第一首继续，不停止钢琴层")
 
         let snap = await rig.snapshot()
         XCTAssertEqual(snap.layers.map(\.id), ["heavy-rain"], "白噪音继续")
@@ -385,7 +386,8 @@ final class SleepPianoEngineTests: XCTestCase {
         let noisePlaying = await rig.mixer.isPlaying("heavy-rain")
         XCTAssertTrue(noisePlaying)
         let calls = await rig.streams.calls
-        XCTAssertEqual(calls.map(\.title), ["T1", "T2", "T3"], "队列播完不再取流")
+        XCTAssertEqual(calls.map(\.title).prefix(4).map { $0 }, ["T1", "T2", "T3", "T1"],
+                       "回绕后重新取第一首")
     }
 
     func testPianoAndNoiseShareVolumeFadeTimerAndRetainedResume() async {
@@ -547,9 +549,13 @@ final class SleepPianoEngineTests: XCTestCase {
         }
         XCTAssertTrue(skipped2)
         await rig.engine.pianoSkip()
-        let ended = await rig.waitUntil { await rig.snapshot().piano.phase == .idle }
-        XCTAssertTrue(ended, "末尾跳过停钢琴层")
+        let looped = await rig.waitUntil {
+            let snap = await rig.snapshot()
+            return snap.piano.current != nil && snap.piano.phase == .playing
+                && snap.piano.position == 1
+        }
+        XCTAssertTrue(looped, "手动跳到末尾后列表循环回到开头，不停止钢琴层")
         let owner = await rig.arbiter.owner
-        XCTAssertNil(owner)
+        XCTAssertEqual(owner, .sleep)
     }
 }

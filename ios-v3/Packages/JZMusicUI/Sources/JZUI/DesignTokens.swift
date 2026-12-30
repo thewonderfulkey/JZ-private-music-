@@ -92,6 +92,13 @@ public enum Palette {
     /// 失败/警告三角（U28；旧版失败行橙三角；不用于可点强调）。
     public static let warning = Color.orange
 
+    // 曲风标签五类配色（T84）：播放页深色底上按类别区分，未分类仍用中性白。
+    public static let genreGenre = Color(red: 0.95, green: 0.47, blue: 0.34)
+    public static let genreLanguage = Color(red: 0.40, green: 0.66, blue: 0.96)
+    public static let genreEra = Color(red: 0.92, green: 0.72, blue: 0.34)
+    public static let genreMood = Color(red: 0.78, green: 0.50, blue: 0.90)
+    public static let genreInstrument = Color(red: 0.38, green: 0.80, blue: 0.60)
+
     /// 开屏两色固定浅色（与 LaunchScreen 纸底同色；开屏期间强制浅色）。
     /// 开屏/启动纸底固定浅色：从 `AppearanceTheme.light.background` 派生（不再手抄一份纸色）。
     public static let splashPaper = fixedColor(AppearanceTheme.light.background)

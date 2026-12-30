@@ -194,6 +194,7 @@ public struct PlaybackSnapshot: Codable, Equatable, Sendable {
     public let index: Int
     public let position: TimeInterval
     public let duration: TimeInterval
+    /// 仅留档的旧字段：播放模式唯一真值源是 `SettingsStore.playMode`，恢复时不读它。
     public let mode: PlaybackMode
     public let savedAt: Date
     public let completedNaturally: Bool

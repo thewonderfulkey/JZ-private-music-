@@ -12,6 +12,7 @@ public final class GenreModel {
     public private(set) var tags: [String] = []
     public private(set) var source: GenreSource?
     public private(set) var externalSource: GenreSource?
+    public private(set) var externalSources: [GenreSource] = []
     public private(set) var isLocked = false
 
     private let store: GenreStore
@@ -29,14 +30,27 @@ public final class GenreModel {
 
     public var sourceLabel: String {
         if isLocked || source == .user { return "手动锁定" }
-        switch (source, externalSource) {
-        case (.localFile, .itunes): return "本地标签 + iTunes 补全"
-        case (.localFile, .lastFM): return "本地标签 + Last.fm 补全"
-        case (.localFile, _): return "本地标签"
-        case (.itunes, _): return "iTunes 补全"
-        case (.lastFM, _): return "Last.fm 补全"
-        case (nil, _): return GenreVocabulary.unknown
-        case (.user, _): return "手动锁定"
+        let labels = (externalSources.isEmpty ? externalSource.map { [$0] } ?? [] : externalSources)
+            .map(Self.sourceName)
+        let complement = labels.isEmpty ? "" : labels.joined(separator: "、") + " 补全"
+        switch source {
+        case .localFile: return complement.isEmpty ? "本地标签" : "本地标签 + \(complement)"
+        case .itunes, .lastFM, .qq, .kugou, .netease:
+            return complement.isEmpty ? "自动补全" : complement
+        case .user: return "手动锁定"
+        case nil: return tags.isEmpty ? GenreVocabulary.unknown : complement
+        }
+    }
+
+    private static func sourceName(_ source: GenreSource) -> String {
+        switch source {
+        case .itunes: return "iTunes"
+        case .lastFM: return "Last.fm"
+        case .qq: return "QQ音乐"
+        case .kugou: return "酷狗"
+        case .netease: return "网易云"
+        case .localFile: return "本地标签"
+        case .user: return "手动"
         }
     }
 
@@ -50,6 +64,7 @@ public final class GenreModel {
             tags = []
             source = nil
             externalSource = nil
+            externalSources = []
             isLocked = false
             return
         }
@@ -59,6 +74,7 @@ public final class GenreModel {
             tags = []
             source = nil
             externalSource = nil
+            externalSources = []
             isLocked = false
         }
         let seed = GenreLookupSeed(title: track.title, artists: track.artists,
@@ -92,6 +108,7 @@ public final class GenreModel {
         tags = record?.tags ?? []
         source = record?.source
         externalSource = record?.externalSource
+        externalSources = record?.externalSources ?? record?.externalSource.map { [$0] } ?? []
         isLocked = record?.locked ?? false
     }
 }

@@ -6,7 +6,7 @@ import Foundation
 /// - 公开歌单按 TTL 自动刷新；失败/空保留上次快照，失败后冷却期不自动重试；
 /// - 过滤只看元数据（时长窗口 + 负关键词；非精选源还要求正关键词）；
 /// - 只对当前/下一首发取流缓存（缓存本身复用 MediaCache/StreamEngine）；
-/// - 队列顺序/随机，不单曲循环，清单播完停钢琴层。
+/// - 队列顺序/随机，列表循环（末尾回到开头），只有用户手动关闭/定时结束才停钢琴层。
 public enum SleepPianoPolicies {
     /// 歌单快照落盘路径（唯一源；JSONFileStore 信封）。
     public static let storePath = "Data/SleepPiano.json"

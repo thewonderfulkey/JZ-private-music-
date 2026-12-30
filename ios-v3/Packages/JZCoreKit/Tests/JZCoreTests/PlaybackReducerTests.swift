@@ -951,6 +951,18 @@ final class PlaybackReducerTests: XCTestCase {
 
     // MARK: - 当前曲记忆（M8-S1 r2；FR-APP-008 / FR-PLAY-012）
 
+    func testRestoreKeepsSettingsModeAndIgnoresLegacySnapshotMode() {
+        var state = PlaybackState.idle(mode: .repeatAll)
+        let snapshot = PlaybackSnapshot(items: (0..<3).map { track("\($0)") }, origin: .search,
+                                        index: 1, position: 30, duration: 200,
+                                        mode: .shuffle, savedAt: Date(),
+                                        completedNaturally: false)
+        _ = reduce(&state, .restore(snapshot))
+        XCTAssertEqual(state.mode, .repeatAll, "旧快照的 mode 不得覆盖已读入的设置模式")
+        XCTAssertEqual(state.index, 1)
+        XCTAssertEqual(state.phase, .paused)
+    }
+
     func testRestoreLoadsMemoryAsPausedWithoutResolveOrPlay() {
         var state = PlaybackState.idle()
         let snapshot = PlaybackSnapshot(items: (0..<3).map { track("\($0)") }, origin: .search,

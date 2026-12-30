@@ -204,6 +204,41 @@ final class GenreStoreTests: XCTestCase {
         XCTAssertEqual(calls, 1, "已达目标线后不再请求外部")
     }
 
+    func testMultipleExternalSourcesMergeUntilCoreCoverage() async {
+        let files = GenreFiles()
+        let itunes = GenreLookupStub([
+            GenreLookupResult(tags: ["Pop"], releaseYear: 2003, source: .itunes),
+        ])
+        let qq = GenreLookupStub([
+            GenreLookupResult(tags: ["国语"], source: .qq),
+        ])
+        let kugou = GenreLookupStub([
+            GenreLookupResult(tags: ["国语"], source: .kugou),
+        ])
+        let store = GenreStore(files: files, lookups: [itunes, qq, kugou])
+        let result = await store.genres(for: track, seed: seed)
+        XCTAssertEqual(result, ["流行", "2000年代", "华语"],
+                       "iTunes 给曲风+年代，QQ 给语种；曲风+语种+年代齐了即停")
+        let record = await store.record(for: track)
+        XCTAssertEqual(record?.externalSource, .qq)
+        XCTAssertEqual(record?.externalSources, [.itunes, .qq])
+        let kugouCalls = await kugou.callCount()
+        XCTAssertEqual(kugouCalls, 0, "已具备基础覆盖后不再多打平台接口")
+        let qqCalls = await qq.callCount()
+        XCTAssertEqual(qqCalls, 1)
+    }
+
+    func testExternalSourcesDisplayListWithoutLosingSingleSource() async {
+        let files = GenreFiles()
+        let store = GenreStore(files: files)
+        _ = await store.storeExternal(["Pop"], source: .itunes, for: track)
+        _ = await store.storeExternal(["国语"], source: .qq, for: track)
+        let record = await store.record(for: track)
+        XCTAssertEqual(record?.externalSources, [.itunes, .qq])
+        XCTAssertEqual(record?.source, .itunes, "首个外部来源仍是主来源")
+        XCTAssertEqual(record?.externalSource, .qq, "最近一次补入来源保留")
+    }
+
     func testLockedOrUnseededTrackNeverCallsLookup() async {
         let files = GenreFiles()
         let stub = GenreLookupStub([GenreLookupResult(tags: ["Pop"], source: .itunes)])

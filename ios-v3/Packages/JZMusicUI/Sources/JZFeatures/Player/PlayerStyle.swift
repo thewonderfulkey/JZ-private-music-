@@ -38,6 +38,10 @@ enum PlayerLayout {
     static let chipTextOpacity: Double = 0.78
     static let chipFillOpacity: Double = 0.10
     static let chipStrokeOpacity: Double = 0.18
+    // 曲风标签按类别着色（T84）：深色底上柔和色块，文字保持白色可读。
+    static let chipTintTextOpacity: Double = 0.95
+    static let chipTintFillOpacity: Double = 0.24
+    static let chipTintStrokeOpacity: Double = 0.62
     static let quickIconOpacity: Double = 0.82
     static let quickLabelOpacity: Double = 0.58
     static let transportIconOpacity: Double = 0.85

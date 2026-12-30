@@ -64,7 +64,7 @@ extension SleepEngine {
         publishSnapshot()
     }
 
-    /// 下一首（手动跳过；与播完自动前进同一条路径：不循环，清单末尾停钢琴层）。
+    /// 下一首（手动跳过；与播完自动前进同一条路径：列表循环，末尾回到开头）。
     public func pianoSkip() async {
         guard pianoActive else { return }
         await advancePiano(manual: true)
@@ -232,7 +232,7 @@ extension SleepEngine {
 
     // MARK: 切歌 / 播完 / 关闭 / 失败
 
-    /// 播完（自动）或手动下一首：不循环；清单末尾停钢琴层（白噪音继续）。
+    /// 播完（自动）或手动下一首：列表循环（末尾回到开头）；只有关键资源无效/空队列才停钢琴层。
     func advancePiano(manual: Bool) async {
         guard pianoActive else { return }
         note("sleep.piano:advance:\(manual ? "manual" : "auto")")

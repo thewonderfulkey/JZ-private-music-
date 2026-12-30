@@ -7,6 +7,17 @@ public enum GenreSource: String, Codable, Sendable, Equatable {
     case localFile
     case itunes
     case lastFM
+    case qq
+    case kugou
+    case netease
+
+    /// 外部只读补全来源（允许 storeExternal 写入）。
+    public var isExternal: Bool {
+        switch self {
+        case .itunes, .lastFM, .qq, .kugou, .netease: return true
+        case .user, .localFile: return false
+        }
+    }
 }
 
 /// 一首歌的曲风记录：GenreStore 的唯一真值，不复制到下载/收藏记录。
@@ -21,10 +32,13 @@ public struct GenreRecord: Codable, Equatable, Sendable {
     public var externalSource: GenreSource?
     /// 外部/本地可验证的发行年份（T82；用于年代标签与留档）。
     public var releaseYear: Int?
+    /// T84：实际补过标签的外部来源集合（顺序=首次补入顺序；旧记录缺省回退 externalSource）。
+    public var externalSources: [GenreSource]?
 
     public init(tags: [String], source: GenreSource, locked: Bool = false,
                 checkedAt: Date? = nil, externalCheckedAt: Date? = nil,
-                externalSource: GenreSource? = nil, releaseYear: Int? = nil) {
+                externalSource: GenreSource? = nil, releaseYear: Int? = nil,
+                externalSources: [GenreSource]? = nil) {
         self.tags = tags
         self.source = source
         self.locked = locked
@@ -32,6 +46,7 @@ public struct GenreRecord: Codable, Equatable, Sendable {
         self.externalCheckedAt = externalCheckedAt
         self.externalSource = externalSource
         self.releaseYear = releaseYear
+        self.externalSources = externalSources
     }
 }
 
@@ -119,7 +134,7 @@ public actor GenreStore {
     @discardableResult
     public func storeExternal(_ rawTags: [String], source: GenreSource, for track: TrackID,
                               releaseYear: Int? = nil) async -> Bool {
-        guard source == .itunes || source == .lastFM else { return false }
+        guard source.isExternal else { return false }
         let existing = await record(for: track)
         if existing?.locked == true { return false }
         var incoming = rawTags
@@ -144,7 +159,12 @@ public actor GenreStore {
         var updated = existing ?? GenreRecord(tags: [], source: source, locked: false)
         updated.tags = merged
         if before.isEmpty { updated.source = source }
-        if added { updated.externalSource = source }
+        if added {
+            updated.externalSource = source
+            var sources = updated.externalSources ?? existing?.externalSource.map { [$0] } ?? []
+            if !sources.contains(source) { sources.append(source) }
+            updated.externalSources = sources
+        }
         updated.externalCheckedAt = now
         updated.releaseYear = releaseYear ?? existing?.releaseYear
         if updated.checkedAt == nil { updated.checkedAt = now }
@@ -164,16 +184,20 @@ public actor GenreStore {
     private func enrich(track: TrackID, seed: GenreLookupSeed,
                         existing: GenreRecord?) async -> GenreRecord? {
         guard !sessionAttempted.contains(track.key) else { return existing }
+        sessionAttempted.insert(track.key)
+        var current = existing
         for provider in lookups {
+            let tags = current?.tags ?? []
+            // 已到目标线，或已具备“曲风+语种+年代”基础覆盖：不再多打外部接口。
+            if tags.count >= GenrePolicies.targetMinimumTags { break }
+            if GenreVocabulary.hasCoreCoverage(tags) { break }
             if let result = await provider.lookup(seed) {
-                sessionAttempted.insert(track.key)
                 _ = await storeExternal(result.tags, source: result.source, for: track,
                                         releaseYear: result.releaseYear)
-                return await record(for: track)
+                current = await record(for: track)
             }
         }
-        sessionAttempted.insert(track.key)
-        return existing
+        return current
     }
 
     private func readLocalGenres(for track: TrackID) async -> (tags: [String], year: Int?) {

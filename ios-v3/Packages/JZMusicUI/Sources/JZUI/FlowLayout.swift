@@ -5,12 +5,22 @@ import SwiftUI
 /// 行为：
 /// - 子项从左到右排，放不下就换行；列间距与行间距同为 `spacing`（旧版搜索历史 = 8）；
 /// - 长词（单行宽超过容器）按容器宽重新测量，让文字自行换行，不横向溢出；
+/// - 整行按 `alignment` 对齐（默认 `.leading` 保持旧行为；播放页曲风胶囊用 `.center` 居中）；
 /// - 其它页面若需流式胶囊，直接复用本布局，不另写第二份。
 public struct FlowLayout: Layout {
-    public var spacing: CGFloat
+    /// 每一行在容器内的水平对齐方式。
+    public enum RowAlignment: Sendable {
+        case leading
+        case center
+        case trailing
+    }
 
-    public init(spacing: CGFloat = 8) {
+    public var spacing: CGFloat
+    public var alignment: RowAlignment
+
+    public init(spacing: CGFloat = 8, alignment: RowAlignment = .leading) {
         self.spacing = spacing
+        self.alignment = alignment
     }
 
     private struct Row {
@@ -34,9 +44,17 @@ public struct FlowLayout: Layout {
                               subviews: Subviews, cache: inout ()) {
         let maxWidth = bounds.width > 0 ? bounds.width : .infinity
         let rows = layoutRows(subviews, maxWidth: maxWidth)
+        // 居中/右对齐只影响行在容器内的起点；行内子项顺序与换行阈值不变。
         var y = bounds.minY
         for row in rows {
-            var x = bounds.minX
+            let slack = max(0, bounds.width - row.width)
+            let rowOrigin: CGFloat
+            switch alignment {
+            case .leading: rowOrigin = bounds.minX
+            case .center: rowOrigin = bounds.minX + slack / 2
+            case .trailing: rowOrigin = bounds.minX + slack
+            }
+            var x = rowOrigin
             for (offset, index) in row.indices.enumerated() {
                 let size = row.sizes[offset]
                 subviews[index].place(at: CGPoint(x: x, y: y),

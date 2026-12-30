@@ -360,7 +360,8 @@ public enum PlaybackReducer {
               snapshot.index >= 0, snapshot.index < queue.count else { return [] }
         state.queue = queue
         state.index = snapshot.index
-        state.mode = snapshot.mode
+        // 播放模式只以 SettingsStore.playMode 为唯一真值源（`PlaybackEngine.start` 已读入）；
+        // 旧快照里的 mode 只留档，不覆盖，避免“设置成列表循环、重启又被旧快照拉回随机”。
         state.phase = .paused
         state.duration = snapshot.duration > 0 ? snapshot.duration : (queue[snapshot.index]?.duration ?? 0)
         state.position = PlaybackMemoryRules.restoredPosition(snapshot)

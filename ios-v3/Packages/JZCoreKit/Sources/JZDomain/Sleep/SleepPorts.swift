@@ -128,7 +128,7 @@ public protocol SleepServing: Sendable {
     func togglePiano() async
     /// 钢琴层音量（0…1；未开也可先调；立即按等响度/包络/主音量重算下发）。
     func setPianoLevel(_ volume: Float) async
-    /// 下一首（不循环；清单末尾停止钢琴层）。
+    /// 下一首（列表循环；末尾回到开头，不自动停钢琴层）。
     func pianoSkip() async
     /// 顺序/随机切换（当前曲保持，其余重排；不立即重复当前曲）。
     func setPianoMode(_ mode: SleepPianoMode) async

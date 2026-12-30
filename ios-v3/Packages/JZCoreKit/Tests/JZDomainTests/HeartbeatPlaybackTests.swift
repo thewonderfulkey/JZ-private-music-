@@ -370,9 +370,10 @@ final class HeartbeatPlaybackTests: XCTestCase {
                                         position: 30, duration: pbSeed.duration, mode: .heartbeat,
                                         savedAt: HeartbeatFixtures.baseNow,
                                         completedNaturally: false)
+        // T85：播放模式只以 SettingsStore.playMode 为真值；重启时设置与快照一致才是心跳模式。
         let harness = await HeartbeatPlaybackHarness(signals: HeartbeatSignals(now: HeartbeatFixtures.baseNow),
                                                      hotChart: [hot1, hot2],
-                                                     mode: .repeatAll, snapshot: restored)
+                                                     mode: .heartbeat, snapshot: restored)
         await harness.start()
         let paused = await harness.playback.snapshot()
         XCTAssertEqual(paused.phase, .paused, "恢复为暂停态，不自动播")

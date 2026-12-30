@@ -67,7 +67,7 @@ public protocol SleepPianoPlaylistFetching: Sendable {
     func fetch(_ source: SleepPianoSource) async -> Result<[Track], AppFailure>
 }
 
-/// 钢琴播放端口（JZAudio `AVPlayer` 实现；非循环，播完/失败发事件；不配置会话、不写锁屏）。
+/// 钢琴播放端口（JZAudio `AVPlayer` 实现；单曲播完/失败发事件，由引擎做列表循环；不配置会话、不写锁屏）。
 public enum SleepPianoPlayerEvent: Equatable, Sendable {
     case itemEnded
     case itemFailed

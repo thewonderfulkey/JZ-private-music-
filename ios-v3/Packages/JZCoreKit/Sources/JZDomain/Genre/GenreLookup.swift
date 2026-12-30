@@ -34,7 +34,7 @@ public struct GenreLookupResult: Sendable, Equatable {
     }
 }
 
-/// 曲风外部补全来源（T82）：Last.fm（有 key 时）优先、iTunes 兜底；未命中/失败返回 nil。
+/// 曲风外部补全来源（T82/T84）：Last.fm（有 key 时）优先、iTunes/QQ/酷狗/网易依次补缺；未命中/失败返回 nil。
 public protocol GenreLookupProviding: Sendable {
     func lookup(_ seed: GenreLookupSeed) async -> GenreLookupResult?
 }

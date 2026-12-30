@@ -1,7 +1,7 @@
 import XCTest
 @testable import JZCore
 
-/// T80 纯规则：精选源过滤（时长/负关键词/正关键词/去重）与顺序/随机队列（不循环、播完 false）。
+/// T80/T86 纯规则：精选源过滤（时长/负关键词/正关键词/去重）与顺序/随机队列（列表循环）。
 final class SleepPianoRulesTests: XCTestCase {
     private func track(_ id: String, title: String, artist: String = "Artist",
                        album: String = "", duration: Double = 180,
@@ -45,7 +45,7 @@ final class SleepPianoRulesTests: XCTestCase {
         XCTAssertFalse(SleepPianoRules.isEligible(track("2", title: "钢琴曲", duration: 0), curated: true))
     }
 
-    func testSequentialQueueAdvancesAndStopsAtEndWithoutLooping() {
+    func testSequentialQueueAdvancesAndLoopsAtEnd() {
         let queueTracks = [track("1", title: "A"), track("2", title: "B"), track("3", title: "C")]
         var queue = SleepPianoQueue(tracks: queueTracks, mode: .sequential)
         XCTAssertEqual(queue.current?.platformID, "1")
@@ -55,10 +55,11 @@ final class SleepPianoRulesTests: XCTestCase {
         XCTAssertEqual(queue.next?.platformID, "3")
         XCTAssertTrue(queue.advance())
         XCTAssertEqual(queue.current?.platformID, "3")
-        XCTAssertNil(queue.next)
-        XCTAssertFalse(queue.advance(), "清单播完必须返回 false（引擎据此停钢琴层，不单曲循环）")
-        XCTAssertNil(queue.current)
-        XCTAssertFalse(queue.advance())
+        XCTAssertEqual(queue.next?.platformID, "1", "列表循环：末尾的下一首回到开头")
+        XCTAssertTrue(queue.advance())
+        XCTAssertEqual(queue.current?.platformID, "1", "末尾播完继续回绕，不停止")
+        XCTAssertTrue(queue.advance())
+        XCTAssertEqual(queue.current?.platformID, "2")
     }
 
     func testShuffleQueueIsDeterministicPermutationAndModeSwitchKeepsCurrent() {
@@ -85,8 +86,9 @@ final class SleepPianoRulesTests: XCTestCase {
     func testSingleAndEmptyQueuesAreSafe() {
         var single = SleepPianoQueue(tracks: [track("1", title: "Only")], mode: .shuffle, seed: 3)
         XCTAssertEqual(single.current?.platformID, "1")
-        XCTAssertNil(single.next)
-        XCTAssertFalse(single.advance())
+        XCTAssertEqual(single.next?.platformID, "1", "单曲列表循环仍是这一首")
+        XCTAssertTrue(single.advance())
+        XCTAssertEqual(single.current?.platformID, "1")
         single.setMode(.sequential)
         XCTAssertEqual(single.current?.platformID, "1")
 

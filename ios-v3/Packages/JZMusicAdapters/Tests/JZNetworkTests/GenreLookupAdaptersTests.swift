@@ -152,4 +152,101 @@ final class GenreLookupAdaptersTests: XCTestCase {
         XCTAssertEqual(parsed.count, GenrePolicies.lastFMCandidateTagCount)
         XCTAssertTrue(parsed.allSatisfy { GenreVocabulary.normalize([$0]).isEmpty })
     }
+
+    // MARK: - T84 四平台公开元数据标签
+
+    private var qqMid: String { "0039MnYb0qxYhV" }
+
+    private func qqSearchBody(mid: String = "0039MnYb0qxYhV") -> Data {
+        jsonData(["data": ["song": ["list": [[
+            "songname": "晴天", "songmid": mid, "interval": 269,
+            "singer": [["name": "周杰伦"]], "albumname": "叶惠美", "albummid": "abc",
+        ]]]]])
+    }
+
+    private func qqDetailBody(genre: Int = 1, language: Int = 0,
+                               time: String = "2003-07-31",
+                               artist: String = "周杰伦",
+                               title: String = "晴天",
+                               album: String = "叶惠美") -> Data {
+        jsonData(["code": 0, "data": [[
+            "name": title, "interval": 269, "genre": genre, "language": language,
+            "time_public": time, "singer": [["name": artist]],
+            "album": ["name": album, "time_public": time],
+        ]]])
+    }
+
+    func testQQLookupSearchThenDetailMapsGenreLanguageAndYear() async {
+        let searchURL = SearchEndpoints.qq(keyword: "周杰伦 晴天",
+                                          limit: GenrePolicies.platformSearchLimit, page: 1)!
+        let detailURL = QQGenreLookup.detailURL(mid: qqMid)!
+        let transport = GenreHTTPStub([
+            searchURL.absoluteString: HTTPResponse(status: 200, body: qqSearchBody()),
+            detailURL.absoluteString: HTTPResponse(status: 200, body: qqDetailBody()),
+        ])
+        let lookup = QQGenreLookup(transport: transport, diagnostics: GenreTestDiagnostics())
+        let result = await lookup.lookup(seed)
+        XCTAssertEqual(result?.source, .qq)
+        XCTAssertEqual(result?.tags, ["流行", "华语"])
+        XCTAssertEqual(result?.releaseYear, 2003)
+        let count = await transport.requestCount()
+        XCTAssertEqual(count, 2, "先搜索定位再读详情")
+    }
+
+    func testQQDetailDropsDifferentRecordingAndUnknownCodes() {
+        let other = qqDetailBody(genre: 1, language: 0, artist: "别的歌手",
+                                 title: "别的歌", album: "别的专辑")
+        XCTAssertNil(QQGenreLookup.parseDetail(other, seed: seed), "不同歌曲/录音不得采用")
+        let unknown = qqDetailBody(genre: 999, language: 999, time: "")
+        let result = QQGenreLookup.parseDetail(unknown, seed: seed)
+        XCTAssertNil(result, "未知代码 + 无年份 → 不采用")
+        let genreOnly = qqDetailBody(genre: 36, language: 999, time: "")
+        XCTAssertEqual(QQGenreLookup.parseDetail(genreOnly, seed: seed)?.tags, ["摇滚"])
+    }
+
+    func testKugouLookupReadsLanguageFromSearchPayload() async {
+        let body = jsonData(["status": 1, "data": ["info": [[
+            "songname": "晴天", "hash": "HASH1", "singername": "周杰伦",
+            "album_name": "叶惠美", "duration": 269,
+            "trans_param": ["language": "国语"],
+        ]]]])
+        let url = SearchEndpoints.kugou(keyword: "周杰伦 晴天",
+                                        limit: GenrePolicies.platformSearchLimit, page: 1)!
+        let transport = GenreHTTPStub([url.absoluteString: HTTPResponse(status: 200, body: body)])
+        let lookup = KugouGenreLookup(transport: transport, diagnostics: GenreTestDiagnostics())
+        let result = await lookup.lookup(seed)
+        XCTAssertEqual(result?.source, .kugou)
+        XCTAssertEqual(result?.tags, ["华语"])
+        let count = await transport.requestCount()
+        XCTAssertEqual(count, 1)
+    }
+
+    func testNeteaseLookupReadsAlbumYearAndTags() async {
+        let body = jsonData(["result": ["songs": [[
+            "id": 186016, "name": "晴天", "duration": 269000,
+            "artists": [["name": "周杰伦"]],
+            "album": ["name": "叶惠美", "publishTime": 1_059_580_800_000.0, "tags": ""],
+        ]]]])
+        let url = SearchEndpoints.netease(keyword: "周杰伦 晴天",
+                                          limit: GenrePolicies.platformSearchLimit, page: 1)!
+        let transport = GenreHTTPStub([url.absoluteString: HTTPResponse(status: 200, body: body)])
+        let lookup = NeteaseGenreLookup(transport: transport, diagnostics: GenreTestDiagnostics())
+        let result = await lookup.lookup(seed)
+        XCTAssertEqual(result?.source, .netease)
+        XCTAssertEqual(result?.releaseYear, 2003)
+        XCTAssertEqual(result?.tags, [])
+        let count = await transport.requestCount()
+        XCTAssertEqual(count, 1)
+    }
+
+    func testPlatformLookupsTreat429AsStopWithoutRetry() async {
+        let url = SearchEndpoints.qq(keyword: "周杰伦 晴天",
+                                     limit: GenrePolicies.platformSearchLimit, page: 1)!
+        let transport = GenreHTTPStub([url.absoluteString: HTTPResponse(status: 429, body: Data())])
+        let lookup = QQGenreLookup(transport: transport, diagnostics: GenreTestDiagnostics())
+        let result = await lookup.lookup(seed)
+        XCTAssertNil(result)
+        let count = await transport.requestCount()
+        XCTAssertEqual(count, 1, "429 立即停，不重试")
+    }
 }
