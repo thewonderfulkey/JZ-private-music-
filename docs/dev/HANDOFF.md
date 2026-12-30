@@ -1,8 +1,8 @@
-# HANDOFF · M8-23 承接轮：T80 多源 5 歌单 + 换一批（2026-12-30，产品 head `f8b0ce0f` / r52；仓库 HEAD `10c07024`）
+# HANDOFF · M8-23 承接轮：T80 多源 5 歌单 + 换一批（2026-12-30，产品 head `f8b0ce0f` / r52；仓库 HEAD：本轮文档提交见 `git log`，T80 证据 `10c07024` / HANDOFF 更新随后提交）
 
 ## 0 一句话状态
 
-本轮目标：按 `docs/requirements/2026-12-29-助眠钢琴.md` 完成 T80 剩余需求「3–5 个公开钢琴歌单源」+「换一批（池内轮换、不重拉歌单）」。**这两项已完成并验证**：5 个精选公开源、多源串行刷新/指纹/TTL/失败回退、换一批（批 60）；本地 Core 1942/0 + gates 66/66；CI verify-fast #95 / fast-ipa #52（r52）绿；r52 真机验证 5 源 200 首快照、两次换一批 1/200→61/200→121/200 与大雨叠加、缓存每次只新增当前+下一首。**T78 本轮未动（仍缺锁屏/来电打断/耳机蓝牙路由；无硬件条件，不伪造）；T80 台账仍 doing，只差老板对两项不在需求文档的切片外建议（自定义组合含钢琴、锁屏下一首）拍板。** ui-targeted #89（SleepUITests）结果见 §5。未改版本号/CHANGELOG/Release、未发群、未做最终双裁判（本轮非最终候选）。设备已恢复：两层关闭、App force-kill；`Downloads.json` payload 681 条未变。
+本轮目标：按 `docs/requirements/2026-12-29-助眠钢琴.md` 完成 T80 剩余需求「3–5 个公开钢琴歌单源」+「换一批（池内轮换、不重拉歌单）」。**已完成并验证**：5 个精选公开源、多源串行刷新/指纹/TTL/失败回退、换一批（批 60）；本地 Core 1942/0 + gates 66/66；CI verify-fast #95 / fast-ipa #52（r52）绿；r52 真机验证 5 源 200 首快照、两次换一批 1/200→61/200→121/200 与大雨叠加、缓存每次只新增当前+下一首。**老板 17:29 拍板：① 需求文档外两项建议（自定义组合含钢琴、锁屏下一首）暂不做，T80 按需求收口（台账已 done）；② T78 硬件三项先保留，等有条件再验（仍 doing）。** T78 本轮未动（仍缺锁屏/来电打断/耳机蓝牙路由；无硬件条件，不伪造）。ui-targeted #89（SleepUITests）结果见 §5。未改版本号/CHANGELOG/Release、未发群、未做最终双裁判（本轮非最终候选）。设备已恢复：两层关闭、App force-kill；`Downloads.json` payload 681 条未变。
 
 ## 1 本轮目标与非目标
 
@@ -11,22 +11,22 @@
 
 ## 2 任务台账（逐项，不得省略）
 
-- **[进行中] T78 歌词错源/错位** — 本轮未动。既有落码与 r40 真机证据未变（歌词质量闸/时长闸、AVAudioFile seek、后台/静音/MP3/24bit/定时已验证）；**仍未验：锁屏、来电/系统音频打断、耳机/蓝牙路由（无硬件/机主条件，不伪造）**。需要老板安排条件或书面接受 residual 后才能收口。
-- **[进行中] T80 助眠钢琴** — 本轮完成并验证（见下）；仍 doing 只因为两项「不在需求文档」的切片外建议待老板拍板：
+- **[进行中] T78 歌词错源/错位** — 本轮未动。既有落码与 r40 真机证据未变（歌词质量闸/时长闸、AVAudioFile seek、后台/静音/MP3/24bit/定时已验证）；**仍未验：锁屏、来电/系统音频打断、耳机/蓝牙路由（无硬件/机主条件，不伪造）**。老板 17:29 选择「先保留，等有条件再验」；T78 保持 doing。
+- **[完成] T80 助眠钢琴** — 本轮完成并验证（见下）；老板 17:29 拍板按需求收口（台账已标 done），需求文档外两项（自定义组合含钢琴、锁屏下一首）暂不做：
   - 5 个公开源（均匿名只读 200、`curated=true`）：网易 `12543759330` / `9390820200`、QQ `7796524496` / `6995718306`、酷狗 `8873779`；探测 `evidence/v3-M8-23/t80-piano/multi-source/`。
   - 多源刷新：`SleepPianoCatalog.sources` 5 源 + `fingerprint`；`SleepPianoSnapshot.sourceID` 存指纹（TTL 内源配置变也重拉，旧单源快照升级即重拉）；`SleepPianoCatalogStore` 顺序串行逐源（每源 1 次 `fetchPublicDraft`，不并发/不重试）；每源过滤 → `SleepPianoRules.merge` 第 N 首轮询交错 + TrackID/`IdentityEngine` 录音身份去重 + 截断 200；部分源失败保留成功源；全失败/过滤后为空保留旧快照 + 冷却 1h；403/429 立即停后续源并冷却；busy/取消中止不冷却。
   - 换一批：`SleepPianoPolicies.batchSize=60`；`SleepPianoQueue.nextBatch` 批跳/批末回开头/池不足两批退化下一首/单曲空池无操作；`SleepEngine.pianoNextBatch` 复用 `movePiano`（不重拉歌单，只对新当前/下一首取流）；`SleepPorts`/`SleepModel`/`SleepCopy`/`SleepPianoTile`/`SleepPianoSheet` 增「换一批」。
   - 判据：定向 26/0；Core **1942/0**（基线 1933→1942，+9）；gates 66/66；CI verify-fast #95 success（gates 66/66+logic 1942/0+adapters 52/0）、fast-ipa #52 success（r52 7,440,425 B sha256 `b22c2f70…`）；真机 r52：进助眠页 16:48:26 快照 200 首（netease 111 / qq 63 / kugou 26），前 5 首按源交错；换一批 `toki 1/200 → Waves That Sound Like You 61/200 → Before You Left 121/200`，第二次与「大雨」两层共存；两次 `SleepPiano.json` mtime 不变、Media 缓存每次只新增当前+下一首 2 首；Downloads payload 哈希前后一致；导入歌单 sha 与旧证据一致。
   - 证据：`evidence/v3-M8-23/t80-piano/multi-source/`（README/探测原始响应/device 摘要与 9 张截图/CI 归档/local-core.log）；代码 `f8b0ce0f`；文档/证据 `10c07024`（已 push `fix/m811`）；KB-0044。
-  - 待老板拍板：自定义组合含钢琴、锁屏下一首（不在需求文档）；未做。
+  - 老板拍板：自定义组合含钢琴、锁屏下一首（不在需求文档）**暂不做**；T80 按需求收口。
 - **[完成，前轮] T76/T77/T79/T83–T88** — 见 `docs/dev/v3-M8-23-plan.md` §17–§21 与上一轮 HANDOFF；本轮未改这些功能。
 - **[未做，前轮残留] T76 真实 34 首整批验收** — 仍未在真机整批跑（只在 r51 受控 2 条记录）；保留在老板侧/后续轮，不在本轮范围。
 
 ## 3 未完成 / 阻塞 / 半成品（新会话先做）
 
-1. **T80 两项切片外建议待拍板（不是需求文档内容）**：① 自定义组合包含钢琴（当前钢琴打开时隐藏保存组合；需动 SleepPreset 模型/持久化与 applyPreset，影响面 >1 模块，先问）；② 锁屏下一首（Sleep 目前没有 NowPlaying 曲目/远程下一首链路，属新功能，须走 requirement-gate）。**不要默认实现**；老板说做再做，并另立需求/设计。
-2. **T78 硬件残留**：锁屏、来电/系统音频打断、耳机/蓝牙路由切换；需老板安排机主解锁/第二路系统音频/蓝牙耳机，或明确书面接受 residual（不能静默 RESIDUAL）。本轮未动。
-3. **UI-targeted #89（SleepUITests）**：dispatch 于 16:39；交接时仍在运行（结果待查：`gh`/API 取 run 52713620110 或在 Actions 页面看）。它只验既有 SleepUITests 3 条 + 编译，不覆盖钢琴（demo 钢琴目录为空）；真机已验增按钮与弹层无溢出。
+1. **T80 两项切片外建议 — 老板已拍板暂不做**：① 自定义组合包含钢琴；② 锁屏下一首。不要再默认实现；如老板以后要，另立需求/设计（组合含钢琴会动 SleepPreset/持久化与 applyPreset；锁屏下一首属新链路）。T80 台账已 done。
+2. **T78 硬件残留（老板选择先保留，等有条件再验）**：锁屏、来电/系统音频打断、耳机/蓝牙路由切换；需老板安排机主解锁/第二路系统音频/蓝牙耳机，或明确书面接受 residual（不能静默 RESIDUAL）。本轮未动，台账仍 doing。
+3. **UI-targeted #89（SleepUITests）**：dispatch 于 16:39；编译步已完成（16:52–17:02），UI 测试步交接时仍在运行/较慢（run 52713620110；scope SleepUITests 3 条）。结果待查并补进 plan §22/证据；它只验既有 SleepUITests + 编译，不覆盖钢琴（demo 钢琴目录为空）；真机已验增按钮与弹层无溢出。
 4. **收尾边界**：本轮未跑最终双裁判、未升版本/CHANGELOG/Release、未发飞书群；`.tmp_t80/` 含原始 Downloads.json/ImportedPlaylists（勿入库/勿乱发）；`ios-v3/README.md` 旧修改与大量历史未跟踪项保持不动；**严禁 `git add -A`**。
 
 ## 4 当前分支 / worktree / 版本
@@ -64,9 +64,14 @@
 
 ## 7 新会话第一件事（≤3 条，可直接执行）
 
-1. 查 ui-targeted #89（run `52713620110`）结论并补进 plan §22/证据；读 `docs/dev/v3-M8-23-plan.md` §22 与本 HANDOFF §2/§3。
-2. 向老板确认：① T80 两项切片外建议（自定义组合含钢琴、锁屏下一首）是否做（不在需求文档，做则另立需求/设计）；② T78 三项硬件条件或书面 residual。未确认前不要扩做。
-3. 老板拍板后更新台账（T80 可标 done / 追加新需求；T78 残留按拍板记录），再按流程继续；UI #89 若失败先查日志再修。
+1. 查 ui-targeted #89（run `52713620110`，scope `SleepUITests`，3 条）最终结论并补进 plan §22/证据；读 `docs/dev/v3-M8-23-plan.md` §22 与本 HANDOFF §2/§3。
+2. T80 已按老板拍板收口（done；两项需求外建议暂不做）；T78 保持 doing 等老板提供硬件条件或书面 residual。未确认前不要扩做 T80 两项，也不要伪造 T78 证据。
+3. T78 收口后/UI #89 结果出来后按流程补文档与证据；若要做新最终候选再走版本/CHANGELOG/双裁判/Release。
+
+## 9 老板 2026-12-30 17:29 拍板记录
+
+- T80 两项需求文档外建议（自定义组合含钢琴、锁屏下一首）：**暂不做，T80 按需求收口**（handoff_tasks T80→done）。
+- T78 三项硬件验证：**先保留，等有条件再验**（T78 保持 doing；需机主解锁/第二路系统音频/蓝牙设备）。
 
 ## 8 旧会话 goal 状态
 
