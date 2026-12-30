@@ -122,8 +122,9 @@ actor FakePianoPlayer: SleepPianoPlayerPort {
 
 // MARK: - 测试装配
 
-private func pianoTrack(_ id: String, title: String, duration: Double = 180) -> Track {
-    Track(platform: "netease", platformID: id, name: title, singer: "Artist \(id)",
+private func pianoTrack(_ id: String, title: String, duration: Double = 180,
+                        platform: String = "netease") -> Track {
+    Track(platform: platform, platformID: id, name: title, singer: "Artist \(id)",
           album: "Sleep Piano", duration: duration)
 }
 
@@ -155,9 +156,10 @@ private final class PianoRig: @unchecked Sendable {
         let arbiter = FakeSleepArbiter()
         let nowPlaying = FakeSleepNowPlaying()
         let cached = SleepPianoSnapshot(tracks: tracks, fetchedAt: now,
-                                        sourceID: "s", sourceName: "精选")
+                                        sourceID: SleepPianoCatalog.fingerprint, sourceName: "精选")
         let refreshed = refreshTracks.map {
-            SleepPianoSnapshot(tracks: $0, fetchedAt: now, sourceID: "s", sourceName: "精选")
+            SleepPianoSnapshot(tracks: $0, fetchedAt: now,
+                               sourceID: SleepPianoCatalog.fingerprint, sourceName: "精选")
         }
         let catalog = FakePianoCatalogProvider(snapshot: cached, refreshResult: refreshed)
         let streams = FakePianoStreams(failure: streamFailure)
@@ -216,6 +218,8 @@ private final class PianoRig: @unchecked Sendable {
 
 final class SleepPianoCatalogStoreTests: XCTestCase {
     private let baseNow = Date(timeIntervalSince1970: 1_800_000_000)
+    private var sourceCount: Int { SleepPianoCatalog.sources.count }
+    private var fingerprint: String { SleepPianoCatalog.fingerprint }
 
     private func save(_ snapshot: SleepPianoSnapshot, to files: SleepMemoryFiles) async {
         do {
@@ -225,11 +229,31 @@ final class SleepPianoCatalogStoreTests: XCTestCase {
         }
     }
 
+    private func failures(_ count: Int) -> [Result<[Track], AppFailure>] {
+        Array(repeating: .failure(.offline), count: count)
+    }
+
+    func testCuratedCatalogHasThreeToFiveRecognizedPianoSources() {
+        let sources = SleepPianoCatalog.sources
+        XCTAssertTrue((3...5).contains(sources.count), "需求：3–5 个精选公开歌单源")
+        XCTAssertEqual(Set(sources.map(\.id)).count, sources.count, "源 id 必须唯一")
+        for source in sources {
+            XCTAssertTrue(source.curated, "初始源必须人工精选（信任歌单主题）")
+            guard let link = PlaylistLinkRules.detect(source.link) else {
+                XCTFail("唯一歌单引擎识别不了链接：\(source.id) \(source.link)")
+                continue
+            }
+            XCTAssertEqual(link.platform, source.platform, "\(source.id) 平台不一致")
+            XCTAssertEqual(source.id, "\(source.platform.rawValue)-\(link.sourceID)",
+                           "源 id 必须与唯一歌单引擎解析出的平台 + 歌单号一致")
+        }
+    }
+
     func testFreshSnapshotDoesNotFetch() async {
         let files = SleepMemoryFiles()
         let cached = SleepPianoSnapshot(tracks: [pianoTrack("1", title: "toki")],
                                         fetchedAt: baseNow.addingTimeInterval(-3_600),
-                                        sourceID: "s", sourceName: "精选")
+                                        sourceID: fingerprint, sourceName: "精选")
         await save(cached, to: files)
         let fetcher = FakePianoFetcher(results: [.success([pianoTrack("2", title: "新曲")])])
         let store = SleepPianoCatalogStore(files: files, fetcher: fetcher)
@@ -237,14 +261,14 @@ final class SleepPianoCatalogStoreTests: XCTestCase {
         let got = await store.refreshIfNeeded(now: baseNow)
         XCTAssertEqual(got.tracks.map(\.platformID), ["1"])
         let calls = await fetcher.calls
-        XCTAssertTrue(calls.isEmpty, "TTL 内不得联网")
+        XCTAssertTrue(calls.isEmpty, "TTL 内且源配置未变不得联网")
     }
 
     func testExpiredSnapshotRefreshesFiltersAndPersists() async {
         let files = SleepMemoryFiles()
         let cached = SleepPianoSnapshot(tracks: [pianoTrack("old", title: "旧曲")],
                                         fetchedAt: baseNow.addingTimeInterval(-25 * 3_600),
-                                        sourceID: "s", sourceName: "精选")
+                                        sourceID: fingerprint, sourceName: "精选")
         await save(cached, to: files)
         let raw = [
             pianoTrack("new", title: "钢琴新曲"),
@@ -252,14 +276,16 @@ final class SleepPianoCatalogStoreTests: XCTestCase {
             pianoTrack("short", title: "太短", duration: 20),
             pianoTrack("new", title: "重复"),
         ]
-        let fetcher = FakePianoFetcher(results: [.success(raw)])
+        let fetcher = FakePianoFetcher(results: [.success(raw)] + failures(sourceCount - 1))
         let store = SleepPianoCatalogStore(files: files, fetcher: fetcher)
 
         let got = await store.refreshIfNeeded(now: baseNow)
         XCTAssertEqual(got.tracks.map(\.platformID), ["new"])
         XCTAssertEqual(got.fetchedAt, baseNow)
+        XCTAssertEqual(got.sourceID, fingerprint, "快照记录完整源配置指纹（部分源失败也算本轮已刷新）")
         let firstCalls = await fetcher.calls
-        XCTAssertEqual(firstCalls.count, 1)
+        XCTAssertEqual(firstCalls.count, sourceCount, "顺序取每源 1 次，不并发/不重试")
+        XCTAssertEqual(firstCalls.map(\.id), SleepPianoCatalog.sources.map(\.id))
         XCTAssertEqual(firstCalls.first?.link, SleepPianoCatalog.sources[0].link)
 
         // 落盘可回读
@@ -272,48 +298,133 @@ final class SleepPianoCatalogStoreTests: XCTestCase {
         let second = await store.refreshIfNeeded(now: baseNow.addingTimeInterval(60))
         XCTAssertEqual(second.tracks.map(\.platformID), ["new"])
         let secondCalls = await fetcher.calls
-        XCTAssertEqual(secondCalls.count, 1)
+        XCTAssertEqual(secondCalls.count, sourceCount)
+    }
+
+    func testCatalogChangeInvalidatesFreshSnapshot() async {
+        let files = SleepMemoryFiles()
+        let cached = SleepPianoSnapshot(tracks: [pianoTrack("old", title: "旧曲")],
+                                        fetchedAt: baseNow.addingTimeInterval(-60),
+                                        sourceID: "netease-12543759330", sourceName: "旧单源")
+        await save(cached, to: files)
+        let fetcher = FakePianoFetcher(
+            results: [.success([pianoTrack("new", title: "钢琴新曲")])] + failures(sourceCount - 1))
+        let store = SleepPianoCatalogStore(files: files, fetcher: fetcher)
+
+        let got = await store.refreshIfNeeded(now: baseNow)
+        XCTAssertEqual(got.tracks.map(\.platformID), ["new"], "源配置升级后即使未过 TTL 也要刷新")
+        XCTAssertEqual(got.sourceID, fingerprint)
+        let calls = await fetcher.calls
+        XCTAssertEqual(calls.count, sourceCount)
     }
 
     func testFailureKeepsOldSnapshotAndCoolsDownBeforeRetry() async {
         let files = SleepMemoryFiles()
         let cached = SleepPianoSnapshot(tracks: [pianoTrack("old", title: "旧曲")],
                                         fetchedAt: baseNow.addingTimeInterval(-25 * 3_600),
-                                        sourceID: "s", sourceName: "精选")
+                                        sourceID: fingerprint, sourceName: "精选")
         await save(cached, to: files)
         let before = await files.raw(SleepPianoPolicies.storePath)
-        let fetcher = FakePianoFetcher(results: [.failure(.offline), .failure(.offline)])
+        let fetcher = FakePianoFetcher(results: failures(sourceCount * 2))
         let store = SleepPianoCatalogStore(files: files, fetcher: fetcher)
 
         let got = await store.refreshIfNeeded(now: baseNow)
-        XCTAssertEqual(got.tracks.map(\.platformID), ["old"], "刷新失败保留旧快照")
+        XCTAssertEqual(got.tracks.map(\.platformID), ["old"], "全部源失败保留旧快照")
         let after = await files.raw(SleepPianoPolicies.storePath)
         XCTAssertEqual(after, before, "失败不得覆盖/改写落盘快照")
         let calls1 = await fetcher.calls
-        XCTAssertEqual(calls1.count, 1)
+        XCTAssertEqual(calls1.count, sourceCount, "每源 1 次后整体失败")
 
         // 冷却期内不自动重试
         _ = await store.refreshIfNeeded(now: baseNow.addingTimeInterval(60))
         let calls2 = await fetcher.calls
-        XCTAssertEqual(calls2.count, 1, "失败后冷却期不得自动重试")
+        XCTAssertEqual(calls2.count, sourceCount, "失败后冷却期不得自动重试")
 
         // 冷却结束后的下一次触发才重试
         _ = await store.refreshIfNeeded(now: baseNow.addingTimeInterval(60 * 60 + 1))
         let calls3 = await fetcher.calls
-        XCTAssertEqual(calls3.count, 2)
+        XCTAssertEqual(calls3.count, sourceCount * 2)
     }
 
     func testFilteredEmptyKeepsOldSnapshot() async {
         let files = SleepMemoryFiles()
         let cached = SleepPianoSnapshot(tracks: [pianoTrack("old", title: "旧曲")],
                                         fetchedAt: baseNow.addingTimeInterval(-25 * 3_600),
-                                        sourceID: "s", sourceName: "精选")
+                                        sourceID: fingerprint, sourceName: "精选")
         await save(cached, to: files)
-        let fetcher = FakePianoFetcher(results: [.success([pianoTrack("short", title: "短", duration: 5)])])
+        let fetcher = FakePianoFetcher(
+            results: Array(repeating: .success([pianoTrack("short", title: "短", duration: 5)]),
+                           count: sourceCount))
         let store = SleepPianoCatalogStore(files: files, fetcher: fetcher)
 
         let got = await store.refreshIfNeeded(now: baseNow)
         XCTAssertEqual(got.tracks.map(\.platformID), ["old"], "过滤后为空必须回退旧快照")
+        let calls = await fetcher.calls
+        XCTAssertEqual(calls.count, sourceCount)
+    }
+
+    func testRateLimitedSourceStopsRemainingSources() async {
+        let files = SleepMemoryFiles()
+        let cached = SleepPianoSnapshot(tracks: [pianoTrack("old", title: "旧曲")],
+                                        fetchedAt: baseNow.addingTimeInterval(-25 * 3_600),
+                                        sourceID: fingerprint, sourceName: "精选")
+        await save(cached, to: files)
+        let fetcher = FakePianoFetcher(
+            results: [.failure(.unknown(ImportFailureCode.rateLimited))]
+                + failures(sourceCount - 1))
+        let store = SleepPianoCatalogStore(files: files, fetcher: fetcher)
+
+        let got = await store.refreshIfNeeded(now: baseNow)
+        XCTAssertEqual(got.tracks.map(\.platformID), ["old"])
+        let calls1 = await fetcher.calls
+        XCTAssertEqual(calls1.count, 1, "403/429 立即停后续源，不换方法重试")
+        _ = await store.refreshIfNeeded(now: baseNow.addingTimeInterval(60))
+        let calls2 = await fetcher.calls
+        XCTAssertEqual(calls2.count, 1, "限流后冷却期内不自动重试")
+    }
+
+    func testBusyAbortsWithoutCooldown() async {
+        let files = SleepMemoryFiles()
+        let cached = SleepPianoSnapshot(tracks: [pianoTrack("old", title: "旧曲")],
+                                        fetchedAt: baseNow.addingTimeInterval(-25 * 3_600),
+                                        sourceID: fingerprint, sourceName: "精选")
+        await save(cached, to: files)
+        let fetcher = FakePianoFetcher(
+            results: [.failure(.unknown(ImportFailureCode.busy))] + failures(sourceCount))
+        let store = SleepPianoCatalogStore(files: files, fetcher: fetcher)
+
+        let got = await store.refreshIfNeeded(now: baseNow)
+        XCTAssertEqual(got.tracks.map(\.platformID), ["old"])
+        let calls1 = await fetcher.calls
+        XCTAssertEqual(calls1.count, 1, "用户导入占用唯一引擎时立即中止本轮刷新")
+        _ = await store.refreshIfNeeded(now: baseNow.addingTimeInterval(60))
+        let calls2 = await fetcher.calls
+        XCTAssertEqual(calls2.count, 1 + sourceCount, "busy 不进入冷却，下次触发仍可尝试")
+    }
+
+    func testPartialSourceFailureKeepsSuccessfulTracks() async {
+        let files = SleepMemoryFiles()
+        let cached = SleepPianoSnapshot(tracks: [pianoTrack("old", title: "旧曲")],
+                                        fetchedAt: baseNow.addingTimeInterval(-25 * 3_600),
+                                        sourceID: fingerprint, sourceName: "精选")
+        await save(cached, to: files)
+        let source1 = [
+            pianoTrack("n1", title: "钢琴新曲 1", platform: "netease"),
+            pianoTrack("n2", title: "钢琴新曲 2", platform: "netease"),
+        ]
+        let source3 = [pianoTrack("q1", title: "QQ 钢琴曲", platform: "qq")]
+        var results: [Result<[Track], AppFailure>] = [.success(source1)]
+        if sourceCount >= 2 { results.append(.failure(.offline)) }
+        if sourceCount >= 3 { results.append(.success(source3)) }
+        if sourceCount > 3 { results += failures(sourceCount - 3) }
+        let fetcher = FakePianoFetcher(results: results)
+        let store = SleepPianoCatalogStore(files: files, fetcher: fetcher)
+
+        let got = await store.refreshIfNeeded(now: baseNow)
+        XCTAssertEqual(got.tracks.map(\.platformID), ["n1", "q1", "n2"],
+                       "部分源失败时保留成功源的交错合并结果")
+        XCTAssertEqual(got.sourceID, fingerprint)
+        XCTAssertEqual(got.fetchedAt, baseNow)
     }
 }
 
@@ -557,5 +668,41 @@ final class SleepPianoEngineTests: XCTestCase {
         XCTAssertTrue(looped, "手动跳到末尾后列表循环回到开头，不停止钢琴层")
         let owner = await rig.arbiter.owner
         XCTAssertEqual(owner, .sleep)
+    }
+
+    func testNextBatchJumpsWithinPoolWithoutCatalogFetchAndKeepsNoise() async {
+        let tracks = (1...61).map { pianoTrack("\($0)", title: "T\($0)") }
+        let rig = await PianoRig(tracks: tracks)
+        await rig.start()
+        await rig.engine.toggleLayer("heavy-rain")
+        await rig.engine.togglePiano()
+        let started = await rig.waitUntil { await rig.snapshot().piano.phase == .playing }
+        XCTAssertTrue(started)
+        let prefetched = await rig.waitUntil { await rig.streams.calls.count == 2 }
+        XCTAssertTrue(prefetched)
+        let catalogCallsBefore = await rig.catalog.loadCalls
+        let refreshCallsBefore = await rig.catalog.refreshCalls
+
+        await rig.engine.pianoNextBatch()
+        let moved = await rig.waitUntil {
+            let snap = await rig.snapshot()
+            let plays = await rig.player.plays
+            return snap.piano.current?.title == "T61" && plays.count == 2
+                && snap.piano.phase == .playing
+        }
+        XCTAssertTrue(moved, "换一批跳到下一批开头（61 首、批 60 → 第 61 首）")
+        let snap = await rig.snapshot()
+        XCTAssertEqual(snap.piano.position, 61)
+        XCTAssertEqual(snap.piano.total, 61)
+        XCTAssertEqual(snap.piano.next?.title, "T1", "批末的下一首回到开头（列表循环）")
+        XCTAssertEqual(snap.layers.map(\.id), ["heavy-rain"], "白噪音继续")
+        let noisePlaying = await rig.mixer.isPlaying("heavy-rain")
+        XCTAssertTrue(noisePlaying)
+        let loadCallsAfter = await rig.catalog.loadCalls
+        let refreshCallsAfter = await rig.catalog.refreshCalls
+        XCTAssertEqual(loadCallsAfter, catalogCallsBefore + 1, "换一批只读本地快照")
+        XCTAssertEqual(refreshCallsAfter, refreshCallsBefore, "换一批不联网刷新歌单")
+        let prefetchedNext = await rig.waitUntil { await rig.streams.calls.count >= 4 }
+        XCTAssertTrue(prefetchedNext, "换一批后只预取新的当前/下一首")
     }
 }

@@ -41,6 +41,37 @@ public enum SleepPianoRules {
         return out
     }
 
+    /// 多源合并：按源轮询交错（各源都有机会进入快照）→ 按 TrackID + 录音身份去重
+    /// （录音身份只走唯一 `IdentityEngine`，不另写相似度）→ 截断到 `SleepPianoPolicies.maxTracks`。
+    public static func merge(_ groups: [[Track]]) -> [Track] {
+        let limit = SleepPianoPolicies.maxTracks
+        var out: [Track] = []
+        var seenIDs = Set<TrackID>()
+        var seenIdentities: [String: [RecordingRef]] = [:]
+        var index = 0
+        while out.count < limit {
+            var advanced = false
+            for group in groups where index < group.count {
+                advanced = true
+                let track = group[index]
+                guard seenIDs.insert(track.id).inserted else { continue }
+                let ref = RecordingRef(title: track.name, artists: [track.singer],
+                                       album: track.album, duration: track.duration)
+                let key = IdentityEngine.identityKey(ref)
+                if let refs = seenIdentities[key],
+                   refs.contains(where: { IdentityEngine.verdict($0, ref).isSame }) {
+                    continue
+                }
+                seenIdentities[key, default: []].append(ref)
+                out.append(track)
+                if out.count >= limit { break }
+            }
+            guard advanced else { break }
+            index += 1
+        }
+        return out
+    }
+
     /// 关键词匹配：ASCII 关键词按整词匹配（活/现场等中文关键词按字面子串）。
     static func containsKeyword(_ text: String, _ keyword: String) -> Bool {
         let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
@@ -96,6 +127,21 @@ public struct SleepPianoQueue: Equatable, Sendable {
     public mutating func advance() -> Bool {
         guard current != nil, !order.isEmpty else { return false }
         position = (position + 1) % order.count
+        return current != nil
+    }
+
+    /// 「换一批」：在当前队列顺序内跳到下一批开头（批大小 `size`，批末回到开头）；
+    /// 池不足两批时退化为下一首；空队列/单曲返回 false（不触发任何网络请求）。
+    @discardableResult
+    public mutating func nextBatch(size: Int = SleepPianoPolicies.batchSize) -> Bool {
+        guard current != nil, !order.isEmpty else { return false }
+        let bucket = max(1, size)
+        if order.count <= bucket {
+            guard order.count > 1 else { return false }
+            return advance()
+        }
+        let nextStart = (position / bucket + 1) * bucket
+        position = nextStart < order.count ? nextStart : 0
         return current != nil
     }
 

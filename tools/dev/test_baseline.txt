@@ -141,4 +141,9 @@ min_adapter_tests=52
 # Core 1920 → 1933（WSL 实测 1933 / 0 failures；+13：LosslessUpgradeTests 13 条——
 # 规则候选、成功后 apply 且验真、低于无损不下载保留、noSource 保留继续、离线中止、仅 Wi-Fi 蜂窝拦截、
 # 目标已存在拒绝覆盖、验真失败清残留、apply 失败清残留、停止取消不应用、进度流、DownloadEngine 记录交换/未知记录拒绝）；0 skip。
-min_tests=1933
+# M8-23 T80 续做（2026-12-30）多源 5 个公开钢琴歌单 + 换一批（池内轮换不联网）：
+# Core 1933 → 1942（WSL 实测 1942 / 0 failures；+9：SleepPianoRulesTests +3（多源轮询合并+同录音跨平台去重/
+# 截断/换一批批跳与回绕）、SleepPianoCatalogStoreTests +5（目录 3–5 源且链接可识别/源配置指纹失效重拉/
+# 403·429 立即停/busy 不冷却/部分源失败保留成功源）、SleepPianoEngineTests +1（换一批只读本地快照、
+# 只预取新当前+下一首、白噪音继续）；0 skip）。
+min_tests=1942

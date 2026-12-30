@@ -23,7 +23,8 @@ public struct SleepPianoSource: Equatable, Hashable, Codable, Sendable {
     }
 }
 
-/// T80 初始精选名单：最小切片只放 1 个（A1 2026-12-30 匿名 GET 200；不登录、不带 Cookie）。
+/// T80 初始精选名单：5 个公开助眠/轻柔钢琴歌单（A1 2026-12-30 匿名 GET 均 200；
+/// 不登录、不带 Cookie、不绕过 403/429；源顺序 = 合并轮询顺序）。
 public enum SleepPianoCatalog {
     public static let sources: [SleepPianoSource] = [
         SleepPianoSource(id: "netease-12543759330",
@@ -31,7 +32,30 @@ public enum SleepPianoCatalog {
                          link: "https://music.163.com/playlist?id=12543759330",
                          displayName: "【纯音乐】钢琴治愈助眠",
                          curated: true),
+        SleepPianoSource(id: "netease-9390820200",
+                         platform: .netease,
+                         link: "https://music.163.com/playlist?id=9390820200",
+                         displayName: "助眠欧美钢琴 | 流行舒缓节拍伴你入睡",
+                         curated: true),
+        SleepPianoSource(id: "qq-7796524496",
+                         platform: .qq,
+                         link: "https://y.qq.com/n/ryqq/playlist/7796524496",
+                         displayName: "舒缓助眠｜带您进入梦乡的钢琴曲",
+                         curated: true),
+        SleepPianoSource(id: "qq-6995718306",
+                         platform: .qq,
+                         link: "https://y.qq.com/n/ryqq/playlist/6995718306",
+                         displayName: "钢琴纯音：工作后的解压良药",
+                         curated: true),
+        SleepPianoSource(id: "kugou-8873779",
+                         platform: .kugou,
+                         link: "https://www.kugou.com/yy/special/single/8873779.html",
+                         displayName: "「安静时光」舒缓钢琴曲畅享愉悦心情",
+                         curated: true),
     ]
+
+    /// 当前源配置指纹（所有 id 顺序拼接）：快照 TTL 同时校验它，配置增删源后旧的单源快照立即失效重拉。
+    public static var fingerprint: String { sources.map(\.id).joined(separator: ",") }
 }
 
 /// 落盘快照（`Data/SleepPiano.json`，JSONFileStore 信封；唯一真值源）。

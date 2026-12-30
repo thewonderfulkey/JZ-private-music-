@@ -70,6 +70,14 @@ extension SleepEngine {
         await advancePiano(manual: true)
     }
 
+    /// 换一批（只在本地快照池内轮换：按当前队列顺序跳到下一批开头；不联网刷新歌单）。
+    public func pianoNextBatch() async {
+        guard pianoActive, let queue = pianoQueue, queue.tracks.count > 1 else { return }
+        await movePiano("next-batch", stopIfUnmoved: false) {
+            $0.nextBatch(size: SleepPianoPolicies.batchSize)
+        }
+    }
+
     /// 顺序/随机切换：当前曲保持，其余重排（不立即重复当前曲）。
     public func setPianoMode(_ mode: SleepPianoMode) async {
         pianoMode = mode
@@ -234,8 +242,29 @@ extension SleepEngine {
 
     /// 播完（自动）或手动下一首：列表循环（末尾回到开头）；只有关键资源无效/空队列才停钢琴层。
     func advancePiano(manual: Bool) async {
+        await movePiano("advance:\(manual ? "manual" : "auto")", stopIfUnmoved: true) {
+            $0.advance()
+        }
+    }
+
+    /// 切当前曲的唯一实现（下一首 / 播完 / 换一批共用）：先算新队列，确认真前进后才停旧播放器并取流。
+    private func movePiano(_ log: String, stopIfUnmoved: Bool,
+                           transition: (inout SleepPianoQueue) -> Bool) async {
         guard pianoActive else { return }
-        note("sleep.piano:advance:\(manual ? "manual" : "auto")")
+        guard var queue = pianoQueue else {
+            await turnOffPiano(stopImmediately: true)
+            return
+        }
+        let moved = transition(&queue)
+        guard moved, let track = queue.current else {
+            if stopIfUnmoved {
+                note("sleep.piano:end")
+                await turnOffPiano(stopImmediately: true)
+            }
+            return
+        }
+        note("sleep.piano:\(log)")
+        pianoQueue = queue
         pianoToken &+= 1
         await pianoPlayer?.stop()
         pianoLive = false
@@ -243,17 +272,6 @@ extension SleepEngine {
         pianoEnvelope = 0
         pianoAppliedVolume = nil
         pianoPrefetching = nil
-        guard var queue = pianoQueue else {
-            await turnOffPiano(stopImmediately: true)
-            return
-        }
-        let hasNext = queue.advance()
-        pianoQueue = queue
-        guard hasNext, let track = queue.current else {
-            note("sleep.piano:end")
-            await turnOffPiano(stopImmediately: true)
-            return
-        }
         pianoCurrent = track
         pianoPreparing = true
         phase = derivePhase()

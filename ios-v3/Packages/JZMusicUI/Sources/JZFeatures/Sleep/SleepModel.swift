@@ -95,6 +95,7 @@ public final class SleepModel {
     public func togglePiano() async { await serving.togglePiano() }
     public func setPianoLevel(_ volume: Float) async { await serving.setPianoLevel(volume) }
     public func pianoSkip() async { await serving.pianoSkip() }
+    public func pianoNextBatch() async { await serving.pianoNextBatch() }
     public func setPianoMode(_ mode: SleepPianoMode) async { await serving.setPianoMode(mode) }
 
     // MARK: - 展示投影（只读快照；文案全部来自 SleepCopy / FailureCopy）

@@ -99,4 +99,58 @@ final class SleepPianoRulesTests: XCTestCase {
         empty.setMode(.sequential)
         XCTAssertNil(empty.current)
     }
+
+    // MARK: - T80 多源 + 换一批
+
+    func testMergeInterleavesSourcesAndDedupesSameRecordingAcrossPlatforms() {
+        let a = [
+            track("a1", title: "toki", artist: "hideyuki hashimoto"),
+            track("a2", title: "opus", artist: "坂本龍一", duration: 266),
+        ]
+        let b = [
+            track("b1", title: "toki", artist: "hideyuki hashimoto", platform: "qq"),
+            track("b2", title: "Endless Love", artist: "David Osborne", platform: "qq"),
+            track("b3", title: "钢琴曲", artist: "X", platform: "qq"),
+        ]
+        let merged = SleepPianoRules.merge([a, b])
+        XCTAssertEqual(merged.map { "\($0.platform):\($0.platformID)" },
+                       ["netease:a1", "netease:a2", "qq:b2", "qq:b3"],
+                       "多源按第 N 首轮询合并 + 同录音跨平台去重（不另写相似度）")
+    }
+
+    func testMergeCapsAtMaxTracks() {
+        let groups = (0..<3).map { group in
+            (0..<100).map { index in
+                track("\(group)-\(index)", title: "曲 \(group)-\(index)", platform: group == 0 ? "netease" : "qq")
+            }
+        }
+        let merged = SleepPianoRules.merge(groups)
+        XCTAssertEqual(merged.count, SleepPianoPolicies.maxTracks)
+        XCTAssertEqual(merged.first?.platformID, "0-0")
+        XCTAssertEqual(merged[1].platformID, "1-0", "各源都有机会进入快照")
+    }
+
+    func testNextBatchJumpsAcrossPoolWrapsAndFallsBackWhenSingleBatch() {
+        let tracks = (1...7).map { track("\($0)", title: "T\($0)") }
+        var queue = SleepPianoQueue(tracks: tracks, mode: .sequential)
+        XCTAssertTrue(queue.nextBatch(size: 3))
+        XCTAssertEqual(queue.current?.platformID, "4", "换一批跳到下一批开头")
+        XCTAssertEqual(queue.position, 3)
+        XCTAssertTrue(queue.nextBatch(size: 3))
+        XCTAssertEqual(queue.current?.platformID, "7")
+        XCTAssertTrue(queue.nextBatch(size: 3))
+        XCTAssertEqual(queue.current?.platformID, "1", "批末回到开头")
+        XCTAssertEqual(queue.position, 0)
+
+        var singleBatch = SleepPianoQueue(tracks: Array(tracks.prefix(3)), mode: .sequential)
+        XCTAssertTrue(singleBatch.nextBatch(size: 3), "池不足两批时退化为下一首，不无反应")
+        XCTAssertEqual(singleBatch.current?.platformID, "2")
+
+        var one = SleepPianoQueue(tracks: [track("only", title: "Only")], mode: .sequential)
+        XCTAssertFalse(one.nextBatch(size: 60))
+        XCTAssertEqual(one.current?.platformID, "only")
+
+        var empty = SleepPianoQueue(tracks: [], mode: .sequential)
+        XCTAssertFalse(empty.nextBatch(size: 60))
+    }
 }

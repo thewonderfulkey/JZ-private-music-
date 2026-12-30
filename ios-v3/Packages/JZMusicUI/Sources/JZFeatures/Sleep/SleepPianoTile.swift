@@ -161,6 +161,20 @@ struct SleepPianoControls: View {
 
                 Button {
                     Haptics.tabChanged()
+                    Task { await model.pianoNextBatch() }
+                } label: {
+                    Text(SleepCopy.pianoNextBatch)
+                        .font(Typography.caption.weight(.medium))
+                        .foregroundStyle(Palette.accent)
+                        .frame(minHeight: SleepMetrics.hitSide)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.jzPress)
+                .accessibilityLabel(Text(SleepCopy.pianoNextBatchAccessibility))
+                .accessibilityIdentifier("sleep.piano.nextBatch")
+
+                Button {
+                    Haptics.tabChanged()
                     let next: SleepPianoMode = model.piano.mode == .sequential ? .shuffle : .sequential
                     Task { await model.setPianoMode(next) }
                 } label: {

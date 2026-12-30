@@ -124,6 +124,7 @@ public enum SleepCopy {
     public static let pianoName = "助眠钢琴"
     public static let pianoEnglish = "Sleep Piano"
     public static let pianoNext = "下一首"
+    public static let pianoNextBatch = "换一批"
     public static let pianoModeSequential = "顺序"
     public static let pianoModeShuffle = "随机"
     public static let pianoSheetTitle = "助眠钢琴"
@@ -148,6 +149,7 @@ public enum SleepCopy {
     }
 
     public static let pianoNextAccessibility = "播放下一首钢琴曲"
+    public static let pianoNextBatchAccessibility = "换一批钢琴曲"
     public static let pianoSheetHint = "公开精选助眠钢琴歌单，只缓存当前与下一首"
 
     public static func pianoModeButton(_ label: String) -> String {

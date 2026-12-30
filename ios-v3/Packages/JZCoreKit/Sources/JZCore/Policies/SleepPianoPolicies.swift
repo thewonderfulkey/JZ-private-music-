@@ -19,6 +19,8 @@ public enum SleepPianoPolicies {
     public static let maxDurationSeconds: TimeInterval = 12 * 60
     /// 单次快照最多保留曲目数（防异常歌单；引擎侧另有 ImportPolicies.maxSongs 截断）。
     public static let maxTracks = 200
+    /// 「换一批」步长：在快照池内按当前顺序跳到下一批开头（不联网；池不足两批时退化为下一首）。
+    public static let batchSize = 60
     /// 负关键词（标题/歌手/专辑出现即排除；ASCII 词按整词匹配，避免 Alive/olive 误伤）。
     public static let negativeKeywords: [String] = [
         "live", "现场", "remix", "混音", "dj", "伴奏", "karaoke", "卡拉ok", "翻唱", "串烧", "电台",
