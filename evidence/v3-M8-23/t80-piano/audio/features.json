@@ -1,0 +1,23 @@
+{
+  "piano-only": {
+    "seconds": 7.99,
+    "packets": 799,
+    "rms": 0.113017,
+    "spectral_centroid_hz": 745.3,
+    "hf_ratio_gt4k": 0.0
+  },
+  "rain-only": {
+    "seconds": 7.99,
+    "packets": 799,
+    "rms": 0.039428,
+    "spectral_centroid_hz": 2218.4,
+    "hf_ratio_gt4k": 0.1735
+  },
+  "both": {
+    "seconds": 8.0,
+    "packets": 800,
+    "rms": 0.090367,
+    "spectral_centroid_hz": 656.6,
+    "hf_ratio_gt4k": 0.0222
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "seconds": 8.0,
+  "packets": 808,
+  "first_packet": 0.002810500096529722,
+  "last_packet": 7.999907100107521,
+  "shots": [
+    {
+      "path": "evidence\\v3-M8-23\\t80-piano\\audio\\both-shot0.png",
+      "capture_time": 2.216251000063494,
+      "target_time": 2.0
+    },
+    {
+      "path": "evidence\\v3-M8-23\\t80-piano\\audio\\both-shot1.png",
+      "capture_time": 6.252812100108713,
+      "target_time": 6.0
+    }
+  ]
+}

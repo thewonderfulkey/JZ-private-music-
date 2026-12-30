@@ -1,0 +1,51 @@
+{
+  "rtp": "evidence\\v3-M8-23\\t80-piano\\audio\\piano-only.rtp",
+  "audio_packets": 799,
+  "decoded_seconds": 7.99,
+  "overall_rms": 0.101207,
+  "overall_peak": 0.62149,
+  "windows": [
+    {
+      "from": 0.0,
+      "to": 1.0,
+      "rms": 0.130839,
+      "peak": 0.599457
+    },
+    {
+      "from": 1.0,
+      "to": 2.0,
+      "rms": 0.131786,
+      "peak": 0.62149
+    },
+    {
+      "from": 2.0,
+      "to": 3.0,
+      "rms": 0.086873,
+      "peak": 0.376892
+    },
+    {
+      "from": 3.0,
+      "to": 4.0,
+      "rms": 0.12424,
+      "peak": 0.557312
+    },
+    {
+      "from": 4.0,
+      "to": 5.0,
+      "rms": 0.105974,
+      "peak": 0.572342
+    },
+    {
+      "from": 5.0,
+      "to": 6.0,
+      "rms": 0.089095,
+      "peak": 0.368027
+    },
+    {
+      "from": 6.0,
+      "to": 7.0,
+      "rms": 0.038844,
+      "peak": 0.188751
+    }
+  ]
+}

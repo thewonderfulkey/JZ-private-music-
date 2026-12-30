@@ -1910,6 +1910,56 @@
         "evidence:evidence/v3-M8-23/t82-genre/README.md"
       ],
       "source": "老板 2026-12-30 09:46 反馈 + 10:00 拍板；iTunes CN/TW 只读探针"
+    },
+    {
+      "id": "KB-0044",
+      "title": "助眠钢琴（T80）：唯一歌单引擎只读取数 + 独立钢琴层接入 SleepEngine 混音/定时，只对当前/下一首发取流",
+      "type": "rule",
+      "areas": [
+        "JZCore",
+        "JZDomain",
+        "JZAudio",
+        "JZFeatures",
+        "助眠",
+        "钢琴",
+        "歌单导入"
+      ],
+      "keywords": [
+        "助眠钢琴",
+        "钢琴分类",
+        "公开歌单",
+        "白噪音叠加",
+        "定时淡出",
+        "只缓存当前下一首",
+        "只缓存当前/下一首",
+        "SleepCategoryID.piano",
+        "SleepPianoCatalogStore",
+        "SleepPianoQueue",
+        "SleepPianoPlayerLive",
+        "fetchPublicDraft",
+        "StreamTargets",
+        "歌单导入",
+        "TTL",
+        "缓存回退",
+        "不单曲循环"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0044-sleep-piano-playlist-layer.md",
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/SleepPianoPolicies.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/SleepPianoRules.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepPianoModels.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepPianoCatalogStore.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine+Piano.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamTargets.swift",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/Sleep/SleepPianoPlayerLive.swift",
+        "file:docs/requirements/2026-12-29-助眠钢琴.md",
+        "file:docs/design/2026-12-29-助眠钢琴设计.md",
+        "file:docs/dev/v3-M8-23-plan.md",
+        "evidence:evidence/v3-M8-23/t80-piano/"
+      ]
     }
   ]
 }

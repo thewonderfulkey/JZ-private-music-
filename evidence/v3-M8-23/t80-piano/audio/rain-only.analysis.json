@@ -1,0 +1,51 @@
+{
+  "rtp": "evidence\\v3-M8-23\\t80-piano\\audio\\rain-only.rtp",
+  "audio_packets": 799,
+  "decoded_seconds": 7.99,
+  "overall_rms": 0.039892,
+  "overall_peak": 0.529892,
+  "windows": [
+    {
+      "from": 0.0,
+      "to": 1.0,
+      "rms": 0.038323,
+      "peak": 0.301956
+    },
+    {
+      "from": 1.0,
+      "to": 2.0,
+      "rms": 0.039649,
+      "peak": 0.316833
+    },
+    {
+      "from": 2.0,
+      "to": 3.0,
+      "rms": 0.039032,
+      "peak": 0.250305
+    },
+    {
+      "from": 3.0,
+      "to": 4.0,
+      "rms": 0.04063,
+      "peak": 0.43483
+    },
+    {
+      "from": 4.0,
+      "to": 5.0,
+      "rms": 0.038051,
+      "peak": 0.29509
+    },
+    {
+      "from": 5.0,
+      "to": 6.0,
+      "rms": 0.040798,
+      "peak": 0.529892
+    },
+    {
+      "from": 6.0,
+      "to": 7.0,
+      "rms": 0.042861,
+      "peak": 0.215012
+    }
+  ]
+}

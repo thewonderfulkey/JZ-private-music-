@@ -23,7 +23,7 @@
 | T77 | 下载完成自动内嵌歌词/封面/歌手/专辑（旧能力迁移），再考虑淘汰手动写回 | 已实现待验（新下载即时写回已过） | 落码（2026-12-29 晚，提交 `a39cc068`）：`LocalLibrary+AutoFill`（下载完成/启动只补缺、歌词过质量闸、封面走 CoverResolver+图片管线、唯一 TagWriteback、保留手动写回）+ `DownloadMetadataAutoFill` 观察器 + AppContainer 接线；真机（2026-12-30，`5cb67bf9` 包）：启动只补缺跑通《别离开》封面+歌词（Cover 680→681 / Lyrics 662→663，coverURL 指本地旁车，lyrics 827 字，见 `evidence/v3-M8-23/device/backfill-2026-12-30.md`）；本轮已验：新下载完成即时写回、坏词界面（眉南边正常多行/空壳拦截）、启动回填修复 2 首坏词；未验：全部旧缺项清单、手动“写回所选”入口 |
 | T78 | 歌词错源/错位修复（坏词质量闸 + 选词/对齐 + seek 真机复现） | 已实现待验（24bit/后台/静音/MP3 已过） | 歌词：`LyricsPolicy.qualityIssue` + `isDurationCompatible`（宁缺勿错，不再拉伸）+ 缓存复核 + 坏词不进写回（`a39cc068`）。seek：**已落码** `5cb67bf9`（`AVAudioFile`+`AVAudioPlayerNode` 采样帧后端 + `LocalLosslessPlaybackPolicy` 换算 + G34 R6 锚点/红例）；真机 2026-12-30 同刻复测：load(at:37) 偏差 −0.16s、播放中 seek 到 1:07 落点 −0.02s（旧 AVPlayer −5.1/+7.5s 不再复现，见 `evidence/v3-M8-23/t78-seek/device-verify-2026-12-30.md`）；本轮已验：24bit/96k FLAC、后台、静音、本地/在线 MP3（AVPlayer）；未验：锁屏/定时/打断/路由切换 |
 | T79 | 缺失封面修复 | 已实现待验（新下载即时补封面已过） | 与 T77 同一自动补全：缺封面→CoverResolver→图片管线→封面旁车→记录 coverURL 指向旁车（离线可见）；真机启动回填已为《别离开》补上本地封面旁车（见 T77 证据）；本轮已验：新下载即时补封面；未验：全部旧缺项逐项清单 |
-| T80 | 助眠模式钢琴曲（设计 + A1） | pending（需求门/设计完成；A1 只读通过） | `docs/requirements/2026-12-29-助眠钢琴.md`（含老板追加 3 条）+ 设计；**A1 实测**（2026-12-30，各 1 次匿名 GET）：网易 `12543759330`《【纯音乐】钢琴治愈助眠》200（trackCount 168）、QQ `7796524496`《舒缓助眠｜带您进入梦乡的钢琴曲》200（payload 30 首），无 token/无 Cookie，见 `evidence/v3-M8-23/t80-piano/summary.json`；代码未动 |
+| T80 | 助眠模式钢琴曲（最小切片已落码；待收尾） | 最小切片完成（1d30f273 + 5f3dee52） | 需求/设计 + A1（网易 12543759330/QQ 7796524496 匿名 200，`evidence/v3-M8-23/t80-piano/summary.json`）；最小切片：`SleepCategoryID.piano` + 1 个精选公开源（网易）+ 唯一引擎只读 `fetchPublicDraft`（不写用户歌单）+ `SleepPianoCatalogStore` TTL24h/失败冷却/缓存回退 + `SleepPianoQueue` 顺序随机不循环 + SleepEngine 独立钢琴层（与白噪音共用等响度/音量/30s淡出/定时/保留态/让位）+ `SleepPianoPlayerLive`（AVPlayer 非循环）+ 只对当前/下一首 resolve（预取复用）；UI 同款卡/控制/弹层/无下载/混音条。本地 Core 1910/0、gates 66/66；CI verify-fast #88 / fast-ipa #45 success、ui-targeted #88（SleepUITests）结果见 §17.5；真机 r45（5f3dee52）通过；KB-0044。切片外未做：3–5 源/换一批/组合含钢琴/下载内嵌写标签/锁屏下一首。证据 `evidence/v3-M8-23/t80-piano/README.md` |
 | T81 | 播放页风格类别标签 | 已验（r43 + ui-targeted #86） | 需求/设计完成；**第一切片**（提交 `da96e048`）：`GenreVocabulary`（受控词表/别名/ID3 数字码/未分类）、`GenreStore`（唯一真值：本地 GENRE/手改锁定/外部只补缺/落盘 `Data/GenreStore.json`）、`LocalFileFacts.genre` + FLAC VORBIS GENRE / ID3 TCON / MP4 ©gen·gnre 读取；r41/r42 播放页胶囊/编辑/锁定/强杀持久化/音源详情真机通过；ui-targeted #84/#85 均失败在 `PlayerUITests.swift:66`（保存后弹层未关），r42 移出滚动区未解决，本轮改为保存按钮同步 dismiss + 测试等待标签刷新（见 §16）；T82 扩容已拍板并落码 |
 | T82 | 曲风标签体系扩容与准确性（五类受控词表/每首目标 5 不猜/参考四平台词表/本地+iTunes+预留 Last.fm） | 已验（695e743a；CI #86/#43 + 真机 r43） | 2026-12-30 10:00 老板拍板四口径（需求 §9）；落码见 §16；Core 1892/0、adapters 47/0；未验：CI/真机 |
 
@@ -265,4 +265,18 @@
 
 - 已查 KB：助眠无实现卡（KB-0041 是 seek 音源问题、KB-0008 一套引擎原则）；歌单导入 KB-0023（网易 trackIds 补歌）/KB-0029（歌手清洗）与本次 `fetchPublicDraft` 复用直接相关；无重复实现。
 - 已查 plan/SESSION-LESSONS/旧线：T80 前序只有需求/设计/A1 探测（§9.4/§10/§11）；旧线 `ios/` Sleep 只有环境音，无钢琴；不存在旧问题复发，属新功能。
+
+### 17.5 落码与验证（2026-12-30）
+
+- **提交**：`1d30f273`（最小切片主体：核心/域/适配器/UI/测试/计划）→ `5f3dee52`（busy/取消不进入冷却 + 钢琴打开时隐藏保存组合，避免存出缺钢琴的组合；最终代码 head，已 push fix/m811）。
+- **本地判据**：`verify.sh --core-only` **1910/0**（基线 1892→1910，+18：`SleepPianoRulesTests` 6、`SleepPianoCatalogStoreTests` 4、`SleepPianoEngineTests` 7、`PlaylistImportEngineTests` 1）；`verify.sh --gates-only` **66/66**（G01/G06/G23/G26 等；G23 初红因 `PlaybackTarget(` 写在 SleepEngine+Piano，改为 `JZDomain/Stream/StreamTargets.swift` 唯一 helper 后绿）；日志 `evidence/v3-M8-23/t80-piano/local-core.log`。
+- **CI（head 5f3dee52）**：verify-fast **#88 success**（run `52675277988`；gates 66/66 + logic 1910/0 + adapters 47/0）；fast-ipa **#45 success**（run `52675282332`；r45 = `JZ-Music-v2.5.22-5f3dee5-r45-ios-unsigned.ipa` 7,331,763 B / sha256 `766bee4f…` / audit 通过）；ui-targeted **#88 success**（run `52675286642`，`SleepUITests` **3 tests / 0 failures / TEST SUCCEEDED**；`evidence/v3-M8-23/ci/ui-targeted-88-*`）。
+- **真机（iPhone 15 / iOS 27.2.1；r44 1d30f273 先验 + r45 5f3dee52 复验）**：
+  - 首次进助眠页 `prefetch(.piano)` 经唯一歌单引擎拉网易源 → `Documents/Data/SleepPiano.json`（40,049 B，167 首，sourceID `netease-12543759330`）；r45 重装后 mtime 不变（TTL 内复用缓存，不重拉）。
+  - 钢琴卡起播 `toki — hideyuki hashimoto`（1/167）；下一首 → `opus — 坂本龍一`（2/167）；与 `雨 → 大雨` 叠加时混音条「正在播放（2）大雨 + 助眠钢琴」（`evidence/v3-M8-23/t80-piano/device/r45-*.png`）。
+  - 系统音频：钢琴单独 RMS 0.113 / >4k 比 0.0；大雨单独 0.039 / 0.1735；两者同时 0.090 / 0.0222（含雨高频特征）（`audio/features.json`）。
+  - 只缓存当前/下一首：缓存起播前后 100 文件不变，新增恰为当前 toki（`netease_28679443`）+ 下一首 opus（`netease_500014`）音频+sidecar，旧 LRU 淘汰 2 首（`device/media-cache-before/after-first.txt`）。
+  - 未进下载库/未改用户文件：`Downloads.json` 681 条、`Download/Music` 681 文件；`ImportedPlaylists.json` sha256 前后一致 `e434392d…`；`GenreStore.json` 仍 `{"payload":{}}`；重置混音后 App force-kill。
+- **未验/边界**：末尾 167 首走完/设备定时 1min+30s 淡出/断网回放由引擎与仓库单测覆盖（设备未另跑长时）；共享 `MediaCacheLive` 仍按既有 LRU 保留旧条目（钢琴本身只 resolve/写当前+下一首，不建第二缓存）；切片外未做项见 §17.1。
+- **KB**：新增 **KB-0044**（`docs/knowledge/paths/KB-0044-sleep-piano-playlist-layer.md`；`kb.py check` 44 张通过）。
 

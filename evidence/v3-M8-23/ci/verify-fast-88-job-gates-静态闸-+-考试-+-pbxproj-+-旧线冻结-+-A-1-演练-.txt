@@ -1,0 +1,454 @@
+﻿2026-12-30T03:59:24.8138342Z Current runner version: '2.338.2'
+2026-12-30T03:59:24.8174744Z ##[group]Runner Image Provisioner
+2026-12-30T03:59:24.8176216Z Hosted Compute Agent
+2026-12-30T03:59:24.8177306Z Version: 20261207.648
+2026-12-30T03:59:24.8178583Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-30T03:59:24.8179895Z Build Date: 2026-12-07T12:11:09Z
+2026-12-30T03:59:24.8181675Z Worker ID: {e0929b23-3fd0-4569-833a-79e148484640}
+2026-12-30T03:59:24.8183046Z Region: eastus2
+2026-12-30T03:59:24.8184039Z Cloud: Azure
+2026-12-30T03:59:24.8185171Z ##[endgroup]
+2026-12-30T03:59:24.8187545Z ##[group]Operating System
+2026-12-30T03:59:24.8188789Z Ubuntu
+2026-12-30T03:59:24.8189740Z 26.04.1
+2026-12-30T03:59:24.8190884Z LTS
+2026-12-30T03:59:24.8191891Z ##[endgroup]
+2026-12-30T03:59:24.8192869Z ##[group]Runner Image
+2026-12-30T03:59:24.8194063Z Image: ubuntu-26.04
+2026-12-30T03:59:24.8195187Z Version: 20261214.36.1
+2026-12-30T03:59:24.8197452Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-30T03:59:24.8200329Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-30T03:59:24.8202407Z ##[endgroup]
+2026-12-30T03:59:24.8204236Z ##[group]GITHUB_TOKEN Permissions
+2026-12-30T03:59:24.8207730Z Contents: read
+2026-12-30T03:59:24.8208731Z Metadata: read
+2026-12-30T03:59:24.8209735Z ##[endgroup]
+2026-12-30T03:59:24.8214017Z Secret source: Actions
+2026-12-30T03:59:24.8215718Z Cache mode: write
+2026-12-30T03:59:24.8217421Z Prepare workflow directory
+2026-12-30T03:59:24.8709630Z Prepare all required actions
+2026-12-30T03:59:24.8817876Z Getting action download info
+2026-12-30T03:59:25.1173415Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-30T03:59:25.3196553Z Complete job name: gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）
+2026-12-30T03:59:25.4215502Z ##[group]Run actions/checkout@v4
+2026-12-30T03:59:25.4216402Z with:
+2026-12-30T03:59:25.4216829Z   fetch-depth: 0
+2026-12-30T03:59:25.4217379Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-30T03:59:25.4221269Z   token: ***
+2026-12-30T03:59:25.4221712Z   ssh-strict: true
+2026-12-30T03:59:25.4222166Z   ssh-user: git
+2026-12-30T03:59:25.4222616Z   persist-credentials: true
+2026-12-30T03:59:25.4223126Z   clean: true
+2026-12-30T03:59:25.4223585Z   sparse-checkout-cone-mode: true
+2026-12-30T03:59:25.4224121Z   fetch-tags: false
+2026-12-30T03:59:25.4224582Z   show-progress: true
+2026-12-30T03:59:25.4225044Z   lfs: false
+2026-12-30T03:59:25.4225473Z   submodules: false
+2026-12-30T03:59:25.4225932Z   set-safe-directory: true
+2026-12-30T03:59:25.4226460Z   allow-unsafe-pr-checkout: false
+2026-12-30T03:59:25.4227254Z ##[endgroup]
+2026-12-30T03:59:25.5253347Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-30T03:59:25.5256017Z ##[group]Getting Git version info
+2026-12-30T03:59:25.5257431Z Working directory is '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-30T03:59:25.5259340Z [command]/usr/bin/git version
+2026-12-30T03:59:25.5280048Z git version 2.56.1
+2026-12-30T03:59:25.5308062Z ##[endgroup]
+2026-12-30T03:59:25.5316865Z Temporarily overriding HOME='/home/runner/work/_temp/8155efff-254e-43db-a19a-b252e2ffdd5a' before making global git config changes
+2026-12-30T03:59:25.5321033Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T03:59:25.5323215Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-30T03:59:25.5396263Z Deleting the contents of '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-30T03:59:25.5399509Z ##[group]Initializing the repository
+2026-12-30T03:59:25.5404683Z [command]/usr/bin/git init /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-30T03:59:25.5586687Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-30T03:59:25.5588358Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-30T03:59:25.5589860Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-30T03:59:25.5591092Z hint: call:
+2026-12-30T03:59:25.5591898Z hint:
+2026-12-30T03:59:25.5593178Z hint: 	git config --global init.defaultBranch <name>
+2026-12-30T03:59:25.5594222Z hint:
+2026-12-30T03:59:25.5595207Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-30T03:59:25.5596486Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-30T03:59:25.5597304Z hint:
+2026-12-30T03:59:25.5597806Z hint: 	git branch -m <name>
+2026-12-30T03:59:25.5598384Z hint:
+2026-12-30T03:59:25.5599404Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-30T03:59:25.5601519Z Initialized empty Git repository in /home/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-30T03:59:25.5613967Z [command]/usr/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-30T03:59:25.5687015Z ##[endgroup]
+2026-12-30T03:59:25.5688294Z ##[group]Disabling automatic garbage collection
+2026-12-30T03:59:25.5690757Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-30T03:59:25.5722757Z ##[endgroup]
+2026-12-30T03:59:25.5724164Z ##[group]Setting up auth
+2026-12-30T03:59:25.5731234Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T03:59:25.5776079Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T03:59:25.6307011Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T03:59:25.6342770Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T03:59:25.6616291Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T03:59:25.6653007Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T03:59:25.6927544Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-30T03:59:25.6968793Z ##[endgroup]
+2026-12-30T03:59:25.6969815Z ##[group]Fetching the repository
+2026-12-30T03:59:25.6979283Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-30T04:00:17.5290349Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-30T04:00:17.5292167Z  * [new branch]        audit-check            -> origin/audit-check
+2026-12-30T04:00:17.5293250Z  * [new branch]        ci/ui-gate             -> origin/ci/ui-gate
+2026-12-30T04:00:17.5294131Z  * [new branch]        ci/ui-gate-mutation    -> origin/ci/ui-gate-mutation
+2026-12-30T04:00:17.5295072Z  * [new branch]        ci/ui-walkthrough      -> origin/ci/ui-walkthrough
+2026-12-30T04:00:17.5295993Z  * [new branch]        diag/asCopy-inplace    -> origin/diag/asCopy-inplace
+2026-12-30T04:00:17.5296532Z  * [new branch]        diag/m810-ui           -> origin/diag/m810-ui
+2026-12-30T04:00:17.5297077Z  * [new branch]        fix/m810-discover-fixture -> origin/fix/m810-discover-fixture
+2026-12-30T04:00:17.5297637Z  * [new branch]        fix/m810-overlay       -> origin/fix/m810-overlay
+2026-12-30T04:00:17.5298096Z  * [new branch]        fix/m811               -> origin/fix/m811
+2026-12-30T04:00:17.5298539Z  * [new branch]        main                   -> origin/main
+2026-12-30T04:00:17.5299012Z  * [new branch]        probe/m8-7-fix         -> origin/probe/m8-7-fix
+2026-12-30T04:00:17.5299522Z  * [new branch]        probe/ui-stage1        -> origin/probe/ui-stage1
+2026-12-30T04:00:17.5300188Z  * [new branch]        probe/ui-stage2        -> origin/probe/ui-stage2
+2026-12-30T04:00:17.5301467Z  * [new branch]        probe/ui-stage2-nou21  -> origin/probe/ui-stage2-nou21
+2026-12-30T04:00:17.5303174Z  * [new branch]        probe/ui-stage2-search -> origin/probe/ui-stage2-search
+2026-12-30T04:00:17.5304100Z  * [new branch]        v3/m0-skeleton         -> origin/v3/m0-skeleton
+2026-12-30T04:00:17.5304616Z  * [new branch]        v3/m1-data             -> origin/v3/m1-data
+2026-12-30T04:00:17.5305083Z  * [new branch]        v3/m2-search           -> origin/v3/m2-search
+2026-12-30T04:00:17.5305915Z  * [new branch]        v3/m3-playback         -> origin/v3/m3-playback
+2026-12-30T04:00:17.5306856Z  * [new branch]        v3/m4-lyrics           -> origin/v3/m4-lyrics
+2026-12-30T04:00:17.5307808Z  * [new branch]        v3/m5-library          -> origin/v3/m5-library
+2026-12-30T04:00:17.5308656Z  * [new branch]        v3/ui-stage2           -> origin/v3/ui-stage2
+2026-12-30T04:00:17.5309344Z  * [new tag]           v1.5.11                -> v1.5.11
+2026-12-30T04:00:17.5309753Z  * [new tag]           v1.8.2                 -> v1.8.2
+2026-12-30T04:00:17.5310141Z  * [new tag]           v2.0.4                 -> v2.0.4
+2026-12-30T04:00:17.5310516Z  * [new tag]           v2.1.62                -> v2.1.62
+2026-12-30T04:00:17.5311314Z  * [new tag]           v2.1.63                -> v2.1.63
+2026-12-30T04:00:17.5312008Z  * [new tag]           v2.1.67                -> v2.1.67
+2026-12-30T04:00:17.5312743Z  * [new tag]           v2.1.72                -> v2.1.72
+2026-12-30T04:00:17.5313466Z  * [new tag]           v2.1.73                -> v2.1.73
+2026-12-30T04:00:17.5314329Z  * [new tag]           v2.1.79                -> v2.1.79
+2026-12-30T04:00:17.5314955Z  * [new tag]           v2.1.95                -> v2.1.95
+2026-12-30T04:00:17.5315579Z  * [new tag]           v2.4.111               -> v2.4.111
+2026-12-30T04:00:17.5316266Z  * [new tag]           v2.4.139               -> v2.4.139
+2026-12-30T04:00:17.5317182Z  * [new tag]           v2.4.140               -> v2.4.140
+2026-12-30T04:00:17.5317848Z  * [new tag]           v2.4.32                -> v2.4.32
+2026-12-30T04:00:17.5318480Z  * [new tag]           v2.4.33                -> v2.4.33
+2026-12-30T04:00:17.5319097Z  * [new tag]           v2.5.20                -> v2.5.20
+2026-12-30T04:00:17.5319729Z  * [new tag]           v2.5.21                -> v2.5.21
+2026-12-30T04:00:17.5320349Z  * [new tag]           v2.5.22                -> v2.5.22
+2026-12-30T04:00:17.5322265Z [command]/usr/bin/git branch --list --remote origin/fix/m811
+2026-12-30T04:00:17.5340860Z   origin/fix/m811
+2026-12-30T04:00:17.5353727Z [command]/usr/bin/git rev-parse refs/remotes/origin/fix/m811
+2026-12-30T04:00:17.5379168Z 5f3dee52e5d703e3f7c8a7176a7f59cdb44b72bb
+2026-12-30T04:00:17.5385493Z ##[endgroup]
+2026-12-30T04:00:17.5386927Z ##[group]Determining the checkout info
+2026-12-30T04:00:17.5388328Z ##[endgroup]
+2026-12-30T04:00:17.5406915Z [command]/usr/bin/git sparse-checkout disable
+2026-12-30T04:00:17.5462432Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-30T04:00:17.5491595Z ##[group]Checking out the ref
+2026-12-30T04:00:17.5496489Z [command]/usr/bin/git checkout --progress --force -B fix/m811 refs/remotes/origin/fix/m811
+2026-12-30T04:00:18.5711949Z Updating files:   8% (903/10163)
+2026-12-30T04:00:18.7019186Z Updating files:   9% (915/10163)
+2026-12-30T04:00:18.9111737Z Updating files:  10% (1017/10163)
+2026-12-30T04:00:19.1047404Z Updating files:  11% (1118/10163)
+2026-12-30T04:00:19.2734047Z Updating files:  12% (1220/10163)
+2026-12-30T04:00:19.4702253Z Updating files:  13% (1322/10163)
+2026-12-30T04:00:19.5637355Z Updating files:  14% (1423/10163)
+2026-12-30T04:00:19.6386409Z Updating files:  14% (1480/10163)
+2026-12-30T04:00:19.8180844Z Updating files:  15% (1525/10163)
+2026-12-30T04:00:19.8356916Z Updating files:  16% (1627/10163)
+2026-12-30T04:00:19.8531681Z Updating files:  17% (1728/10163)
+2026-12-30T04:00:19.8643860Z Updating files:  18% (1830/10163)
+2026-12-30T04:00:19.9184195Z Updating files:  19% (1931/10163)
+2026-12-30T04:00:20.0190804Z Updating files:  20% (2033/10163)
+2026-12-30T04:00:20.2984975Z Updating files:  21% (2135/10163)
+2026-12-30T04:00:20.5656251Z Updating files:  22% (2236/10163)
+2026-12-30T04:00:20.6626907Z Updating files:  22% (2313/10163)
+2026-12-30T04:00:21.0333921Z Updating files:  23% (2338/10163)
+2026-12-30T04:00:21.2112964Z Updating files:  24% (2440/10163)
+2026-12-30T04:00:21.3852016Z Updating files:  25% (2541/10163)
+2026-12-30T04:00:21.5631820Z Updating files:  26% (2643/10163)
+2026-12-30T04:00:21.6910052Z Updating files:  26% (2716/10163)
+2026-12-30T04:00:21.9671007Z Updating files:  27% (2745/10163)
+2026-12-30T04:00:22.1727069Z Updating files:  28% (2846/10163)
+2026-12-30T04:00:22.5634440Z Updating files:  29% (2948/10163)
+2026-12-30T04:00:22.5705740Z Updating files:  29% (3047/10163)
+2026-12-30T04:00:22.9683363Z Updating files:  30% (3049/10163)
+2026-12-30T04:00:23.0946643Z Updating files:  31% (3151/10163)
+2026-12-30T04:00:23.2699107Z Updating files:  32% (3253/10163)
+2026-12-30T04:00:23.4864419Z Updating files:  33% (3354/10163)
+2026-12-30T04:00:23.5626749Z Updating files:  34% (3456/10163)
+2026-12-30T04:00:23.6763230Z Updating files:  34% (3512/10163)
+2026-12-30T04:00:23.8805920Z Updating files:  35% (3558/10163)
+2026-12-30T04:00:24.2883117Z Updating files:  36% (3659/10163)
+2026-12-30T04:00:24.4341461Z Updating files:  37% (3761/10163)
+2026-12-30T04:00:24.7053988Z Updating files:  38% (3862/10163)
+2026-12-30T04:00:24.9720047Z Updating files:  38% (3899/10163)
+2026-12-30T04:00:24.9902448Z Updating files:  39% (3964/10163)
+2026-12-30T04:00:24.9960273Z Updating files:  40% (4066/10163)
+2026-12-30T04:00:25.0749290Z Updating files:  41% (4167/10163)
+2026-12-30T04:00:25.1524379Z Updating files:  42% (4269/10163)
+2026-12-30T04:00:25.1741913Z Updating files:  43% (4371/10163)
+2026-12-30T04:00:25.2791358Z Updating files:  44% (4472/10163)
+2026-12-30T04:00:25.4762224Z Updating files:  45% (4574/10163)
+2026-12-30T04:00:25.5641605Z Updating files:  46% (4675/10163)
+2026-12-30T04:00:25.5929229Z Updating files:  46% (4729/10163)
+2026-12-30T04:00:25.7904515Z Updating files:  47% (4777/10163)
+2026-12-30T04:00:25.9715911Z Updating files:  48% (4879/10163)
+2026-12-30T04:00:25.9980393Z Updating files:  49% (4980/10163)
+2026-12-30T04:00:26.1438931Z Updating files:  50% (5082/10163)
+2026-12-30T04:00:26.2131242Z Updating files:  51% (5184/10163)
+2026-12-30T04:00:26.5631497Z Updating files:  52% (5285/10163)
+2026-12-30T04:00:26.5861012Z Updating files:  52% (5375/10163)
+2026-12-30T04:00:26.8657527Z Updating files:  53% (5387/10163)
+2026-12-30T04:00:26.9511523Z Updating files:  54% (5489/10163)
+2026-12-30T04:00:26.9870527Z Updating files:  55% (5590/10163)
+2026-12-30T04:00:26.9973628Z Updating files:  56% (5692/10163)
+2026-12-30T04:00:27.0252880Z Updating files:  57% (5793/10163)
+2026-12-30T04:00:27.1387682Z Updating files:  58% (5895/10163)
+2026-12-30T04:00:27.2398631Z Updating files:  59% (5997/10163)
+2026-12-30T04:00:27.2792319Z Updating files:  60% (6098/10163)
+2026-12-30T04:00:27.3796905Z Updating files:  61% (6200/10163)
+2026-12-30T04:00:27.3925976Z Updating files:  62% (6302/10163)
+2026-12-30T04:00:27.4370259Z Updating files:  63% (6403/10163)
+2026-12-30T04:00:27.4651051Z Updating files:  64% (6505/10163)
+2026-12-30T04:00:27.5630388Z Updating files:  65% (6606/10163)
+2026-12-30T04:00:27.5955940Z Updating files:  65% (6653/10163)
+2026-12-30T04:00:27.6199060Z Updating files:  66% (6708/10163)
+2026-12-30T04:00:27.6831128Z Updating files:  67% (6810/10163)
+2026-12-30T04:00:27.7840850Z Updating files:  68% (6911/10163)
+2026-12-30T04:00:27.9256545Z Updating files:  69% (7013/10163)
+2026-12-30T04:00:28.1916392Z Updating files:  70% (7115/10163)
+2026-12-30T04:00:28.5664555Z Updating files:  71% (7216/10163)
+2026-12-30T04:00:28.6176038Z Updating files:  71% (7304/10163)
+2026-12-30T04:00:28.8337243Z Updating files:  72% (7318/10163)
+2026-12-30T04:00:29.1409593Z Updating files:  73% (7419/10163)
+2026-12-30T04:00:29.1881839Z Updating files:  74% (7521/10163)
+2026-12-30T04:00:29.3756462Z Updating files:  75% (7623/10163)
+2026-12-30T04:00:29.5045136Z Updating files:  76% (7724/10163)
+2026-12-30T04:00:29.5626231Z Updating files:  77% (7826/10163)
+2026-12-30T04:00:29.5688869Z Updating files:  77% (7921/10163)
+2026-12-30T04:00:29.6483274Z Updating files:  78% (7928/10163)
+2026-12-30T04:00:29.7075556Z Updating files:  79% (8029/10163)
+2026-12-30T04:00:29.7882061Z Updating files:  80% (8131/10163)
+2026-12-30T04:00:29.8016714Z Updating files:  81% (8233/10163)
+2026-12-30T04:00:29.8091130Z Updating files:  82% (8334/10163)
+2026-12-30T04:00:29.8161791Z Updating files:  83% (8436/10163)
+2026-12-30T04:00:29.8256421Z Updating files:  84% (8537/10163)
+2026-12-30T04:00:29.8339954Z Updating files:  85% (8639/10163)
+2026-12-30T04:00:29.8416088Z Updating files:  86% (8741/10163)
+2026-12-30T04:00:29.8496970Z Updating files:  87% (8842/10163)
+2026-12-30T04:00:29.8607239Z Updating files:  88% (8944/10163)
+2026-12-30T04:00:30.3364947Z Updating files:  89% (9046/10163)
+2026-12-30T04:00:30.5644788Z Updating files:  90% (9147/10163)
+2026-12-30T04:00:31.0575911Z Updating files:  90% (9170/10163)
+2026-12-30T04:00:31.0706358Z Updating files:  91% (9249/10163)
+2026-12-30T04:00:31.0766516Z Updating files:  92% (9350/10163)
+2026-12-30T04:00:31.0812858Z Updating files:  93% (9452/10163)
+2026-12-30T04:00:31.0877811Z Updating files:  94% (9554/10163)
+2026-12-30T04:00:31.0983054Z Updating files:  95% (9655/10163)
+2026-12-30T04:00:31.1036797Z Updating files:  96% (9757/10163)
+2026-12-30T04:00:31.1098371Z Updating files:  97% (9859/10163)
+2026-12-30T04:00:31.1156933Z Updating files:  98% (9960/10163)
+2026-12-30T04:00:31.1221916Z Updating files:  99% (10062/10163)
+2026-12-30T04:00:31.1222881Z Updating files: 100% (10163/10163)
+2026-12-30T04:00:31.1223549Z Updating files: 100% (10163/10163), done.
+2026-12-30T04:00:31.2010213Z Switched to a new branch 'fix/m811'
+2026-12-30T04:00:31.2012977Z branch 'fix/m811' set up to track 'origin/fix/m811'.
+2026-12-30T04:00:31.2735653Z ##[endgroup]
+2026-12-30T04:00:31.2790911Z [command]/usr/bin/git log -1 --format=%H
+2026-12-30T04:00:31.2810794Z 5f3dee52e5d703e3f7c8a7176a7f59cdb44b72bb
+2026-12-30T04:00:31.3022382Z ##[group]Run python3 tools/gates/run_all.py
+2026-12-30T04:00:31.3022804Z [36;1mpython3 tools/gates/run_all.py[0m
+2026-12-30T04:00:31.3139256Z shell: /usr/bin/bash -e {0}
+2026-12-30T04:00:31.3139720Z ##[endgroup]
+2026-12-30T04:02:19.0609814Z M0 静态闸（33 道闸 + 33 场考试；规则与考试同源：<gate>.py / <gate>_test.py）
+2026-12-30T04:02:19.0610454Z   G01  内联数字                                    ✅ PASS
+2026-12-30T04:02:19.0611301Z   G02  视图层禁用 API                              ✅ PASS
+2026-12-30T04:02:19.0611954Z   G03  静默失败                                    ✅ PASS
+2026-12-30T04:02:19.0612621Z   G05  单例白名单                                  ✅ PASS
+2026-12-30T04:02:19.0613246Z   G06  规模上限                                    ✅ PASS
+2026-12-30T04:02:19.0613852Z   G07  焦点结构                                    ✅ PASS
+2026-12-30T04:02:19.0614438Z   G09  第二套身份                                  ✅ PASS
+2026-12-30T04:02:19.0615017Z   G10  诊断进判断                                  ✅ PASS
+2026-12-30T04:02:19.0615699Z   G12  设计令牌                                    ✅ PASS
+2026-12-30T04:02:19.0616312Z   G13  文档追溯                                    ✅ PASS
+2026-12-30T04:02:19.0616897Z   G15  错误文案                                    ✅ PASS
+2026-12-30T04:02:19.0617423Z   G16  队列入口                                    ✅ PASS
+2026-12-30T04:02:19.0617773Z   G17  收藏第二源                                  ✅ PASS
+2026-12-30T04:02:19.0618110Z   G18  下载第二源                                  ✅ PASS
+2026-12-30T04:02:19.0618453Z   G19  依赖方向                                    ✅ PASS
+2026-12-30T04:02:19.0618785Z   G20  导入第二源                                  ✅ PASS
+2026-12-30T04:02:19.0619129Z   G21  设置第二源                                  ✅ PASS
+2026-12-30T04:02:19.0619467Z   G22  发现第二源                                  ✅ PASS
+2026-12-30T04:02:19.0619808Z   G23  B站展示身份                                 ✅ PASS
+2026-12-30T04:02:19.0620153Z   G24  识曲第二源/隐私                             ✅ PASS
+2026-12-30T04:02:19.0620506Z   G25  心动第二源                                  ✅ PASS
+2026-12-30T04:02:19.0621631Z   G26  助眠第二源/占位/源隔离/资产落点/Demo        ✅ PASS
+2026-12-30T04:02:19.0622004Z   G27  音频 owner / NowPlaying                     ✅ PASS
+2026-12-30T04:02:19.0622377Z   G28  系统面单一源                                ✅ PASS
+2026-12-30T04:02:19.0622717Z   G29  导出诊断约束                                ✅ PASS
+2026-12-30T04:02:19.0623063Z   G30  UI 资源门（图标/启动屏/Info）               ✅ PASS
+2026-12-30T04:02:19.0623418Z   G31  调参隔离门（JZ_UI_TUNING）                  ✅ PASS
+2026-12-30T04:02:19.0623794Z   G32  主色单源门（朱砂/AccentColor/根tint）       ✅ PASS
+2026-12-30T04:02:19.0624134Z   G33  M8-6 对齐契约门（行/搜索/导入/封面/歌单）   ✅ PASS
+2026-12-30T04:02:19.0624456Z   G34  M8-8 播放/歌词/行统一/广场契约              ✅ PASS
+2026-12-30T04:02:19.0624787Z   G35  M8-9 本地导入歌词源契约                     ✅ PASS
+2026-12-30T04:02:19.0625126Z   G36  M8-10 交互整改契约                          ✅ PASS
+2026-12-30T04:02:19.0625507Z   G37  知识库本体契约                              ✅ PASS
+2026-12-30T04:02:19.0625869Z   G01  G01 考试                                    ✅ PASS
+2026-12-30T04:02:19.0626256Z   G02  G02 考试                                    ✅ PASS
+2026-12-30T04:02:19.0626606Z   G03  G03 考试                                    ✅ PASS
+2026-12-30T04:02:19.0626939Z   G05  G05 考试                                    ✅ PASS
+2026-12-30T04:02:19.0627273Z   G06  G06 考试                                    ✅ PASS
+2026-12-30T04:02:19.0627604Z   G07  G07 考试                                    ✅ PASS
+2026-12-30T04:02:19.0627932Z   G09  G09 考试                                    ✅ PASS
+2026-12-30T04:02:19.0628263Z   G10  G10 考试                                    ✅ PASS
+2026-12-30T04:02:19.0628600Z   G12  G12 考试                                    ✅ PASS
+2026-12-30T04:02:19.0628932Z   G13  G13 考试                                    ✅ PASS
+2026-12-30T04:02:19.0629259Z   G15  G15 考试                                    ✅ PASS
+2026-12-30T04:02:19.0629588Z   G16  G16 考试                                    ✅ PASS
+2026-12-30T04:02:19.0630165Z   G17  G17 考试                                    ✅ PASS
+2026-12-30T04:02:19.0630754Z   G18  G18 考试                                    ✅ PASS
+2026-12-30T04:02:19.0631222Z   G19  G19 考试                                    ✅ PASS
+2026-12-30T04:02:19.0631574Z   G20  G20 考试                                    ✅ PASS
+2026-12-30T04:02:19.0631918Z   G21  G21 考试                                    ✅ PASS
+2026-12-30T04:02:19.0632257Z   G22  G22 考试                                    ✅ PASS
+2026-12-30T04:02:19.0632590Z   G23  G23 考试                                    ✅ PASS
+2026-12-30T04:02:19.0632924Z   G24  G24 考试                                    ✅ PASS
+2026-12-30T04:02:19.0633254Z   G25  G25 考试                                    ✅ PASS
+2026-12-30T04:02:19.0633583Z   G26  G26 考试                                    ✅ PASS
+2026-12-30T04:02:19.0633917Z   G27  G27 考试                                    ✅ PASS
+2026-12-30T04:02:19.0634251Z   G28  G28 考试                                    ✅ PASS
+2026-12-30T04:02:19.0634595Z   G29  G29 考试                                    ✅ PASS
+2026-12-30T04:02:19.0634939Z   G30  G30 考试                                    ✅ PASS
+2026-12-30T04:02:19.0635282Z   G31  G31 考试                                    ✅ PASS
+2026-12-30T04:02:19.0635615Z   G32  G32 考试                                    ✅ PASS
+2026-12-30T04:02:19.0635951Z   G33  G33 考试                                    ✅ PASS
+2026-12-30T04:02:19.0636283Z   G34  G34 考试                                    ✅ PASS
+2026-12-30T04:02:19.0636614Z   G35  G35 考试                                    ✅ PASS
+2026-12-30T04:02:19.0636964Z   G36  G36 考试                                    ✅ PASS
+2026-12-30T04:02:19.0637369Z   G37  G37 考试                                    ✅ PASS
+2026-12-30T04:02:19.0637568Z 
+2026-12-30T04:02:19.0637725Z ✅ 全绿：33 道闸 + 33 场考试，共 66 项；用时 107.7s
+2026-12-30T04:02:19.0746720Z ##[group]Run python3 tools/ios/check_pbxproj_v3.py
+2026-12-30T04:02:19.0747149Z [36;1mpython3 tools/ios/check_pbxproj_v3.py[0m
+2026-12-30T04:02:19.0785342Z shell: /usr/bin/bash -e {0}
+2026-12-30T04:02:19.0785599Z ##[endgroup]
+2026-12-30T04:02:19.1463422Z ✅ pbxproj 检查通过：142 个对象，3 个 target
+2026-12-30T04:02:19.1561499Z ##[group]Run bash tools/dev/check_ios_frozen.sh
+2026-12-30T04:02:19.1561909Z [36;1mbash tools/dev/check_ios_frozen.sh[0m
+2026-12-30T04:02:19.1599295Z shell: /usr/bin/bash -e {0}
+2026-12-30T04:02:19.1599558Z ##[endgroup]
+2026-12-30T04:02:19.1841555Z ✔ ios/ 自冻结基线 ffb6ffb33ff89b6f51b9610dcd9ced49c70eca34 起（至 HEAD）没有改动（仅 FROZEN.md 可改）
+2026-12-30T04:02:19.1877008Z ##[group]Run bash tools/dev/check_ios_frozen_selftest.sh
+2026-12-30T04:02:19.1877439Z [36;1mbash tools/dev/check_ios_frozen_selftest.sh[0m
+2026-12-30T04:02:19.1915557Z shell: /usr/bin/bash -e {0}
+2026-12-30T04:02:19.1915818Z ##[endgroup]
+2026-12-30T04:02:19.2193757Z ✔ ios/ 自冻结基线 ffb6ffb33ff89b6f51b9610dcd9ced49c70eca34 起（至 HEAD）没有改动（仅 FROZEN.md 可改）
+2026-12-30T04:02:19.3007015Z ✔ 旧线冻结自检：篡改 ios/ 后判定报红（抓得住）
+2026-12-30T04:02:19.3079918Z ##[group]Run set -euo pipefail
+2026-12-30T04:02:19.3080254Z [36;1mset -euo pipefail[0m
+2026-12-30T04:02:19.3080501Z [36;1mmkdir -p build[0m
+2026-12-30T04:02:19.3081305Z [36;1mbash tools/dev/a1_dependency_drill.sh | tee build/a1-drill-result.log[0m
+2026-12-30T04:02:19.3121784Z shell: /usr/bin/bash -e {0}
+2026-12-30T04:02:19.3122051Z ##[endgroup]
+2026-12-30T04:02:19.4622967Z ✔ A 跨包：JZFeatures import JZNetwork → G19 红
+2026-12-30T04:02:19.5842374Z ✔ B 同包：JZAudio import JZNetwork → G19 红
+2026-12-30T04:02:19.7046748Z ✔ C 同包：JZUI import JZNetwork → G19 红
+2026-12-30T04:02:20.0609130Z ✔ D 系统框架：JZFeatures import AVFoundation → G02 红
+2026-12-30T04:02:20.0610004Z ✅ A-1 演练通过（依赖方向由 G19 守、系统框架由 G02 守；Xcode 打包构建实测不拦 import）
+2026-12-30T04:02:20.0655885Z ##[group]Run bash tools/dev/verify.sh --gates-only
+2026-12-30T04:02:20.0656280Z [36;1mbash tools/dev/verify.sh --gates-only[0m
+2026-12-30T04:02:20.0692723Z shell: /usr/bin/bash -e {0}
+2026-12-30T04:02:20.0692986Z ##[endgroup]
+2026-12-30T04:02:20.0797863Z 
+2026-12-30T04:02:20.0798603Z ────────────────────────────────────────
+2026-12-30T04:02:20.0799371Z ▸ 1/2 闸：静态规则 + 考试 + pbxproj + 旧线冻结
+2026-12-30T04:02:20.0800080Z ────────────────────────────────────────
+2026-12-30T04:04:03.6182402Z M0 静态闸（33 道闸 + 33 场考试；规则与考试同源：<gate>.py / <gate>_test.py）
+2026-12-30T04:04:03.6183869Z   G01  内联数字                                    ✅ PASS
+2026-12-30T04:04:03.6184842Z   G02  视图层禁用 API                              ✅ PASS
+2026-12-30T04:04:03.6185653Z   G03  静默失败                                    ✅ PASS
+2026-12-30T04:04:03.6186293Z   G05  单例白名单                                  ✅ PASS
+2026-12-30T04:04:03.6186990Z   G06  规模上限                                    ✅ PASS
+2026-12-30T04:04:03.6187766Z   G07  焦点结构                                    ✅ PASS
+2026-12-30T04:04:03.6188434Z   G09  第二套身份                                  ✅ PASS
+2026-12-30T04:04:03.6189046Z   G10  诊断进判断                                  ✅ PASS
+2026-12-30T04:04:03.6189628Z   G12  设计令牌                                    ✅ PASS
+2026-12-30T04:04:03.6190211Z   G13  文档追溯                                    ✅ PASS
+2026-12-30T04:04:03.6191018Z   G15  错误文案                                    ✅ PASS
+2026-12-30T04:04:03.6192038Z   G16  队列入口                                    ✅ PASS
+2026-12-30T04:04:03.6192628Z   G17  收藏第二源                                  ✅ PASS
+2026-12-30T04:04:03.6192987Z   G18  下载第二源                                  ✅ PASS
+2026-12-30T04:04:03.6193336Z   G19  依赖方向                                    ✅ PASS
+2026-12-30T04:04:03.6193670Z   G20  导入第二源                                  ✅ PASS
+2026-12-30T04:04:03.6193999Z   G21  设置第二源                                  ✅ PASS
+2026-12-30T04:04:03.6194337Z   G22  发现第二源                                  ✅ PASS
+2026-12-30T04:04:03.6194680Z   G23  B站展示身份                                 ✅ PASS
+2026-12-30T04:04:03.6195027Z   G24  识曲第二源/隐私                             ✅ PASS
+2026-12-30T04:04:03.6195368Z   G25  心动第二源                                  ✅ PASS
+2026-12-30T04:04:03.6195723Z   G26  助眠第二源/占位/源隔离/资产落点/Demo        ✅ PASS
+2026-12-30T04:04:03.6196106Z   G27  音频 owner / NowPlaying                     ✅ PASS
+2026-12-30T04:04:03.6196480Z   G28  系统面单一源                                ✅ PASS
+2026-12-30T04:04:03.6196811Z   G29  导出诊断约束                                ✅ PASS
+2026-12-30T04:04:03.6197153Z   G30  UI 资源门（图标/启动屏/Info）               ✅ PASS
+2026-12-30T04:04:03.6197499Z   G31  调参隔离门（JZ_UI_TUNING）                  ✅ PASS
+2026-12-30T04:04:03.6197854Z   G32  主色单源门（朱砂/AccentColor/根tint）       ✅ PASS
+2026-12-30T04:04:03.6198199Z   G33  M8-6 对齐契约门（行/搜索/导入/封面/歌单）   ✅ PASS
+2026-12-30T04:04:03.6198536Z   G34  M8-8 播放/歌词/行统一/广场契约              ✅ PASS
+2026-12-30T04:04:03.6198890Z   G35  M8-9 本地导入歌词源契约                     ✅ PASS
+2026-12-30T04:04:03.6199232Z   G36  M8-10 交互整改契约                          ✅ PASS
+2026-12-30T04:04:03.6199581Z   G37  知识库本体契约                              ✅ PASS
+2026-12-30T04:04:03.6199929Z   G01  G01 考试                                    ✅ PASS
+2026-12-30T04:04:03.6200283Z   G02  G02 考试                                    ✅ PASS
+2026-12-30T04:04:03.6200873Z   G03  G03 考试                                    ✅ PASS
+2026-12-30T04:04:03.6201255Z   G05  G05 考试                                    ✅ PASS
+2026-12-30T04:04:03.6201583Z   G06  G06 考试                                    ✅ PASS
+2026-12-30T04:04:03.6201918Z   G07  G07 考试                                    ✅ PASS
+2026-12-30T04:04:03.6202249Z   G09  G09 考试                                    ✅ PASS
+2026-12-30T04:04:03.6202575Z   G10  G10 考试                                    ✅ PASS
+2026-12-30T04:04:03.6202901Z   G12  G12 考试                                    ✅ PASS
+2026-12-30T04:04:03.6203498Z   G13  G13 考试                                    ✅ PASS
+2026-12-30T04:04:03.6203851Z   G15  G15 考试                                    ✅ PASS
+2026-12-30T04:04:03.6204185Z   G16  G16 考试                                    ✅ PASS
+2026-12-30T04:04:03.6204517Z   G17  G17 考试                                    ✅ PASS
+2026-12-30T04:04:03.6204846Z   G18  G18 考试                                    ✅ PASS
+2026-12-30T04:04:03.6205181Z   G19  G19 考试                                    ✅ PASS
+2026-12-30T04:04:03.6205518Z   G20  G20 考试                                    ✅ PASS
+2026-12-30T04:04:03.6205846Z   G21  G21 考试                                    ✅ PASS
+2026-12-30T04:04:03.6206177Z   G22  G22 考试                                    ✅ PASS
+2026-12-30T04:04:03.6206505Z   G23  G23 考试                                    ✅ PASS
+2026-12-30T04:04:03.6206837Z   G24  G24 考试                                    ✅ PASS
+2026-12-30T04:04:03.6207168Z   G25  G25 考试                                    ✅ PASS
+2026-12-30T04:04:03.6207496Z   G26  G26 考试                                    ✅ PASS
+2026-12-30T04:04:03.6207839Z   G27  G27 考试                                    ✅ PASS
+2026-12-30T04:04:03.6208179Z   G28  G28 考试                                    ✅ PASS
+2026-12-30T04:04:03.6208511Z   G29  G29 考试                                    ✅ PASS
+2026-12-30T04:04:03.6208841Z   G30  G30 考试                                    ✅ PASS
+2026-12-30T04:04:03.6209170Z   G31  G31 考试                                    ✅ PASS
+2026-12-30T04:04:03.6209670Z   G32  G32 考试                                    ✅ PASS
+2026-12-30T04:04:03.6210002Z   G33  G33 考试                                    ✅ PASS
+2026-12-30T04:04:03.6210333Z   G34  G34 考试                                    ✅ PASS
+2026-12-30T04:04:03.6210937Z   G35  G35 考试                                    ✅ PASS
+2026-12-30T04:04:03.6211327Z   G36  G36 考试                                    ✅ PASS
+2026-12-30T04:04:03.6211672Z   G37  G37 考试                                    ✅ PASS
+2026-12-30T04:04:03.6211867Z 
+2026-12-30T04:04:03.6212041Z ✅ 全绿：33 道闸 + 33 场考试，共 66 项；用时 103.5s
+2026-12-30T04:04:03.6898090Z ✅ pbxproj 检查通过：142 个对象，3 个 target
+2026-12-30T04:04:03.7129280Z ✔ ios/ 自冻结基线 ffb6ffb33ff89b6f51b9610dcd9ced49c70eca34 起（至 HEAD）没有改动（仅 FROZEN.md 可改）
+2026-12-30T04:04:03.7345811Z ✔ ios/ 自冻结基线 ffb6ffb33ff89b6f51b9610dcd9ced49c70eca34 起（至 HEAD）没有改动（仅 FROZEN.md 可改）
+2026-12-30T04:04:03.8044090Z ✔ 旧线冻结自检：篡改 ios/ 后判定报红（抓得住）
+2026-12-30T04:04:03.8062358Z ✔ 1/2 闸：静态规则 + 考试 + pbxproj + 旧线冻结
+2026-12-30T04:04:03.8062902Z 
+2026-12-30T04:04:03.8063325Z ✅ 判据全过
+2026-12-30T04:04:03.8216101Z Post job cleanup.
+2026-12-30T04:04:03.9095970Z [command]/usr/bin/git version
+2026-12-30T04:04:03.9144513Z git version 2.56.1
+2026-12-30T04:04:03.9188204Z Temporarily overriding HOME='/home/runner/work/_temp/2c861fc0-e560-401f-81e1-9a5234a9febe' before making global git config changes
+2026-12-30T04:04:03.9189507Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T04:04:03.9195183Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-30T04:04:03.9243735Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T04:04:03.9286293Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T04:04:03.9643379Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T04:04:03.9670245Z http.https://github.com/.extraheader
+2026-12-30T04:04:03.9690958Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-30T04:04:03.9764301Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T04:04:04.0115348Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T04:04:04.0157685Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T04:04:04.0639158Z Cleaning up orphan processes
+2026-12-30T04:04:04.1047056Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,25 @@
+{
+  "seconds": 12.0,
+  "packets": 1209,
+  "first_packet": 0.01810809993185103,
+  "last_packet": 11.996004599845037,
+  "shots": [
+    {
+      "path": "evidence\\v3-M8-23\\t80-piano\\audio\\transition-both-to-piano-shot0.png",
+      "capture_time": 1.757576399948448,
+      "target_time": 1.5
+    },
+    {
+      "tap": [
+        0.545,
+        0.426
+      ],
+      "capture_time": 4.731668299995363
+    },
+    {
+      "path": "evidence\\v3-M8-23\\t80-piano\\audio\\transition-both-to-piano-shot1.png",
+      "capture_time": 7.746944399783388,
+      "target_time": 7.5
+    }
+  ]
+}
