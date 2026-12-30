@@ -193,7 +193,8 @@ public final class SleepModel {
 
     public var presets: [SleepPreset] { snapshot.allPresets }
 
-    public var canSavePreset: Bool { !snapshot.layers.isEmpty }
+    /// 最小切片的自定义组合只含白噪音层；钢琴打开时隐藏保存入口，避免存出缺少钢琴的“组合”。
+    public var canSavePreset: Bool { !snapshot.layers.isEmpty && !snapshot.piano.isActive }
 
     /// 组合卡副行：内置用目录里的手写文案；自定义由当前声音名按 `SleepCopy.presetCaption` 拼。
     public func presetCaption(_ preset: SleepPreset) -> String {

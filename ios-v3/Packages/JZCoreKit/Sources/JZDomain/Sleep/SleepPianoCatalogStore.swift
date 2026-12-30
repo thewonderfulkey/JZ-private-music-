@@ -56,7 +56,10 @@ public actor SleepPianoCatalogStore: SleepPianoCatalogProviding {
         let result = await fetcher.fetch(source)
         switch result {
         case .failure(let failure):
-            lastFailureAt = now
+            // 本地互斥 busy / 主动取消不是源失败：不进入冷却，下次触发可重试。
+            let transient = failure == .cancelled
+                || failure == .unknown(ImportFailureCode.busy)
+            if !transient { lastFailureAt = now }
             diagnostics?.record("sleep.piano:refresh-failed:\(failure)", level: .warning)
             return current
         case .success(let raw):
