@@ -1,6 +1,6 @@
 {
  "round": "v3-M8-24",
- "generated_at": "2026-12-31T07:29:21Z",
+ "generated_at": "2026-12-31T07:54:55Z",
  "branch": "fix/m811",
  "head_at_build": "7201877f",
  "version": "2.5.24 (31)",
@@ -791,8 +791,8 @@
   },
   {
    "path": "docs/knowledge/index.json",
-   "bytes": 86329,
-   "sha256": "c39de8dd9f1912290d18ac5048da16c0bade1acb3543d45ff29f9a9822183ace"
+   "bytes": 86508,
+   "sha256": "b9ac61c2bcd86475cc68fef067d4cd5031a3fba7311403a6a0b2c7bc87f1fab9"
   },
   {
    "path": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
@@ -826,8 +826,8 @@
   },
   {
    "path": "docs/knowledge/paths/KB-0056-self-hosted-stream-resolver-feasibility.md",
-   "bytes": 7655,
-   "sha256": "8b383eb0209fd57fca3e921bcb9ea9c73a5cf959a43f6e7bc2c0275ed6ff0856"
+   "bytes": 9592,
+   "sha256": "95c30b3495676a6554432187b6de30d5ba70c3cd61d791d94772af947a0a4186"
   },
   {
    "path": "tools/dev/kb.py",
