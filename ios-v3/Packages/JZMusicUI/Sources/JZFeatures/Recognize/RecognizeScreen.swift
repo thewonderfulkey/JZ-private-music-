@@ -7,7 +7,7 @@ import JZUI
 ///
 /// - 页面骨架：`ScrollView` + `VStack`；顶部 `Text("识曲")` 带 `screen.recognize`（既有
 ///   `testAllFiveTabsAreReachable` 断言它是 staticText）；右上「听 N 秒」菜单与设置页写同一 `SettingsStore`。
-/// - 单按钮舞台：以 `model.isBusy` 区分——会话进行中（含 noMatch 自动续轮间隙）点 = 取消，否则 = 开始（FR-REC-002；T107）。
+/// - 单按钮舞台：以 `model.isBusy` 区分——本轮进行中（启动间隙/聆听/辨认）点 = 取消，否则 = 开始（FR-REC-002；T107/T109）。
 /// - 状态文案全部来自 `RecognizeModel`（字面量只在 `RecognizeCopy` / `FailureCopy`，G15/G24）。
 /// - 结果卡/其它版本/历史只读模型快照；起播只经 `RecognizeModel` 调唯一队列入口（G16/G24 R2）。
 @MainActor
@@ -29,12 +29,14 @@ public struct RecognizeScreen: View {
                 // 标准 SongRow 自己拥有 20pt 内容 inset（页面 16 + 行内 4）与整行反馈；
                 // 其他区块保持页面 16pt 边距，识曲历史不再被外层二次缩进。
                 header.padding(.horizontal, Spacing.l)
+                backgroundToggle.padding(.horizontal, Spacing.l)
                 stageBlock.padding(.horizontal, Spacing.l)
                 statusBlock.padding(.horizontal, Spacing.l)
                 resultSlot.padding(.horizontal, Spacing.l)
                 // 其他版本行复用标准 SongRow（自带 20pt 内容 inset / 整行亮带）：区块标题保留页面边距，
                 // 行本身不再套外层 16pt，否则内容变 36 inset 且亮带不铺满整行。
                 otherVersionsSlot
+                continueBlock.padding(.horizontal, Spacing.l)
                 RecognizeHistorySection(history: model.history) { id in
                     Task {
                         if await model.playHistory(id) { onOpenPlayer() }
@@ -69,6 +71,27 @@ public struct RecognizeScreen: View {
         // 已在识曲页时再收到请求（页面已出现过、`.task` 不会重跑）：序号变化即消费一次。
         .onChange(of: model.autoStartRequest) { _, _ in
             Task { await model.consumeAutoStartIfNeeded() }
+        }
+    }
+
+    // MARK: - T110：后台识别小卡开关（华为录屏「悬浮窗/后台识别」）
+
+    private var backgroundToggle: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Toggle(isOn: Binding(
+                get: { model.backgroundRecognitionEnabled },
+                set: { enabled in model.setBackgroundRecognitionEnabled(enabled) })) {
+                Text(RecognizeCopy.backgroundToggleTitle)
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.primaryText)
+            }
+            .tint(Palette.accent)
+            .accessibilityIdentifier("recognize.background.toggle")
+            Text(RecognizeCopy.backgroundToggleDetail)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("recognize.background.detail")
         }
     }
 
@@ -127,12 +150,11 @@ public struct RecognizeScreen: View {
                        remaining: model.remainingSeconds ?? model.recognizeSeconds,
                        totalSeconds: model.totalSeconds,
                        isBusy: model.isBusy,
-                       isRetrying: model.isRetrying,
                        onTap: handleStageTap)
     }
 
     private func handleStageTap() {
-        // T107：持续识别含 noMatch 续轮瞬间；isBusy 为真（含会话启动/续轮间隙）点按 = 取消。
+        // T109：isBusy 为真（本轮启动间隙/聆听/辨认）点按 = 取消；noMatch/failed 本轮已结束。
         if model.isBusy {
             Task { await model.cancel() }
         } else {
@@ -238,7 +260,11 @@ public struct RecognizeScreen: View {
     private var resultSlot: some View {
         Group {
             if let result = model.result {
-                RecognizeResultCard(result: result) {
+                RecognizeResultCard(result: result,
+                                    isFavorite: model.isResultFavorite,
+                                    onToggleFavorite: {
+                                        Task { await model.toggleResultFavorite() }
+                                    }) {
                     Task {
                         if await model.playMain() { onOpenPlayer() }
                     }
@@ -254,6 +280,19 @@ public struct RecognizeScreen: View {
                    : .spring(response: MotionPolicies.recognizeResultInResponse,
                              dampingFraction: MotionPolicies.recognizeResultInDamping),
                    value: model.state)
+    }
+
+    // MARK: - T110：结果后「继续识别」（手动开新一轮；与华为结果页一致）
+
+    @ViewBuilder
+    private var continueBlock: some View {
+        if case .result = model.state {
+            secondaryAction(RecognizeCopy.continueRecognition,
+                            identifier: "recognize.continue",
+                            hint: RecognizeA11y.retryHint) {
+                Task { await model.start() }
+            }
+        }
     }
 
     // MARK: - 其他版本（点行 = 其它版本整列起播）

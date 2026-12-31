@@ -160,6 +160,18 @@ final class SettingsPoliciesTests: XCTestCase {
         XCTAssertEqual(Set(keys).count, SettingKey.allCases.count)
         XCTAssertTrue(SettingKey.allCases.contains(.downloadNotifications))
     }
+
+    // MARK: - T110：后台识别小卡开关（默认开；独立旧键）
+
+    func testRecognizeBackgroundDefaultsOnAndLegacyKeyIsUnique() {
+        XCTAssertEqual(SettingsPolicies.defaultValue(for: .recognizeBackground), .bool(true),
+                       "后台识别小卡默认必须开，保持既有离开 App 继续听口径")
+        XCTAssertEqual(SettingsPolicies.legacyKey(for: .recognizeBackground), "rec_background",
+                       "独立旧键，不复用其它设置键")
+        XCTAssertEqual(SettingsPolicies.clamp(.bool(false), for: .recognizeBackground),
+                       .bool(false), "布尔开关不夹取")
+        XCTAssertTrue(SettingKey.allCases.contains(.recognizeBackground))
+    }
 }
 
 final class LaunchPoliciesTests: XCTestCase {

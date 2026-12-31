@@ -77,19 +77,10 @@ public protocol RecognizeControlling: Sendable {
     func state() async -> RecognizeState
     func updates() async -> AsyncStream<RecognizeState>
     func levels() async -> AsyncStream<Float>
-    /// 开始一轮识别（单轮；`.noMatch` 停在 noMatch，不自动续轮）。
+    /// 开始一轮识别（T109：只跑这一轮；`.noMatch`/失败都停在当前态，重试必须手动再调一次）。
     func start(seconds: Int) async
-    /// 持续识别会话（T107）：一轮 `.noMatch` 自动再听一轮，直到 result/failed 或 cancel。
-    func startSession(seconds: Int) async
     func cancel() async
     func history() async -> [DisplayedTrack]
     /// 只转发 `LibraryStore.clearRecognizeHistory()`；设置页清空仍走 SettingsModel 既有入口。
     func clearHistory() async
-}
-
-public extension RecognizeControlling {
-    /// 默认回退到单轮 `start`（测试假件/旧实现不必实现会话循环）；真实引擎 `RecognizeEngine` 实现循环。
-    func startSession(seconds: Int) async {
-        await start(seconds: seconds)
-    }
 }

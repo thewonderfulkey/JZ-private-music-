@@ -1,6 +1,7 @@
 import SwiftUI
 import WidgetKit
 import ActivityKit
+import AppIntents
 import JZCore
 
 /// 主屏 Widget（FR-SYS-003）：静态池按**本地日**轮换 3 首，不读主 App 数据、不需要 App Group。
@@ -120,8 +121,10 @@ private enum RecognizeActivityText {
         case .failed:
             let parts = [snapshot.failureTitle, snapshot.failureDetail].filter { !$0.isEmpty }
             return parts.joined(separator: " · ")
-        case .resolving, .noMatch:
+        case .resolving:
             return ""
+        case .noMatch:
+            return RecognizeCopy.activityNoMatchDetail
         }
     }
 
@@ -153,6 +156,70 @@ private enum RecognizeActivityText {
     }
 }
 
+/// 小卡动作行（T109/T110）：阶段只由快照决定，不另写一套判断。
+/// - listening/resolving：取消识别（后台）+ 查看结果（回 App）
+/// - noMatch/failed：重试（后台）+ 查看结果
+/// - result：播放 / 收藏(已收藏) / 继续识别（与华为录屏一致）
+private struct RecognizeActivityActionRow: View {
+    let snapshot: RecognizeActivitySnapshot
+
+    var body: some View {
+        Group {
+            if snapshot.showsResultActions {
+                HStack(spacing: 6) {
+                    Button(intent: PlayRecognizedIntent()) {
+                        Text(RecognizeCopy.activityPlay)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(WidgetMetrics.accentRed)
+                    Button(intent: ToggleRecognizedFavoriteIntent()) {
+                        Text(snapshot.isFavorite ? RecognizeCopy.activityFavorited
+                                                 : RecognizeCopy.activityFavorite)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(WidgetMetrics.accentRed)
+                    Button(intent: RetryRecognitionIntent()) {
+                        Text(RecognizeCopy.continueRecognition)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(WidgetMetrics.accentRed)
+                }
+            } else if snapshot.showsManualRetry {
+                HStack(spacing: 6) {
+                    Button(intent: RetryRecognitionIntent()) {
+                        Text(RecognizeCopy.activityRetry)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(WidgetMetrics.accentRed)
+                    if snapshot.showsViewResultAction {
+                        viewResultLink
+                    }
+                }
+            } else if snapshot.showsCancelAction {
+                HStack(spacing: 6) {
+                    Button(intent: CancelRecognitionIntent()) {
+                        Text(RecognizeCopy.activityCancel)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(WidgetMetrics.accentRed)
+                    if snapshot.showsViewResultAction {
+                        viewResultLink
+                    }
+                }
+            }
+        }
+        .font(.caption.weight(.semibold))
+    }
+
+    private var viewResultLink: some View {
+        Link(destination: AppLinkPolicy.url(for: .recognize)) {
+            Text(RecognizeCopy.activityViewResult)
+        }
+        .buttonStyle(.bordered)
+        .tint(WidgetMetrics.accentRed)
+    }
+}
+
 /// 锁屏 / 通知中心呈现（灵动岛机型也在这显示）。
 private struct RecognizeActivityLockView: View {
     let snapshot: RecognizeActivitySnapshot
@@ -160,34 +227,37 @@ private struct RecognizeActivityLockView: View {
     private var detailText: String { RecognizeActivityText.detail(snapshot) }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Image(systemName: RecognizeActivityText.icon(snapshot))
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(WidgetMetrics.accentRed)
-                .frame(width: 28, height: 28)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(RecognizeActivityText.status(snapshot))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                if snapshot.phase == .result, !snapshot.title.isEmpty {
-                    Text(snapshot.title)
-                        .font(.headline)
-                        .lineLimit(1)
-                }
-                if !detailText.isEmpty {
-                    Text(detailText)
-                        .font(.subheadline)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: RecognizeActivityText.icon(snapshot))
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(WidgetMetrics.accentRed)
+                    .frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(RecognizeActivityText.status(snapshot))
+                        .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .lineLimit(1)
+                    if snapshot.phase == .result, !snapshot.title.isEmpty {
+                        Text(snapshot.title)
+                            .font(.headline)
+                            .lineLimit(1)
+                    }
+                    if !detailText.isEmpty {
+                        Text(detailText)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                    if snapshot.phase == .listening {
+                        ProgressView(value: RecognizeActivityText.progress(snapshot))
+                            .tint(WidgetMetrics.accentRed)
+                    }
                 }
-                if snapshot.phase == .listening {
-                    ProgressView(value: RecognizeActivityText.progress(snapshot))
-                        .tint(WidgetMetrics.accentRed)
-                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            RecognizeActivityActionRow(snapshot: snapshot)
         }
         .padding(16)
         .activityBackgroundTint(RecognizeActivityStyle.paperBackground)
@@ -196,7 +266,7 @@ private struct RecognizeActivityLockView: View {
     }
 }
 
-/// 灵动岛展开底部（歌名/歌手/失败说明/进度）。
+/// 灵动岛展开底部（歌名/歌手/失败说明/进度 + 与锁屏同一动作行）。
 private struct RecognizeActivityExpandedBottom: View {
     let snapshot: RecognizeActivitySnapshot
 
@@ -219,6 +289,7 @@ private struct RecognizeActivityExpandedBottom: View {
                 ProgressView(value: RecognizeActivityText.progress(snapshot))
                     .tint(WidgetMetrics.accentRed)
             }
+            RecognizeActivityActionRow(snapshot: snapshot)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .widgetURL(AppLinkPolicy.url(for: .recognize))

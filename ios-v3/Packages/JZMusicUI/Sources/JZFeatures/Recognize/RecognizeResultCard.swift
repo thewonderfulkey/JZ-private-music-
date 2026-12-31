@@ -10,7 +10,19 @@ import JZUI
 @MainActor
 struct RecognizeResultCard: View {
     let result: RecognizeResult
-    let onPlay: () -> Void
+    private let isFavorite: Bool
+    private let onToggleFavorite: () -> Void
+    private let onPlay: () -> Void
+
+    init(result: RecognizeResult,
+         isFavorite: Bool = false,
+         onToggleFavorite: @escaping () -> Void = {},
+         onPlay: @escaping () -> Void) {
+        self.result = result
+        self.isFavorite = isFavorite
+        self.onToggleFavorite = onToggleFavorite
+        self.onPlay = onPlay
+    }
 
     private var title: String { result.main?.title ?? result.heard.title }
     private var artist: String { result.main?.artistLine ?? result.heard.artistLine }
@@ -22,8 +34,12 @@ struct RecognizeResultCard: View {
                 artwork
                 info
                 Spacer(minLength: Spacing.s)
-                // U61：旧版结果卡把播放键放在行内右侧（play.circle.fill 32 朱砂），不是底部整行胶囊。
+                // T110：与华为识曲结果页一致——收藏心形 + 播放键（都只对 main 显示）。
                 if result.main != nil {
+                    FavoriteButton(isFavorite: isFavorite,
+                                   identifier: "recognize.result.favorite") {
+                        onToggleFavorite()
+                    }
                     playButton
                 }
             }

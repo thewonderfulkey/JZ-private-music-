@@ -172,7 +172,7 @@ GREEN_INTENTS = """import AppIntents
 import Foundation
 import JZCore
 
-/// 绿样本：3 个 Intent 只把请求投进 IntentInbox。
+/// 绿样本：7 个 Intent 只把请求投进 IntentInbox。
 /// 注释里出现 PlayerModel / UserDefaults / UIApplication 不算（去注释去字符串后判）。
 struct PlayFavoritesIntent: AppIntent {
     static var title: LocalizedStringResource = "播放我的收藏"
@@ -189,6 +189,42 @@ struct StartRecognitionIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         await IntentInbox.shared.post(.startRecognition)
+        return .result()
+    }
+}
+
+struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityIntent {
+    static var openAppWhenRun: Bool = false
+
+    func perform() async throws -> some IntentResult {
+        await IntentInbox.shared.post(.retryRecognition)
+        return .result()
+    }
+}
+
+struct CancelRecognitionIntent: AppIntent, LiveActivityIntent {
+    static var openAppWhenRun: Bool = false
+
+    func perform() async throws -> some IntentResult {
+        await IntentInbox.shared.post(.cancelRecognition)
+        return .result()
+    }
+}
+
+struct PlayRecognizedIntent: AppIntent {
+    static var openAppWhenRun: Bool = true
+
+    func perform() async throws -> some IntentResult {
+        await IntentInbox.shared.post(.playRecognized)
+        return .result()
+    }
+}
+
+struct ToggleRecognizedFavoriteIntent: AppIntent {
+    static var openAppWhenRun: Bool = true
+
+    func perform() async throws -> some IntentResult {
+        await IntentInbox.shared.post(.toggleRecognizedFavorite)
         return .result()
     }
 }
@@ -219,6 +255,10 @@ GREEN_INBOX = """import Foundation
 public enum AppIntentRequest: Equatable, Sendable {
     case playFavorites
     case startRecognition
+    case retryRecognition
+    case cancelRecognition
+    case playRecognized
+    case toggleRecognizedFavorite
     case search(String)
     case openDownloads
 }
@@ -902,6 +942,44 @@ def main() -> int:
         expect_count=1, must_contain=["必须为 `true`"],
     )
 
+    sample = _replace_once(
+        GREEN_INTENTS,
+        "struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityIntent {",
+        "struct RetryRecognitionIntent: AppIntent {",
+    )
+    _red_in_green(
+        failures, "R1RetryLiveActivityProtocolsMissing", INTENTS_FILE, sample,
+        [_at(INTENTS_FILE, sample, "struct RetryRecognitionIntent: AppIntent {")],
+        expect_count=2, must_contain=["AudioRecordingIntent", "LiveActivityIntent"],
+    )
+
+    sample = _replace_once(
+        GREEN_INTENTS,
+        "    static var openAppWhenRun: Bool = false\n\n",
+        "    static var openAppWhenRun: Bool = true\n\n",
+    )
+    _red_in_green(
+        failures, "R1RetryMustStayInBackground", INTENTS_FILE, sample,
+        [_at(INTENTS_FILE, sample,
+             "struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityIntent"),
+         _at_after(INTENTS_FILE, sample, "struct RetryRecognitionIntent",
+                   "openAppWhenRun: Bool = true")],
+        expect_count=2,
+        must_contain=["缺 `openAppWhenRun = false`", "小卡后台动作 `openAppWhenRun` 必须为 `false`"],
+    )
+
+    sample = _replace_once(
+        GREEN_INTENTS,
+        "struct CancelRecognitionIntent: AppIntent, LiveActivityIntent {",
+        "struct CancelRecognitionIntent: AppIntent {",
+    )
+    _red_in_green(
+        failures, "R1CancelLiveActivityProtocolMissing", INTENTS_FILE, sample,
+        [_at(INTENTS_FILE, sample,
+             "struct CancelRecognitionIntent: AppIntent {")],
+        expect_count=1, must_contain=["CancelRecognitionIntent", "LiveActivityIntent"],
+    )
+
     extra = (
         "\nstruct ExtraIntent: AppIntent {\n"
         "    static var openAppWhenRun: Bool = true\n"
@@ -916,7 +994,10 @@ def main() -> int:
         failures, "R1UnknownIntentType", INTENTS_FILE, sample,
         [_at(INTENTS_FILE, sample, "struct ExtraIntent: AppIntent")],
         expect_count=1,
-        must_contain=["ExtraIntent", "只许 PlayFavoritesIntent / StartRecognitionIntent / SearchMusicIntent"],
+        must_contain=["ExtraIntent",
+                      "只许 PlayFavoritesIntent / StartRecognitionIntent / RetryRecognitionIntent / "
+                      "CancelRecognitionIntent / PlayRecognizedIntent / "
+                      "ToggleRecognizedFavoriteIntent / SearchMusicIntent"],
     )
 
     sample = GREEN_INTENTS[:GREEN_INTENTS.index("struct SearchMusicIntent: AppIntent")].rstrip() + "\n"

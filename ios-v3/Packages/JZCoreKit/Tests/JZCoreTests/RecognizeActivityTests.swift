@@ -2,7 +2,7 @@ import XCTest
 import Foundation
 @testable import JZCore
 
-/// 识曲持续识别会话策略 + 系统实时活动快照策略（T107；纯逻辑，可单测）。
+/// 识曲实时活动快照策略（T107/T109；纯逻辑，可单测）。
 final class RecognizeActivityTests: XCTestCase {
     private func candidate(_ title: String, artists: [String] = ["周杰伦"],
                            mark: RecognizeOriginalMark = .original) -> RecognizeCandidate {
@@ -20,45 +20,25 @@ final class RecognizeActivityTests: XCTestCase {
         RecognizeResult(heard: heard, main: main, mainBadge: nil, others: [], evidence: "")
     }
 
-    // MARK: - RecognizeSessionPolicy（noMatch 续轮；result/failed/idle 停）
-
-    func testSessionPolicyContinuesOnlyAfterNoMatch() {
-        XCTAssertTrue(RecognizeSessionPolicy.shouldContinue(after: .noMatch),
-                      "没听出来必须自动再听一轮")
-        XCTAssertFalse(RecognizeSessionPolicy.shouldContinue(after: .result),
-                       "识别出结果必须停")
-        XCTAssertFalse(RecognizeSessionPolicy.shouldContinue(after: .failed),
-                       "权限/采集/通道失败必须停（不自动重试）")
-        XCTAssertFalse(RecognizeSessionPolicy.shouldContinue(after: .idle),
-                       "取消/空闲必须停")
-        XCTAssertFalse(RecognizeSessionPolicy.shouldContinue(after: .listening),
-                       "listening 不是续轮判定点")
-        XCTAssertFalse(RecognizeSessionPolicy.shouldContinue(after: .resolving),
-                       "resolving 不是续轮判定点")
-    }
-
     // MARK: - RecognizeActivityPolicy（何时发）
 
     func testSnapshotIsNilWhenAppActive() {
         let state = RecognizeActivityState.result(result(
             heard: candidate("晴天"), main: track("m1", "晴天")))
-        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: state, sessionActive: false, appActive: true),
+        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: state, appActive: true),
                      "App 在前台不发小卡（App 内不显示）")
-        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: .listening(remainingSeconds: 12, totalSeconds: 12),
-                                                      sessionActive: true, appActive: true))
-        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: .idle,
-                                                      sessionActive: false, appActive: false),
+        XCTAssertNil(RecognizeActivityPolicy.snapshot(
+            for: .listening(remainingSeconds: 12, totalSeconds: 12), appActive: true))
+        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: .idle, appActive: false),
                      "idle → nil")
-        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: .idle,
-                                                      sessionActive: true, appActive: true))
+        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: .idle, appActive: true))
     }
 
     // MARK: - RecognizeActivityPolicy（listening 秒数）
 
     func testListeningSnapshotCarriesRemainingAndTotal() {
         let snapshot = RecognizeActivityPolicy.snapshot(
-            for: .listening(remainingSeconds: 7, totalSeconds: 15),
-            sessionActive: true, appActive: false)
+            for: .listening(remainingSeconds: 7, totalSeconds: 15), appActive: false)
         XCTAssertEqual(snapshot?.phase, .listening)
         XCTAssertEqual(snapshot?.remainingSeconds, 7)
         XCTAssertEqual(snapshot?.totalSeconds, 15)
@@ -66,14 +46,12 @@ final class RecognizeActivityTests: XCTestCase {
         XCTAssertEqual(snapshot?.artist, "")
 
         let clampedLow = RecognizeActivityPolicy.snapshot(
-            for: .listening(remainingSeconds: -3, totalSeconds: 12),
-            sessionActive: true, appActive: false)
+            for: .listening(remainingSeconds: -3, totalSeconds: 12), appActive: false)
         XCTAssertEqual(clampedLow?.remainingSeconds, 0)
         XCTAssertEqual(clampedLow?.totalSeconds, 12)
 
         let clampedHigh = RecognizeActivityPolicy.snapshot(
-            for: .listening(remainingSeconds: 99, totalSeconds: 12),
-            sessionActive: true, appActive: false)
+            for: .listening(remainingSeconds: 99, totalSeconds: 12), appActive: false)
         XCTAssertEqual(clampedHigh?.remainingSeconds, 12)
         XCTAssertEqual(clampedHigh?.totalSeconds, 12)
     }
@@ -85,20 +63,20 @@ final class RecognizeActivityTests: XCTestCase {
         let main = track("m1", "晴天", artists: ["周杰伦", "方文山"])
         let snapshot = RecognizeActivityPolicy.snapshot(
             for: .result(result(heard: heard, main: main)),
-            sessionActive: false, appActive: false)
+            appActive: false, isFavorite: true)
         XCTAssertEqual(snapshot?.phase, .result)
         XCTAssertEqual(snapshot?.title, "晴天", "结果标题取 result.main")
         XCTAssertEqual(snapshot?.artist, "周杰伦/方文山", "结果歌手取 result.main.artistLine")
         XCTAssertEqual(snapshot?.remainingSeconds, 0)
         XCTAssertEqual(snapshot?.totalSeconds, 0)
+        XCTAssertEqual(snapshot?.isFavorite, true, "T110：结果收藏状态写入小卡快照")
     }
 
     func testResultSnapshotFallsBackToHeardWhenMainIsNil() {
         // 与 RecognizeResultCard 同口径：无 main 时显示听到的候选（标题/歌手同源）。
         let heard = candidate("晴天", artists: ["周杰伦"])
         let snapshot = RecognizeActivityPolicy.snapshot(
-            for: .result(result(heard: heard, main: nil)),
-            sessionActive: false, appActive: false)
+            for: .result(result(heard: heard, main: nil)), appActive: false)
         XCTAssertEqual(snapshot?.phase, .result)
         XCTAssertEqual(snapshot?.title, "晴天")
         XCTAssertEqual(snapshot?.artist, "周杰伦")
@@ -107,31 +85,63 @@ final class RecognizeActivityTests: XCTestCase {
     // MARK: - RecognizeActivityPolicy（resolving / noMatch / failed）
 
     func testResolvingSnapshot() {
-        let snapshot = RecognizeActivityPolicy.snapshot(
-            for: .resolving, sessionActive: true, appActive: false)
+        let snapshot = RecognizeActivityPolicy.snapshot(for: .resolving, appActive: false)
         XCTAssertEqual(snapshot?.phase, .resolving)
         XCTAssertEqual(snapshot?.remainingSeconds, 0)
         XCTAssertEqual(snapshot?.totalSeconds, 0)
     }
 
-    func testNoMatchSnapshotOnlyWhileSessionIsActive() {
-        XCTAssertNil(RecognizeActivityPolicy.snapshot(
-            for: .noMatch, sessionActive: false, appActive: false),
-            "会话已结束的 noMatch 不挂实时活动")
-        let snapshot = RecognizeActivityPolicy.snapshot(
-            for: .noMatch, sessionActive: true, appActive: false)
+    /// T109：noMatch 是本轮终态（不自动续轮），但小卡仍保留该状态并显示手动「重试」按钮。
+    func testNoMatchSnapshotStaysWithManualRetry() {
+        let snapshot = RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false)
         XCTAssertEqual(snapshot?.phase, .noMatch)
+        XCTAssertEqual(snapshot?.showsManualRetry, true,
+                       "没听出来后小卡必须给手动重试，不自动续轮")
     }
 
     func testFailedSnapshotKeepsFailureCopy() {
         let snapshot = RecognizeActivityPolicy.snapshot(
             for: .failed(title: "需要麦克风权限", detail: "到设置里打开再试。"),
-            sessionActive: false, appActive: false)
+            appActive: false)
         XCTAssertEqual(snapshot?.phase, .failed)
         XCTAssertEqual(snapshot?.failureTitle, "需要麦克风权限")
         XCTAssertEqual(snapshot?.failureDetail, "到设置里打开再试。")
         XCTAssertEqual(snapshot?.title, "")
         XCTAssertEqual(snapshot?.artist, "")
+        XCTAssertEqual(snapshot?.showsManualRetry, true,
+                       "失败后小卡必须给手动重试，不自动续轮")
+    }
+
+    func testRetryActionOnlyForNoMatchAndFailed() {
+        let listening = RecognizeActivityPolicy.snapshot(
+            for: .listening(remainingSeconds: 7, totalSeconds: 12), appActive: false)
+        let resolving = RecognizeActivityPolicy.snapshot(for: .resolving, appActive: false)
+        let recognized = RecognizeActivityPolicy.snapshot(
+            for: .result(result(heard: candidate("晴天"), main: track("m1", "晴天"))),
+            appActive: false)
+        XCTAssertEqual(listening?.showsManualRetry, false)
+        XCTAssertEqual(resolving?.showsManualRetry, false)
+        XCTAssertEqual(recognized?.showsManualRetry, false,
+                       "结果出来后不显示重试，改为继续识别")
+        XCTAssertEqual(listening?.showsCancelAction, true)
+        XCTAssertEqual(resolving?.showsCancelAction, true)
+        XCTAssertEqual(listening?.showsViewResultAction, true)
+        XCTAssertEqual(recognized?.showsCancelAction, false)
+        XCTAssertEqual(recognized?.showsViewResultAction, false)
+        XCTAssertEqual(recognized?.showsResultActions, true)
+        XCTAssertEqual(listening?.showsResultActions, false)
+    }
+
+    /// T110：华为录屏小卡里的「取消识别/查看结果/播放/收藏/继续识别」动作行由阶段唯一决定。
+    func testActionRowsForRecognitionPhases() {
+        let noMatch = RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false)
+        XCTAssertEqual(noMatch?.showsManualRetry, true)
+        XCTAssertEqual(noMatch?.showsViewResultAction, true)
+        XCTAssertEqual(noMatch?.showsCancelAction, false)
+        let failed = RecognizeActivityPolicy.snapshot(
+            for: .failed(title: "需要麦克风权限", detail: "到设置里打开再试。"), appActive: false)
+        XCTAssertEqual(failed?.showsManualRetry, true)
+        XCTAssertEqual(failed?.showsViewResultAction, true)
     }
 
     // MARK: - 快照 Codable / Hashable（App 与 Widget 共用 ContentState）
@@ -157,20 +167,38 @@ final class RecognizeActivityTests: XCTestCase {
                                                   failureTitle: "",
                                                   failureDetail: "")
         XCTAssertNotEqual(original, listening)
+
+        // T110 兼容：旧小卡快照没有 isFavorite 字段也要能解码（App 升级时残留的活动不崩）。
+        let legacy = """
+        {"phase":"noMatch","remainingSeconds":0,"totalSeconds":0,"title":"","artist":"",
+         "failureTitle":"","failureDetail":""}
+        """
+        let legacyDecoded = try JSONDecoder().decode(RecognizeActivitySnapshot.self,
+                                                     from: Data(legacy.utf8))
+        XCTAssertEqual(legacyDecoded.phase, .noMatch)
+        XCTAssertEqual(legacyDecoded.isFavorite, false)
     }
 
-    // MARK: - 文案（新文案只在 JZCore RecognizeCopy）
+    // MARK: - 文案（只在 JZCore RecognizeCopy）
 
     func testRetryAndActivityCopy() {
-        XCTAssertEqual(RecognizeCopy.sessionRetryingTitle, "没听出来，继续听…")
-        XCTAssertFalse(RecognizeCopy.sessionRetryingDetail.isEmpty)
         XCTAssertEqual(RecognizeCopy.activityListening(12), "正在识别 12s")
         XCTAssertEqual(RecognizeCopy.activityListeningTotal(15), "共 15s")
         XCTAssertEqual(RecognizeCopy.activityCountdown(8), "8s")
         XCTAssertEqual(RecognizeCopy.activityResolving, "正在辨认")
         XCTAssertEqual(RecognizeCopy.activityRecognized, "已识别")
-        XCTAssertEqual(RecognizeCopy.activityNoMatch, "没听出来继续听")
+        XCTAssertEqual(RecognizeCopy.activityNoMatch, "没听出来")
+        XCTAssertEqual(RecognizeCopy.activityNoMatchDetail, "点重试再听一轮")
         XCTAssertEqual(RecognizeCopy.activityFailed, "识别失败")
+        XCTAssertEqual(RecognizeCopy.activityRetry, "重试")
+        XCTAssertEqual(RecognizeCopy.activityCancel, "取消识别")
+        XCTAssertEqual(RecognizeCopy.activityViewResult, "查看结果")
+        XCTAssertEqual(RecognizeCopy.activityPlay, "播放")
+        XCTAssertEqual(RecognizeCopy.activityFavorite, "收藏")
+        XCTAssertEqual(RecognizeCopy.activityFavorited, "已收藏")
+        XCTAssertEqual(RecognizeCopy.continueRecognition, "继续识别")
+        XCTAssertEqual(RecognizeCopy.backgroundToggleTitle, "开启后台识别小卡")
+        XCTAssertFalse(RecognizeCopy.backgroundToggleDetail.isEmpty)
         XCTAssertEqual(RecognizeCopy.shortcutWidgetTitle, "听歌识曲")
         XCTAssertFalse(RecognizeCopy.shortcutWidgetSubtitle.isEmpty)
         XCTAssertTrue(RecognizeCopy.listeningDetail(remaining: 5).contains("切到别的 App 也能继续听"))

@@ -12,8 +12,9 @@ import AVFoundation
 /// - 会话配置只在 `AudioSessionLive`（`beginRecognitionCapture`/`endRecognitionCapture`）：
 ///   一次识别会话只开始一次（`.playAndRecord + [.mixWithOthers, .defaultToSpeaker]` + 外放），
 ///   会话结束才恢复 `.playback + [.mixWithOthers]`（FR-PLAY-014）。
-/// - T107 持续识别：`AVAudioEngine` 与音频会话都按会话持有——轮间 `stopCapture` 只取走本轮 PCM 切片，
-///   引擎保持运行；iOS 在后台拒绝重设 category/重新 start 引擎（否则第 2 轮“没采到声音”）。
+/// - T107/T109：`AVAudioEngine` 与音频会话都按一轮识别持有——本轮 `stopCapture` 只取走 PCM 切片，
+///   引擎保持到本轮结束；iOS 在后台拒绝重设 category/重新 start 引擎（否则下一轮“没采到声音”）。
+///   T109 不自动续轮：本轮结束释放会话，下一轮只能由用户手动重试重新开始。
 /// - PCM 只在内存（`Data`），不写任何文件、不落盘（NFR-PRIV-002 / G24 R4）。
 /// - 线程安全：`pcm`/`peak`/电平订阅者/引擎/转换器状态由 `lock` 保护；tap 回调在音频线程，只做转换、
 ///   加锁累加、给当前电平订阅者各发一条原始 RMS（0...1，增益/平滑由展示层按 `RecognizePolicies` 处理）。
@@ -40,8 +41,8 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
 
     // MARK: - RecognizeAudioCapturePort（会话级音频会话 + 每轮采集）
 
-    /// 一次识别会话只获取一次音频会话（在 App 前台调用）；轮与轮之间保持激活，
-    /// 不在后台重设 AVAudioSession category（iOS 会拒绝）。
+    /// 一轮识别只获取一次音频会话（在 App 前台调用）；本轮内保持激活，
+    /// 不在后台重设 AVAudioSession category（iOS 会拒绝）；本轮结束由 `endSession` 释放。
     public func beginSession() async throws(AppFailure) {
         do {
             try await session.beginRecognitionCapture()
@@ -58,7 +59,7 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         }
     }
 
-    /// 会话结束（结果/失败/取消）才停采集引擎、释放音频会话并恢复播放会话。
+    /// 本轮结束（结果/没听出/失败/取消）才停采集引擎、释放音频会话并恢复播放会话。
     public func endSession() async {
         stopEngine(finishStreams: true)
         await session.endRecognitionCapture()
@@ -74,8 +75,8 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
     }
 
     public func startCapture() async throws(AppFailure) {
-        // T107：持续会话的轮间不重启 AVAudioEngine（iOS 在后台会拒绝重新 start 引擎）；
-        // 引擎已在跑 → 只清空上一轮缓冲，从这一轮重新累计。
+        // T107：一轮识别内不重启 AVAudioEngine（iOS 在后台会拒绝重新 start 引擎）；
+        // 引擎已在跑 → 只清空缓冲，从本轮重新累计。T109：本轮结束后引擎已停，手动重试重新开始。
         let alreadyRunning = lock.withLock { self.engine != nil && self.running }
         lock.withLock {
             pcm.removeAll(keepingCapacity: false)
@@ -133,8 +134,8 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         lock.withLock { RecognizeCaptureSnapshot(pcm: pcm, peak: peak) }
     }
 
-    /// 取回本轮采集（拷贝后清空缓冲）；引擎与电平流保持到会话结束（T107 持续识别：
-    /// 轮间的“辨认/续轮”期间继续听着，下一轮不重启引擎）。
+    /// 取回本轮采集（拷贝后清空缓冲）；引擎与电平流保持到本轮结束（T107：本轮“辨认”期间
+    /// 继续听着，不重启引擎；T109 本轮结束后释放，手动重试重新开始）。
     public func stopCapture() async -> RecognizeCaptureSnapshot {
         lock.withLock { () -> RecognizeCaptureSnapshot in
             let snapshot = RecognizeCaptureSnapshot(pcm: pcm, peak: peak)
@@ -144,7 +145,7 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         }
     }
 
-    /// 取消采集：停引擎并丢掉本轮缓冲（结果不返回、不留内存）；随后会话收尾释放音频会话。
+    /// 取消采集：停引擎并丢掉本轮缓冲（结果不返回、不留内存）；随后本轮收尾释放音频会话。
     public func cancelCapture() async {
         stopEngine(finishStreams: true)
     }

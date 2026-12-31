@@ -6,6 +6,13 @@ import Foundation
 public enum AppIntentRequest: Equatable, Sendable {
     case playFavorites
     case startRecognition
+    /// T109/T110：小卡上的手动「重试 / 继续识别」按钮（不自动续轮；只在用户点下时开新一轮）。
+    case retryRecognition
+    /// T110：小卡 listening/resolving 的「取消识别」（后台停止本轮）。
+    case cancelRecognition
+    /// T110：小卡结果上的「播放」与「收藏/已收藏」（回 App 用唯一队列/收藏入口）。
+    case playRecognized
+    case toggleRecognizedFavorite
     case search(String)
     case openDownloads
 }

@@ -2,11 +2,14 @@ import AppIntents
 import Foundation
 import JZCore
 
-/// 快捷指令 3 个动作（FR-SYS-004 / FR-APP-012）。
+/// 快捷指令/小卡动作（FR-SYS-004 / FR-APP-012 / T109）。
 ///
 /// 铁律：Intent 本身**不执行**任何动作 —— 不碰播放器、模型、路由、网络、文件；
-/// 只把"要做什么"投进 `IntentInbox`，并由 `openAppWhenRun = true` 让系统先把 App 带到前台，
-/// 回前台后由 `AppIntentRouter` 统一消费（G28 R1 守这条）。
+/// 只把"要做什么"投进 `IntentInbox`，再由 `AppIntentRouter` 统一消费（G28 R1 守这条）。
+/// 前 3 个快捷指令 `openAppWhenRun = true` 先回前台；小卡后台动作 `RetryRecognitionIntent`
+///（`LiveActivityIntent + AudioRecordingIntent`）与 `CancelRecognitionIntent`（`LiveActivityIntent`）
+/// 采用 `openAppWhenRun = false`（T109/T110：点小卡上的「重试/继续识别/取消识别」不弹回 App）。
+/// 小卡上的「播放/收藏」仍走 `openAppWhenRun = true` 回 App 的唯一播放/收藏入口（G28 白名单）。
 struct PlayFavoritesIntent: AppIntent {
     static var title: LocalizedStringResource = "播放我的收藏"
     static var description: IntentDescription? = IntentDescription("从收藏里随机起播")
@@ -25,6 +28,50 @@ struct StartRecognitionIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         await IntentInbox.shared.post(.startRecognition)
+        return .result()
+    }
+}
+
+struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityIntent {
+    static var title: LocalizedStringResource = "重试听歌识曲"
+    static var description: IntentDescription? = IntentDescription("在小卡上手动重试或继续听歌识曲")
+    static var openAppWhenRun: Bool = false
+
+    func perform() async throws -> some IntentResult {
+        await IntentInbox.shared.post(.retryRecognition)
+        return .result()
+    }
+}
+
+struct CancelRecognitionIntent: AppIntent, LiveActivityIntent {
+    static var title: LocalizedStringResource = "取消听歌识曲"
+    static var description: IntentDescription? = IntentDescription("在小卡上取消正在进行的听歌识曲")
+    static var openAppWhenRun: Bool = false
+
+    func perform() async throws -> some IntentResult {
+        await IntentInbox.shared.post(.cancelRecognition)
+        return .result()
+    }
+}
+
+struct PlayRecognizedIntent: AppIntent {
+    static var title: LocalizedStringResource = "播放识别结果"
+    static var description: IntentDescription? = IntentDescription("播放刚识别出来的歌")
+    static var openAppWhenRun: Bool = true
+
+    func perform() async throws -> some IntentResult {
+        await IntentInbox.shared.post(.playRecognized)
+        return .result()
+    }
+}
+
+struct ToggleRecognizedFavoriteIntent: AppIntent {
+    static var title: LocalizedStringResource = "收藏识别结果"
+    static var description: IntentDescription? = IntentDescription("收藏或取消收藏刚识别出来的歌")
+    static var openAppWhenRun: Bool = true
+
+    func perform() async throws -> some IntentResult {
+        await IntentInbox.shared.post(.toggleRecognizedFavorite)
         return .result()
     }
 }

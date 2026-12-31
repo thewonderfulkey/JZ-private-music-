@@ -259,11 +259,23 @@ REQUIRED_SWIFT = (
 )
 
 # ── R1：Intents 只经 Inbox ────────────────────────────────────────────────────
-APPINTENT_NAMES = ("PlayFavoritesIntent", "StartRecognitionIntent", "SearchMusicIntent")
+APPINTENT_NAMES = ("PlayFavoritesIntent", "StartRecognitionIntent", "RetryRecognitionIntent",
+                   "CancelRecognitionIntent", "PlayRecognizedIntent",
+                   "ToggleRecognizedFavoriteIntent", "SearchMusicIntent")
 EXPECTED_POST = {
     "PlayFavoritesIntent": ".playFavorites",
     "StartRecognitionIntent": ".startRecognition",
+    "RetryRecognitionIntent": ".retryRecognition",
+    "CancelRecognitionIntent": ".cancelRecognition",
+    "PlayRecognizedIntent": ".playRecognized",
+    "ToggleRecognizedFavoriteIntent": ".toggleRecognizedFavorite",
     "SearchMusicIntent": ".search",
+}
+# T109/T110：小卡后台动作（重试/继续识别、取消识别）允许 openAppWhenRun = false，
+# 且必须采用对应的后台 Intent 协议；其余快捷指令/结果动作仍必须 openAppWhenRun = true。
+LIVE_ACTIVITY_INTENTS = {
+    "RetryRecognitionIntent": ("AudioRecordingIntent", "LiveActivityIntent"),
+    "CancelRecognitionIntent": ("LiveActivityIntent",),
 }
 INTENT_ALLOWED_IMPORTS = {"AppIntents", "Foundation", "JZCore"}
 INTENT_BANNED = re.compile(
@@ -303,7 +315,7 @@ TAKEALL_CALL = re.compile(r"\btakeAll\s*\(")
 DOT_POST_CALL = re.compile(r"\.\s*post\s*\(")
 
 # ── R3：Widget 单池只依赖 JZCore ──────────────────────────────────────────────
-WIDGET_ALLOWED_IMPORTS = {"SwiftUI", "WidgetKit", "JZCore", "ActivityKit"}
+WIDGET_ALLOWED_IMPORTS = {"SwiftUI", "WidgetKit", "JZCore", "ActivityKit", "AppIntents"}
 WIDGET_BANNED_CODE = re.compile(r"\b(?:URLSession|FileManager|UserDefaults)\b")
 WIDGET_BANNED_DISCOVER = re.compile(r"\b(?:DiscoverCatalog|hotSeedWords)\b")
 GROUP_TOKENS = re.compile(
@@ -621,7 +633,7 @@ def _scan_r1(sources: list[_Source], by_rel: dict[str, _Source],
         if appintent_decls and "Intent" not in src.base:
             _report(violations, src.tails, src.rel, src.code, appintent_decls[0].start,
                     "AppIntent 类型只许定义在文件名含 `Intent` 的 *Intent*.swift（或 *Intents*.swift）"
-                    "里（G28 R1：App/JZIntents.swift 是 3 个 Intent 的唯一落点）")
+                    "里（G28 R1：App/JZIntents.swift 是 7 个 Intent 的唯一落点）")
 
         # 导入白名单：Intent 只 import AppIntents / Foundation / JZCore。
         for match in IMPORT_RE.finditer(src.code):
@@ -638,7 +650,7 @@ def _scan_r1(sources: list[_Source], by_rel: dict[str, _Source],
                     f"Intent 文件不得出现 `{token}` —— Intent 只许 `IntentInbox.shared.post(...)`，"
                     "执行由 AppIntentRouter 回前台统一做（G28 R1；禁直连播放器/模型/路由/网络/文件/会话）")
 
-        # 每个 AppIntent 类型：openAppWhenRun = true、perform 只 post、类型名只有 3 个。
+        # 每个 AppIntent 类型：openAppWhenRun（快捷指令 true / 小卡重试 false）、perform 只 post、白名单。
         appintent_spans = [(decl.body_start, decl.body_end) for decl in appintent_decls]
         handled_open_lines: set[int] = set()
         for decl in appintent_decls:
@@ -653,7 +665,25 @@ def _scan_r1(sources: list[_Source], by_rel: dict[str, _Source],
                 m for m in open_matches
                 if (m.group("assign") or m.group("computed")) == "false"
             ]
-            if false_matches:
+            live_protocols = LIVE_ACTIVITY_INTENTS.get(decl.name)
+            if live_protocols is not None:
+                inherited = {token for token, _offset in decl.inherits}
+                for required in live_protocols:
+                    if required not in inherited:
+                        _report(violations, src.tails, src.rel, src.code, decl.start,
+                                f"`{decl.name}` 必须同时采用 `{required}` —— 小卡后台动作要在后台"
+                                "运行 App 进程并允许后台麦克风（G28 R1 / T109 / T110）")
+                for m in open_matches:
+                    if (m.group("assign") or m.group("computed")) != "false":
+                        _report(violations, src.tails, src.rel, src.code,
+                                decl.body_start + m.start(),
+                                "小卡后台动作 `openAppWhenRun` 必须为 `false` —— 点小卡按钮"
+                                "不弹回 App（G28 R1 / T109 / T110）")
+                if not false_matches:
+                    _report(violations, src.tails, src.rel, src.code, decl.start,
+                            f"`{decl.name}` 缺 `openAppWhenRun = false`（小卡后台动作必须后台运行；"
+                            "G28 R1 / T109 / T110）")
+            elif false_matches:
                 for m in false_matches:
                     _report(violations, src.tails, src.rel, src.code,
                             decl.body_start + m.start(),
@@ -669,7 +699,7 @@ def _scan_r1(sources: list[_Source], by_rel: dict[str, _Source],
             found_perform = _perform_body(src, decl)
             if found_perform is None:
                 _report(violations, src.tails, src.rel, src.code, decl.start,
-                        f"`{decl.name}` 缺 `perform()` —— 3 个 Intent 必须各自只投一次 Inbox（G28 R1）")
+                        f"`{decl.name}` 缺 `perform()` —— 7 个 Intent 必须各自只投一次 Inbox（G28 R1）")
                 continue
             func_offset, body_start, body_end = found_perform
             perform = src.code[body_start:body_end + 1]
@@ -699,7 +729,7 @@ def _scan_r1(sources: list[_Source], by_rel: dict[str, _Source],
                 _report(violations, src.tails, src.rel, src.code, match.start(),
                         "`openAppWhenRun` 必须为 `true`（G28 R1）")
 
-    # 3 个 Intent 类型必须都在 App/JZIntents.swift。
+    # 7 个 Intent 类型必须都在 App/JZIntents.swift。
     intents_src = by_rel.get(INTENTS_FILE)
     if intents_src is not None:
         names = set(declared_in_intents.get(INTENTS_FILE, []))
@@ -707,7 +737,8 @@ def _scan_r1(sources: list[_Source], by_rel: dict[str, _Source],
             if expected_name not in names:
                 _report_line(violations, intents_src.tails, INTENTS_FILE, 1,
                              f"App/JZIntents.swift 缺 `{expected_name}: AppIntent` —— "
-                             "播放我的收藏 / 听歌识曲 / 搜索歌曲 3 个 Intent 统一落此文件"
+                             "播放我的收藏 / 听歌识曲 / 小卡重试 / 小卡取消 / 结果播放 / "
+                             "结果收藏 / 搜索歌曲 7 个 Intent 统一落此文件"
                              "（计划 §2.5 / §4 R1；新增/删减须改 G28 白名单 + 考试）")
 
 

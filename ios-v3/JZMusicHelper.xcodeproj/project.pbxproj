@@ -31,6 +31,7 @@
 		AA00000000000000000000E3 /* RecognizeActivityPublisherLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E2 /* RecognizeActivityPublisherLive.swift */; };
 		AA0000000000000000000023 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000018 /* Assets.xcassets */; };
 		AA0000000000000000000024 /* JZWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000019 /* JZWidgets.swift */; };
+		AA00000000000000000000E7 /* JZIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* JZIntents.swift */; };
 		AA00000000000000000000E5 /* RecognizeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E4 /* RecognizeActivityAttributes.swift */; };
 		AA0000000000000000000025 /* JZMusicHelperUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001B /* JZMusicHelperUITests.swift */; };
 		AA00000000000000000000CB /* SystemSurfaceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CA /* SystemSurfaceUITests.swift */; };
@@ -466,6 +467,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000024 /* JZWidgets.swift in Sources */,
+				AA00000000000000000000E7 /* JZIntents.swift in Sources */,
 				AA00000000000000000000E5 /* RecognizeActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

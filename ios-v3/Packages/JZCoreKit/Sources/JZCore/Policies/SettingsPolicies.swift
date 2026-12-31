@@ -4,6 +4,8 @@ public enum SettingKey: String, CaseIterable, Codable, Sendable {
     case appearance
     case lyricFont
     case recognizeSeconds
+    /// T110：离开 App 时是否继续识曲并在实时活动小卡上显示（默认开；关掉则离开 App 时停止本轮）。
+    case recognizeBackground
     case wifiOnlyDownload
     case backgroundDownload
     case iCloudBackup
@@ -158,6 +160,7 @@ public enum SettingsPolicies {
         case .appearance: return "appearance"
         case .lyricFont: return "lyrics_font"
         case .recognizeSeconds: return "rec_seconds"
+        case .recognizeBackground: return "rec_background"
         case .wifiOnlyDownload: return "wifi_only"
         case .backgroundDownload: return "bg_download"
         case .iCloudBackup: return "icloud_backup"
@@ -180,6 +183,7 @@ public enum SettingsPolicies {
         case .appearance: return .string("system")
         case .lyricFont: return .string("system")
         case .recognizeSeconds: return .int(recognizeSecondsChoices[0])
+        case .recognizeBackground: return .bool(true)
         case .wifiOnlyDownload: return .bool(true)
         case .backgroundDownload: return .bool(true)
         case .iCloudBackup: return .bool(false)

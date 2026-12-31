@@ -3,14 +3,15 @@ import Observation
 import JZCore
 import JZDomain
 
-/// 识曲页唯一视图状态模型（FR-REC-001/002/006/008/010/011；M7-S1；T107 持续识别/实时活动）。
+/// 识曲页唯一视图状态模型（FR-REC-001/002/006/008/010/011；M7-S1；T107 后台实时活动；T109 手动重试）。
 ///
 /// 只做四件事：订阅引擎状态/电平/设置、把按钮动作转给引擎与唯一队列入口、
 /// 把状态映射成 `RecognizeCopy`/`FailureCopy` 文案、收到结果后重读历史。
 /// 结果卡/其它版本/历史/队列的数据全部来自 `RecognizeResult` / `history`：
 /// 本模型不重算身份、不重搜、不造队列、不另存第二份文案或历史（G24 R2/R4）。
-/// T107：识别改为持续会话（`startSession`）；App 内不显示小卡，只有 App 非 active 时把
-/// `RecognizeActivityState` 经 `RecognizeActivityPolicy` 发成系统实时活动（port 由 App 适配器实现）。
+/// T107：App 内不显示小卡，只有 App 非 active 时把 `RecognizeActivityState` 经
+/// `RecognizeActivityPolicy` 发成系统实时活动（port 由 App 适配器实现）。
+/// T109：一次开始只跑一轮；`.noMatch`/failed 停在当前态，不自动续轮；识曲页和小卡都必须手动重试。
 @MainActor
 @Observable
 public final class RecognizeModel {
@@ -22,25 +23,27 @@ public final class RecognizeModel {
     public private(set) var history: [DisplayedTrack] = []
     /// 设置变更计数：`recognizeSeconds` 读取设置时依赖它触发重算（与设置页同源，FR-SET-005）。
     public private(set) var revision = 0
-    /// 持续识别会话进行中（含 `.noMatch` 自动续轮的瞬间；result/failed/idle 即结束）。
+    /// 本轮识别进行中（启动间隙到本轮终态；result/noMatch/failed/idle 即结束）。
     public private(set) var isSessionActive = false
 
     private let engine: any RecognizeControlling
     private let starter: any QueueStarting
     private let settings: SettingsStore
     private let settingsOpener: any SystemSettingsOpening
-    private let activity: (any RecognitionActivityPublishing)?
+    fileprivate let activity: (any RecognitionActivityPublishing)?
+    /// 收藏页唯一状态源（T110：结果卡心形 / 小卡「收藏/已收藏」）；只读状态，写经 `FavoriteModel`。
+    private let favorites: FavoriteModel?
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
     @ObservationIgnored private var levelsTask: Task<Void, Never>?
     @ObservationIgnored private var settingsTask: Task<Void, Never>?
     @ObservationIgnored private var observing = false
     /// App 是否在前台（active）；默认 true（启动即前台）。只有 false 才发布系统小卡。
-    @ObservationIgnored private var appActive = true
-    @ObservationIgnored private var lastPublishedActivity: RecognizeActivitySnapshot?
-    @ObservationIgnored private var hasPublishedActivity = false
-    @ObservationIgnored private var activityPublishing = false
-    @ObservationIgnored private var activityPublishRequested = false
+    @ObservationIgnored fileprivate var appActive = true
+    @ObservationIgnored fileprivate var lastPublishedActivity: RecognizeActivitySnapshot?
+    @ObservationIgnored fileprivate var hasPublishedActivity = false
+    @ObservationIgnored fileprivate var activityPublishing = false
+    @ObservationIgnored fileprivate var activityPublishRequested = false
     /// 会话启动间隙点取消的意图（`start()` 在调用引擎前先检查，避免「取消后仍开录」）。
     @ObservationIgnored private var sessionCancelRequested = false
     /// 会话序号：取消后立刻重新开始，上一轮 `start()` 收尾不得清掉新会话的 `isSessionActive`。
@@ -50,12 +53,14 @@ public final class RecognizeModel {
                 starter: any QueueStarting,
                 settings: SettingsStore,
                 settingsOpener: any SystemSettingsOpening,
-                activity: (any RecognitionActivityPublishing)? = nil) {
+                activity: (any RecognitionActivityPublishing)? = nil,
+                favorites: FavoriteModel? = nil) {
         self.engine = engine
         self.starter = starter
         self.settings = settings
         self.settingsOpener = settingsOpener
         self.activity = activity
+        self.favorites = favorites
     }
 
     // MARK: - 设置（与设置页同一个 SettingsStore；改完下一次开始生效）
@@ -73,6 +78,23 @@ public final class RecognizeModel {
         revision += 1
     }
 
+    // MARK: - T110：后台识别小卡开关（映射华为识曲页「悬浮窗/后台识别」）
+
+    public var backgroundRecognitionEnabled: Bool {
+        _ = revision
+        return settings.bool(.recognizeBackground)
+    }
+
+    /// 关掉时：如果当前不在前台，立刻停止本轮；回到 App 也不自动续轮（T109）。
+    public func setBackgroundRecognitionEnabled(_ enabled: Bool) {
+        settings.set(.recognizeBackground, .bool(enabled))
+        revision += 1
+        if !enabled, !appActive, isBusy {
+            Task { [weak self] in await self?.cancel() }
+        }
+        requestActivityPublish()
+    }
+
     // MARK: - 订阅（幂等；`.task` 里调用；页面首帧不触发权限/网络/WebKit）
 
     public func startObserving() async {
@@ -88,8 +110,10 @@ public final class RecognizeModel {
             let changes = settings.changes()
             settingsTask = Task { [weak self] in
                 for await change in changes {
-                    guard let self, change.key == .recognizeSeconds else { continue }
-                    self.revision += 1
+                    guard let self else { continue }
+                    if change.key == .recognizeSeconds || change.key == .recognizeBackground {
+                        self.revision += 1
+                    }
                 }
             }
         }
@@ -122,8 +146,8 @@ public final class RecognizeModel {
 
     // MARK: - 单按钮动作（FR-REC-001/002；T107 持续识别）
 
-    /// 开始持续识别：读当前设置时长 → 重新订阅电平流 → 由引擎跑会话（每轮 12/15/20 秒，
-    /// `.noMatch` 自动续轮，直到 result/failed 或 cancel 才返回）。
+    /// 开始一轮识别（T109）：读当前设置时长 → 重新订阅电平流 → 由引擎只跑一轮
+    /// （12/15/20 秒）；`.noMatch`/failed 停在当前态，不自动续轮。再手动点重试会重新调用这里。
     public func start() async {
         guard !isSessionActive else { return }
         let seconds = recognizeSeconds
@@ -140,13 +164,22 @@ public final class RecognizeModel {
             }
             return
         }
-        await engine.startSession(seconds: seconds)
+        await engine.start(seconds: seconds)
         guard token == sessionToken else { return }
         isSessionActive = false
         requestActivityPublish()
     }
 
-    /// 再点一下取消（listening/resolving/noMatch 续轮间隙任意时刻；幂等回 idle，不写历史）。
+    /// 系统小卡「重试」按钮的唯一入口（T109）：App 可在后台；不改 Tab/不切页面。
+    /// 只在当前没有进行中的那一轮时开新一轮；识曲页的「再听一次/再试一次」走同一个 `start()`。
+    public func retryFromSystem() {
+        guard !isBusy else { return }
+        Task { [weak self] in
+            await self?.start()
+        }
+    }
+
+    /// 再点一下取消（本轮 listening/resolving/启动间隙任意时刻；幂等回 idle，不写历史）。
     public func cancel() async {
         sessionCancelRequested = true
         levelsTask?.cancel()
@@ -164,8 +197,26 @@ public final class RecognizeModel {
 
     /// App 生命周期（RootShellView 的 scenePhase 回调）：只有 App 非 active 才发布系统小卡；
     /// active=true 发布 nil（结束活动；回到 App 小卡消失），false 按当前状态发布快照。
+    /// T110：关闭后台识别开关时，离开 App 就停止本轮，不显示小卡、不在后台继续听。
     public func setAppActive(_ active: Bool) {
         appActive = active
+        if !active, !backgroundRecognitionEnabled, isBusy {
+            Task { [weak self] in await self?.cancel() }
+        }
+        requestActivityPublish()
+    }
+
+    // MARK: - T110：结果收藏（与收藏页同一 FavoriteModel；结果卡心形/小卡收藏按钮）
+
+    public var isResultFavorite: Bool {
+        guard let main = result?.main, let favorites else { return false }
+        return favorites.isFavorite(main.id)
+    }
+
+    public func toggleResultFavorite() async {
+        guard let main = result?.main, let favorites else { return }
+        await favorites.start()
+        await favorites.toggle(main)
         requestActivityPublish()
     }
 
@@ -202,20 +253,13 @@ public final class RecognizeModel {
         return nil
     }
 
-    /// 听中/辨认中 + 会话续轮瞬间（含权限/启动阶段）：时长菜单禁用、阶段按钮语义为「取消」。
+    /// 本轮进行中（启动间隙 / listening / resolving）：时长菜单禁用、按钮语义为「取消」。
     public var isBusy: Bool {
         if isSessionActive { return true }
         switch state {
         case .listening, .resolving: return true
         case .idle, .result, .noMatch, .failed: return false
         }
-    }
-
-    /// 持续识别会话的 `.noMatch` 续轮间隙：标题显示「没听出来，继续听…」、不显示重试按钮、
-    /// 舞台不抖屏且无障碍语义仍是取消。
-    public var isRetrying: Bool {
-        if case .noMatch = state { return isSessionActive }
-        return false
     }
 
     public var remainingSeconds: Int? {
@@ -235,7 +279,7 @@ public final class RecognizeModel {
         case .resolving: return RecognizeCopy.resolvingTitle
         case .result: return RecognizeCopy.resultTitle
         case .noMatch:
-            return isRetrying ? RecognizeCopy.sessionRetryingTitle : FailureCopy.recognizeNoMatchTitle
+            return FailureCopy.recognizeNoMatchTitle
         case .failed: return failedTitle ?? FailureCopy.recognizeChannelFailedTitle
         }
     }
@@ -247,7 +291,7 @@ public final class RecognizeModel {
         case .resolving: return RecognizeCopy.resolvingDetail
         case .result: return ""
         case .noMatch:
-            return isRetrying ? RecognizeCopy.sessionRetryingDetail : FailureCopy.recognizeNoMatchDetail
+            return FailureCopy.recognizeNoMatchDetail
         case .failed: return failedDetail ?? ""
         }
     }
@@ -274,11 +318,10 @@ public final class RecognizeModel {
         }
     }
 
-    /// 重试按钮标题：noMatch=再听一次（持续识别自动续轮时不显示）；failed=再试一次；其它态 nil。
+    /// 重试按钮标题：noMatch=再听一次；failed=再试一次；其它态 nil（T109 全部手动重试）。
     public var retryButtonTitle: String? {
         switch state {
-        case .noMatch:
-            return isRetrying ? nil : FailureCopy.recognizeRetryListen
+        case .noMatch: return FailureCopy.recognizeRetryListen
         case .failed: return FailureCopy.recognizeRetryAgain
         case .idle, .listening, .resolving, .result: return nil
         }
@@ -293,7 +336,6 @@ public final class RecognizeModel {
     // MARK: - 内部：状态/电平/历史
 
     private func apply(_ next: RecognizeState) {
-        let previous = state
         state = next
         if case .listening = next {
             // 保持电平平滑；离开 listening 时归零（失败/结果/取消后舞台不残留电平）。
@@ -304,19 +346,11 @@ public final class RecognizeModel {
         case .result:
             isSessionActive = false
             refreshHistory()
-        case .failed, .idle:
-            // 终态/取消即会话结束（noMatch 在持续识别里是续轮间隙，保持 isSessionActive）。
+        case .noMatch, .failed, .idle:
+            // T109：noMatch/failed 是本轮终态（不自动续轮），本轮会话结束，重试必须手动。
             isSessionActive = false
-        case .listening, .resolving, .noMatch:
+        case .listening, .resolving:
             break
-        }
-        if case .listening = next, case .noMatch = previous {
-            // 持续识别续轮：capture 的电平流按「一次采集」生命周期结束，下一轮聆听重新订阅
-            // （与 start() 首轮订阅同一路径，不另造电平源）。
-            Task { [weak self] in
-                guard let self else { return }
-                await self.subscribeLevels()
-            }
         }
         requestActivityPublish()
     }
@@ -328,54 +362,6 @@ public final class RecognizeModel {
             let items = await self.engine.history()
             self.history = items
         }
-    }
-
-    // MARK: - 系统实时活动（T107；唯一状态源 → RecognizeActivityState → Policy）
-
-    /// `RecognizeState` + `isSessionActive` → JZCore 纯输入（不在这里写小卡文案/不造第二份识别状态）。
-    private var activityState: RecognizeActivityState {
-        switch state {
-        case .idle: return .idle
-        case .listening(let remaining, let total):
-            return .listening(remainingSeconds: remaining, totalSeconds: total)
-        case .resolving: return .resolving
-        case .result(let result): return .result(result)
-        case .noMatch: return .noMatch
-        case .failed:
-            return .failed(title: failedTitle ?? FailureCopy.recognizeChannelFailedTitle,
-                           detail: failedDetail ?? "")
-        }
-    }
-
-    /// 请求发布一次系统小卡（串行泵：只保留最新状态；只在 App 非 active 时真正发快照）。
-    private func requestActivityPublish() {
-        guard activity != nil else { return }
-        activityPublishRequested = true
-        guard !activityPublishing else { return }
-        activityPublishing = true
-        Task { [weak self] in
-            guard let self else { return }
-            await self.drainActivityPublishes()
-        }
-    }
-
-    private func drainActivityPublishes() async {
-        while activityPublishRequested {
-            activityPublishRequested = false
-            await publishCurrentActivity()
-        }
-        activityPublishing = false
-    }
-
-    private func publishCurrentActivity() async {
-        guard let activity else { return }
-        let snapshot = RecognizeActivityPolicy.snapshot(for: activityState,
-                                                       sessionActive: isSessionActive,
-                                                       appActive: appActive)
-        guard !hasPublishedActivity || snapshot != lastPublishedActivity else { return }
-        hasPublishedActivity = true
-        lastPublishedActivity = snapshot
-        await activity.publish(snapshot)
     }
 
     /// 每次 `start()` 重新订阅：capture 的 levels 流在 stop/cancel 后结束（引擎只转发、不缓存）。
@@ -391,5 +377,57 @@ public final class RecognizeModel {
                 self.level = Float(RecognizeMotion.clamp01(smoothed))
             }
         }
+    }
+}
+
+extension RecognizeModel {
+    // MARK: - 系统实时活动（T107；唯一状态源 → RecognizeActivityState → Policy）
+
+    /// `RecognizeState` + `isSessionActive` → JZCore 纯输入（不在这里写小卡文案/不造第二份识别状态）。
+    fileprivate var activityState: RecognizeActivityState {
+        switch state {
+        case .idle: return .idle
+        case .listening(let remaining, let total):
+            return .listening(remainingSeconds: remaining, totalSeconds: total)
+        case .resolving: return .resolving
+        case .result(let result): return .result(result)
+        case .noMatch: return .noMatch
+        case .failed:
+            return .failed(title: failedTitle ?? FailureCopy.recognizeChannelFailedTitle,
+                           detail: failedDetail ?? "")
+        }
+    }
+
+    /// 请求发布一次系统小卡（串行泵：只保留最新状态；只在 App 非 active 时真正发快照）。
+    fileprivate func requestActivityPublish() {
+        guard activity != nil else { return }
+        activityPublishRequested = true
+        guard !activityPublishing else { return }
+        activityPublishing = true
+        Task { [weak self] in
+            guard let self else { return }
+            await self.drainActivityPublishes()
+        }
+    }
+
+    fileprivate func drainActivityPublishes() async {
+        while activityPublishRequested {
+            activityPublishRequested = false
+            await publishCurrentActivity()
+        }
+        activityPublishing = false
+    }
+
+    fileprivate func publishCurrentActivity() async {
+        guard let activity else { return }
+        let snapshot = backgroundRecognitionEnabled
+            ? RecognizeActivityPolicy.snapshot(for: activityState,
+                                               appActive: appActive,
+                                               isFavorite: isResultFavorite)
+            : nil
+        guard !hasPublishedActivity || snapshot != lastPublishedActivity else { return }
+        hasPublishedActivity = true
+        lastPublishedActivity = snapshot
+        await activity.publish(snapshot)
     }
 }

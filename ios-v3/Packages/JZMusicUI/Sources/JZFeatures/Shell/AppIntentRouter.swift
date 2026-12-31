@@ -77,6 +77,28 @@ final class AppIntentRouter {
             root.clearLinkNotice()
             root.selectedTab = .recognize
             recognize.requestAutoStart()
+        case .retryRecognition:
+            // T109：小卡手动「重试 / 继续识别」——不切 Tab、不弹回 App；
+            // 只在当前没有进行中的一轮时开新一轮。
+            // App 在后台时仍由 RootShellView 的 wakeup 循环消费（与快捷指令同一个 Inbox）。
+            recognize.retryFromSystem()
+        case .cancelRecognition:
+            // T110：小卡「取消识别」——后台停止本轮并结束实时活动。
+            await recognize.cancel()
+        case .playRecognized:
+            // T110：小卡结果「播放」——回 App 的唯一播放入口（队列口径不变：点主结果=主+其它版本）。
+            closeOverlays()
+            root.clearLinkNotice()
+            root.selectedTab = .recognize
+            if await recognize.playMain() { player.openPlayer() }
+        case .toggleRecognizedFavorite:
+            // T110：小卡「收藏/已收藏」——回 App 的唯一 FavoriteModel；结果页同源。
+            guard let main = recognize.result?.main else { return }
+            closeOverlays()
+            root.clearLinkNotice()
+            root.selectedTab = .recognize
+            await favorites.start()
+            await favorites.toggle(main)
         case .search(let keyword):
             let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return } // K5：trim 空 → 不动作（保持现状）

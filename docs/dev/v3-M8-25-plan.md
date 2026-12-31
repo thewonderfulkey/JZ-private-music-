@@ -1,8 +1,10 @@
 # v3-M8-25 计划（2026-12-31：更多菜单 / 分享卡片与歌曲 / 识曲持续与后台小卡）
 
-> 状态：进行中（T105–T108）。需求：`docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md`。
-> 老板拍板：菜单保留三点+原生小菜单；分享=发卡片+发歌两种；卡片纸色 JZ 风；识曲=最接近方案（后台+灵动岛/锁屏实时活动+快捷入口）；持续识别直到成功/取消；识曲小卡只在切到别的 App 时显示。
+> 状态：进行中（T105–T110，T102/T104 仍等老板拍板）。需求：`docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md`。
+> 老板拍板：菜单保留三点+原生小菜单；分享=发卡片+发歌两种；卡片纸色 JZ 风；识曲=实时活动小卡+后台麦克风+快捷入口；识曲小卡只在切到别的 App 时显示。
 > 2026-12-31 19:23 T108 追加拍板：发歌曲取消三档手选与低档确认——已下载任意档直发；未下载跟播放同一取流口径（先返回什么音质就分享什么，不召回全部源按音质排序），当前播放的直接用播放缓存，不再次取流。
+> 2026-12-31 21:xx T109 纠正：**不自动续轮**；一轮没听出/失败就停在当前态，重试必须手动；小卡直接提供「重试」按钮（老板选后台开新一轮）。
+> 2026-12-31 21:xx T110 追加：按华为听歌识曲录屏补功能细节（外观自设计）：识曲页「开启后台识别小卡」开关（默认开+常显说明；G24 禁定时器，不做自动消失 toast）；听中小卡「取消识别/查看结果」；成功小卡「播放/收藏/已收藏/继续识别」；结果页收藏心形+继续识别。
 
 ## 0 历史查重（0-B / 0-C）
 
@@ -17,14 +19,16 @@
 |---|---|---|---|
 | T105 | 播放页更多菜单收口（原生小菜单，只留分享+心动不感兴趣） | 进行中 | 4 项重复入口已核：下载/音源在快捷行、歌手点歌手名、重新解析=失败重试；UI 用例同步改 |
 | T106 | 分享：卡片图 + 歌曲文件（临时目录/内嵌封面信息/清理） | 进行中 | 已下载直发不删；未下载按 T108 自动取流；内嵌信息；缺封面明确提示 |
-| T107 | 识曲：持续识别 + 离开不停止 + 后台实时活动（仅切 App 显示）+ 快捷入口 | 进行中 | 不改 App 内 UI 小卡；Live Activity 无 App Group；权限文案更新；G28/audit/workflow 闸同步 |
+| T107 | 识曲：单轮进行中离开不停止 + 后台实时活动（仅切 App 显示）+ 快捷入口 | 进行中 | T109 纠正后不再自动续轮；不改 App 内 UI 小卡；Live Activity 无 App Group；权限文案更新；G28/audit/workflow 闸同步 |
 | T108 | 分享歌曲改为一键自动：取消三档手选/低档确认；取流跟播放同口径、缓存命中不重取 | 进行中 | 已下载任意档直发；未下载走 `StreamServing.resolve(intent:)`（8s 预算）；播放缓存复制到临时目录后内嵌信息并清理副本；缓存/用户文件不删不改写 |
+| T109 | 识曲口径纠正：取消自动续轮；手动重试（识曲页+小卡重试按钮） | 进行中 | 删 `RecognizeSessionPolicy`/`startSession`/`recognize.session.retry`；小卡 noMatch/failed 保留并显示「重试」；`RetryRecognitionIntent`（LiveActivityIntent+AudioRecordingIntent，openAppWhenRun=false）后台开新一轮；识曲页结果外不再隐藏重试 |
+| T110 | 按华为识曲录屏补功能：后台小卡开关 + 小卡动作（取消/查看/播放/收藏/继续）+ 结果收藏/继续 | 进行中 | 新 SettingKey.recognizeBackground 默认开；`RecognizeActivitySnapshot.isFavorite`（兼容旧 JSON）；`CancelRecognitionIntent`（LiveActivityIntent 后台）；`PlayRecognizedIntent`/`ToggleRecognizedFavoriteIntent`（回 App 唯一播放/收藏入口）；Widget 动作行；结果卡 FavoriteButton + continue；识曲页 Toggle + 常显说明（不做定时 toast，G24）；真机验证小卡交互 |
 
 ## 2 验收（用户可观察）
 
 - 播放页「...」打开原生小菜单：只有「分享」（心动模式多「不感兴趣」）；下载/音源详情/查看歌手/重新解析从菜单消失，但原入口仍可达。
 - 分享面板：卡片/歌曲两模式；卡片为纸色竖版、封面主视觉、每首不同、无链接/二维码；歌曲只有一个「分享歌曲」按钮（无三档手选、无低档确认）：已下载任意档直发且不删；未下载跟播放同一取流口径（本地/播放缓存优先、本平台/跨平台先到先用，不召回全部源按音质排序），当前播放缓存命中直接复用缓存副本、不重新取流；临时文件内嵌封面/歌名/歌手/专辑，分享/取消后自动删临时文件；缺封面明确提示；用户下载/播放缓存永不删、不改写。
-- 识曲：开始后没听出自动续轮；切 Tab/播放页不停；切到别的 App 时灵动岛/锁屏实时活动显示同一进度/结果，回 App 小卡消失且页面显示同一状态；快捷入口可用；App 内无小卡；权限文案与事实一致。
+- 识曲（T109/T110 现行）：一次开始只跑一轮；没听出/失败停在当前态，**不自动续轮**；识曲页「再听一次/再试一次」手动重试，结果页「继续识别」手动开新一轮；本轮进行中切 Tab/播放页不停；切到别的 App 时灵动岛/锁屏实时活动显示同一状态，回 App 小卡消失；小卡 listening/resolving 有「取消识别/查看结果」、noMatch/failed 有「重试/查看结果」、result 有「播放/收藏(已收藏)/继续识别」；识曲页有「开启后台识别小卡」开关（默认开，关闭后离开 App 停止本轮）；结果卡有收藏心形；快捷入口可用；App 内无小卡；权限文案与事实一致；iOS 只映射到实时活动+后台麦克风（无跨 App 悬浮窗/内录）。
 
 ## 3 允许改 / 未动 / 影响面
 
@@ -42,11 +46,12 @@
 
 ## 5 KB 本轮（计划）
 
-- 预计新增：识曲连续会话/离开不停止口径变更 + 实时活动（无 App Group）验证方法；分享取流跟播放同口径/播放缓存命中不重取（T108）+ 分享临时下载目录隔离/已下载不删的结构约束；更多菜单收口。证据确认后同轮写/更新 KB 并登记 index。
+- 预计新增：识曲单轮不自动续轮 + 实时活动小卡动作（T109/T110，无 App Group 的 AppIntent 后台协议/权限边界）；分享取流跟播放同口径/播放缓存命中不重取（T108）+ 分享临时下载目录隔离/已下载不删的结构约束；更多菜单收口。证据确认后同轮写/更新 KB 并登记 index。
 
 ## 6 待处理细节（实现中确认）
 
 - Live Activity 仅切 App 显示：若系统在 App 内也展示，则改为进入 inactive/background 时创建、回 active 结束；真机取证。
 - 音频文件内嵌封面失败（sidecarOnly/缺封面）提示文案与失败清理；卡片缺封面占位。
 - `NSSupportsLiveActivities` 与 G28/audit/workflow 闸同步（仍禁 App Group/CarPlay）。
-- T108 已落码：`ShareSongServing.beginShareDownload(_:)` 无档位参数；`SharePolicies` 只留注释，规则在 `DownloadEngine+Share.runShareResolve`（`StreamServing.resolve(intent:)` + `TimeBudget.firstAudio`）与 `startShareTransfer`（`.localFile` 就地分享、`.playbackCache` 复制到 `JZShare` 临时副本、`.network` 临时下载）；`ShareModel.sendSong()` 替代 selectTier/confirmTier/declineTier；`ShareSheet` 只留一个按钮 + 已下载提示。空跑验证待做。
+- T108 已落码：`ShareSongServing.beginShareDownload(_:)` 无档位参数；`SharePolicies` 只留注释，规则在 `DownloadEngine+Share.runShareResolve`（`StreamServing.resolve(intent:)` + `TimeBudget.firstAudio`）与 `startShareTransfer`（`.localFile` 就地分享、`.playbackCache` 复制到 `JZShare` 临时副本、`.network` 临时下载）；`ShareModel.sendSong()` 替代 selectTier/confirmTier/declineTier；`ShareSheet` 只留一个按钮 + 已下载提示。
+- T107 真机修复（17e5d7ef）：后台轮间重设 AVAudioSession category 被 iOS 拒绝（诊断 `audio-session-recognize-start-failed: audio-session-recognize-category`）→ 第 2 轮报「没采到声音」。结构修法：`RecognizeAudioCapturePort.beginSession()/endSession()` 本轮级音频会话；`RecognizeEngine` 一次 `start` 只跑一轮，本轮内不切 category/不重启引擎。**T109 口径纠正后不再有自动续轮**：删 `RecognizeSessionPolicy`/`startSession`；`.noMatch`/failed 停在当前态；手动重试（识曲页/小卡）重新调 `start`，每次手动开始重新开会话。单测 `testSingleRoundStopsAfterNoMatchAndManualRetryStartsNextRound`（一轮 12s 后无 `recognize.session.retry`、第二行手动重试才出结果）与 `testCancelDuringRoundStopsCaptureAndReleasesSession`。T110 另有：`RecognizeActivitySnapshot` 动作行（取消/重试/查看/播放/收藏/继续）由阶段纯函数决定；`isFavorite` 写入快照且兼容旧 JSON；G28 放行小卡后台 Intent（只 2 个 `openAppWhenRun=false`，必须带 LiveActivityIntent 协议）。待真机验证。

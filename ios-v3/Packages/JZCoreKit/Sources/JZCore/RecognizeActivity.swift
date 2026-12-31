@@ -25,7 +25,7 @@ public enum RecognizeActivityState: Equatable, Sendable {
 
 /// 系统实时活动（灵动岛/锁屏）内容状态：App 与 Widget 共用同一份 JZCore 类型。
 ///
-/// 只带文字/秒数（Codable/Hashable/Sendable），不带封面图、不读主 App 文件、不用 App Group。
+/// 只带文字/秒数/收藏状态（Codable/Hashable/Sendable），不带封面图、不读主 App 文件、不用 App Group。
 /// 文案字段的文案模板在 `RecognizeCopy`；本结构只承载数据。
 public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
     /// 当前阶段（listening/resolving/result/noMatch/failed）。
@@ -42,6 +42,8 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
     public let failureTitle: String
     /// failed 的说明（来自 `FailureCopy`；其余阶段为空）。
     public let failureDetail: String
+    /// T110：result 的主结果是否已收藏（App 写入；Widget 只读显示「收藏/已收藏」）。
+    public let isFavorite: Bool
 
     public init(phase: RecognizeActivityPhase,
                 remainingSeconds: Int,
@@ -49,7 +51,8 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
                 title: String,
                 artist: String,
                 failureTitle: String,
-                failureDetail: String) {
+                failureDetail: String,
+                isFavorite: Bool = false) {
         self.phase = phase
         self.remainingSeconds = remainingSeconds
         self.totalSeconds = totalSeconds
@@ -57,6 +60,55 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
         self.artist = artist
         self.failureTitle = failureTitle
         self.failureDetail = failureDetail
+        self.isFavorite = isFavorite
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case phase, remainingSeconds, totalSeconds, title, artist
+        case failureTitle, failureDetail, isFavorite
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        phase = try container.decode(RecognizeActivityPhase.self, forKey: .phase)
+        remainingSeconds = try container.decode(Int.self, forKey: .remainingSeconds)
+        totalSeconds = try container.decode(Int.self, forKey: .totalSeconds)
+        title = try container.decode(String.self, forKey: .title)
+        artist = try container.decode(String.self, forKey: .artist)
+        failureTitle = try container.decode(String.self, forKey: .failureTitle)
+        failureDetail = try container.decode(String.self, forKey: .failureDetail)
+        isFavorite = try container.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(phase, forKey: .phase)
+        try container.encode(remainingSeconds, forKey: .remainingSeconds)
+        try container.encode(totalSeconds, forKey: .totalSeconds)
+        try container.encode(title, forKey: .title)
+        try container.encode(artist, forKey: .artist)
+        try container.encode(failureTitle, forKey: .failureTitle)
+        try container.encode(failureDetail, forKey: .failureDetail)
+        try container.encode(isFavorite, forKey: .isFavorite)
+    }
+
+    // T110：小卡上的动作由阶段唯一决定（按钮显隐只读这里，Widget 不另写一套阶段判断）。
+    public var showsCancelAction: Bool {
+        phase == .listening || phase == .resolving
+    }
+
+    public var showsViewResultAction: Bool {
+        phase != .result
+    }
+
+    /// T109：没听出/失败后必须手动点「重试」，不自动续轮。
+    public var showsManualRetry: Bool {
+        phase == .noMatch || phase == .failed
+    }
+
+    /// T110：识别成功后显示「播放 / 收藏(已收藏) / 继续识别」（与华为录屏一致）。
+    public var showsResultActions: Bool {
+        phase == .result
     }
 }
 

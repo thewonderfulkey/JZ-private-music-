@@ -79,9 +79,11 @@ public struct FeatureFactory {
                                    starter: any QueueStarting,
                                    settings: SettingsStore,
                                    settingsOpener: any SystemSettingsOpening,
-                                   activity: (any RecognitionActivityPublishing)? = nil) -> RecognizeModel {
+                                   activity: (any RecognitionActivityPublishing)? = nil,
+                                   favorites: FavoriteModel? = nil) -> RecognizeModel {
         RecognizeModel(engine: engine, starter: starter, settings: settings,
-                       settingsOpener: settingsOpener, activity: activity)
+                       settingsOpener: settingsOpener, activity: activity,
+                       favorites: favorites)
     }
 
     /// T106 分享唯一视图模型（卡片 + 歌曲）：系统分享/临时下载/元数据内嵌/封面/取图全部由组合根注入。

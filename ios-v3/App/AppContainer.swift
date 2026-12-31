@@ -334,17 +334,18 @@ final class AppContainer {
             arbiter: arbiter, diagnostics: diagnostics, factory: factory,
             streams: playbackStreams, playlistImport: playlistImportService)
 
+        // ── M5 收藏域（移到识曲之前：T110 识曲结果卡/小卡复用同一个 FavoriteModel）──
+        let favoritesModel = factory.makeFavoriteModel(store: library)
+        self.favorites = favoritesModel
+
         // ── M7-S1 识曲（装配在 AppContainerRecognize；demo 只换采集/通道/搜索/节拍）──
         // 采集会话经 arbiter：识曲 acquire(.recognize) 会暂停音乐/让助眠让位并切 .playAndRecord。
         let recognize = Self.makeRecognizeServices(
             demo: demo, settings: settings, library: library, search: search,
             network: network, session: arbiter, playback: playback, starter: starter,
-            diagnostics: diagnostics, factory: factory)
+            diagnostics: diagnostics, factory: factory, favorites: favoritesModel)
         self.recognizeEngine = recognize.engine
         self.recognizeModel = recognize.model
-
-        // ── M5 收藏域 ──
-        self.favorites = factory.makeFavoriteModel(store: library)
 
         // ── M5-S3 本地导入/写回/补全/存储自检 ──
         let importLog = ImportLogLive(diagnostics: diagnostics) // M8-6 T4：picker/acquire/fail 落盘 `诊断/import.log`
