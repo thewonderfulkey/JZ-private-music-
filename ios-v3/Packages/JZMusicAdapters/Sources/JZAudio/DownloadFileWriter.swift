@@ -153,6 +153,11 @@ public actor DownloadFileWriter: ImportFilePorting {
 
     public func remove(at path: String) async {
         let target = fileURL(for: path)
+        // 主下载删除口绝不碰分享临时根：临时文件只走 removeShareTemp/cleanupShareTemps。
+        if isInsideShareTempRoot(target.standardizedFileURL) {
+            diagnostics?.record("download.remove-share-temp-refused", level: .warning)
+            return
+        }
         guard FileManager.default.fileExists(atPath: target.path) else { return }
         do {
             try FileManager.default.removeItem(at: target)
@@ -380,5 +385,75 @@ public actor DownloadFileWriter: ImportFilePorting {
         default:
             return AppFailure.unknown(tag)
         }
+    }
+}
+
+// MARK: - T106 分享临时文件（独立系统临时目录，绝不写用户下载目录）
+
+extension DownloadFileWriter {
+    /// 系统临时目录下 `JZShare/<requestID>/<fileName>`；只有这一处生成分享临时路径。
+    public func shareTempPath(for requestID: DownloadID, fileName: String) async -> String {
+        let directory = shareTempRoot().appendingPathComponent(requestID.rawValue.uuidString,
+                                                              isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        } catch {
+            diagnostics?.record("share.temp-mkdir-failed", level: .error)
+        }
+        return directory.appendingPathComponent(Self.safeShareFileName(fileName)).path
+    }
+
+    /// 只允许删除分享临时根目录内的文件；越界路径（用户下载文件等）拒绝并返回 false。
+    @discardableResult
+    public func removeShareTemp(at path: String) async -> Bool {
+        guard path.hasPrefix("/") else {
+            diagnostics?.record("share.remove-outside-root", level: .warning)
+            return false
+        }
+        let target = URL(fileURLWithPath: path).standardizedFileURL
+        guard isInsideShareTempRoot(target) else {
+            diagnostics?.record("share.remove-outside-root", level: .warning)
+            return false
+        }
+        guard FileManager.default.fileExists(atPath: target.path) else { return false }
+        do {
+            try FileManager.default.removeItem(at: target)
+            return true
+        } catch {
+            diagnostics?.record("share.remove-failed", level: .warning)
+            return false
+        }
+    }
+
+    /// 启动清理遗留分享临时目录（只清 `JZShare` 根，不碰用户下载目录）。
+    public func cleanupShareTemps() async {
+        let root = shareTempRoot()
+        guard FileManager.default.fileExists(atPath: root.path) else { return }
+        do {
+            try FileManager.default.removeItem(at: root)
+        } catch {
+            diagnostics?.record("share.cleanup-failed", level: .warning)
+        }
+    }
+
+    func shareTempRoot() -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent(SharePolicies.temporaryDirectoryName, isDirectory: true)
+            .standardizedFileURL
+    }
+
+    func isInsideShareTempRoot(_ url: URL) -> Bool {
+        let root = shareTempRoot().path
+        let target = url.standardizedFileURL.path
+        return target.hasPrefix(root + "/")
+    }
+
+    /// 只取最后一段文件名；空/`.`/`..` 一律换成安全名，杜绝 `../` 逃出临时根。
+    private static func safeShareFileName(_ raw: String) -> String {
+        let candidate = (raw as NSString).lastPathComponent
+        if candidate.isEmpty || candidate == "." || candidate == ".." {
+            return "share-audio.bin"
+        }
+        return candidate
     }
 }

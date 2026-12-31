@@ -303,7 +303,7 @@ TAKEALL_CALL = re.compile(r"\btakeAll\s*\(")
 DOT_POST_CALL = re.compile(r"\.\s*post\s*\(")
 
 # ── R3：Widget 单池只依赖 JZCore ──────────────────────────────────────────────
-WIDGET_ALLOWED_IMPORTS = {"SwiftUI", "WidgetKit", "JZCore"}
+WIDGET_ALLOWED_IMPORTS = {"SwiftUI", "WidgetKit", "JZCore", "ActivityKit"}
 WIDGET_BANNED_CODE = re.compile(r"\b(?:URLSession|FileManager|UserDefaults)\b")
 WIDGET_BANNED_DISCOVER = re.compile(r"\b(?:DiscoverCatalog|hotSeedWords)\b")
 GROUP_TOKENS = re.compile(
@@ -812,13 +812,14 @@ def _scan_r2(sources: list[_Source], by_rel: dict[str, _Source],
         for post in post_matches:
             args, _close = _paren_args(delegate_src.code, post.end() - 1)
             argument = args.strip()
-            if argument.startswith(".openDownloads"):
+            if argument.startswith(".openDownloads") or argument.startswith(".startRecognition"):
                 continue
             else:
                 _report(violations, delegate_src.tails, APP_DELEGATE_FILE, delegate_src.code,
                         post.start(),
                         f"`AppDelegate` 的 `IntentInbox.shared.post({argument or '（空）'})` 只许投 "
-                        "`.openDownloads` —— 通知点击只落下载页（K8 / G28 R2）")
+                        "`.openDownloads`（通知点击）或 `.startRecognition`（App 图标长按听歌识曲）"
+                        "（K8 / G28 R2）")
         if not post_matches:
             _report_line(violations, delegate_src.tails, APP_DELEGATE_FILE, 1,
                          "`AppDelegate` 缺 `IntentInbox.shared.post(.openDownloads)` —— "
@@ -845,8 +846,8 @@ def _scan_r3(sources: list[_Source], by_rel: dict[str, _Source], root: Path,
             module = match.group(1).split(".")[0]
             if module not in WIDGET_ALLOWED_IMPORTS:
                 _report(violations, src.tails, src.rel, src.code, match.start(),
-                        f"Widget 不得 `import {module}` —— 只许 `SwiftUI` / `WidgetKit` / `JZCore`"
-                        "（不依赖 JZUI/JZDomain/JZFeatures/Foundation；G28 R3 / S1-1）")
+                        f"Widget 不得 `import {module}` —— 只许 `SwiftUI` / `WidgetKit` / `JZCore` / `ActivityKit` / "
+                        "`ActivityKit`（不依赖 JZUI/JZDomain/JZFeatures/Foundation；G28 R3 / S1-1）")
 
         for match in WIDGET_BANNED_CODE.finditer(src.code):
             token = match.group(0)

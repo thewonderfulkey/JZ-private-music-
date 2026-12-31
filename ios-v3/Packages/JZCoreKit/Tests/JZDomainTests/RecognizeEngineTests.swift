@@ -926,4 +926,135 @@ final class RecognizeEngineTests: XCTestCase {
             XCTAssertEqual(snapshot.phase, phase)
         }
     }
+
+    // MARK: - 持续识别会话（T107：noMatch 自动续轮；result/failed 停；可取消）
+
+    /// 收集状态直到 result/failed（noMatch 不是终态：会话会自动续轮）。
+    private func collectSessionUntilTerminal(_ stream: AsyncStream<RecognizeState>)
+        -> Task<[RecognizeState], Never> {
+        Task {
+            var seen: [RecognizeState] = []
+            for await state in stream {
+                seen.append(state)
+                switch state {
+                case .result, .failed: return seen
+                case .idle, .listening, .resolving, .noMatch: continue
+                }
+            }
+            return seen
+        }
+    }
+
+    func testSessionRetriesAfterNoMatchUntilResult() async {
+        let heard = Fixture.candidate("晴天", duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", duration: 269)
+        let clock = AutoRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([]), .success([]), .success([heard])],
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main]],
+            clockOverride: clock)
+        let stream = await harness.engine.updates()
+        let collector = collectSessionUntilTerminal(stream)
+        await harness.engine.startSession(seconds: 12)
+        let states = await collector.value
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertEqual(result.main, main)
+
+        let ticks = await clock.ticks
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        let starts = await harness.capture.starts
+        let permissionRequests = await harness.capture.permissionRequests
+        let pauses = await harness.pauser.pauses
+        let stops = await harness.capture.stops
+        let recorded = await harness.history.recorded
+
+        XCTAssertEqual(ticks, 18, "第一轮 12 秒没听出来（6s 早问也空）+ 第二轮 6 秒早命中")
+        XCTAssertEqual(kugouCalls, 3, "第一轮早问/满时长 + 第二轮早问")
+        XCTAssertEqual(neteaseCalls, 1, "只有第一轮满时长问了网易")
+        XCTAssertEqual(starts, 2, "两轮各启动一次采集")
+        XCTAssertEqual(permissionRequests, 2, "每轮重新请求权限（系统已授权时即时返回）")
+        XCTAssertEqual(pauses, 2, "每轮采集前暂停本机播放")
+        XCTAssertEqual(stops, 2)
+        XCTAssertEqual(recorded, [main], "只写一次历史")
+
+        let noMatchCount = states.filter { $0 == .noMatch }.count
+        let listeningCount = states.filter { state in
+            if case .listening = state { return true }
+            return false
+        }.count
+        XCTAssertEqual(noMatchCount, 1, "第一轮 noMatch 后自动续轮")
+        XCTAssertEqual(listeningCount, 20, "第一轮 13 跳（12→0）+ 第二轮早命中前 7 跳（12→6）")
+        XCTAssertEqual(states.first, .idle)
+        XCTAssertEqual(states.last, .result(result))
+
+        let events = harness.diagnostics.recorded
+        XCTAssertEqual(events.filter { $0 == "recognize.start:seconds=12" }.count, 2)
+        XCTAssertEqual(events.filter { $0 == "recognize.session.retry" }.count, 1)
+    }
+
+    func testSessionStopsOnChannelFailureAfterNoMatch() async {
+        let clock = AutoRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([]), .failure(.offline)],
+            clockOverride: clock)
+        let stream = await harness.engine.updates()
+        let collector = collectSessionUntilTerminal(stream)
+        await harness.engine.startSession(seconds: 12)
+        let states = await collector.value
+
+        let state = await harness.engine.state()
+        guard case .failed(let failure) = state else { return XCTFail("应失败停止，实际 \(state)") }
+        guard case .channelFailed = failure else { return XCTFail("应是通道失败，实际 \(failure)") }
+
+        let ticks = await clock.ticks
+        let kugouCalls = await harness.kugou.callCount
+        let starts = await harness.capture.starts
+        let permissionRequests = await harness.capture.permissionRequests
+        XCTAssertEqual(ticks, 12, "通道失败后不自动再听一轮")
+        XCTAssertEqual(kugouCalls, 2)
+        XCTAssertEqual(starts, 1)
+        XCTAssertEqual(permissionRequests, 1)
+        XCTAssertEqual(states.filter { $0 == .noMatch }.count, 0)
+        let events = harness.diagnostics.recorded
+        XCTAssertFalse(events.contains("recognize.session.retry"))
+    }
+
+    func testSessionStopsOnPermissionDeniedWithoutRetry() async {
+        let harness = RecognizeHarnessFactory.make(permissionGranted: false)
+        await harness.engine.startSession(seconds: 12)
+
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.permissionDenied))
+        let permissionRequests = await harness.capture.permissionRequests
+        let starts = await harness.capture.starts
+        XCTAssertEqual(permissionRequests, 1, "权限拒绝不自动重试")
+        XCTAssertEqual(starts, 0)
+        let events = harness.diagnostics.recorded
+        XCTAssertFalse(events.contains("recognize.session.retry"))
+    }
+
+    func testCancelDuringSessionStopsCaptureAndReturnsIdle() async {
+        let clock = GatedRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(clockOverride: clock)
+        let startTask = Task { await harness.engine.startSession(seconds: 12) }
+        await clock.waitUntilTicking(1)
+        let listening = await harness.engine.state()
+        XCTAssertEqual(listening, .listening(remainingSeconds: 12, totalSeconds: 12))
+
+        await harness.engine.cancel()
+        let afterCancel = await harness.engine.state()
+        XCTAssertEqual(afterCancel, .idle)
+
+        await clock.releaseAll()
+        await startTask.value
+        let finalState = await harness.engine.state()
+        XCTAssertEqual(finalState, .idle, "会话取消后保持 idle（不会续轮/晚到结果）")
+        let cancels = await harness.capture.cancels
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(cancels, 1, "取消要停采集")
+        XCTAssertTrue(recorded.isEmpty)
+    }
 }

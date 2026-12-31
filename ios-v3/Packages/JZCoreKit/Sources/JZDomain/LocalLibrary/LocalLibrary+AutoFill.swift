@@ -73,22 +73,16 @@ extension LocalLibrary: MetadataAutoFilling {
         let hasEmbeddedCover = facts?.hasCover == true
         var fetchedCover = false
         if (!hasEmbeddedCover || !hasCoverSidecar || coverData == nil),
-           let resolver = coverResolver, let loader = images {
-            let resolution = await resolver.cover(
-                for: CoverQuery(track: item.track, existingURL: item.track.coverURL))
-            if let imageURL = resolution.imageURLString,
-               case .data(let data) = await loader.load(
-                urlString: imageURL,
-                maxPixel: LocalLibraryPolicies.Writeback.autoFillCoverMaxPixel) {
-                coverData = data
-                if !hasCoverSidecar {
-                    do {
-                        _ = try await files.write(data, path: coverPath)
-                        fetchedCover = true
-                    } catch {
-                        diagnostics.record("metadata.auto-cover-write-failed \(trackID.key)",
-                                           level: .warning)
-                    }
+           let data = await fetchCoverData(for: item.track,
+                                           maxPixel: LocalLibraryPolicies.Writeback.autoFillCoverMaxPixel) {
+            coverData = data
+            if !hasCoverSidecar {
+                do {
+                    _ = try await files.write(data, path: coverPath)
+                    fetchedCover = true
+                } catch {
+                    diagnostics.record("metadata.auto-cover-write-failed \(trackID.key)",
+                                       level: .warning)
                 }
             }
         }

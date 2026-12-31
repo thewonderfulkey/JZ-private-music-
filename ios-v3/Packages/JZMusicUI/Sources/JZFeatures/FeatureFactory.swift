@@ -78,9 +78,20 @@ public struct FeatureFactory {
     public func makeRecognizeModel(engine: any RecognizeControlling,
                                    starter: any QueueStarting,
                                    settings: SettingsStore,
-                                   settingsOpener: any SystemSettingsOpening) -> RecognizeModel {
+                                   settingsOpener: any SystemSettingsOpening,
+                                   activity: (any RecognitionActivityPublishing)? = nil) -> RecognizeModel {
         RecognizeModel(engine: engine, starter: starter, settings: settings,
-                       settingsOpener: settingsOpener)
+                       settingsOpener: settingsOpener, activity: activity)
+    }
+
+    /// T106 分享唯一视图模型（卡片 + 歌曲）：系统分享/临时下载/元数据内嵌/封面/取图全部由组合根注入。
+    public func makeShareModel(share: any ShareSongServing,
+                               metadata: any ShareMetadataEmbedding,
+                               covers: any CoverResolving,
+                               images: any RemoteImageLoading,
+                               presenter: any SharePresenting) -> ShareModel {
+        ShareModel(share: share, metadata: metadata, covers: covers,
+                   images: images, presenter: presenter)
     }
 
     /// M7-S3 助眠页模型：只注入引擎端口（`SleepServing`）；目录/组合/下载实现由 App 组合根构造后传入。

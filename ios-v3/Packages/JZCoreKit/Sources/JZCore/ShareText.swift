@@ -7,11 +7,14 @@ public enum ShareText {
         if !track.album.isEmpty {
             parts.append(track.album)
         }
-        // B 站榜行展示身份来自榜单行（FR-HOME-009）：来源写「B站」，不写被复用的 `.local` 占位。
-        let source = track.isBilibiliChartRow ? DiscoverCopy.biliSourceShort
-            : displayName(track.platform)
-        parts.append("来自\(source)")
+        parts.append("来自\(sourceName(for: track))")
         return parts.joined(separator: " · ")
+    }
+
+    /// 歌曲来源展示名（分享文案与分享卡片共用这一份口径）。
+    /// B 站榜行展示身份来自榜单行（FR-HOME-009）：来源写「B站」，不写被复用的 `.local` 占位。
+    public static func sourceName(for track: DisplayedTrack) -> String {
+        track.isBilibiliChartRow ? DiscoverCopy.biliSourceShort : displayName(track.platform)
     }
 
     public static func displayName(_ platform: MusicPlatform) -> String {

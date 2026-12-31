@@ -1,0 +1,49 @@
+# v3-M8-25 计划（2026-12-31：更多菜单 / 分享卡片与歌曲 / 识曲持续与后台小卡）
+
+> 状态：进行中（T105–T107）。需求：`docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md`。
+> 老板拍板：菜单保留三点+原生小菜单；分享=发卡片+发歌两种；卡片纸色 JZ 风；识曲=最接近方案（后台+灵动岛/锁屏实时活动+快捷入口）；持续识别直到成功/取消；识曲小卡只在切到别的 App 时显示。
+
+## 0 历史查重（0-B / 0-C）
+
+- KB：`kb.py search 分享卡片 / 播放器 更多 / 悬浮 / 实时活动 / Widget` 无命中；`search 识曲` 命中 KB-0010（统一 SongRow）、KB-0008（一套引擎）。无旧卡覆盖本需求 → 归类：**新需求 + FR-REC-002 口径变更**（离开自动停 → 继续）；识曲结果/队列仍只走既有引擎。
+- git：`git log --all -S "sheet.more.artist"` 命中 5c4dc399（M8-S1）/a5d566cc（M4），只是既有更多菜单/分享入口，没有旧修法可复用。
+- 旧闸：`audit_ipa_v3.py`、`check_pbxproj_v3.py`、G28 把 Live Activity / 非 JZCore Widget import / AppDelegate 只投 openDownloads 钉为禁止；本需求批准后需**同步改闸+考试**（见 T107）。
+- 归类：T105 = 入口收口（新 UI）；T106 = 新功能；T107 = 新功能 + FR-REC-002 口径变更。
+
+## 1 任务台账（T 编号同 handoff_tasks）
+
+| ID | 任务 | 状态 | 备注 |
+|---|---|---|---|
+| T105 | 播放页更多菜单收口（原生小菜单，只留分享+心动不感兴趣） | 进行中 | 4 项重复入口已核：下载/音源在快捷行、歌手点歌手名、重新解析=失败重试；UI 用例同步改 |
+| T106 | 分享：卡片图 + 歌曲文件（三档/临时目录/内嵌封面信息/清理） | 进行中 | 已下载匹配直发不删；不匹配回音质选择；低档确认沿用下载口径；所有音质测 |
+| T107 | 识曲：持续识别 + 离开不停止 + 后台实时活动（仅切 App 显示）+ 快捷入口 | 进行中 | 不改 App 内 UI 小卡；Live Activity 无 App Group；权限文案更新；G28/audit/workflow 闸同步 |
+
+## 2 验收（用户可观察）
+
+- 播放页「...」打开原生小菜单：只有「分享」（心动模式多「不感兴趣」）；下载/音源详情/查看歌手/重新解析从菜单消失，但原入口仍可达。
+- 分享面板：卡片/歌曲两模式；卡片为纸色竖版、封面主视觉、每首不同、无链接/二维码；歌曲可选 128K/320K/FLAC，已下载同档直发且不删、不同档回选择并提示、未下载临时下载到独立目录、低档确认同下载、文件内嵌封面/歌名/歌手/专辑、分享/取消后自动删临时文件、用户下载永不删。
+- 识曲：开始后没听出自动续轮；切 Tab/播放页不停；切到别的 App 时灵动岛/锁屏实时活动显示同一进度/结果，回 App 小卡消失且页面显示同一状态；快捷入口可用；App 内无小卡；权限文案与事实一致。
+
+## 3 允许改 / 未动 / 影响面
+
+- 允许改：播放页（TopBar/PlayerScreen/MoreMenu 移除）、新增分享功能（UI/Core/Domain/Platform/App 装配）、识曲（Engine/Model/Screen/Stage/AppContainerRecognize/Widget/Info.plist/AppDelegate）、RootShellView（分享注入 + 去离开取消 + scenePhase 通知）、JZMusicApp/AppContainer（分享装配）、UI 用例、相关闸/考试/需求文档。
+- 不许动：下载主流程/目录/记录/下载面板行为（只在 DownloadEngine 增加分享临时下载路径与安全删除）；识曲结果/队列/历史/静音判定；播放/助眠/搜索；旧线 `ios/`；App Group/CarPlay。
+- 影响面：共享 DownloadEngine/FilePort（仅新增分享临时方法；主下载回归必跑）；RootShellView（分享模型注入 + scenePhase）；Widget 扩展（新增实时活动/锁屏小组件，不影响今日精选）；系统面闸/出包闸（允许 Live Activity，仍禁 App Group/CarPlay）。
+
+## 4 验证（计划）
+
+- 本地：`python tools/gates/run_all.py`（含更新后的闸考试）、`python tools/ios/check_pbxproj_v3.py`、`python tools/dev/kb.py check`。
+- 逻辑：Core/Domain 单测（新增分享/识曲策略/会话/活动快照），测试数不低于基线（1964）。
+- CI：verify-fast（gates/logic/adapters）、fast-ipa（device Release 编译 + 出包闸）、ui-targeted（Player/SystemSurface/Recognize/Share 相关用例）。
+- 真机：安装 IPA，截图/录屏验证菜单、卡片图、音频文件元数据、识曲切后台灵动岛/锁屏、回 App 同态；证据落 `evidence/v3-M8-25/`。
+- 双裁判：证据对账 + 功能裁判，均 PASS 才交付。
+
+## 5 KB 本轮（计划）
+
+- 预计新增：识曲连续会话/离开不停止口径变更 + 实时活动（无 App Group）验证方法；分享临时下载目录隔离/已下载不删的结构约束；更多菜单收口。证据确认后同轮写/更新 KB 并登记 index。
+
+## 6 待处理细节（实现中确认）
+
+- Live Activity 仅切 App 显示：若系统在 App 内也展示，则改为进入 inactive/background 时创建、回 active 结束；真机取证。
+- 音频文件内嵌封面失败（sidecarOnly/缺封面）提示文案与失败清理；卡片缺封面占位。
+- `NSSupportsLiveActivities` 与 G28/audit/workflow 闸同步（仍禁 App Group/CarPlay）。

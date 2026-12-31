@@ -54,6 +54,7 @@ struct JZMusicApp: App {
                               recognizeModel: container.recognizeModel,
                               sleepModel: container.sleep.model,
                               playlistImport: container.playlistImportModel,
+                              shareModel: container.shareModel,
                               initialDeepLink: demoHooks.deepLink,
                               launchGate: container.launchGate,
                               forceLight: showSplash && !splashRevealing)

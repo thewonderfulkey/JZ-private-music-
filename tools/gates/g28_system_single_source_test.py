@@ -1135,6 +1135,21 @@ struct SearchMusicIntent: AppIntent {
         expect_count=1, must_contain=["缺 `IntentInbox.shared.post(.openDownloads)`"],
     )
 
+    # 新口径：App 图标长按「听歌识曲」也是系统入口，AppDelegate 允许再投 .startRecognition；
+    # 通知点击的 .openDownloads 仍必须在（缺了仍红，见上一条）。
+    sample = _replace_once(
+        GREEN_APP_DELEGATE,
+        "    ) -> Bool {\n        true\n    }\n",
+        "    ) -> Bool {\n"
+        "        if launchOptions?[.shortcutItem] != nil {\n"
+        "            Task { await IntentInbox.shared.post(.startRecognition) }\n"
+        "        }\n"
+        "        return true\n"
+        "    }\n",
+    )
+    _green_plus(failures, "GreenAppDelegateShortcutStartRecognition",
+                {APP_DELEGATE_FILE: sample})
+
     sample = _replace_once(
         GREEN_ROUTER,
         "        let requests = await IntentInbox.shared.takeAll()\n",
@@ -1169,8 +1184,13 @@ struct SearchMusicIntent: AppIntent {
         failures, "R3WidgetBadImports", WIDGET_MAIN_FILE, sample,
         [_at(WIDGET_MAIN_FILE, sample, "import Foundation"),
          _at(WIDGET_MAIN_FILE, sample, "import JZUI")],
-        expect_count=2, must_contain=["只许 `SwiftUI` / `WidgetKit` / `JZCore`"],
+        expect_count=2, must_contain=["只许 `SwiftUI` / `WidgetKit` / `JZCore` / `ActivityKit`"],
     )
+
+    # 新口径：识曲后台小卡由系统实时活动呈现；Widget 扩展允许 import ActivityKit（仍不依赖
+    # JZUI/JZDomain/JZFeatures/Foundation，不改池来源）。
+    sample = _replace_once(GREEN_WIDGET, "import WidgetKit\n", "import WidgetKit\nimport ActivityKit\n")
+    _green_plus(failures, "GreenWidgetActivityKitImport", {WIDGET_MAIN_FILE: sample})
 
     sample = GREEN_WIDGET.rstrip() + (
         "\n\nprivate enum G28WidgetProbe {\n"

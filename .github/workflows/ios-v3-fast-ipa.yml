@@ -83,7 +83,7 @@ jobs:
             echo "::error::包内出现 App Group 字样（M8 不做 App Group）"; exit 1
           fi
           if find "$APP" -name '*.entitlements' | grep -q .; then
-            echo "::error::包内出现 entitlements（M8 不做 App Group / CarPlay / Live Activity）"; exit 1
+            echo "::error::包内出现 entitlements（不做 App Group / CarPlay；Live Activity 走 Info.plist）"; exit 1
           fi
           echo "✔ 版本单一源、Widget 嵌入/构建号/id、URL scheme、无 App Group 都通过"
 

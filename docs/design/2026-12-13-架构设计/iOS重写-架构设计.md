@@ -619,7 +619,8 @@ System/Data ────────► NowPlayingPort / IntentInbox / Migration
   6. 存储自检：`StorageAudit`（各目录占用/孤儿/废纸篓/导入暂存/tmp）+ 安全清理（二次确认）。
   7. **M8-S1 实现口径（2026-12-20 r2）**：`CarAudioRules`（JZCore 纯规则，复用 `AudioRoute.isCarLike`/`PlaybackMemoryRules`：重开恢复为暂停态、任意进度都记住、自然播完从 0 秒开始；无有效记忆才放热门；`CarAudioCoordinator` 恢复后补 `.command(.play)`）→ `CarAudioCoordinator`（JZDomain）→ `CarAudioRouteMonitorLive`（只放 `AudioSessionObserver.swift`，G27 R2；只 `.newDeviceAvailable`）；App 启动时 `AppContainer.startCarAudio()` 经 `AudioSessionArbiter.activateForRouteObservation()` 在 `AudioSessionLive` 建混音观察会话（不占 owner/不播声音/不自动播/不打断其他 App；真正起播重新配独占；`deactivate` 后仍保留混音观察），保证「重开暂停 → 连蓝牙/车机」能收到事件；App 完全未运行/未打开时仍需先打开一次。下载完成通知改为设置页开关（`SettingKey.downloadNotifications` 默认关）：`DownloadNotificationCenter` 为设置+系统权限唯一真源，`DownloadNotifierLive` 只经 `deliveringEnabled()` 发通知、不再有 `prepare`/自动请求；`AppDelegate` 前台横幅 + 点击 → `.openDownloads`；关于页四项/留存/导出 CTA 文案在 `AboutCopy`/`FailureCopy`；新闸 G28（系统面单一源/无 App Group/scheme 唯一/Car 记忆复用）与 G29（诊断读只点/导出约束）；错误文案审计 20 条（FR-MULTI-007）。真机项见 `docs/dev/v3-M8-S1-device-checklist.md`。
 - **为什么**：旧版迁移"每次启动无条件删除/补全"跑 20 个版本、诊断读数进入判断；新架构显式迁移状态机 + 只写日志。
-- **被否**：CarPlay 界面（W，需审批）；Live Activity（W，D-17）；App Group 共享 Widget 数据（C7）。
+- **被否**：CarPlay 界面（W，需审批）；App Group 共享 Widget 数据（C7）。
+- **2026-12-31 产品变更（T107 / FR-SYS-007）**：Live Activity 仅用于**听歌识曲后台小卡**（只在切到别的 App 时显示，灵动岛/锁屏同一进度；App 内不显示）；不用于歌词/播放卡；无 App Group/entitlements，只传小状态。旧的「不做 Live Activity（D-17）」仅对播放歌词场景继续有效。
 - **依赖**：`JZPlatform`、`JZDomain/MigrationEngine`、`DiagnosticsBuffer`、`SettingsFeature`。
 - **判据**：FR-SYS-001~008、FR-DATA-001~007、FR-MULTI-001~007；G-8/G-9/G-12。
 

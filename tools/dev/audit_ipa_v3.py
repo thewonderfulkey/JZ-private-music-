@@ -2,7 +2,7 @@
 """离线审计 v3 未签名 IPA（M8-S1 出包闸的本地复核；不联网、不签名、不跑设备）。
 
 CI `ipa` job 的「出包闸」已校验：版本/构建号单一源、Widget 嵌入/构建号/bundle id、URL scheme、
-无 App Group / entitlements。本脚本对下载回来的 IPA 字节再独立核一遍并落 JSON（证据包用），
+无 App Group / entitlements；Live Activity 开 NSSupportsLiveActivities、不做 CarPlay。本脚本对下载回来的 IPA 字节再独立核一遍并落 JSON（证据包用），
 避免裁判只能看 job conclusion。
 
 核什么：
@@ -148,6 +148,9 @@ def audit(ipa: Path, root: Path) -> dict:
                   f"CFBundleURLSchemes={schemes!r} 期望 [{EXPECTED_SCHEME!r}]")
             check("app.background_audio", "audio" in (app.get("UIBackgroundModes") or []),
                   f"UIBackgroundModes={app.get('UIBackgroundModes')!r}")
+            # 识曲后台小卡（T107）：系统实时活动（灵动岛/锁屏）需要此开关；无 App Group。
+            check("app.live_activities", app.get("NSSupportsLiveActivities") is True,
+                  f"NSSupportsLiveActivities={app.get('NSSupportsLiveActivities')!r}")
             ipad = app.get("UISupportedInterfaceOrientations~ipad") or []
             phone = app.get("UISupportedInterfaceOrientations") or []
             check("app.orientations",
@@ -185,8 +188,9 @@ def audit(ipa: Path, root: Path) -> dict:
                 if token in raw:
                     group_hits.append(f"{label}:{token.decode('ascii', 'replace')}")
         check("no.app_group", not group_hits, f"App Group 字样={group_hits!r}")
-        # 包内不应有 CarPlay / Live Activity entitlement/场景（无 entitlements 已覆盖；再扫 Info.plist 关键字）
-        forbidden_info = [b"CarPlay", b"NSSupportsLiveActivities", b"com.apple.developer.carplay"]
+        # 包内不应有 CarPlay（无 entitlements 已覆盖；再扫 Info.plist 关键字）。
+        # Live Activity 自 T107 起已批准：只认 NSSupportsLiveActivities + 无 App Group，不要求 entitlements。
+        forbidden_info = [b"CarPlay", b"com.apple.developer.carplay"]
         leaks = []
         for label, raw in (("app", app_plist_bytes), ("widget", widget_plist_bytes)):
             if raw is None:
@@ -194,7 +198,7 @@ def audit(ipa: Path, root: Path) -> dict:
             for token in forbidden_info:
                 if token in raw:
                     leaks.append(f"{label}:{token.decode('ascii', 'replace')}")
-        check("no.carplay_live_activity", not leaks, f"CarPlay/LiveActivity 字样={leaks!r}")
+        check("no.carplay", not leaks, f"CarPlay 字样={leaks!r}")
 
     issues = [f"{c['id']}: {c['detail']}" for c in checks if not c["ok"]]
     result["issues"] = issues

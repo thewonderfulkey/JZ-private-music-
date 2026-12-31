@@ -149,21 +149,41 @@ final class SystemSurfaceUITests: XCTestCase {
     // MARK: - 6. 未知深链：回发现页 + 提示条；可关闭（K4 / S1-2）
 
 
-    // MARK: - 7. 分享收口：播放页更多菜单分享入口存在且不崩（K13 / S1-6）
+    // MARK: - 7. 分享收口：播放页更多菜单分享入口存在并打开分享面板（T105/T106；K13 / S1-6）
 
+    func testMoreMenuShareOpensShareSheet() {
+        app = launchApp()
+        openPlayer(expectedTitle: "晴天")
+        let more = app.buttons["player.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "播放页没有更多按钮 player.more")
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let byIdentifier = app.buttons["menu.share"]
+        let byLabel = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "分享")).firstMatch
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            byIdentifier.exists || byLabel.exists
+        }, "更多小菜单没有分享入口 menu.share")
+        XCTAssertFalse(element("sheet.more").exists, "更多不再是大 sheet（sheet.more 不应存在）")
+        XCTAssertFalse(element("sheet.more.artist").exists, "查看歌手不再在更多菜单里")
+        let share = byIdentifier.exists ? byIdentifier : byLabel
+        share.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(element("sheet.share").waitForExistence(timeout: 10), "分享入口没有打开分享面板")
+        XCTAssertTrue(element("share.mode.card").waitForExistence(timeout: 5), "分享面板缺卡片模式")
+        XCTAssertTrue(element("share.mode.song").waitForExistence(timeout: 5), "分享面板缺歌曲模式")
+        attachScreen("系统面-分享面板")
+        let close = app.buttons["sheet.share.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "分享面板没有关闭按钮 sheet.share.close")
+        close.tap()
+        XCTAssertTrue(waitUntil(timeout: 8) { !self.element("sheet.share").exists }, "分享面板没关掉")
+    }
 
     // MARK: - 8. 播放页「查看歌手」→ 底部歌手歌曲弹层（M8-10 T4；查不到才回搜索）
 
     func testOpenArtistOpensArtistSongSheet() {
         app = launchApp()
         openPlayer(expectedTitle: "晴天")
-        let more = app.buttons["player.more"]
-        XCTAssertTrue(more.waitForExistence(timeout: 10), "播放页没有更多按钮 player.more")
-        more.tap()
-        XCTAssertTrue(element("sheet.more").waitForExistence(timeout: 10), "更多弹层没打开（sheet.more）")
-        let artist = element("sheet.more.artist")
-        XCTAssertTrue(artist.waitForExistence(timeout: 8), "更多弹层没有查看歌手入口 sheet.more.artist")
-        XCTAssertTrue(artist.isEnabled, "演示当前曲「晴天」应有歌手可查（sheet.more.artist 被禁用）")
+        // T105：查看歌手从「点播放页歌手名」直达（不再经过更多菜单）。
+        let artist = app.buttons["player.artist"]
+        XCTAssertTrue(artist.waitForExistence(timeout: 10), "播放页没有歌手入口 player.artist")
         artist.tap()
 
         let sheet = element("player.artist.sheet")

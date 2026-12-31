@@ -35,6 +35,19 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.jz.musichelper.recognize</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>听歌识曲</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>mic.fill</string>
+		</dict>
+	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UILaunchStoryboardName~ipad</key>
@@ -59,7 +72,7 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>识别你正在听的歌时需要使用麦克风，只采集几秒环境音，录音不会保存，也不会上传。</string>
+	<string>识别你正在听的歌时需要使用麦克风；识别期间会采集环境音并生成指纹，不会在本机保存录音，音频片段仅发送给酷狗/网易识别服务。</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

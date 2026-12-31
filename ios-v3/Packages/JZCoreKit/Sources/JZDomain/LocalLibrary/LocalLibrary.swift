@@ -221,6 +221,18 @@ public actor LocalLibrary: LocalLibraryServing {
     }
 
     /// 写回前的唯一歌词质量闸：一字一行展开/大段同文的坏词不写进文件（宁缺勿错）。
+    /// 唯一封面取字节路径（自动回填与分享内嵌共用）：CoverResolver 解析 → RemoteImageLoading 取字节。
+    func fetchCoverData(for track: DisplayedTrack, maxPixel: Int) async -> Data? {
+        guard let resolver = coverResolver, let loader = images else { return nil }
+        let resolution = await resolver.cover(
+            for: CoverQuery(track: track, existingURL: track.coverURL))
+        guard let imageURL = resolution.imageURLString else { return nil }
+        if case .data(let data) = await loader.load(urlString: imageURL, maxPixel: maxPixel) {
+            return data
+        }
+        return nil
+    }
+
     func sanitizedLyrics(_ text: String?) -> String? {
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let document = LyricsParsing.lrc(text, source: .local),

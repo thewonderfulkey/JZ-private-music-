@@ -33,21 +33,153 @@ final class PlayerUITests: XCTestCase {
         closeSheet("sheet.queue.close")
         XCTAssertTrue(waitForDisappear("sheet.queue"), "队列弹层没关掉")
 
-        openMore()
-        tapMoreRow("sheet.more.source")
+        // T105：音源/下载从快捷按钮直达（不再在更多菜单里）。
+        let sourceButton = app.buttons["player.source"]
+        XCTAssertTrue(sourceButton.waitForExistence(timeout: 5), "播放页没有音源快捷按钮")
+        sourceButton.tap()
         XCTAssertTrue(element("sheet.source").waitForExistence(timeout: 10), "音源弹层没打开")
         closeSheet("sheet.source.close")
         XCTAssertTrue(waitForDisappear("sheet.source"), "音源弹层没关掉")
 
-        openMore()
-        tapMoreRow("sheet.more.download")
+        let downloadButton = app.buttons["player.download"]
+        XCTAssertTrue(downloadButton.waitForExistence(timeout: 5), "播放页没有下载快捷按钮")
+        downloadButton.tap()
         XCTAssertTrue(element("sheet.download").waitForExistence(timeout: 10), "下载弹层没打开")
         closeSheet("sheet.download.close")
         XCTAssertTrue(waitForDisappear("sheet.download"), "下载弹层没关掉")
 
-        openMore()
-        closeSheet("sheet.more.close")
-        XCTAssertTrue(waitForDisappear("sheet.more"), "更多弹层没关掉")
+        // T105：更多改为原生小菜单，只剩分享；分享入口打开新面板。
+        openMoreMenu()
+        XCTAssertTrue(shareMenuItem().exists, "原生小菜单没有分享入口 menu.share")
+        XCTAssertFalse(element("sheet.more").exists, "更多不再是大 sheet")
+        tapCenter(shareMenuItem())
+        XCTAssertTrue(element("sheet.share").waitForExistence(timeout: 10), "分享面板没打开")
+        closeSheet("sheet.share.close")
+        XCTAssertTrue(waitForDisappear("sheet.share"), "分享面板没关掉")
+    }
+
+    // MARK: - T105/T106 更多菜单小菜单 + 分享面板
+
+    func testMoreMenuOnlyShareAndSharePanelHasBothModes() {
+        openPlayer()
+        openMoreMenu()
+        XCTAssertTrue(shareMenuItem().waitForExistence(timeout: 5),
+                      "更多小菜单缺少分享入口 menu.share")
+        XCTAssertFalse(element("menu.dislike").exists,
+                       "非心动模式更多菜单不应出现不感兴趣")
+        for old in ["sheet.more.download", "sheet.more.source", "sheet.more.artist",
+                    "sheet.more.retry", "sheet.more"] {
+            XCTAssertFalse(element(old).exists, "更多菜单不应再有旧入口：\(old)")
+        }
+
+        tapCenter(shareMenuItem())
+        XCTAssertTrue(element("sheet.share").waitForExistence(timeout: 10), "分享面板没打开")
+        XCTAssertTrue(element("share.mode.card").waitForExistence(timeout: 5), "分享面板缺卡片模式")
+        XCTAssertTrue(element("share.mode.song").waitForExistence(timeout: 5), "分享面板缺歌曲模式")
+        XCTAssertTrue(element("share.track.title").waitForExistence(timeout: 5), "分享面板缺歌曲信息")
+        XCTAssertTrue(element("share.card.preview").waitForExistence(timeout: 5), "卡片模式缺预览")
+        attachScreen("分享面板-卡片模式")
+
+        element("share.mode.song").tap()
+        XCTAssertTrue(element("share.song.tier.standard").waitForExistence(timeout: 5),
+                      "歌曲模式缺 128K 档")
+        XCTAssertTrue(element("share.song.tier.high").waitForExistence(timeout: 5),
+                      "歌曲模式缺 320K 档")
+        XCTAssertTrue(element("share.song.tier.lossless").waitForExistence(timeout: 5),
+                      "歌曲模式缺 FLAC 档")
+        XCTAssertTrue(element("share.song.existing").waitForExistence(timeout: 5),
+                      "歌曲模式应标明已下载档位")
+        attachScreen("分享面板-歌曲模式")
+
+        element("share.mode.card").tap()
+        XCTAssertTrue(element("share.card.preview").waitForExistence(timeout: 5),
+                      "切回卡片模式应重新显示预览")
+    }
+
+    func testShareCardPreviewGeneratesAndSends() {
+        openPlayer()
+        openSharePanel()
+        XCTAssertTrue(element("share.card.preview").waitForExistence(timeout: 5), "卡片模式缺预览")
+        let send = element("share.card.send")
+        XCTAssertTrue(send.waitForExistence(timeout: 5), "卡片模式缺分享按钮")
+        send.tap()
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 10),
+                      "卡片分享完成后应显示已分享，实际：\(element("share.status").label)")
+        attachScreen("分享卡片-已发送")
+    }
+
+    func testShareSongDownloadedSameQualitySendsAndMismatchReturnsToTiers() {
+        openPlayer()
+        openSharePanel()
+        element("share.mode.song").tap()
+        XCTAssertTrue(element("share.song.existing").waitForExistence(timeout: 5),
+                      "演示「晴天」应标明已下载")
+        let high = element("share.song.tier.high")
+        XCTAssertTrue(high.waitForExistence(timeout: 5), "缺 320K 档")
+        high.tap()
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 10),
+                      "已下载同档应直接分享，实际：\(element("share.status").label)")
+
+        let lossless = element("share.song.tier.lossless")
+        XCTAssertTrue(lossless.waitForExistence(timeout: 5), "分享完成后应回到音质选择")
+        lossless.tap()
+        let mismatch = "已下载的是 320K，要直接分享请选 320K"
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: mismatch, timeout: 8),
+                      "不同档应明确提示已下载档位，实际：\(element("share.status").label)")
+        XCTAssertTrue(element("share.song.tier.high").exists,
+                      "不同档后必须回到音质选择")
+        attachScreen("分享歌曲-已下载不同档提示")
+    }
+
+    func testShareSongThreeTiersWithDemoService() {
+        relaunch(extra: ["JZ_DEMO_SHARE_SCENARIO": "fresh"])
+        openPlayer()
+        openSharePanel()
+        element("share.mode.song").tap()
+        for tier in ["standard", "high", "lossless"] {
+            let button = element("share.song.tier.\(tier)")
+            XCTAssertTrue(button.waitForExistence(timeout: 5), "缺音质档：\(tier)")
+            button.tap()
+            XCTAssertTrue(waitUntil(timeout: 3) {
+                let status = self.element("share.status")
+                return status.exists && status.label != "已分享"
+            }, "\(tier) 分享未开始")
+            XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 12),
+                          "\(tier) 档分享未完成，实际：\(element("share.status").label)")
+        }
+        attachScreen("分享歌曲-三档完成")
+    }
+
+    func testShareSongLowQualityConfirmation() {
+        relaunch(extra: ["JZ_DEMO_SHARE_SCENARIO": "low"])
+        openPlayer()
+        openSharePanel()
+        element("share.mode.song").tap()
+        let lossless = element("share.song.tier.lossless")
+        XCTAssertTrue(lossless.waitForExistence(timeout: 5), "缺 FLAC 档")
+        lossless.tap()
+        let confirm = element("share.song.confirm")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10), "低档来源必须弹确认")
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "只有标准，还要下载吗？", timeout: 8),
+                      "低档确认文案应与下载一致，实际：\(element("share.status").label)")
+        confirm.tap()
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 12),
+                      "确认低档后应完成分享")
+    }
+
+    func testShareSongMetadataFailureShowsMessageAndReturnsToTiers() {
+        relaunch(extra: ["JZ_DEMO_SHARE_SCENARIO": "missing-cover"])
+        openPlayer()
+        openSharePanel()
+        element("share.mode.song").tap()
+        let standard = element("share.song.tier.standard")
+        XCTAssertTrue(standard.waitForExistence(timeout: 5), "缺 128K 档")
+        standard.tap()
+        let expected = "这首歌没有封面，分享不了带信息的歌曲文件"
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: expected, timeout: 12),
+                      "缺封面应明确提示，实际：\(element("share.status").label)")
+        XCTAssertTrue(element("share.song.tier.standard").exists,
+                      "失败后应回到音质选择，可换档重试")
     }
 
     /// T89：曲风标签只读（点按不再弹编辑）；音源详情展示曲风/来源，但无「编辑曲风」入口。
@@ -61,8 +193,9 @@ final class PlayerUITests: XCTestCase {
         settle()
         XCTAssertFalse(element("sheet.genre").exists, "T89：点曲风标签不得再打开编辑弹层")
 
-        openMore()
-        tapMoreRow("sheet.more.source")
+        let sourceButton = app.buttons["player.source"]
+        XCTAssertTrue(sourceButton.waitForExistence(timeout: 5), "播放页没有音源快捷按钮")
+        sourceButton.tap()
         XCTAssertTrue(element("sheet.source").waitForExistence(timeout: 10), "音源弹层没打开")
         XCTAssertTrue(element("sheet.source.platform").waitForExistence(timeout: 5), "音源详情缺来源平台")
         XCTAssertTrue(element("sheet.source.quality").waitForExistence(timeout: 5), "音源详情缺品质")
@@ -388,17 +521,50 @@ final class PlayerUITests: XCTestCase {
         XCTAssertTrue(element("player.lyrics").waitForExistence(timeout: 10), "双击封面后没有歌词面板")
     }
 
-    private func openMore() {
-        let button = app.buttons["player.more"]
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "没有更多按钮")
-        button.tap()
-        XCTAssertTrue(element("sheet.more").waitForExistence(timeout: 10), "更多弹层没打开")
+    /// 系统 UIMenu 里的菜单项可能不暴露 identifier（同 SleepLibraryMenu 注释）：优先按 id，其次按可见文案「分享」。
+    private func shareMenuItem() -> XCUIElement {
+        let byIdentifier = app.buttons["menu.share"]
+        if byIdentifier.exists { return byIdentifier }
+        let label = NSPredicate(format: "label CONTAINS %@", "分享")
+        let byButton = app.buttons.matching(label).firstMatch
+        if byButton.exists { return byButton }
+        return app.descendants(matching: .any).matching(label).firstMatch
     }
 
-    private func tapMoreRow(_ identifier: String) {
-        let row = element(identifier)
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "更多弹层缺少：\(identifier)")
-        row.tap()
+    private func openMoreMenu() {
+        let button = app.buttons["player.more"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "没有更多按钮")
+        tapCenter(button)
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.element("menu.share").exists
+                || self.app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "分享")).firstMatch.exists
+        }, "更多小菜单没打开（menu.share）")
+    }
+
+    /// 系统菜单项点击统一按可见中心点，避免 XCUITest 对 Menu 元素做 AX 滚动报错（SleepUITests 同教训）。
+    private func tapCenter(_ target: XCUIElement) {
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    private func openSharePanel() {
+        openMoreMenu()
+        let share = shareMenuItem()
+        XCTAssertTrue(share.waitForExistence(timeout: 5), "更多小菜单缺少分享入口")
+        tapCenter(share)
+        XCTAssertTrue(element("sheet.share").waitForExistence(timeout: 10), "分享面板没打开")
+    }
+
+    /// 需要特定 demo 场景变量时重启 App（每个用例独立环境）。
+    private func relaunch(extra: [String: String]) {
+        app.terminate()
+        app = XCUIApplication()
+        app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
+        for (key, value) in extra {
+            app.launchEnvironment[key] = value
+        }
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "App 没在前台启动")
     }
 
     private func closeSheet(_ identifier: String) {

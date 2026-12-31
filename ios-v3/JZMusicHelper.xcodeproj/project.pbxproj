@@ -28,8 +28,10 @@
 		AA00000000000000000000D6 /* AppContainer+PlaylistImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000D7 /* AppContainer+PlaylistImport.swift */; };
 		AA00000000000000000000D8 /* DemoPlaylistImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000D9 /* DemoPlaylistImport.swift */; };
 		AA000000000000000000009F /* DemoDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009E /* DemoDownload.swift */; };
+		AA00000000000000000000E3 /* RecognizeActivityPublisherLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E2 /* RecognizeActivityPublisherLive.swift */; };
 		AA0000000000000000000023 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000018 /* Assets.xcassets */; };
 		AA0000000000000000000024 /* JZWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000019 /* JZWidgets.swift */; };
+		AA00000000000000000000E5 /* RecognizeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E4 /* RecognizeActivityAttributes.swift */; };
 		AA0000000000000000000025 /* JZMusicHelperUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001B /* JZMusicHelperUITests.swift */; };
 		AA00000000000000000000CB /* SystemSurfaceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CA /* SystemSurfaceUITests.swift */; };
 		AA00000000000000000000B4 /* RecognizeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B3 /* RecognizeUITests.swift */; };
@@ -55,6 +57,7 @@
 		AA00000000000000000000BA /* sandbox.bundle.js in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B7 /* sandbox.bundle.js */; };
 		AA00000000000000000000CC /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CD /* LaunchScreen.storyboard */; };
 		AA00000000000000000000CE /* UITuningFilePersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CF /* UITuningFilePersistence.swift */; };
+		AA00000000000000000000E6 /* RecognizeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E4 /* RecognizeActivityAttributes.swift */; };
 		AA00000000000000000000D0 /* SplashUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000D1 /* SplashUITests.swift */; };
 		AA00000000000000000000D2 /* TuningUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000D3 /* TuningUITests.swift */; };
 /* End PBXBuildFile section */
@@ -115,10 +118,12 @@
 		AA00000000000000000000D7 /* AppContainer+PlaylistImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+PlaylistImport.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000D9 /* DemoPlaylistImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlaylistImport.swift; sourceTree = "<group>"; };
 		AA000000000000000000009E /* DemoDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDownload.swift; sourceTree = "<group>"; };
+		AA00000000000000000000E2 /* RecognizeActivityPublisherLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizeActivityPublisherLive.swift; sourceTree = "<group>"; };
 		AA0000000000000000000016 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		AA0000000000000000000017 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000000000000000000018 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000000000000000000019 /* JZWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZWidgets.swift; sourceTree = "<group>"; };
+		AA00000000000000000000E4 /* RecognizeActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizeActivityAttributes.swift; sourceTree = "<group>"; };
 		AA000000000000000000001A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA000000000000000000001B /* JZMusicHelperUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZMusicHelperUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000CA /* SystemSurfaceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSurfaceUITests.swift; sourceTree = "<group>"; };
@@ -207,6 +212,7 @@
 				AA00000000000000000000D7 /* AppContainer+PlaylistImport.swift */,
 				AA00000000000000000000D9 /* DemoPlaylistImport.swift */,
 				AA000000000000000000009E /* DemoDownload.swift */,
+				AA00000000000000000000E2 /* RecognizeActivityPublisherLive.swift */,
 				AA00000000000000000000CF /* UITuningFilePersistence.swift */,
 				AA0000000000000000000004 /* Resources */,
 				AA0000000000000000000016 /* Version.xcconfig */,
@@ -229,6 +235,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000019 /* JZWidgets.swift */,
+				AA00000000000000000000E4 /* RecognizeActivityAttributes.swift */,
 				AA000000000000000000001A /* Info.plist */,
 			);
 			path = Widget;
@@ -448,7 +455,9 @@
 				AA00000000000000000000D6 /* AppContainer+PlaylistImport.swift in Sources */,
 				AA00000000000000000000D8 /* DemoPlaylistImport.swift in Sources */,
 				AA000000000000000000009F /* DemoDownload.swift in Sources */,
+				AA00000000000000000000E3 /* RecognizeActivityPublisherLive.swift in Sources */,
 				AA00000000000000000000CE /* UITuningFilePersistence.swift in Sources */,
+				AA00000000000000000000E6 /* RecognizeActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -457,6 +466,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000024 /* JZWidgets.swift in Sources */,
+				AA00000000000000000000E5 /* RecognizeActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

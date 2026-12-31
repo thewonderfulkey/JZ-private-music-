@@ -1,5 +1,6 @@
 import SwiftUI
 import WidgetKit
+import ActivityKit
 import JZCore
 
 /// 主屏 Widget（FR-SYS-003）：静态池按**本地日**轮换 3 首，不读主 App 数据、不需要 App Group。
@@ -92,9 +93,252 @@ struct JZMusicWidget: Widget {
     }
 }
 
+// MARK: - 识曲实时活动（T107；灵动岛 + 锁屏；只在 App 非 active 时由 App 发布，App 内不显示）
+
+private enum RecognizeActivityStyle {
+    static let paperBackground = Color(.sRGB, red: 0.985, green: 0.965, blue: 0.94)
+}
+
+/// 实时活动文案映射：字面量全部来自 JZCore `RecognizeCopy`（Widget 不另写一份状态口径）。
+private enum RecognizeActivityText {
+    static func status(_ snapshot: RecognizeActivitySnapshot) -> String {
+        switch snapshot.phase {
+        case .listening: return RecognizeCopy.activityListening(snapshot.remainingSeconds)
+        case .resolving: return RecognizeCopy.activityResolving
+        case .result: return RecognizeCopy.activityRecognized
+        case .noMatch: return RecognizeCopy.activityNoMatch
+        case .failed: return RecognizeCopy.activityFailed
+        }
+    }
+
+    static func detail(_ snapshot: RecognizeActivitySnapshot) -> String {
+        switch snapshot.phase {
+        case .listening:
+            return RecognizeCopy.activityListeningTotal(snapshot.totalSeconds)
+        case .result:
+            return snapshot.artist
+        case .failed:
+            let parts = [snapshot.failureTitle, snapshot.failureDetail].filter { !$0.isEmpty }
+            return parts.joined(separator: " · ")
+        case .resolving, .noMatch:
+            return ""
+        }
+    }
+
+    static func compact(_ snapshot: RecognizeActivitySnapshot) -> String {
+        switch snapshot.phase {
+        case .listening: return RecognizeCopy.activityCountdown(snapshot.remainingSeconds)
+        case .resolving: return RecognizeCopy.activityCompactResolving
+        case .result:
+            return snapshot.title.isEmpty ? RecognizeCopy.activityRecognized : snapshot.title
+        case .noMatch: return RecognizeCopy.activityCompactNoMatch
+        case .failed: return RecognizeCopy.activityCompactFailed
+        }
+    }
+
+    static func icon(_ snapshot: RecognizeActivitySnapshot) -> String {
+        switch snapshot.phase {
+        case .listening: return "mic.fill"
+        case .resolving: return "waveform"
+        case .result: return "checkmark.circle.fill"
+        case .noMatch: return "waveform.slash"
+        case .failed: return "mic.slash.fill"
+        }
+    }
+
+    static func progress(_ snapshot: RecognizeActivitySnapshot) -> Double {
+        let total = max(1, snapshot.totalSeconds)
+        let remaining = min(max(0, snapshot.remainingSeconds), total)
+        return Double(total - remaining) / Double(total)
+    }
+}
+
+/// 锁屏 / 通知中心呈现（灵动岛机型也在这显示）。
+private struct RecognizeActivityLockView: View {
+    let snapshot: RecognizeActivitySnapshot
+
+    private var detailText: String { RecognizeActivityText.detail(snapshot) }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: RecognizeActivityText.icon(snapshot))
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(WidgetMetrics.accentRed)
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(RecognizeActivityText.status(snapshot))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                if snapshot.phase == .result, !snapshot.title.isEmpty {
+                    Text(snapshot.title)
+                        .font(.headline)
+                        .lineLimit(1)
+                }
+                if !detailText.isEmpty {
+                    Text(detailText)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                if snapshot.phase == .listening {
+                    ProgressView(value: RecognizeActivityText.progress(snapshot))
+                        .tint(WidgetMetrics.accentRed)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .activityBackgroundTint(RecognizeActivityStyle.paperBackground)
+        .activitySystemActionForegroundColor(WidgetMetrics.accentRed)
+        .widgetURL(AppLinkPolicy.url(for: .recognize))
+    }
+}
+
+/// 灵动岛展开底部（歌名/歌手/失败说明/进度）。
+private struct RecognizeActivityExpandedBottom: View {
+    let snapshot: RecognizeActivitySnapshot
+
+    private var detailText: String { RecognizeActivityText.detail(snapshot) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if snapshot.phase == .result, !snapshot.title.isEmpty {
+                Text(snapshot.title)
+                    .font(.headline)
+                    .lineLimit(1)
+            }
+            if !detailText.isEmpty {
+                Text(detailText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            if snapshot.phase == .listening {
+                ProgressView(value: RecognizeActivityText.progress(snapshot))
+                    .tint(WidgetMetrics.accentRed)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(AppLinkPolicy.url(for: .recognize))
+    }
+}
+
+private struct RecognizeLiveActivityWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: RecognizeActivityAttributes.self) { context in
+            RecognizeActivityLockView(snapshot: context.state)
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Image(systemName: RecognizeActivityText.icon(context.state))
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(WidgetMetrics.accentRed)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(RecognizeActivityText.compact(context.state))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    Text(RecognizeActivityText.status(context.state))
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    RecognizeActivityExpandedBottom(snapshot: context.state)
+                }
+            } compactLeading: {
+                Image(systemName: RecognizeActivityText.icon(context.state))
+                    .foregroundStyle(WidgetMetrics.accentRed)
+                    .widgetURL(AppLinkPolicy.url(for: .recognize))
+            } compactTrailing: {
+                Text(RecognizeActivityText.compact(context.state))
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .widgetURL(AppLinkPolicy.url(for: .recognize))
+            } minimal: {
+                Image(systemName: RecognizeActivityText.icon(context.state))
+                    .foregroundStyle(WidgetMetrics.accentRed)
+                    .widgetURL(AppLinkPolicy.url(for: .recognize))
+            }
+        }
+    }
+}
+
+// MARK: - 锁屏快捷入口小组件（T107；点开进识曲页，不自动开始，不新增 AppIntent）
+
+private struct RecognizeShortcutEntry: TimelineEntry {
+    let date: Date
+}
+
+private struct RecognizeShortcutProvider: TimelineProvider {
+    func placeholder(in context: Context) -> RecognizeShortcutEntry {
+        RecognizeShortcutEntry(date: Date())
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (RecognizeShortcutEntry) -> Void) {
+        completion(RecognizeShortcutEntry(date: Date()))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<RecognizeShortcutEntry>) -> Void) {
+        let entry = RecognizeShortcutEntry(date: Date())
+        completion(Timeline(entries: [entry], policy: .never))
+    }
+}
+
+private struct RecognizeShortcutWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        Group {
+            if family == .accessoryCircular {
+                Image(systemName: "mic.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .accessibilityHidden(true)
+            } else {
+                HStack(spacing: 6) {
+                    Image(systemName: "mic.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(RecognizeCopy.shortcutWidgetTitle)
+                            .font(.headline)
+                            .lineLimit(1)
+                        Text(RecognizeCopy.shortcutWidgetSubtitle)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .containerBackground(.fill.tertiary, for: .widget)
+        .widgetURL(AppLinkPolicy.url(for: .recognize))
+    }
+}
+
+struct RecognizeLockScreenWidget: Widget {
+    private let kind = "JZRecognizeLockWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: RecognizeShortcutProvider()) { _ in
+            RecognizeShortcutWidgetView()
+        }
+        .configurationDisplayName("听歌识曲")
+        .description("锁屏点开直接到识曲页。")
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular])
+    }
+}
+
 @main
 struct JZWidgetsBundle: WidgetBundle {
     var body: some Widget {
         JZMusicWidget()
+        RecognizeLiveActivityWidget()
+        RecognizeLockScreenWidget()
     }
 }

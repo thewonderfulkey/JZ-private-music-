@@ -66,6 +66,14 @@ public protocol DownloadFilePort: Sendable {
     func saveLocation() async -> DownloadSaveLocation
     func setSaveLocation(url: URL) async throws(AppFailure) -> DownloadSaveLocation
     func resetSaveLocation() async
+    // MARK: - T106 分享临时文件（独立系统临时目录，绝不写用户下载目录）
+    /// 临时分享文件路径：系统临时目录下 `JZShare/<requestID>/<fileName>`。
+    func shareTempPath(for requestID: DownloadID, fileName: String) async -> String
+    /// 只允许删除分享临时根目录内的文件；越界路径必须拒绝并返回 false。
+    @discardableResult
+    func removeShareTemp(at path: String) async -> Bool
+    /// 启动清理遗留的分享临时目录（只清 `JZShare` 根，不碰用户下载目录）。
+    func cleanupShareTemps() async
 }
 
 /// 完成通知（可选能力；权限/开关只由 `DownloadNotificationCenter` 判定，拒绝/关闭不影响下载）。

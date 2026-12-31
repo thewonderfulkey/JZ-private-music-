@@ -116,7 +116,9 @@ actor FakeDownloadFiles: DownloadFilePort {
     }
 
     func url(for path: String) async -> URL? {
-        contents[path] == nil ? nil : URL(fileURLWithPath: "/tmp/\(path)")
+        guard contents[path] != nil else { return nil }
+        if path.hasPrefix("/") { return URL(fileURLWithPath: path) }
+        return URL(fileURLWithPath: "/tmp/\(path)")
     }
 
     func saveLocation() async -> DownloadSaveLocation { location }
@@ -140,6 +142,28 @@ actor FakeDownloadFiles: DownloadFilePort {
     }
 
     func data(at path: String) -> Data? { contents[path] }
+
+    // T106 分享临时文件：只允许操作 /tmp/JZShare/ 下的路径（与真实端口同口径）。
+    private static let shareTempRoot = "/tmp/JZShare"
+
+    func shareTempPath(for requestID: DownloadID, fileName: String) async -> String {
+        "\(Self.shareTempRoot)/\(requestID.rawValue.uuidString)/\(fileName)"
+    }
+
+    func removeShareTemp(at path: String) async -> Bool {
+        guard path.hasPrefix("/") else { return false }
+        let standardized = URL(fileURLWithPath: path).standardizedFileURL.path
+        guard standardized.hasPrefix(Self.shareTempRoot + "/") else { return false }
+        let existed = contents[standardized] != nil
+        contents[standardized] = nil
+        return existed
+    }
+
+    func cleanupShareTemps() async {
+        for key in Array(contents.keys) where key.hasPrefix(Self.shareTempRoot + "/") {
+            contents[key] = nil
+        }
+    }
 }
 
 actor FakeDownloadNetwork: DownloadNetworkPort {

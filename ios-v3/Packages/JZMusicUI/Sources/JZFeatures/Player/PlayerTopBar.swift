@@ -4,6 +4,7 @@ import JZUI
 
 /// 播放页顶栏：左收起 / 中标题（封面态「正在播放」、歌词态「歌词」）/ 右（歌词态）封面 + 调参（仅测试包）+ 更多。
 /// 标识：`player.close`、`player.lyrics`（歌词态静态标题）、`player.lyrics.cover`、`player.tuning`（仅 `JZ_UI_TUNING`）、`player.more`。
+/// T105：更多改为系统原生小菜单，只留「分享」（心动模式额外保留「不感兴趣」）。
 @MainActor
 struct PlayerTopBar: View {
     let showsLyrics: Bool
@@ -11,7 +12,8 @@ struct PlayerTopBar: View {
     let iconSize: Double
     let onClose: () -> Void
     let onReturnToCover: () -> Void
-    let onMore: () -> Void
+    let onShare: () -> Void
+    let onDislike: (() -> Void)?
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
 
@@ -42,17 +44,33 @@ struct PlayerTopBar: View {
                     .accessibilityIdentifier("player.lyrics.cover")
                 }
                 tuningButton
-                Button(action: onMore) {
-                    icon("ellipsis", weight: .semibold)
-                }
-                .buttonStyle(.jzPress)
-                .accessibilityLabel("更多")
-                .accessibilityIdentifier("player.more")
+                moreMenu
             }
         }
         .frame(maxWidth: .infinity)
         .frame(minHeight: PlayerLayout.tapSide)
         .padding(.top, PlayerLayout.topBarTopPadding)
+    }
+
+    /// T105：系统原生 Menu（不再是大 sheet）。只剩分享；心动模式额外保留不感兴趣。
+    private var moreMenu: some View {
+        Menu {
+            Button(action: onShare) {
+                Label(ShareCopy.panelTitle, systemImage: "square.and.arrow.up")
+            }
+            .accessibilityIdentifier("menu.share")
+            if let onDislike {
+                Button(role: .destructive, action: onDislike) {
+                    Label(HeartbeatCopy.moreMenuDislike, systemImage: "hand.thumbsdown")
+                }
+                .accessibilityIdentifier("menu.dislike")
+            }
+        } label: {
+            icon("ellipsis", weight: .semibold)
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityLabel("更多")
+        .accessibilityIdentifier("player.more")
     }
 
     private var title: some View {

@@ -104,6 +104,10 @@ public enum Palette {
     public static let splashPaper = fixedColor(AppearanceTheme.light.background)
     /// 浅色纸底（M8-10）：比旧版 #FAF8F3 更暖、更沉的米纸色；开屏/浅色页面同源。
     public static let splashInk = Color(uiColor: UIColor(red: 0.110, green: 0.106, blue: 0.098, alpha: 1))
+    /// T106 分享卡片/面板用的固定浅色纸面令牌：不跟随深色模式（ImageRenderer 也稳定）。
+    public static let splashSurface = fixedColor(AppearanceTheme.light.surface)
+    public static let splashAccent = fixedColor(AppearanceTheme.light.accent)
+    public static let splashSecondaryText = fixedColor(AppearanceTheme.light.secondaryText)
 }
 
 public extension AppearanceMode {

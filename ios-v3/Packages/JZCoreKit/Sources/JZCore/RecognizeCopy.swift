@@ -67,12 +67,46 @@ public enum RecognizeCopy {
     public static let listeningTitle = "正在聆听…"
 
     public static func listeningDetail(remaining: Int) -> String {
-        "还能听 \(remaining) 秒 · 再点一下可取消 · 手机外放，别锁屏/别切走"
+        "还能听 \(remaining) 秒 · 再点一下可取消 · 切到别的 App 也能继续听（戴耳机听不到）"
     }
 
     public static let resolvingTitle = "正在辨认…"
     public static let resolvingDetail = "比对曲库中"
     public static let resultTitle = "听出来了"
+
+    // MARK: 持续识别（T107）：一轮没听出来、自动再听一轮的间隙（不显示重试按钮）
+
+    public static let sessionRetryingTitle = "没听出来，继续听…"
+    public static let sessionRetryingDetail = "自动再听一轮 · 再点一下可取消"
+
+    // MARK: 系统小卡（实时活动，T107；App 内不显示，切到别的 App 才显示）
+
+    public static func activityListening(_ remainingSeconds: Int) -> String {
+        "正在识别 \(remainingSeconds)s"
+    }
+
+    public static func activityListeningTotal(_ totalSeconds: Int) -> String {
+        "共 \(totalSeconds)s"
+    }
+
+    public static func activityCountdown(_ remainingSeconds: Int) -> String {
+        "\(remainingSeconds)s"
+    }
+
+    public static let activityResolving = "正在辨认"
+    public static let activityRecognized = "已识别"
+    public static let activityNoMatch = "没听出来继续听"
+    public static let activityFailed = "识别失败"
+
+    /// 灵动岛紧凑区（compactTrailing）短文案。
+    public static let activityCompactResolving = "辨认中"
+    public static let activityCompactNoMatch = "再听"
+    public static let activityCompactFailed = "失败"
+
+    // MARK: 锁屏快捷小组件（T107）
+
+    public static let shortcutWidgetTitle = "听歌识曲"
+    public static let shortcutWidgetSubtitle = "点开开始识别"
 
     // MARK: 结果卡 / 其他版本 / 最近识过
 

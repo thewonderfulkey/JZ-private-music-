@@ -28,6 +28,9 @@ extension AppContainer {
         diagnostics: any DiagnosticsPort,
         factory: FeatureFactory
     ) -> (engine: any RecognizeControlling, model: RecognizeModel) {
+        // T107：系统实时活动发布端口（ActivityKit 只在 App 适配器；两条路径共用同一适配器；
+        // demo 也只在 App 非 active 时才真正请求，不影响 UI 用例的前台路径）。
+        let activity = RecognizeActivityPublisherLive(diagnostics: diagnostics)
         #if DEBUG
         if demo {
             let scenario = DemoRecognizeScenario.resolve()
@@ -47,7 +50,7 @@ extension AppContainer {
             )
             let model: RecognizeModel = factory.makeRecognizeModel(
                 engine: engine, starter: starter, settings: settings,
-                settingsOpener: DemoSettingsOpener())
+                settingsOpener: DemoSettingsOpener(), activity: activity)
             return (engine: engine, model: model)
         }
         #endif
@@ -67,7 +70,8 @@ extension AppContainer {
         )
         let model: RecognizeModel = factory.makeRecognizeModel(
             engine: engine, starter: starter, settings: settings,
-            settingsOpener: SystemSettingsOpeningLive(diagnostics: diagnostics))
+            settingsOpener: SystemSettingsOpeningLive(diagnostics: diagnostics),
+            activity: activity)
         return (engine: engine, model: model)
     }
 }

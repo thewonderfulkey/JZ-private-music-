@@ -27,6 +27,8 @@ enum RecognizeStagePhase: String, Equatable, Sendable {
 /// 识曲舞台（FR-REC-001/002/009；旧版 `RecognizeStage` 移植 + v3 令牌）。
 ///
 /// - 单按钮：`recognize.mic`（idle/result/noMatch/failed → 开始；listening/resolving → 取消）。
+/// - 持续识别（T107）：`noMatch` 续轮间隙（`isRetrying`）不抖屏、无障碍标签仍是「取消」；
+///   `isBusy`（含会话启动/续轮瞬间）语义为取消。
 /// - 状态机值在 `recognize.stage.state`（值 = idle/listening/resolving/result/noMatch/failed），
 ///   按钮本身的 `accessibilityValue` 同值，动画/用例都可读。
 /// - 动效全部来自 `RecognizeMotion` 纯函数；Reduce Motion 时去掉循环/位移，只留静态与淡入。
@@ -37,6 +39,8 @@ struct RecognizeStage: View {
     let level: Float
     let remaining: Int
     let totalSeconds: Int
+    let isBusy: Bool
+    let isRetrying: Bool
     let onTap: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -67,7 +71,9 @@ struct RecognizeStage: View {
             switch newPhase {
             case .listening: Haptics.listeningStart()
             case .result: Haptics.success()
-            case .noMatch: Haptics.warning()
+            case .noMatch:
+                // 持续识别续轮间隙不是「没听出来」终态：不抖屏（见 shakePaused）也不发警告触觉。
+                if !isRetrying { Haptics.warning() }
             case .failed: Haptics.error()
             case .idle, .resolving: break
             }
@@ -101,11 +107,11 @@ struct RecognizeStage: View {
     }
 
     private var shakePaused: Bool {
-        reduceMotion || !(phase == .noMatch || phase == .failed)
+        reduceMotion || isRetrying || !(phase == .noMatch || phase == .failed)
     }
 
     private func shakeOffset(elapsed: Double) -> CGFloat {
-        guard phase == .noMatch || phase == .failed else { return 0 }
+        guard !isRetrying, phase == .noMatch || phase == .failed else { return 0 }
         return CGFloat(RecognizeMotion.shakeOffset(elapsed: elapsed))
     }
 
@@ -323,8 +329,9 @@ struct RecognizeStage: View {
         }
     }
 
-    /// 单按钮语义：listening/resolving 时是「取消」，其余是「开始」。
+    /// 单按钮语义：会话进行中（含 noMatch 续轮间隙）/聆听/辨认 = 「取消」，其余 = 「开始」。
     private var accessibilityLabel: String {
+        if isBusy || isRetrying { return RecognizeCopy.cancelAccessibility }
         switch phase {
         case .listening, .resolving: return RecognizeCopy.cancelAccessibility
         case .idle, .result, .noMatch, .failed: return RecognizeCopy.startAccessibility

@@ -276,6 +276,23 @@ private actor ImportFakeFiles: ImportFilePorting {
                                         path: "Download/Music", isDefault: true)
     }
 
+    func shareTempPath(for requestID: DownloadID, fileName: String) async -> String {
+        "/tmp/JZShare/\(requestID.rawValue.uuidString)/\(fileName)"
+    }
+
+    func removeShareTemp(at path: String) async -> Bool {
+        guard path.hasPrefix("/tmp/JZShare/") else { return false }
+        let existed = contents[path] != nil
+        contents[path] = nil
+        return existed
+    }
+
+    func cleanupShareTemps() async {
+        for key in Array(contents.keys) where key.hasPrefix("/tmp/JZShare/") {
+            contents[key] = nil
+        }
+    }
+
     func baseDirectoryURL() async -> URL {
         URL(fileURLWithPath: "/docs", isDirectory: true)
     }

@@ -245,4 +245,209 @@ extension DemoDownloadServing: LocalRecordWriting {
         }
     }
 }
+
+// MARK: - T106 分享假件（仅 DEBUG + JZ_DEMO=1；系统分享面板绝不真的弹出）
+
+/// 场景环境变量（仅 DEBUG UI 用例）：
+/// - 默认 / `downloaded`：按现有下载 seed，晴天/稻香已下载 320K（`JZ_DEMO_SHARE_SCENARIO` 不设时的默认）；
+/// - `fresh`：视为都没下载，任何档位都走临时下载并按所选档完成；
+/// - `low`：视为未下载，来源只有 128K（选 320K/FLAC 会弹低档确认）；
+/// - `missing-cover` / `sidecar-only`：临时文件完成后元数据内嵌明确失败，验证清理与提示。
+actor DemoShareServing: ShareSongServing {
+    private let scenario: String
+    private var downloadedFiles: [TrackID: DownloadedFile] = [:]
+    private var order: [DownloadID] = []
+    private var itemsByID: [DownloadID: DownloadItem] = [:]
+    private var continuations: [UUID: AsyncStream<[DownloadItem]>.Continuation] = [:]
+
+    init() {
+        let env = ProcessInfo.processInfo.environment
+        let scenario = env["JZ_DEMO_SHARE_SCENARIO"] ?? "downloaded"
+        self.scenario = scenario
+        if scenario == "downloaded" || scenario.isEmpty {
+            self.downloadedFiles = Self.seededDownloadedFiles()
+        }
+    }
+
+    private static func seededDownloadedFiles() -> [TrackID: DownloadedFile] {
+        var qualities: [String: QualityTier] = [:]
+        for item in DemoDownloadServing.seed()
+        where item.status == .completed && !item.fileMissing {
+            qualities[downloadKey(item.track.title, item.track.artistLine)] =
+                item.actualQuality ?? item.requestedQuality
+        }
+        var files: [TrackID: DownloadedFile] = [:]
+        for track in DemoMode.tracks {
+            guard let quality = qualities[downloadKey(track.title, track.artistLine)] else { continue }
+            files[track.id] = makeDownloadedFile(track: track, quality: quality)
+        }
+        return files
+    }
+
+    private static func downloadKey(_ title: String, _ artist: String) -> String {
+        title + "|" + artist
+    }
+
+    private static func makeDownloadedFile(track: DisplayedTrack,
+                                           quality: QualityTier) -> DownloadedFile {
+        let container: AudioContainer = quality == .lossless ? .flac : .mp3
+        let fileName = "\(track.artistLine) - \(track.title).\(container.fileExtension)"
+        let url = URL(fileURLWithPath: "/tmp/JZShare/demo-download/" + track.id.raw + "." + container.fileExtension)
+        return DownloadedFile(trackID: track.id, url: url, fileName: fileName,
+                              bytes: 3_200_000, quality: quality,
+                              backend: BackendID("qq-official"), container: container)
+    }
+
+    func downloadedFileForShare(for trackID: TrackID) async -> DownloadedFile? {
+        downloadedFiles[trackID]
+    }
+
+    func shareItems() async -> [DownloadItem] { snapshot() }
+
+    func shareChanges() async -> AsyncStream<[DownloadItem]> {
+        let (stream, continuation) = AsyncStream<[DownloadItem]>.makeStream()
+        let id = UUID()
+        continuations[id] = continuation
+        continuation.yield(snapshot())
+        continuation.onTermination = { [weak self] _ in
+            Task { await self?.drop(id) }
+        }
+        return stream
+    }
+
+    func beginShareDownload(_ track: DisplayedTrack,
+                            quality: QualityTier) async -> ShareDownloadStart {
+        if let existing = downloadedFiles[track.id] {
+            if existing.quality == quality { return .useExisting(existing) }
+            return .qualityMismatch(downloaded: existing.quality)
+        }
+        let actual: QualityTier = scenario == "low" ? .standard : quality
+        let container: AudioContainer = actual == .lossless ? .flac : .mp3
+        let fileName = "\(track.artistLine) - \(track.title).\(container.fileExtension)"
+        let item = DownloadItem(track: track, requestedQuality: quality,
+                                actualQuality: actual, backend: BackendID("qq-official"),
+                                container: container, status: .resolving,
+                                progress: .zero, fileName: fileName)
+        itemsByID[item.id] = item
+        order.append(item.id)
+        broadcast()
+        let id = item.id
+        Task { await self.run(id: id, requested: quality, actual: actual) }
+        return .started(id)
+    }
+
+    func confirmShareDownload(_ id: DownloadID) async {
+        guard var item = itemsByID[id], item.status == .awaitingConfirmation else { return }
+        item.status = .downloading
+        item.confirmedLowerQuality = true
+        item.progress = DownloadProgress(receivedBytes: 0, expectedBytes: 2_000_000)
+        itemsByID[id] = item
+        broadcast()
+        Task { await self.finish(id: id) }
+    }
+
+    func declineShareDownload(_ id: DownloadID) async { remove(id) }
+
+    func cancelShareDownload(_ id: DownloadID) async { remove(id) }
+
+    func finishShareDownload(_ id: DownloadID) async { remove(id) }
+
+    func shareFileURL(for id: DownloadID) async -> URL? {
+        guard let path = itemsByID[id]?.localPath else { return nil }
+        return URL(fileURLWithPath: path)
+    }
+
+    private func run(id: DownloadID, requested: QualityTier, actual: QualityTier) async {
+        do {
+            try await Task.sleep(nanoseconds: 200_000_000)
+        } catch {
+            return
+        }
+        guard var item = itemsByID[id] else { return }
+        item.actualQuality = actual
+        if actual.rank < requested.rank {
+            item.status = .awaitingConfirmation
+            itemsByID[id] = item
+            broadcast()
+            return
+        }
+        item.status = .downloading
+        item.progress = DownloadProgress(receivedBytes: 0, expectedBytes: 2_000_000)
+        itemsByID[id] = item
+        broadcast()
+        await finish(id: id)
+    }
+
+    private func finish(id: DownloadID) async {
+        do {
+            try await Task.sleep(nanoseconds: 300_000_000)
+        } catch {
+            return
+        }
+        guard var item = itemsByID[id] else { return }
+        item.status = .completed
+        item.failure = nil
+        item.finishedAt = Date()
+        if let fileName = item.fileName {
+            item.localPath = "/tmp/JZShare/\(id.rawValue.uuidString)/\(fileName)"
+        }
+        item.progress = DownloadProgress(receivedBytes: 2_000_000, expectedBytes: 2_000_000)
+        itemsByID[id] = item
+        broadcast()
+    }
+
+    private func remove(_ id: DownloadID) {
+        itemsByID[id] = nil
+        order.removeAll { $0 == id }
+        broadcast()
+    }
+
+    private func drop(_ id: UUID) {
+        continuations[id] = nil
+    }
+
+    private func snapshot() -> [DownloadItem] {
+        order.compactMap { itemsByID[$0] }
+    }
+
+    private func broadcast() {
+        let value = snapshot()
+        for continuation in continuations.values {
+            continuation.yield(value)
+        }
+    }
+}
+
+/// demo 元数据内嵌假件：默认返回 `.written`；场景变量可固定为缺封面/仅旁车以验证失败清理。
+actor DemoShareMetadata: ShareMetadataEmbedding {
+    func embedShareMetadata(for track: DisplayedTrack,
+                            filePath: String,
+                            container: AudioContainer) async -> ShareMetadataEmbeddingOutcome {
+        switch ProcessInfo.processInfo.environment["JZ_DEMO_SHARE_SCENARIO"] ?? "" {
+        case "missing-cover":
+            return .missingCover
+        case "sidecar-only":
+            return .sidecarOnly
+        default:
+            return .written
+        }
+    }
+}
+
+/// demo 系统分享 presenter：只记录调用并异步回调完成（不弹 UIActivityViewController）。
+@MainActor
+final class DemoSharePresenter: SharePresenting {
+    private(set) var requests: [SharePresentationRequest] = []
+    private(set) var completionCount = 0
+
+    func present(_ request: SharePresentationRequest,
+                 completion: @escaping @Sendable (Bool) -> Void) {
+        requests.append(request)
+        Task { @MainActor in
+            await Task.yield()
+            completionCount += 1
+            completion(true)
+        }
+    }
+}
 #endif

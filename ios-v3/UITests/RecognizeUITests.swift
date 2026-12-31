@@ -13,7 +13,9 @@ import CoreGraphics
 /// - 不依赖固定坐标：滚动用右侧边缘拖动，定位一律按 identifier / label；
 /// - 只有 `testRecognizeStartsCountdownAndCancels` 改 `recognizeSeconds`（改 20 后恢复 12），
 ///   并在 `tearDown` 兜底恢复 12；其余用例不改设置。
-/// - 截图附件名自带中文子串（`识曲-结果卡` / `识曲-其他版本` / `识曲-无匹配` / `识曲-无权限` / `识曲-历史`），
+/// - T107 口径变更：识曲是持续会话（`noMatch` 自动续轮，直到 result/failed 或取消）；
+///   切离 Tab / 打开播放页不再停止；`channelfail/noperm/quiet` 仍按原样失败停止（不自动重试）。
+/// - 截图附件名自带中文子串（`识曲-结果卡` / `识曲-其他版本` / `识曲-自动续轮` / `识曲-无权限` / `识曲-历史`），
 ///   CI 按子串导出（`attachScreen`）。
 final class RecognizeUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -39,7 +41,7 @@ final class RecognizeUITests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: - 1. 倒计时 / 取消 / 切离 Tab 自动停 / 听 N 秒菜单（ok；S1-1、S1-9）
+    // MARK: - 1. 倒计时 / 取消 / 切离 Tab 不停 / 听 N 秒菜单（ok；S1-1、S1-9；T107）
 
     func testRecognizeStartsCountdownAndCancels() {
         // tick 放慢到 30s：Intel CI 上 XCUITest 查询/截图开销可超过 8s（#20/#22 实测首值被跑到 19）；仍验证首值 20，取消发生在早问之前。
@@ -91,7 +93,7 @@ final class RecognizeUITests: XCTestCase {
         XCTAssertTrue(waitForMenuLabel(12), "恢复「听 12 秒」后菜单没更新：\(menuButton().label)")
         needsSecondsRestore = false
 
-        // 再开始 → 切离识曲 Tab（去下载）→ 自动停；回识曲页应回 idle
+        // 再开始 → 切离识曲 Tab（去下载）→ 不自动停（T107）；回识曲页应仍在识别，再取消回 idle
         tapStage()
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 8),
                       "第二次点麦克风后应进入聆听态")
@@ -105,10 +107,110 @@ final class RecognizeUITests: XCTestCase {
         recognizeTab.tap()
         XCTAssertTrue(app.staticTexts["screen.recognize"].waitForExistence(timeout: 10),
                       "切回识曲页后没有 screen.recognize")
+        XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 8),
+                      "切离识曲 Tab 应继续识别（T107 离开不停止），实际：\(element("recognize.status.title").label)")
+        XCTAssertTrue(element("recognize.countdown").waitForExistence(timeout: 5),
+                      "切回识曲页后聆听倒计时应仍在")
+        XCTAssertEqual(element("recognize.mic").label, "取消识曲", "切回后舞台按钮仍应为取消")
+        XCTAssertFalse(element("recognize.retry").exists, "识别中不应显示重试按钮")
+        // 再点一下取消 → 回 idle，不出结果
+        tapStage()
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.idleTitle, timeout: 8),
-                      "切离识曲 Tab 后聆听没有自动停，实际：\(element("recognize.status.title").label)")
-        XCTAssertFalse(element("recognize.countdown").exists, "切离 Tab 后倒计时不应残留")
-        XCTAssertFalse(element("recognize.result.card").exists, "切离 Tab 取消后不应迟到出结果")
+                      "取消后应回 idle，实际：\(element("recognize.status.title").label)")
+        XCTAssertFalse(element("recognize.countdown").exists, "取消后倒计时不应残留")
+        XCTAssertFalse(element("recognize.result.card").exists, "取消后不应迟到出结果")
+    }
+
+    // MARK: - 1b. 持续识别：没听出来自动续轮直到取消（nomatch；T107）
+
+    func testNoMatchAutoContinuesUntilCancelled() {
+        // tick 400ms：一轮 12 tick ≈ 4.8s；等 6.2s 应已进入第二轮聆听（自动续轮）。
+        launch(scenario: "nomatch", extra: ["JZ_RECOGNIZE_TICK_MS": "400"])
+        tapStage()
+        XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 8),
+                      "点麦克风后应进入聆听态，实际：\(element("recognize.status.title").label)")
+        XCTAssertEqual(element("recognize.mic").label, "取消识曲", "聆听态舞台 aria label 应为取消")
+        settle(6.2)
+        XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 8),
+                      "nomatch 一轮后应自动续轮回聆听（不停在失败态），实际：\(element("recognize.status.title").label)")
+        XCTAssertTrue(element("recognize.countdown").waitForExistence(timeout: 5),
+                      "自动续轮应仍在聆听倒计时")
+        XCTAssertFalse(element("recognize.retry").exists, "自动续轮期间不显示重试按钮")
+        XCTAssertEqual(element("recognize.mic").label, "取消识曲", "续轮期间按钮仍应是取消")
+        attachScreen("识曲-自动续轮")
+        tapStage()
+        XCTAssertTrue(waitForStatusTitle(RecognizeUITests.idleTitle, timeout: 8),
+                      "取消后应回 idle，实际：\(element("recognize.status.title").label)")
+        XCTAssertFalse(element("recognize.countdown").exists, "取消后倒计时不应残留")
+        XCTAssertFalse(element("recognize.result.card").exists, "取消后不应迟到出结果")
+    }
+
+    // MARK: - 1c. 失败仍然停止（channelfail / noperm / quiet；T107 不自动重试）
+
+    func testChannelFailureStopsWithoutAutoRetry() {
+        launch(scenario: "channelfail", extra: ["JZ_RECOGNIZE_TICK_MS": "250"])
+        tapStage()
+        XCTAssertTrue(waitForStatusTitle("识别没成功", timeout: 15),
+                      "通道失败应停在失败态，实际：\(element("recognize.status.title").label)")
+        let retry = element("recognize.retry")
+        XCTAssertTrue(retry.waitForExistence(timeout: 5), "通道失败应显示重试按钮")
+        XCTAssertEqual(retry.label, "再试一次")
+        XCTAssertEqual(element("recognize.mic").label, "开始听歌识曲", "失败后舞台按钮应回到开始")
+        settle(1.2)
+        XCTAssertTrue(waitForStatusTitle("识别没成功", timeout: 3),
+                      "通道失败不应自动续轮，实际：\(element("recognize.status.title").label)")
+        XCTAssertFalse(element("recognize.countdown").exists)
+    }
+
+    func testNoPermissionStopsWithSettingsEntry() {
+        launch(scenario: "noperm")
+        tapStage()
+        XCTAssertTrue(waitForStatusTitle("需要麦克风权限", timeout: 8),
+                      "无权限应停在权限失败态，实际：\(element("recognize.status.title").label)")
+        XCTAssertTrue(element("recognize.openSettings").waitForExistence(timeout: 5),
+                      "无权限失败应显示去设置")
+        XCTAssertTrue(element("recognize.retry").waitForExistence(timeout: 5), "无权限失败应显示再试一次")
+        XCTAssertEqual(element("recognize.retry").label, "再试一次")
+        XCTAssertEqual(element("recognize.mic").label, "开始听歌识曲")
+        settle(1.0)
+        XCTAssertTrue(waitForStatusTitle("需要麦克风权限", timeout: 3),
+                      "权限拒绝不应自动续轮，实际：\(element("recognize.status.title").label)")
+    }
+
+    func testTooQuietStopsWithoutAutoRetry() {
+        launch(scenario: "quiet", extra: ["JZ_RECOGNIZE_TICK_MS": "250"])
+        tapStage()
+        XCTAssertTrue(waitForStatusTitle("几乎没听到声音", timeout: 15),
+                      "几乎无声应停在采集失败态，实际：\(element("recognize.status.title").label)")
+        let retry = element("recognize.retry")
+        XCTAssertTrue(retry.waitForExistence(timeout: 5), "采集失败应显示重试按钮")
+        XCTAssertEqual(retry.label, "再试一次")
+        XCTAssertEqual(element("recognize.mic").label, "开始听歌识曲")
+        settle(1.2)
+        XCTAssertTrue(waitForStatusTitle("几乎没听到声音", timeout: 3),
+                      "采集失败不应自动续轮，实际：\(element("recognize.status.title").label)")
+    }
+
+    // MARK: - 1d. 打开播放页不停止识别（T107）
+
+    func testOpeningPlayerDoesNotStopRecognition() {
+        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "30000"])
+        tapStage()
+        XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 8),
+                      "点麦克风后应进入聆听态")
+        XCTAssertEqual(element("recognize.mic").label, "取消识曲")
+        openPlayer()
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8), "播放页没打开")
+        settle(0.6)
+        closePlayer()
+        XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 8),
+                      "打开播放页不应停止识别，实际：\(element("recognize.status.title").label)")
+        XCTAssertTrue(element("recognize.countdown").waitForExistence(timeout: 5),
+                      "回到识曲页后倒计时应仍在")
+        XCTAssertEqual(element("recognize.mic").label, "取消识曲", "播放页回来后仍应可取消")
+        tapStage()
+        XCTAssertTrue(waitForStatusTitle(RecognizeUITests.idleTitle, timeout: 8),
+                      "取消后应回 idle，实际：\(element("recognize.status.title").label)")
     }
 
     // MARK: - 2. 主结果起播：队列 = 主 + 其它版本（ok；S1-5、S1-6）

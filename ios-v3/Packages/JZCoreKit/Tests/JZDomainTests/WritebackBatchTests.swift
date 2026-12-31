@@ -151,6 +151,23 @@ private actor WBFiles: ImportFilePorting {
     }
 
     func resetSaveLocation() async {}
+
+    func shareTempPath(for requestID: DownloadID, fileName: String) async -> String {
+        "/tmp/JZShare/\(requestID.rawValue.uuidString)/\(fileName)"
+    }
+
+    func removeShareTemp(at path: String) async -> Bool {
+        guard path.hasPrefix("/tmp/JZShare/") else { return false }
+        let existed = contents[path] != nil
+        contents[path] = nil
+        return existed
+    }
+
+    func cleanupShareTemps() async {
+        for key in Array(contents.keys) where key.hasPrefix("/tmp/JZShare/") {
+            contents[key] = nil
+        }
+    }
 }
 
 private actor WBImportSource: LocalImportSourceing {
@@ -266,6 +283,56 @@ private func wbGoodLyrics() -> LyricsDocument {
 }
 
 final class WritebackBatchTests: XCTestCase {
+    // MARK: - T106 分享临时文件元数据内嵌（唯一 CoverResolver/ImageLoader/TagWritingPort）
+
+    private func shareTrack() -> DisplayedTrack {
+        DisplayedTrack(id: TrackID(platform: "qq", raw: "share-1"), title: "晴天",
+                       artists: ["周杰伦"], album: "叶惠美", duration: 60,
+                       coverURL: "https://img.example/cover.jpg", platform: .qq)
+    }
+
+    func testShareMetadataEmbeddingWritesCoverTitleArtistAlbum() async {
+        let writer = WBWriter()
+        let cover = Data("jpeg-cover".utf8)
+        let harness = await WBHarness(writer: writer, count: 1,
+                                      cover: WBCover(url: "https://img.example/cover.jpg"),
+                                      images: WBImages(data: cover))
+        let outcome = await harness.library.embedShareMetadata(
+            for: shareTrack(), filePath: "/tmp/JZShare/request-1/晴天.mp3", container: .mp3)
+        XCTAssertEqual(outcome, .written, "只有 .written 才算成功")
+        let fields = await writer.writtenFields
+        XCTAssertEqual(fields.count, 1)
+        XCTAssertEqual(fields.first?.title, "晴天")
+        XCTAssertEqual(fields.first?.artist, "周杰伦")
+        XCTAssertEqual(fields.first?.album, "叶惠美")
+        XCTAssertEqual(fields.first?.coverData, cover)
+        let paths = await writer.writtenPaths
+        XCTAssertEqual(paths, ["/tmp/JZShare/request-1/晴天.mp3"])
+    }
+
+    func testShareMetadataEmbeddingMissingCoverFailsWithoutWriting() async {
+        let writer = WBWriter()
+        let harness = await WBHarness(writer: writer, count: 1)
+        let outcome = await harness.library.embedShareMetadata(
+            for: shareTrack(), filePath: "/tmp/JZShare/request-1/晴天.mp3", container: .mp3)
+        XCTAssertEqual(outcome, .missingCover)
+        let fields = await writer.writtenFields
+        XCTAssertTrue(fields.isEmpty, "缺封面不得写文件")
+    }
+
+    func testShareMetadataEmbeddingSidecarOnlyContainerFailsWithoutWriting() async {
+        let writer = WBWriter()
+        let cover = Data("jpeg-cover".utf8)
+        let harness = await WBHarness(writer: writer, count: 1,
+                                      cover: WBCover(url: "https://img.example/cover.jpg"),
+                                      images: WBImages(data: cover))
+        let outcome = await harness.library.embedShareMetadata(
+            for: shareTrack(), filePath: "/tmp/JZShare/request-1/晴天.wav", container: .wav)
+        XCTAssertEqual(outcome, .sidecarOnly)
+        let fields = await writer.writtenFields
+        XCTAssertTrue(fields.isEmpty, "不能原地写封面的容器不得写旁车冒充成功")
+    }
+
     func testBatchWritebackWritesEveryTargetAndReportsCounts() async {
         let harness = await WBHarness(writer: WBWriter(), count: 3)
         let ids = (1...3).map(wbItem).map(\.track.id)

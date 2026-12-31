@@ -170,10 +170,10 @@ def check_system_surface(root: Path, src: str, widget_body: str) -> list[str]:
             if bundle_id != "$(PRODUCT_BUNDLE_IDENTIFIER)":
                 problems.append("App/Resources/Info.plist 的 CFBundleIdentifier 应引用 $(PRODUCT_BUNDLE_IDENTIFIER)")
 
-    # 无 App Group / 无 entitlements（需求 C7/C8；FR-SYS-007 不做 CarPlay/LiveActivity）。
+    # 无 App Group / 无 entitlements（需求 C7/C8；不做 CarPlay；Live Activity 走 Info.plist，无需 entitlements）。
     base = root / "ios-v3"
     for entitlements in sorted(base.rglob("*.entitlements")):
-        problems.append(f"M8 口径不做 App Group / CarPlay / Live Activity，不应出现 entitlements："
+        problems.append(f"口径不做 App Group / CarPlay（Live Activity 也不需要 entitlements），不应出现 entitlements："
                         f"{entitlements.relative_to(root)}")
     app_group_tokens = ("application-groups", "com.apple.security.application-groups", "group.com.jz")
     for rel in ("App/Resources/Info.plist", "Widget/Info.plist"):

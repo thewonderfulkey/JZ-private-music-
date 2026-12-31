@@ -69,6 +69,8 @@ final class AppContainer {
     let downloadMetadataAutoFill: DownloadMetadataAutoFill
     let localLibraryService: any LocalLibraryServing
     let localLibrary: LocalLibraryModel
+    /// T106：分享唯一视图模型（卡片 + 歌曲；装配见本文件；makeShareModel 由 FeatureFactory 提供）。
+    let shareModel: ShareModel
     /// M5：收藏域（唯一写入口是 library）+ 最近播放记录
     let favorites: FavoriteModel
     let recentRecorder: RecentPlayRecorder
@@ -172,7 +174,7 @@ final class AppContainer {
         let downloadNotifications = Self.makeDownloadNotifications(
             demo: demo, settings: settings, diagnostics: diagnostics)
         self.downloadNotifications = downloadNotifications
-        let (downloadService, downloadRecords, losslessUpgradeService) = Self.makeDownloadService(
+        let (downloadService, downloadRecords, losslessUpgradeService, shareService) = Self.makeDownloadService(
             demo: demo, settings: settings, files: files, downloadFiles: downloadFiles,
             notifications: downloadNotifications,
             streams: qualityStreams, diagnostics: diagnostics, seeds: seedProvider
@@ -212,7 +214,8 @@ final class AppContainer {
         // ── M6-S1 发现页：图片管线 + 缓存 + 仓库 + 引擎（首帧 prime 在 FeatureFactory 之前算出）──
         let imageLoader = RemoteImageLoaderLive(transport: network, diagnostics: diagnostics)
         self.imageLoader = imageLoader
-        self.coverResolver = Self.makeCoverResolver(network: network, diagnostics: diagnostics, networkStatus: networkStatus, nowPlaying: nowPlaying, playback: playback, imageLoader: imageLoader, downloads: downloadService, downloadFiles: downloadFiles) // M8-6 T7：封面兜底 + 旁车定位 + Now Playing 封面来源
+        let coverResolver = Self.makeCoverResolver(network: network, diagnostics: diagnostics, networkStatus: networkStatus, nowPlaying: nowPlaying, playback: playback, imageLoader: imageLoader, downloads: downloadService, downloadFiles: downloadFiles) // M8-6 T7：封面兜底 + 旁车定位 + Now Playing 封面来源
+        self.coverResolver = coverResolver
         // UI 用例（JZ_DEMO）发现页缓存用内存实现（避免跨用例残留今日缓存）；真实路径/Release 恒走磁盘 DiscoverCacheLive。
         let discoverBacking: any DiscoverCacheBacking
         #if DEBUG
@@ -364,6 +367,12 @@ final class AppContainer {
         self.downloadMetadataAutoFill = DownloadMetadataAutoFill(
             downloads: downloadService, filler: localLibraryService, diagnostics: diagnostics)
         self.localLibrary = factory.makeLocalLibraryModel(serving: localLibraryService)
+
+        // ── T106 分享（真实：DownloadEngine 分享临时下载 + LocalLibrary 内嵌标签 + UIKit presenter；
+        //    demo：内存假服务/假元数据/假 presenter，系统分享面板不会真的弹出）──
+        self.shareModel = Self.makeShareModel(demo: demo, factory: factory, shareService: shareService,
+                                              localLibrary: localLibraryService, covers: coverResolver,
+                                              images: imageLoader, diagnostics: diagnostics)
 
         // ── M5-S4 设置页（唯一 SettingsStore + 各域管理端口）──
         let settingsModel = factory.makeSettingsModel(

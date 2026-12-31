@@ -5,10 +5,12 @@ import JZCore
 ///
 /// 状态机（NFR-ARCH-006）：`idle → listening(remaining,total) → resolving → result/noMatch/failed`；
 /// 活跃期（listening/resolving，含权限/启动阶段）可 `cancel()` → `idle`；终态（result/noMatch/failed/idle）
-/// 的 `cancel()` 是 no-op（保留结果）；`start(seconds:)` 从任意态重新开始（先取消旧活跃 run）。
+/// 的 `cancel()` 是 no-op（保留结果）；`start(seconds:)` 从任意态重新开始（单轮，先取消旧活跃 run）；
+/// `startSession(seconds:)` 为持续识别会话（T107）：`.noMatch` 自动续轮，直到 result/failed 或 cancel。
 ///
 /// 诊断（真机 grep；`recognize.channel.*` 由 adapter 唯一负责，engine 不重复记）：
-/// `recognize.start:seconds=N`、`recognize.permission.denied`、`recognize.capture.failed:<reason>`、
+/// `recognize.start:seconds=N`（每轮一条）、`recognize.session.retry`（持续识别续轮）、
+/// `recognize.permission.denied`、`recognize.capture.failed:<reason>`、
 /// `recognize.capture:peak=…,rms=…,active=…,wmed=…,wmax=…,act0.004=…,act0.010=…,act0.020=…`（录满后的响度画像，只内存 ring）、
 /// `recognize.capture.early:…`（6s 早问前的同一套画像，只内存 ring）、
 /// `recognize.early.kugou:hit=N|miss`、`recognize.early.kugou:skip-silent`（6s 静音不发请求，继续录满）、
@@ -88,20 +90,58 @@ public actor RecognizeEngine: RecognizeControlling {
         await history.clearRecognizeHistory()
     }
 
-    /// 开始一轮识别：先取消旧活跃 run，再从头开始；`await` 整轮直到终态才返回。
-    /// 时长归一化到 12/15/20（非法回默认 12）。
+    /// 开始一轮识别（单轮；既有调用/单测保留）：先取消旧活跃 run，再从头开始；`await` 整轮直到终态才返回。
+    /// 时长归一化到 12/15/20（非法回默认 12）；`.noMatch` 停在 noMatch，不自动续轮。
     public func start(seconds: Int) async {
+        await begin(seconds: seconds, continuous: false)
+    }
+
+    /// 持续识别会话（T107）：每轮沿用 12/15/20 秒；一轮 `.noMatch` 自动再听一轮，
+    /// 直到 result / failed 或用户 cancel；权限拒绝/采集失败/通道失败仍按现有失败提示停止（不自动重试）。
+    /// 唯一会话循环在 `runSession`（同一 `runTask` 跨轮存活，`cancel()` 可停）；续轮策略在 JZCore
+    /// `RecognizeSessionPolicy`。
+    public func startSession(seconds: Int) async {
+        await begin(seconds: seconds, continuous: true)
+    }
+
+    /// 单轮/会话共用的任务壳：先取消旧活跃 run，再按 `continuous` 跑 1 轮或多轮。
+    private func begin(seconds: Int, continuous: Bool) async {
         await cancel()
         let totalSeconds = RecognizePolicies.normalizedSeconds(seconds)
         generation &+= 1
         let runGeneration = generation
         let task = Task<Void, Never> { [weak self] in
             guard let self else { return }
-            await self.run(generation: runGeneration, totalSeconds: totalSeconds)
+            await self.runSession(generation: runGeneration, totalSeconds: totalSeconds,
+                                  continuous: continuous)
         }
         runTask = task
         await task.value
         if isCurrent(runGeneration) { runTask = nil }
+    }
+
+    /// 会话内循环（T107）：单轮 `run` 到终态后按 `RecognizeSessionPolicy` 决定是否续轮。
+    private func runSession(generation runGeneration: UInt64, totalSeconds: Int, continuous: Bool) async {
+        while true {
+            guard isCurrent(runGeneration), !Task.isCancelled else { return }
+            await run(generation: runGeneration, totalSeconds: totalSeconds)
+            guard isCurrent(runGeneration), !Task.isCancelled else { return }
+            let outcome = sessionOutcome(of: currentState)
+            guard continuous, RecognizeSessionPolicy.shouldContinue(after: outcome) else { return }
+            diagnostics?.record("recognize.session.retry", level: .info)
+        }
+    }
+
+    /// Domain 状态 → JZCore 续轮归类（只是映射；续轮策略只在 `RecognizeSessionPolicy`）。
+    private func sessionOutcome(of state: RecognizeState) -> RecognizeSessionOutcome {
+        switch state {
+        case .idle: return .idle
+        case .listening: return .listening
+        case .resolving: return .resolving
+        case .result: return .result
+        case .noMatch: return .noMatch
+        case .failed: return .failed
+        }
     }
 
     /// 取消：只在活跃期（listening/resolving 或仍有活跃 run）生效 → 停采集、取消 task、清运行态、回 idle；

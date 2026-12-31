@@ -28,6 +28,8 @@ public struct RootShellView: View {
     private let sleepModel: SleepModel
     /// M8-6 IMP：歌单导入 / 我的歌单唯一视图模型（发现模块/整页/详情 + 设置 → 歌单 → 导入歌单共用同一份）。
     private let playlistImport: PlaylistImportModel
+    /// T106：分享唯一视图模型（播放页「更多 → 分享」打开同一份；临时下载清理也归它）。
+    private let shareModel: ShareModel
     private let onOpenPlayer: () -> Void
     private let initialDeepLink: URL?
     private let launchGate: LaunchGate?
@@ -55,6 +57,7 @@ public struct RootShellView: View {
                 recognizeModel: RecognizeModel,
                 sleepModel: SleepModel,
                 playlistImport: PlaylistImportModel,
+                shareModel: ShareModel,
                 onOpenPlayer: @escaping () -> Void = {},
                 initialDeepLink: URL? = nil,
                 launchGate: LaunchGate? = nil,
@@ -76,6 +79,7 @@ public struct RootShellView: View {
         self.recognizeModel = recognizeModel
         self.sleepModel = sleepModel
         self.playlistImport = playlistImport
+        self.shareModel = shareModel
         self.onOpenPlayer = onOpenPlayer
         self.initialDeepLink = initialDeepLink
         self.launchGate = launchGate
@@ -127,13 +131,14 @@ public struct RootShellView: View {
             PlayerScreen(model: player, favorites: favorites, downloads: downloads, genre: genre,
                          discoverRepository: discoverRepository,
                          sheetColorScheme: settingsModel.appearance.colorScheme ?? colorScheme,
-                         onOpenArtist: openArtist)
+                         onOpenArtist: openArtist,
+                         shareModel: shareModel)
                 .uiTuning(tuningStore)
         }
         .onChange(of: player.isPresented) { _, presented in
             showsPlayer = presented
         }
-        .onChange(of: model.selectedTab) { old, new in
+        .onChange(of: model.selectedTab) { _, new in
             // Tab 保活（U21）：把新 Tab 记入已访问集合；已访问过的 Tab 再切回时补一次旧版靠页面重建
             // 触发的重入同步（见 `syncTabOnReentry(_:)`）。当前 Tab 始终渲染，不依赖本回调先跑。
             let wasVisited = visitedTabs.contains(new)
@@ -142,16 +147,8 @@ public struct RootShellView: View {
                 tabReentryTick &+= 1
                 syncTabOnReentry(new)
             }
-            // 切离识曲 Tab：只取消进行中的聆听/辨认（FR-REC-002）；已出的结果保留。
-            if old == .recognize, new != .recognize {
-                Task { await recognizeModel.leave() }
-            }
-        }
-        .onChange(of: showsPlayer) { _, showing in
-            // 打开播放页：只取消进行中的聆听/辨认；结果态为空操作（不把结果清掉）。
-            if showing {
-                Task { await recognizeModel.leave() }
-            }
+            // T107（FR-REC-002 口径变更）：切离识曲 Tab / 打开播放页不再停止进行中的识别；
+            // 会话由 RecognizeModel 持续到结果或用户取消。
         }
         .task { await player.observe() }
         // 系统面路由（K4/K16）：先订阅 wakeup 再首轮 drain（启动前投递的意图不丢），再处理启动深链；
@@ -162,6 +159,8 @@ public struct RootShellView: View {
             Task { await intentRouter.handle(url) }
         }
         .onChange(of: scenePhase) { _, phase in
+            // T107：识曲小卡只在 App 非 active 时显示（切到别的 App / 锁屏）；回 App 立即结束活动。
+            recognizeModel.setAppActive(phase == .active)
             // 生命周期必须进 reducer：退后台要落断点快照（FR-PLAY-012），回前台不打断播放
             guard let engine else { return }
             switch phase {

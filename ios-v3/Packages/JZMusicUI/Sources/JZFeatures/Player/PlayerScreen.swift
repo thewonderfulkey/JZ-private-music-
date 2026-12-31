@@ -6,13 +6,14 @@ import JZUI
 /// 播放页（C7/C8 · P2-A/P7-A/P8-A/P10-A/P12-A）：固定深色沉浸（不跟随外观）。
 /// 结构：深色背景（封面模糊 + 三档压暗）→ 顶栏 → [心动理由条] → 封面态 / 歌词态（切面板 `panelSwap`）→ 进度行 + 传输行。
 /// 手势：封面态整页下滑收起（≥56 或预测 ≥170），歌词态不启用；封面双击进歌词（不响应单击）；顶栏 chevron 可关。
-/// 弹层：队列/音源/更多/下载面板沿用既有 sheet（`sheet.queue*` / `sheet.source*` / `sheet.more.*`）。
+/// 弹层：队列/音源/分享/歌手/下载面板；T105 更多改为原生小菜单（`menu.share` / `menu.dislike`）。
 @MainActor
 struct PlayerScreen: View {
     private let model: PlayerModel
     private let favorites: FavoriteModel
     private let downloads: DownloadModel
     private let genre: GenreModel
+    private let shareModel: ShareModel
     private let discoverRepository: (any DiscoverRepositoryProtocol)?
     private let sheetColorScheme: ColorScheme
     private let onOpenArtist: (String) -> Void
@@ -22,8 +23,7 @@ struct PlayerScreen: View {
     @State private var showsLyrics = false
     @State private var showsQueue = false
     @State private var showsSource = false
-    @State private var showsMore = false
-    @State private var pending: PendingPanel?
+    @State private var showsShare = false
     @State private var dragOffset: CGFloat = 0
     /// M8-10 T4 / M8-11：多歌手旧式 chooser 弹层 + 完整歌手详情弹层；单歌手静默解析后直接弹详情。
     @State private var artistPrompt: PlayerArtistPrompt?
@@ -37,11 +37,13 @@ struct PlayerScreen: View {
          genre: GenreModel,
          discoverRepository: (any DiscoverRepositoryProtocol)? = nil,
          sheetColorScheme: ColorScheme = .light,
-         onOpenArtist: @escaping (String) -> Void = { _ in }) {
+         onOpenArtist: @escaping (String) -> Void = { _ in },
+         shareModel: ShareModel) {
         self.model = model
         self.favorites = favorites
         self.downloads = downloads
         self.genre = genre
+        self.shareModel = shareModel
         self.discoverRepository = discoverRepository
         self.sheetColorScheme = sheetColorScheme
         self.onOpenArtist = onOpenArtist
@@ -70,17 +72,11 @@ struct PlayerScreen: View {
                     .presentationDragIndicator(.visible)
                     .presentationBackground(Palette.background)
             }
-            .sheet(isPresented: $showsMore, onDismiss: runPending) {
-                // U47/U68：保留自绘更多菜单与 onDismiss→runPending 转场；medium/large + 拖动条 + 纸底（近似旧版小弹层）。
-                MoreMenu(model: model,
-                         onArtist: { keyword in queue(.artist(keyword)) },
-                         onRetryResolve: retryResolve,
-                         onDownload: { queue(.download) },
-                         onSource: { queue(.source) },
-                         onDislike: { Task { await model.dislikeCurrent() } })
-                    .presentationDetents([.medium, .large])
+            .sheet(isPresented: $showsShare, onDismiss: { shareModel.close() }) {
+                ShareSheet(model: shareModel)
+                    .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
-                    .presentationBackground(Palette.background)
+                    .presentationBackground(Palette.splashPaper)
             }
             .sheet(item: $artistPrompt, onDismiss: finishArtistSheet) { prompt in
                 if let discoverRepository {
@@ -109,6 +105,11 @@ struct PlayerScreen: View {
             .preferredColorScheme(.dark)
             .onChange(of: model.isPresented) { _, presented in
                 if !presented { dragOffset = 0 }
+            }
+            .onChange(of: model.current?.id) { _, _ in
+                if showsShare, let track = model.current {
+                    shareModel.open(track: track)
+                }
             }
             .onDisappear { dragOffset = 0 }
             .task { Haptics.prepare() }
@@ -201,7 +202,8 @@ struct PlayerScreen: View {
                              iconSize: p.topBarIconSize,
                              onClose: { model.closePlayer() },
                              onReturnToCover: hideLyrics,
-                             onMore: { showsMore = true })
+                             onShare: openShare,
+                             onDislike: dislikeAction)
                 if model.mode == .heartbeat {
                     HeartbeatStrip(model: model)
                         .padding(.horizontal, Spacing.l)
@@ -288,29 +290,21 @@ struct PlayerScreen: View {
             }
     }
 
-    // MARK: - 更多菜单转场 / 歌手跳转 / 重试
+    // MARK: - 分享 / 心动不感兴趣 / 歌手跳转
 
-    private func queue(_ panel: PendingPanel) {
-        pending = panel
-        showsMore = false
+    private func openShare() {
+        guard let track = model.current else { return }
+        shareModel.open(track: track)
+        showsShare = true
     }
 
-    private func runPending() {
-        guard let panel = pending else { return }
-        pending = nil
-        switch panel {
-        case .download:
-            if let track = model.current {
-                downloads.open(track: track)
-            }
-        case .source:
-            showsSource = true
-        case .artist(let keyword):
-            openArtist(keyword)
-        }
+    /// T105：只有心动模式（且当前有曲）在原生小菜单里额外显示「不感兴趣」。
+    private var dislikeAction: (() -> Void)? {
+        guard model.mode == .heartbeat, model.current != nil else { return nil }
+        return { Task { await model.dislikeCurrent() } }
     }
 
-    /// M8-10 T4 / M8-11：点播放页歌手（含更多菜单「查看歌手」）→ 完整歌手页；查不到才走旧搜索兜底。
+    /// M8-10 T4 / M8-11：点播放页歌手 → 完整歌手页；查不到才走旧搜索兜底。
     private func openArtist(_ keyword: String) {
         // 防止双击/弹层过渡期重复触发（旧版 openCurrentArtist 有 openingArtist 防重入）。
         guard artistPrompt == nil, pendingArtistSearch == nil, artistDetail == nil,
@@ -358,17 +352,4 @@ struct PlayerScreen: View {
         model.closePlayer()
         onOpenArtist(name)
     }
-
-    private func retryResolve() {
-        Task {
-            await model.retryLyrics()
-            await model.seek(to: model.state.position)
-        }
-    }
-}
-
-private enum PendingPanel {
-    case download
-    case source
-    case artist(String)
 }

@@ -4,21 +4,24 @@ import JZCore
 /// 下载唯一入口（FR-DL-001）：状态全在 `DownloadMachine` 里，本类只负责
 /// 「读事件 → 让状态机迁移 → 执行副作用（解析/传输/验真/落盘/通知）」。
 public actor DownloadEngine: DownloadServing {
-    private let streams: any QualityStreamServing
-    private let transport: any DownloadTransporting
+    let streams: any QualityStreamServing
+    let transport: any DownloadTransporting
     let files: any DownloadFilePort
     private let records: DownloadRecordStore
-    private let network: any DownloadNetworkPort
-    private let settings: any DownloadSettingsPort
+    let network: any DownloadNetworkPort
+    let settings: any DownloadSettingsPort
     private let notifier: any DownloadNotifying
-    private let diagnostics: any DiagnosticsPort
+    let diagnostics: any DiagnosticsPort
     /// 取流种子来源（S2：B 站榜行下载经同一 `TrackSeedProviding` 解析四平台 seed；普通记录走默认实现）。
-    private let seeds: any TrackSeedProviding
+    let seeds: any TrackSeedProviding
 
     var machines: [DownloadID: DownloadMachine] = [:]
     var order: [DownloadID] = []
     private var continuations: [UUID: AsyncStream<[DownloadItem]>.Continuation] = [:]
-    private var lastProgress: [DownloadID: Double] = [:]
+    var lastProgress: [DownloadID: Double] = [:]
+    var shareMachines: [DownloadID: DownloadMachine] = [:]
+    var shareOrder: [DownloadID] = []
+    var shareContinuations: [UUID: AsyncStream<[DownloadItem]>.Continuation] = [:]
     private var started = false
     private var startInFlight = false
     /// 启动加载期间来的并发 `start()`/`items()` 调用：等加载完成再返回，绝不返回半份空列表。
@@ -56,6 +59,8 @@ public actor DownloadEngine: DownloadServing {
             return
         }
         startInFlight = true
+        // 启动清理遗留分享临时文件（只清系统临时目录 JZShare；用户下载目录不碰）。
+        await files.cleanupShareTemps()
         let restored = await records.load()
         for item in restored {
             var machine = DownloadMachine(item: item)
@@ -318,9 +323,10 @@ public actor DownloadEngine: DownloadServing {
         }
     }
 
-    private var resolvedAudio: [DownloadID: ResolvedAudio] = [:]
+    var resolvedAudio: [DownloadID: ResolvedAudio] = [:]
 
     private func handleTransfer(_ event: DownloadTransferEvent) async {
+        if shareMachines[event.downloadID] != nil { await handleShareTransfer(event); return }
         switch event {
         case .progress(let id, let progress):
             guard machines[id]?.item?.status == .downloading else { return }
@@ -392,7 +398,7 @@ public actor DownloadEngine: DownloadServing {
         broadcast()
     }
 
-    private func blockedByNetwork() async -> Bool {
+    func blockedByNetwork() async -> Bool {
         guard await settings.wifiOnlyDownload() else { return false }
         return await network.isCellular()
     }

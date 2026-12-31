@@ -7,7 +7,7 @@ import JZUI
 ///
 /// - 页面骨架：`ScrollView` + `VStack`；顶部 `Text("识曲")` 带 `screen.recognize`（既有
 ///   `testAllFiveTabsAreReachable` 断言它是 staticText）；右上「听 N 秒」菜单与设置页写同一 `SettingsStore`。
-/// - 单按钮舞台：idle/result/noMatch/failed 点 = 开始；listening/resolving 点 = 取消（FR-REC-002）。
+/// - 单按钮舞台：以 `model.isBusy` 区分——会话进行中（含 noMatch 自动续轮间隙）点 = 取消，否则 = 开始（FR-REC-002；T107）。
 /// - 状态文案全部来自 `RecognizeModel`（字面量只在 `RecognizeCopy` / `FailureCopy`，G15/G24）。
 /// - 结果卡/其它版本/历史只读模型快照；起播只经 `RecognizeModel` 调唯一队列入口（G16/G24 R2）。
 @MainActor
@@ -126,14 +126,16 @@ public struct RecognizeScreen: View {
                        level: model.level,
                        remaining: model.remainingSeconds ?? model.recognizeSeconds,
                        totalSeconds: model.totalSeconds,
+                       isBusy: model.isBusy,
+                       isRetrying: model.isRetrying,
                        onTap: handleStageTap)
     }
 
     private func handleStageTap() {
-        switch model.state {
-        case .listening, .resolving:
+        // T107：持续识别含 noMatch 续轮瞬间；isBusy 为真（含会话启动/续轮间隙）点按 = 取消。
+        if model.isBusy {
             Task { await model.cancel() }
-        case .idle, .result, .noMatch, .failed:
+        } else {
             Task { await model.start() }
         }
     }

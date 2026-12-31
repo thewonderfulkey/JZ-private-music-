@@ -406,7 +406,7 @@ M5 片 2 的退出判据见 `docs/dev/v3-M5-plan.md` §1.5（S2-1…S2-18）。�
 | **G-12 多人/数据** | `sys.multi.devices`/`sys.multi.overwrite_keep`：有第二台设备时 pass 入 checks；**不可得 → manual 写 `unverified`（原因），入 `unverified_ids`、不入 checks，仍保留 §9-13/14；不得单机冒充/写 pass**；`sys.multi.legacy_device` 恒 `unverified`（M9）；无账号/云/同步/App Group/首选引导由 G28 + L 证 | `checks[multi.*]`、`unverified_ids`、`manual-report.md`、`d_m/**`、`gates.txt` |
 | **cleanup / post** | `sys.cleanup.actions` + `sys.cleanup.files_restored` + `sys.post.restored` 全 true；三类历史/缓存清零、下载删除、本轮 diagnostics 删除（favorites 保留）、开关/权限/日期/收藏复原、断点静默、旧版未动、心跳事件不倒退/disliked 0；`compare.json` issues=[] | `checks[cleanup.*,post.restored]`、`cleanup/**`、`post/snapshot.json`、`compare.json`、`manual-report.md` |
 | **FR-SRCH-014 / 错误文案** | 点未收录歌手→搜索已填词出结果：U/L 覆盖 + 真机抽验登记（§9-20）；`ErrorCopyAuditTests` + 20 条审计文档 + 真机抽看登记（§9-21）；G15 绿 | `swift-test.txt`、UI 日志、`docs/dev/v3-M8-error-copy-audit.md`、`manifest.unverified` |
-| **FR-SYS-007 / 范围外** | 无 CarPlay/Live Activity/Account/Cloud/Sync/App Group/统计 SDK（G28/静态；FR-SYS-007 未单列 check 但由 G28 R4 + 静态守）；iPad/G-11（片 2）不纳入 S1；通知点击以外深链/`FR-MULTI-003`/iCloud 备份缺口登记 | `gates.txt`、`manifest.unverified`、§9 |
+| **FR-SYS-007 / 范围外** | 无 CarPlay/Account/Cloud/Sync/App Group/统计 SDK（G28/静态；Live Activity 仅限识曲后台小卡，T107：NSSupportsLiveActivities + 无 App Group，由 G28/audit/真机守；FR-SYS-007 未单列 check 但由 G28 R4 + 静态守）；iPad/G-11（片 2）不纳入 S1；通知点击以外深链/`FR-MULTI-003`/iCloud 备份缺口登记 | `gates.txt`、`manifest.unverified`、§9 |
 
 **判断口径（本片）**：
 - **`device/system` 必须由 `checks.json` 总闸判**：`checks` 非空全 true（**r2 正常 45**）、`runs` 6 条全 PASS、`issues=[]`、`unverified` 24 条同序同标题、`first/last_captured_at ≥ commit_time`；缺 `checks.json` 或只有 `manual-report.md`/`export-scan.json`/`snapshot.json` 代替 → **FAIL**（保守口径，与 `evidence_m8.py` 一致）。
