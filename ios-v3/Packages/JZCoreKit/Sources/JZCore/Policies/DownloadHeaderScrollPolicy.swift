@@ -16,6 +16,20 @@ public enum DownloadHeaderScrollPolicy {
         return easeOut(clamp(offset / collapseDistance, 0, 1))
     }
 
+    /// 滚动收缩只跟真实滚动行程（T96，2026-12-31）：把橡皮筋/回弹的越界偏移夹回
+    /// `[0, 可滚动行程]`。`offset` 已加 top inset；可滚动行程 = max(0, 内容高 + 上下 inset − 容器高)。
+    /// 内容装得下（可滚动行程 0）时永远返回 0 —— 头部不跟着回弹收缩，短列表不再「位移↔头部高度」反复抖。
+    public static func clampedOffset(_ offset: Double, contentHeight: Double, containerHeight: Double,
+                                     topInset: Double, bottomInset: Double) -> Double {
+        guard offset.isFinite else { return 0 }
+        let content = contentHeight.isFinite ? contentHeight : 0
+        let container = containerHeight.isFinite ? containerHeight : 0
+        let top = topInset.isFinite ? topInset : 0
+        let bottom = bottomInset.isFinite ? bottomInset : 0
+        let scrollable = max(0, content + top + bottom - container)
+        return min(max(offset, 0), scrollable)
+    }
+
     /// ease-out 二次曲线：两端 0/1；起点斜率 2（开头跟手），终点斜率 0（收拢柔和）。
     public static func easeOut(_ linear: Double) -> Double {
         let t = clamp(linear, 0, 1)

@@ -28,7 +28,14 @@ struct HeaderScrollCollapseObserver: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content.onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top
+                // T96：回弹/橡皮筋位移不算滚动行程（短内容装得下 → 0），避免头部随回弹反复收缩。
+                let distance = geometry.contentOffset.y + geometry.contentInsets.top
+                return CGFloat(DownloadHeaderScrollPolicy.clampedOffset(
+                    Double(distance),
+                    contentHeight: Double(geometry.contentSize.height),
+                    containerHeight: Double(geometry.containerSize.height),
+                    topInset: Double(geometry.contentInsets.top),
+                    bottomInset: Double(geometry.contentInsets.bottom)))
             } action: { _, offset in
                 onOffset(offset)
             }

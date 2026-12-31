@@ -28,6 +28,39 @@ final class DownloadHeaderScrollPolicyTests: XCTestCase {
         XCTAssertEqual(last, 1, accuracy: 0.0001)
     }
 
+    func testClampedOffsetIgnoresBounceAtBothEnds() {
+        // T96：顶部下拉（负偏移）/底部回弹（超过可滚动行程）都夹回可滚动行程，头部只跟真实滚动。
+        let content = 1000.0
+        let container = 386.0
+        let bottom = 60.0
+        let scrollable = content + bottom - container
+        XCTAssertEqual(DownloadHeaderScrollPolicy.clampedOffset(-40, contentHeight: content,
+                                                                containerHeight: container,
+                                                                topInset: 0, bottomInset: bottom), 0)
+        XCTAssertEqual(DownloadHeaderScrollPolicy.clampedOffset(120, contentHeight: content,
+                                                                containerHeight: container,
+                                                                topInset: 0, bottomInset: bottom), 120)
+        XCTAssertEqual(DownloadHeaderScrollPolicy.clampedOffset(scrollable + 80, contentHeight: content,
+                                                                containerHeight: container,
+                                                                topInset: 0, bottomInset: bottom), scrollable)
+        XCTAssertEqual(DownloadHeaderScrollPolicy.clampedOffset(.nan, contentHeight: content,
+                                                                containerHeight: container,
+                                                                topInset: 0, bottomInset: bottom), 0)
+    }
+
+    func testClampedOffsetIsZeroWhenContentFits() {
+        // T96：内容装得下（5 首收藏约 358pt < 容器 386pt）→ 任何回弹位移都是 0，头部不抖。
+        for bounce in [0.0, 4.0, 12.0, 40.0] {
+            XCTAssertEqual(DownloadHeaderScrollPolicy.clampedOffset(bounce, contentHeight: 358,
+                                                                    containerHeight: 386,
+                                                                    topInset: 0, bottomInset: 0), 0)
+        }
+        // 顶部 inset 也算进可滚动行程：inset 撑出的空间不是内容滚动。
+        XCTAssertEqual(DownloadHeaderScrollPolicy.clampedOffset(10, contentHeight: 300,
+                                                                containerHeight: 386,
+                                                                topInset: 0, bottomInset: 60), 0)
+    }
+
     func testCollapseDistanceIsLongerTravelThanT50() {
         // T52：行程 240pt（T50 是 120pt，约 2 倍）——一次普通下滑仍留有余量。
         XCTAssertEqual(DownloadHeaderScrollPolicy.collapseDistance, 240)

@@ -194,21 +194,28 @@ struct LyricsPane: View {
                 LyricsList(model: model, onReturnToCover: onReturnToCover)
             }
         case .empty(let reason):
-            let instrumental = reason == .instrumental || instrumentalEmpty
-            let copy: LyricsEmptyReason = instrumental ? .instrumental : reason
-            placeholder(message: FailureCopy.lyricsEmpty(copy),
-                        identifier: "player.lyrics.empty",
-                        showsRetry: !instrumental)
+            if reason == .instrumental || instrumentalEmpty {
+                instrumentalPlaceholder()
+            } else {
+                placeholder(message: FailureCopy.lyricsEmpty(reason),
+                            identifier: "player.lyrics.empty")
+            }
         case .failed(let failure):
             if instrumentalEmpty {
-                placeholder(message: FailureCopy.lyricsEmpty(.instrumental),
-                            identifier: "player.lyrics.empty",
-                            showsRetry: false)
+                instrumentalPlaceholder()
             } else {
                 placeholder(message: FailureCopy.message(for: failure),
                             identifier: "player.lyrics.failed")
             }
         }
+    }
+
+    /// T97：纯音乐空态只保留一行文案（不带留言框图标、不带重试）。
+    private func instrumentalPlaceholder() -> some View {
+        placeholder(message: FailureCopy.lyricsEmpty(.instrumental),
+                    identifier: "player.lyrics.empty",
+                    showsRetry: false,
+                    showsIcon: false)
     }
 
     private var loadingView: some View {
@@ -226,12 +233,15 @@ struct LyricsPane: View {
     }
 
     private func placeholder(message: String, identifier: String,
-                             showsRetry: Bool = true) -> some View {
+                             showsRetry: Bool = true,
+                             showsIcon: Bool = true) -> some View {
         VStack(spacing: Spacing.m) {
-            Image(systemName: "quote.bubble")
-                .font(Typography.sectionTitle)
-                .foregroundStyle(Color.white.opacity(0.5))
-                .accessibilityHidden(true)
+            if showsIcon {
+                Image(systemName: "quote.bubble")
+                    .font(Typography.sectionTitle)
+                    .foregroundStyle(Color.white.opacity(0.5))
+                    .accessibilityHidden(true)
+            }
             Text(message)
                 .font(Typography.body)
                 .foregroundStyle(Color.white.opacity(0.82))

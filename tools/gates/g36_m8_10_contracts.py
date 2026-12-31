@@ -66,6 +66,7 @@ PLAYER_SHEET = f"{FEATURES}/Player/PlayerArtistSheet.swift"
 QUEUE = f"{FEATURES}/Player/QueueSheet.swift"
 LYRICS_LIST = f"{FEATURES}/Player/LyricsList.swift"
 LYRIC_ROW = f"{FEATURES}/Player/LyricLineRow.swift"
+LYRICS_PANE = f"{FEATURES}/Player/LyricsPane.swift"
 SONG_ROW = f"{FEATURES}/Library/SongRow.swift"
 LYRICS_POLICY = f"{CORE}/Policies/LyricsHighlightPolicy.swift"
 PLAYER_STYLE = f"{FEATURES}/Player/PlayerStyle.swift"
@@ -751,8 +752,9 @@ def scan(root: Path, _opts) -> ScanResult:
                              r"DownloadHeaderScrollPolicy\.progress\(offset: Double\(offset\)\)",
                              r"struct HeaderScrollCollapseObserver",
                              r"onScrollGeometryChange",
-                             r"geometry\.contentOffset\.y \+ geometry\.contentInsets\.top"),
-           "滚动收缩状态/观察器必须单源共享（T54：下载/发现/收藏共用 HeaderScrollCollapseState + HeaderScrollCollapseObserver）")
+                             r"geometry\.contentOffset\.y \+ geometry\.contentInsets\.top",
+                             r"DownloadHeaderScrollPolicy\.clampedOffset\("),
+           "滚动收缩状态/观察器必须单源共享（T54：下载/发现/收藏共用 HeaderScrollCollapseState + HeaderScrollCollapseObserver；T96：偏移必须先夹回可滚动行程、忽略回弹）")
     c.need(DOWNLOADS_SCREEN, (r"@State private var headerScroll = HeaderScrollCollapseState\(\)",
                               r"headerScroll\.update\(offset: offset\)",
                               r"HeaderScrollCollapseObserver",
@@ -870,13 +872,22 @@ def scan(root: Path, _opts) -> ScanResult:
                               r"HeaderCollapseTextBlock\(",
                               r"compactArtworkSide",
                               r"DownloadHeaderScrollPolicy\.smoothstep",
-                              r"accessibilityElement\(children: \.contain\)"),
-           "收藏页头部必须走共享状态逐帧收缩（大标题 + 头图卡片；T54），且紧凑态仍暴露唯一 screen.favorites（T54/R5）")
+                              r"accessibilityElement\(children: \.contain\)",
+                              r"\.scrollBounceBehavior\(\.basedOnSize\)"),
+           "收藏页头部必须走共享状态逐帧收缩（大标题 + 头图卡片；T54），且紧凑态仍暴露唯一 screen.favorites（T54/R5）；内容装得下时不回弹（T96，避免底部反复回弹抖动）")
     c.need_raw(FAVORITES_SCREEN, (r'headerCollapse < 0\.5 \? "screen\.favorites"',
                                   r'collapse >= 0\.5 \? "screen\.favorites"'),
                "收藏页展开/紧凑两态必须按 collapse 暴露唯一 screen.favorites（T54/R5）")
     c.forbid(FAVORITES_SCREEN, (r"@State private var headerCollapse",),
              "收藏页不得回退 @State headerCollapse 整页每帧重算（T54）")
+    # T97（2026-12-31 老板反馈）：纯音乐歌词空态只保留文字（去掉留言框图标、重试仍保持不显示）。
+    c.need(LYRICS_PANE, (r"showsIcon: Bool = true",
+                         r"if showsIcon \{",
+                         r"private func instrumentalPlaceholder\(\) -> some View",
+                         r"showsRetry: false,\s*showsIcon: false"),
+           "纯音乐歌词空态必须走 instrumentalPlaceholder：showsRetry false + showsIcon false（T97，只保留「该歌曲为纯音乐，没有歌词」）")
+    c.need_raw(LYRICS_PANE, (r'if showsIcon \{\s*Image\(systemName: "quote\.bubble"\)',),
+               "歌词空态留言框图标必须受 showsIcon 控制（T97）")
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
                              r"finish\(\.picked\(picked\)\)"),
            "选中文件后必须等系统选择器退场完成再回调 .picked，避免结果页撞退场动画（T36）")

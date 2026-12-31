@@ -108,6 +108,9 @@ public struct FavoritesScreen: View {
             .scrollTargetLayout()
         }
         .scrollIndicators(.hidden)
+        // T96：内容装得下（如 5 首收藏）时不回弹——否则上划只会在底部反复橡皮筋回弹，
+        // 头部收缩又跟着回弹位移变，看起来一直抖。可滚动时保持系统默认回弹。
+        .scrollBounceBehavior(.basedOnSize)
         .scrollPosition(id: $scrollTarget, anchor: .top)
         .modifier(HeaderScrollCollapseObserver { offset in
             headerScroll.update(offset: offset)

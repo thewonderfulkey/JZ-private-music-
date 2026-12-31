@@ -236,6 +236,7 @@ struct FavoritesScreen: View {
     var body: some View {
         FavoritesHeaderContainer(model: model, state: headerScroll)
         list.modifier(HeaderScrollCollapseObserver { offset in headerScroll.update(offset: offset) })
+            .scrollBounceBehavior(.basedOnSize)
     }
 }
 private struct FavoritesHeaderContainer: View {
@@ -319,6 +320,36 @@ struct SongRow: View {
     f"{FEATURES}/Library/MyPlaylists/MyPlaylistsScreen.swift": "struct MyPlaylistsScreen: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Search/SearchSuggestionsOverlay.swift": "struct SearchSuggestionsOverlay: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Discover/Detail/BiliPeriodSheet.swift": "struct BiliPeriodSheet: View { var body: some View { EmptyView() } }\n",
+    f"{FEATURES}/Player/LyricsPane.swift": """
+struct LyricsPane: View {
+    var body: some View {
+        switch model.lyricsPhase {
+        case .empty(let reason):
+            if reason == .instrumental || instrumentalEmpty {
+                instrumentalPlaceholder()
+            } else {
+                placeholder(message: FailureCopy.lyricsEmpty(reason), identifier: "player.lyrics.empty")
+            }
+        }
+    }
+    private func instrumentalPlaceholder() -> some View {
+        placeholder(message: FailureCopy.lyricsEmpty(.instrumental),
+                    identifier: "player.lyrics.empty",
+                    showsRetry: false,
+                    showsIcon: false)
+    }
+    private func placeholder(message: String, identifier: String,
+                             showsRetry: Bool = true,
+                             showsIcon: Bool = true) -> some View {
+        VStack(spacing: Spacing.m) {
+            if showsIcon {
+                Image(systemName: "quote.bubble")
+            }
+            Text(message)
+        }
+    }
+}
+""",
     f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift": "struct DiscoverHomeSections: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift": "struct DiscoverHomeBilibiliSection: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Discover/Shared/HeaderScrollCollapse.swift": """
@@ -338,7 +369,12 @@ struct HeaderScrollCollapseObserver: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content.onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top
+                let distance = geometry.contentOffset.y + geometry.contentInsets.top
+                return CGFloat(DownloadHeaderScrollPolicy.clampedOffset(
+                    Double(distance), contentHeight: Double(geometry.contentSize.height),
+                    containerHeight: Double(geometry.containerSize.height),
+                    topInset: Double(geometry.contentInsets.top),
+                    bottomInset: Double(geometry.contentInsets.bottom)))
             } action: { _, offset in onOffset(offset) }
         } else {
             content
@@ -1715,6 +1751,18 @@ def main() -> int:
     _case("R15/T54 收藏页收起后丢掉 screen.favorites", lambda r: _replace(
         r, f"{FEATURES}/Library/FavoritesScreen.swift",
         'collapse >= 0.5 ? "screen.favorites"', 'collapse >= 0.5 ? "favorites.collapsed"'))
+    _case("R15/T96 收藏页短列表回退成会回弹", lambda r: _replace(
+        r, f"{FEATURES}/Library/FavoritesScreen.swift",
+        ".scrollBounceBehavior(.basedOnSize)", ""))
+    _case("R15/T96 头部收缩又直接跟回弹位移", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Shared/HeaderScrollCollapse.swift",
+        "DownloadHeaderScrollPolicy.clampedOffset(", "DownloadHeaderScrollPolicy.easeOut("))
+    _case("R15/T97 纯音乐空态又显示留言框图标", lambda r: _replace(
+        r, f"{FEATURES}/Player/LyricsPane.swift",
+        "showsIcon: false", "showsIcon: true"))
+    _case("R15/T97 留言框图标不受 showsIcon 控制", lambda r: _replace(
+        r, f"{FEATURES}/Player/LyricsPane.swift",
+        "if showsIcon {", "if true {"))
     _case("R15/T52 滚动更新不再走状态对象", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "headerScroll.update(offset: offset)", "legacyOffset(offset)"))
