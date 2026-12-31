@@ -3119,6 +3119,118 @@
      "note": "新增：真机时序测试批处理纪律（识曲 12 秒窗口插截图导致证据无效），并推广到所有时间敏感任务"
     }
    ]
+  },
+  {
+   "id": "KB-0058",
+   "title": "分享歌曲一键自动（跟播放同口径）+ 播放缓存复制临时副本 + URL.standardizedFileURL 存在/不存在路径不一致的 out-of-root 坑",
+   "type": "solution",
+   "areas": [
+    "分享",
+    "下载",
+    "文件路径"
+   ],
+   "keywords": [
+    "分享歌曲",
+    "发歌曲",
+    "一键分享",
+    "三档",
+    "低档确认",
+    "播放缓存",
+    "临时副本",
+    "JZShare",
+    "shareTemp",
+    "out-of-root",
+    "standardizedFileURL",
+    "/var",
+    "/private/var",
+    "已下载直发",
+    "临时文件清理",
+    "Downloads.json"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0058-share-song-one-tap-auto-and-temp-path.md",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "links": [
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Share/ShareModel.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Share/ShareSheet.swift",
+    "file:evidence/v3-M8-25/device/r59-diag-share-cache.txt",
+    "file:evidence/v3-M8-25/device/r65-share-songsent.png",
+    "kb:KB-0008",
+    "task:T108",
+    "task:T106"
+   ],
+   "source": "老板 2026-12-31 19:23 T108 口径变更 + r59/r65 真机复验",
+   "summary": "分享歌曲取消三档手选/低档确认：已下载直发且不删；未下载与播放同口径（先到先用）；播放缓存命中复制到独立 JZShare 临时目录再内嵌标签再分享、分享后清理、缓存不删；路径守卫要用词法 .standardized（standardizedFileURL 对存在/不存在路径解析不一致导致 out-of-root）。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "新增：T108 分享一键自动口径、缓存副本与 out-of-root 坑（r59 暴露 / f6eae8a0 修 / r65 真机已下载直发）"
+    }
+   ]
+  },
+  {
+   "id": "KB-0059",
+   "title": "识曲实时活动小卡真机边界：每秒 update 会闪、后台 Intent 保活也起不了录音、快捷入口在 SceneDelegate、结果要 AlertConfiguration 才自动弹开",
+   "type": "rule",
+   "areas": [
+    "识曲",
+    "实时活动",
+    "App Intent",
+    "Scene 生命周期"
+   ],
+   "keywords": [
+    "听歌识曲",
+    "实时活动",
+    "灵动岛",
+    "灵动岛闪",
+    "每秒 update",
+    "timerInterval",
+    "后台重试",
+    "没采到声音",
+    "AVAudioEngine",
+    "recognize.capture.live:engine",
+    "openAppWhenRun",
+    "SceneDelegate",
+    "快捷入口",
+    "听歌识曲长按",
+    "AlertConfiguration",
+    "自动弹出",
+    "relevanceScore",
+    "首次允许",
+    "后台录音被拒"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0059-recognize-live-activity-ios-boundaries.md",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "links": [
+    "file:ios-v3/App/JZIntents.swift",
+    "file:ios-v3/App/AppDelegate.swift",
+    "file:ios-v3/App/RecognizeActivityPublisherLive.swift",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/IntentInbox.swift",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RecognizeActivityPolicy.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Recognize/RecognizeModel.swift",
+    "file:ios-v3/Widget/JZWidgets.swift",
+    "file:tools/gates/g28_system_single_source.py",
+    "file:evidence/v3-M8-25/device/r65-diag-final.txt",
+    "file:evidence/v3-M8-25/device/r65-shortcut-2.png",
+    "kb:KB-0057",
+    "task:T107",
+    "task:T109",
+    "task:T110",
+    "task:T112",
+    "task:T113",
+    "task:T115"
+   ],
+   "source": "2026-12-31 真机 r63/r65 反馈与诊断（老板：灵动岛闪、快捷入口不跳、后台重试没采到声音、结果要自动弹开）",
+   "summary": "识曲实时活动在 iOS 上的硬边界与修法：每秒 update 会让灵动岛闪（改系统 Text/ProgressView(timerInterval:) + 只在阶段变化更新）；快捷入口在 SceneDelegate 不在 AppDelegate；后台 AppIntent 要 postAndWaitForHandling 保活，但 iOS 仍不允许后台从零启动 AVAudioEngine（重试改 openAppWhenRun=true 回 App）；结果自动弹开用 AlertConfiguration；App 不能踢掉别的 App 的实时活动（只能 relevanceScore 排序），新装首次要用户允许实时活动。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "新增：T107/T109/T110/T112/T113/T115 真机边界、诊断证据与 G28/单测防再犯"
+    }
+   ]
   }
  ]
 }
