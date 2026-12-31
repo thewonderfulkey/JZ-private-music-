@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import JZCore
+import JZDomain
 
 /// T106：系统分享 presenter（UIActivityViewController）。
 /// - 卡片 PNG 写临时文件后分享，结束后删除临时 PNG；接收方看到的是图片文件。
