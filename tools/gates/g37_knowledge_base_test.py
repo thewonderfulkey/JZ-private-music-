@@ -49,6 +49,7 @@ CARD_TEXT = """# KB-0001 · 示例路径卡
 INDEX_ENTRY = {
     "id": "KB-0001",
     "title": "示例路径卡",
+    "summary": "示例摘要：说明这是什么、解决什么、什么时候该看。",
     "type": "bug",
     "areas": ["示例"],
     "keywords": ["示例", "亮带"],
@@ -56,6 +57,7 @@ INDEX_ENTRY = {
     "card": "docs/knowledge/paths/KB-0001-demo.md",
     "created": "2026-12-25",
     "updated": "2026-12-25",
+    "changes": [{"date": "2026-12-25", "note": "初始建卡"}],
     "links": ["gate:G37"],
 }
 
@@ -175,6 +177,26 @@ def main() -> int:
     _case("entries 为空", lambda r: _set_index(r, lambda d: d.__setitem__("entries", [])))
     _case("缺少必填字段 keywords",
           lambda r: _set_index(r, lambda d: d["entries"][0].pop("keywords")))
+    _case("缺少必填字段 summary",
+          lambda r: _set_index(r, lambda d: d["entries"][0].pop("summary")))
+    _case("summary 为空",
+          lambda r: _set_index(r, lambda d: d["entries"][0].__setitem__("summary", "  ")))
+    _case("缺少必填字段 changes",
+          lambda r: _set_index(r, lambda d: d["entries"][0].pop("changes")))
+    _case("changes 为空",
+          lambda r: _set_index(r, lambda d: d["entries"][0].__setitem__("changes", [])))
+    _case("changes 缺 note",
+          lambda r: _set_index(r, lambda d: d["entries"][0].__setitem__(
+              "changes", [{"date": "2026-12-25"}])))
+    _case("changes 日期非法",
+          lambda r: _set_index(r, lambda d: d["entries"][0].__setitem__(
+              "changes", [{"date": "2026/12/25", "note": "x"}])))
+    _case("changes 日期乱序",
+          lambda r: _set_index(r, lambda d: d["entries"][0].__setitem__(
+              "changes", [{"date": "2026-12-25", "note": "a"}, {"date": "2026-12-24", "note": "b"}])))
+    _case("changes 最新日期与 updated 不一致",
+          lambda r: _set_index(r, lambda d: d["entries"][0].__setitem__(
+              "changes", [{"date": "2026-12-24", "note": "x"}])))
     _case("type 非法",
           lambda r: _set_index(r, lambda d: d["entries"][0].__setitem__("type", "随便")))
     _case("status 非法",

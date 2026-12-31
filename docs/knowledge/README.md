@@ -78,13 +78,13 @@
 ## 1 开工前先查（与 AGENTS.md §0-B 历史查重并列）
 
 ```bash
-python tools/dev/kb.py search 亮带 List      # 按症状/模块关键词检索（索引 + 卡片正文）
-python tools/dev/kb.py list                  # 看全部路径卡
+python tools/dev/kb.py search 亮带 List      # 按症状/模块关键词检索（摘要/修改记录/正文）
+python tools/dev/kb.py list                  # 看全部路径卡的摘要与更新时间
 python tools/dev/kb.py show KB-0001          # 读一张卡
 python tools/dev/kb.py check                 # 校验索引与卡片一致（G37 同源）
 ```
 
-先看命中的卡，再去看 `CHANGELOG.md` / `SESSION-LESSONS.md` / 旧线 `ios/` / git 历史（§0-B）。**不要先动手再找理由**。
+先看 `search`/`list` 输出里的 **摘要 + 更新时间/最近变更**，确认相关再 `show` 全文（渐进式披露）；然后才看 `CHANGELOG.md` / `SESSION-LESSONS.md` / 旧线 `ios/` / git 历史（§0-B）。**不要先动手再找理由**。
 
 ## 2 怎么写
 
@@ -96,9 +96,10 @@ python tools/dev/kb.py check                 # 校验索引与卡片一致（G37
    - `## 有效解法`（现在怎么做；为什么不回退）
    - `## 防再犯`（执行闸编号 / 单测名 / 结构约束；没有闸的写清“结构性保证”）
    - 可选：`## 无效/错误尝试`、`## 检索提示`
-3. 在 `docs/knowledge/index.json` 的 `entries` 里登记：`id`、`title`、`type`（`bug|rule|solution|method|process`）、`areas`、`keywords`（检索词，尽量覆盖用户会说的大白话 + 代码标识符）、`status`（`active|superseded|deprecated`）、`card`（仓库相对路径）、`created`、`updated`、`links`。
-4. `python tools/dev/kb.py check` 必须通过（G37 契约闸同源，CI 的 gates job 也会跑）。
-5. 有 DSH 知识库工具时，用 `handoff_library action="note"` 记一条同主题要点（镜像，不替代仓库文件）；对应任务写进 `handoff_tasks`。
+3. 在 `docs/knowledge/index.json` 的 `entries` 里登记：`id`、`title`、`summary`（1–2 句“这是什么/解决什么/何时该看”）、`type`（`bug|rule|solution|method|process`）、`areas`、`keywords`（检索词，尽量覆盖用户会说的大白话 + 代码标识符）、`status`（`active|superseded|deprecated`）、`card`（仓库相对路径）、`created`、`updated`、`changes`（`[{date, note}]` 修改记录）、`links`。
+4. **先摘要后全文（渐进式披露，2026-12-31）**：`kb.py list/search` 先显示 `summary`、`updated` 与最近变更，确认相关才 `show <ID>` 读全文；`summary` 不是复制标题，要写清“这是什么/何时看”；每次实质更新向 `changes` 追加 `{date, note}`，最新日期必须等于 `updated`；新卡缺 `summary`/`changes` 会被 G37 拦。
+5. `python tools/dev/kb.py check` 必须通过（G37 契约闸同源，CI 的 gates job 也会跑）。
+6. 有 DSH 知识库工具时，用 `handoff_library action="note"` 记一条同主题要点（镜像，不替代仓库文件）；对应任务写进 `handoff_tasks`。
 
 ## 2b 跨会话 / 跨模型知识导入（2026-12-25 老板追加）
 
@@ -111,7 +112,7 @@ python tools/dev/kb.py check                 # 校验索引与卡片一致（G37
 ## 3 更新与淘汰
 
 - 新证据**推翻**旧卡：旧卡 `status` 改 `superseded`，卡片顶部写“已被 KB-XXXX 取代（原因+日期）”，**不删除**；新卡写清替代关系。
-- 口径追加：在原卡补“追加/变更”小节并更新 `updated`，不要另起一张含义重叠的卡。
+- 口径追加：在原卡补“追加/变更”小节，同时在 `index.json` 的 `changes` 追加 `{date, note}` 并更新 `updated`（最新日期=updated），不要另起一张含义重叠的卡。
 - 编号不复用；`id` 与文件名前缀必须一致。
 
 ## 4 工具与闸（同一份校验，不造第二套）

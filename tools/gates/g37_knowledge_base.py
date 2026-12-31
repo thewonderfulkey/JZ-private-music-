@@ -5,7 +5,7 @@
 不能只靠 skills / 会话上下文；每次发现即记录，绝不重犯。
 
 规则（校验逻辑唯一实现在 tools/dev/kb_lib.py，与 `python tools/dev/kb.py check` 共用）：
-  R1  docs/knowledge/index.json 合法、entries 非空、必填字段齐全、枚举合法、id 唯一
+  R1  docs/knowledge/index.json 合法、entries 非空、必填字段齐全（含 summary/changes）、枚举合法、id 唯一；summary 非空、changes 非空且日期/note 合法、日期升序且最新日期=updated
   R2  索引 ↔ paths/*.md 双向一致；卡片文件名带 id、首行是 `# KB-XXXX` 标题、必含五章节
       （## 现象 / ## 取证 / ## 根因 / ## 有效解法 / ## 防再犯）
   R3  docs/knowledge/README.md 给出 `kb.py search` 与 `kb.py check`、§0f 每轮固定判定门与二选一汇报话术；

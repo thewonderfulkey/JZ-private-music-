@@ -20,8 +20,8 @@ HANDOFF_TEMPLATE_REL = "docs/dev/HANDOFF-TEMPLATE.md"
 PROCESS_CARD_REL = f"{CARD_DIR}/KB-0007-knowledge-base-iteration.md"
 
 REQUIRED_FIELDS = (
-    "id", "title", "type", "areas", "keywords", "status", "card",
-    "created", "updated", "links",
+    "id", "title", "summary", "type", "areas", "keywords", "status", "card",
+    "created", "updated", "changes", "links",
 )
 REQUIRED_SECTIONS = ("## 现象", "## 取证", "## 根因", "## 有效解法", "## 防再犯")
 ALLOWED_TYPES = ("bug", "rule", "solution", "method", "process")
@@ -93,6 +93,30 @@ def validate(root: Path) -> list[Problem]:
 
         if not isinstance(entry.get("title"), str) or not entry["title"].strip():
             problems.append(Problem(INDEX_REL, line, f"{entry_id}.title 不能为空"))
+        if not isinstance(entry.get("summary"), str) or not entry["summary"].strip():
+            problems.append(Problem(INDEX_REL, line, f"{entry_id}.summary 不能为空（1–2 句摘要，先读它再决定是否读全文）"))
+        changes = entry.get("changes")
+        if not isinstance(changes, list) or not changes:
+            problems.append(Problem(INDEX_REL, line, f"{entry_id}.changes 必须是非空数组（修改记录）"))
+        else:
+            change_dates: list[str] = []
+            for idx, change in enumerate(changes):
+                if not isinstance(change, dict):
+                    problems.append(Problem(INDEX_REL, line, f"{entry_id}.changes[{idx}] 必须是 {{date, note}} 对象"))
+                    continue
+                date = change.get("date")
+                note = change.get("note")
+                if not isinstance(date, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", date):
+                    problems.append(Problem(INDEX_REL, line, f"{entry_id}.changes[{idx}].date 必须是 YYYY-MM-DD"))
+                else:
+                    change_dates.append(date)
+                if not isinstance(note, str) or not note.strip():
+                    problems.append(Problem(INDEX_REL, line, f"{entry_id}.changes[{idx}].note 不能为空"))
+            if change_dates:
+                if change_dates != sorted(change_dates):
+                    problems.append(Problem(INDEX_REL, line, f"{entry_id}.changes 日期必须按升序排列"))
+                if change_dates[-1] != entry.get("updated"):
+                    problems.append(Problem(INDEX_REL, line, f"{entry_id}.changes 最新日期必须等于 updated（{entry.get('updated')!r}）"))
         if entry.get("type") not in ALLOWED_TYPES:
             problems.append(Problem(INDEX_REL, line, f"{entry_id}.type 非法：{entry.get('type')!r}"))
         if entry.get("status") not in ALLOWED_STATUS:

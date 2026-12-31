@@ -39,7 +39,8 @@ def cmd_list(root: Path) -> int:
     for entry in sorted(entries, key=lambda e: str(e.get("id", ""))):
         areas = "/".join(entry.get("areas", []))
         print(f"{entry.get('id')} [{entry.get('status')}] ({entry.get('type')}) {entry.get('title')}")
-        print(f"    {areas}  ·  {entry.get('card')}")
+        print(f"    更新 {entry.get('updated')}  ·  {areas}  ·  {entry.get('card')}")
+        print(f"    摘要：{entry.get('summary', '')}")
     return 0
 
 
@@ -57,6 +58,8 @@ def cmd_search(root: Path, terms: list[str]) -> int:
         meta = " ".join([
             str(entry.get("id", "")),
             str(entry.get("title", "")),
+            str(entry.get("summary", "")),
+            " ".join(str(c.get("note", "")) for c in entry.get("changes", []) if isinstance(c, dict)),
             " ".join(entry.get("areas", [])),
             " ".join(entry.get("keywords", [])),
             " ".join(str(x) for x in entry.get("links", [])),
@@ -78,7 +81,12 @@ def cmd_search(root: Path, terms: list[str]) -> int:
     print(f"命中 {len(scored)} 张（按相关度）：")
     for score, entry, hits in scored[:12]:
         print(f"\n{entry.get('id')} [{entry.get('status')}] {entry.get('title')}")
-        print(f"  关键词命中：{', '.join(hits)}  ·  分数 {score}")
+        print(f"  更新 {entry.get('updated')}  ·  关键词命中：{', '.join(hits)}  ·  分数 {score}")
+        print(f"  摘要：{entry.get('summary', '')}")
+        changes = entry.get("changes", [])
+        if changes:
+            last = changes[-1]
+            print(f"  最近变更：{last.get('date')} — {last.get('note')}")
         print(f"  卡片：{entry.get('card')}")
         print(f"  读它：python tools/dev/kb.py show {entry.get('id')}")
     return 0
@@ -89,7 +97,11 @@ def cmd_show(root: Path, kb_id: str) -> int:
     for entry in entries:
         if entry.get("id") == kb_id:
             print(f"{entry.get('id')} · {entry.get('title')}")
-            print(f"type={entry.get('type')} status={entry.get('status')} areas={entry.get('areas')}")
+            print(f"更新 {entry.get('updated')} · type={entry.get('type')} status={entry.get('status')} areas={entry.get('areas')}")
+            print(f"摘要：{entry.get('summary')}")
+            print("修改记录：")
+            for change in entry.get("changes", []):
+                print(f"  - {change.get('date')}：{change.get('note')}")
             print(f"keywords={entry.get('keywords')}")
             print(f"links={entry.get('links')}")
             card_path = root / entry.get("card", "")

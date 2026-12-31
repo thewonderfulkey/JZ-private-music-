@@ -1,13 +1,13 @@
 {
  "round": "v3-M8-24",
- "generated_at": "2026-12-31T04:50:46Z",
+ "generated_at": "2026-12-31T05:10:18Z",
  "branch": "fix/m811",
  "head_at_build": "7201877f",
  "version": "2.5.24 (31)",
  "base_commit": "4ec966bd",
  "product_commit": "7201877f",
- "note": "r44 = 2.5.24 (31) 7201877f：T96 收藏页短列表回弹抖动（clampedOffset 夹回真实滚动行程 + 收藏 ScrollView basedOnSize）；T97 纯音乐歌词空态去留言框图标，只留文字。2026-12-31 规则收尾：KB-0053 汇报门、KB-0054 建议评估门、T78 台账收口。",
- "task": "T96 收藏页底部抖动 + T97 纯音乐歌词空态去图标；规则收尾 KB-0053/0054 + T78 台账收口（0 未完成）。",
+ "note": "r44 = 2.5.24 (31) 7201877f：T96 收藏页短列表回弹抖动（clampedOffset 夹回真实滚动行程 + 收藏 ScrollView basedOnSize）；T97 纯音乐歌词空态去留言框图标，只留文字。2026-12-31 规则收尾：KB-0053 汇报门、KB-0054 建议评估门、T78 台账收口。2026-12-31 T100 索引收尾：KB-0055 渐进式披露（index 55 张补 summary/changes，kb.py list/search 先摘要后全文）。",
+ "task": "T96 收藏页底部抖动 + T97 纯音乐歌词空态去图标；规则收尾 KB-0053/0054 + T78 台账收口；T100 知识库索引 summary/changes（0 未完成）。",
  "criteria": [
   {
    "id": "T96-favorites-bottom-jitter",
@@ -50,7 +50,7 @@
   {
    "id": "local-gates-core-kb",
    "ok": true,
-   "detail": "本地 gates 66/66（33 闸 + 33 考试，586.3s）、Core/Domain 1,964/0（基线 1,964，+2 滚动夹紧单测）；交付时 KB 52 张，2026-12-31 规则收尾后 KB 54 张（新增 KB-0053/0054，kb.py check 通过）。",
+   "detail": "本地 gates 66/66（33 闸 + 33 考试，586.3s）、Core/Domain 1,964/0（基线 1,964，+2 滚动夹紧单测）；交付时 KB 52 张，2026-12-31 规则收尾后 KB 54 张（新增 KB-0053/0054，kb.py check 通过）；2026-12-31 T100 索引收尾后 KB 55 张（新增 KB-0055；index 全部补 summary/changes，kb.py check / G37 gate+exam 通过）。",
    "evidence": [
     "evidence/v3-M8-24/local/gates.log",
     "evidence/v3-M8-24/local/core-tests.log",
@@ -78,7 +78,7 @@
   {
    "id": "docs-consistency",
    "ok": true,
-   "detail": "CHANGELOG v2.5.24 条目、plan §4、README/docs README/ARCHITECTURE/QUICKSTART/RELEASE/FAQ/ios-v3 README 更新到 2.5.24 (31)/1,964/r44 包名/大小/SHA/CI；release-notes 与 GitHub Release 记录见 delivery/；2026-12-31 规则收尾新增 AGENTS §0-F/§0-G、KB-0053/0054（交付时 KB 52，现 54），T78 台账收口。",
+   "detail": "CHANGELOG v2.5.24 条目、plan §4、README/docs README/ARCHITECTURE/QUICKSTART/RELEASE/FAQ/ios-v3 README 更新到 2.5.24 (31)/1,964/r44 包名/大小/SHA/CI；release-notes 与 GitHub Release 记录见 delivery/；2026-12-31 规则收尾新增 AGENTS §0-F/§0-G、KB-0053/0054（交付时 KB 52，现 54），T78 台账收口；2026-12-31 T100 索引收尾新增 KB-0055 与 KB-0007 追加、kb.py/kb_lib 摘要优先与 G37 校验（现 55 张），仅文档/工具，不改产品代码/r44/IPA/Release。",
    "evidence": [
     "README.md",
     "CHANGELOG.md",
@@ -245,10 +245,17 @@
   "AGENTS.md",
   "docs/knowledge/README.md",
   "docs/knowledge/index.json",
+  "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
   "docs/knowledge/paths/KB-0050-instrumental-lyrics-empty-state.md",
   "docs/knowledge/paths/KB-0052-short-list-bounce-header-collapse-jitter.md",
   "docs/knowledge/paths/KB-0053-risk-reporting-gate-actionable-only.md",
-  "docs/knowledge/paths/KB-0054-user-proposal-challenge-and-alternative.md"
+  "docs/knowledge/paths/KB-0054-user-proposal-challenge-and-alternative.md",
+  "docs/knowledge/paths/KB-0055-knowledge-index-summary-changes-progressive-disclosure.md",
+  "tools/dev/kb.py",
+  "tools/dev/kb_lib.py",
+  "tools/gates/g37_knowledge_base.py",
+  "tools/gates/g37_knowledge_base_test.py",
+  "tools/gates/README.md"
  ],
  "files": [
   {
@@ -693,8 +700,8 @@
   },
   {
    "path": "evidence/v3-M8-24/scripts/build_manifest.py",
-   "bytes": 16966,
-   "sha256": "4bb2b72ce1bba8de6fc11d8de56a3a61d34b9068ea02f5bbba7d524b449850f2"
+   "bytes": 18201,
+   "sha256": "8cfe2ec56a2426215b819f88a94e4a40cec0bc3519fda43b1c02a6eae9d2c2f8"
   },
   {
    "path": "evidence/v3-M8-24/scripts/fetch_ci.py",
@@ -758,8 +765,8 @@
   },
   {
    "path": "docs/dev/HANDOFF.md",
-   "bytes": 7461,
-   "sha256": "4539822bf43b9ea164d4bf14a205584ebe5f858d335547274e30c967823babf0"
+   "bytes": 4884,
+   "sha256": "28a60b736363c2dfa1719159f1163ac9950acc4a47d3e920a071287e16344d49"
   },
   {
    "path": "docs/requirements/2026-12-31-收藏页底部抖动与纯音乐空态图标.md",
@@ -768,8 +775,8 @@
   },
   {
    "path": "AGENTS.md",
-   "bytes": 20034,
-   "sha256": "efad37c2efb44899a43aa49393bfe83fb40594c556223f90a77282262e27bfc3"
+   "bytes": 20406,
+   "sha256": "f9553e566bcb55562cfd0811c9d342eb3480f0b698028dfd3264b5e8f6d23c01"
   },
   {
    "path": "docs/dev/HANDOFF-TEMPLATE.md",
@@ -778,13 +785,18 @@
   },
   {
    "path": "docs/knowledge/README.md",
-   "bytes": 12467,
-   "sha256": "df20c35ec8f80f6fd9cfc799da936ce42c42c1d11537fbcf7237f4c8efc78358"
+   "bytes": 13198,
+   "sha256": "0a0344f702e5b42583b2f005624d39102c7ed4bd54293ff03b3fd408254f12e2"
   },
   {
    "path": "docs/knowledge/index.json",
-   "bytes": 65291,
-   "sha256": "8dbb2f64fee63b21cfd33f7193aaab634200060628774e253408cb9ffae4f121"
+   "bytes": 84529,
+   "sha256": "ecb4391de5def85891e3ee6859d66502dd9a8ad72cc7f61dc163bbd8d8b37f90"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
+   "bytes": 10452,
+   "sha256": "0e5de72897d44e7f0f95a37d1f2b53f9b592fd2ca46d756c9de78cc00465db76"
   },
   {
    "path": "docs/knowledge/paths/KB-0050-instrumental-lyrics-empty-state.md",
@@ -805,6 +817,36 @@
    "path": "docs/knowledge/paths/KB-0054-user-proposal-challenge-and-alternative.md",
    "bytes": 5419,
    "sha256": "aab93bbc00c01570042827c033b43fe22607e860099f79991f2e1bcb0d26e27f"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0055-knowledge-index-summary-changes-progressive-disclosure.md",
+   "bytes": 5889,
+   "sha256": "895a8d804088cea322d3390f4dbf226bc275dd725c7d0ab2de001f5530f48c22"
+  },
+  {
+   "path": "tools/dev/kb.py",
+   "bytes": 6432,
+   "sha256": "5d63bce802d73059b4d21114378f2c394e4e64f7e014bc521f71fd4607032a42"
+  },
+  {
+   "path": "tools/dev/kb_lib.py",
+   "bytes": 11926,
+   "sha256": "22b1ef25c4a8b005a351c5df52c953cfefde1774b8a1a7e1f7b82333abc3db70"
+  },
+  {
+   "path": "tools/gates/g37_knowledge_base.py",
+   "bytes": 3241,
+   "sha256": "cd3a641465c4a8d998804db6a3a90ed020defd5d8c3a93994ee9e4deb1ae8aff"
+  },
+  {
+   "path": "tools/gates/g37_knowledge_base_test.py",
+   "bytes": 11354,
+   "sha256": "f11f5036b5da557a63eb39c4a003297e233119a185784d81defc906686d6041c"
+  },
+  {
+   "path": "tools/gates/README.md",
+   "bytes": 214383,
+   "sha256": "eb7862a2792b8e29d34b6255b4a33276fa08182a5451270b4f8a9809b1df5bb5"
   },
   {
    "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DownloadHeaderScrollPolicy.swift",

@@ -41,6 +41,13 @@
     "evidence:evidence/v3-M8-11/device/final/analysis/fav_row_band.txt",
     "evidence:evidence/v3-M8-11/device/final/analysis/dl_row_band.txt",
     "evidence:evidence/v3-M8-11/device/final/analysis/bili_chart_row_band.txt"
+   ],
+   "summary": "点击扩散亮带在 SwiftUI List 行内只闪一下；原因是 withAnimation 不驱动 scaleEffect，修法为按真实时间逐帧驱动。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -77,6 +84,13 @@
     "test:testOnlyManualLyricBrowsingShowsFixedCenterPlate",
     "evidence:evidence/v3-M8-11/device/final/47-final-lyrics-manual.png",
     "evidence:evidence/v3-M8-11/device/final/analysis/lyrics_plate.txt"
+   ],
+   "summary": "歌词白底只在手动滑动后固定显示在屏幕中央；自动跟随时不带白底。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -114,6 +128,13 @@
     "gate:G36",
     "test:testDragOutsideKeyboardDismissesKeyboard",
     "evidence:evidence/v3-M8-11/device/final/55-final-search-scope.png"
+   ],
+   "summary": "键盘弹出时点按或滑动键盘外任意位置应收起键盘；做法是被动触摸识别并排除输入框祖先。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -155,6 +176,13 @@
     "test:testRankDropsAliasLikeNoiseAndKeepsOnlyBestGroup",
     "test:testPreparedArtistSearchMatchesLegacyMatchScore",
     "evidence:evidence/v3-M8-11/device/final/63-final-artists-zhoujielun.png"
+   ],
+   "summary": "歌手搜索结果按最佳分只留一组；无匹配返回空、短拉丁不子序列、不显示假 0 粉丝。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -197,6 +225,17 @@
     "gate:G36",
     "test:testArtistFilterIndexMatchesLegacyFilterAndSortsByCount",
     "evidence:evidence/v3-M8-11/device/final/49-final-picker-open.png"
+   ],
+   "summary": "下载页按歌手筛选性能差；打开时一次预建索引，输入阶段只做字符串比较。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-26",
+     "note": "追加/变更（2026-12-26，M8-12 T15：入口已删除）"
+    }
    ]
   },
   {
@@ -233,6 +272,13 @@
     "gate:G37",
     "evidence:evidence/v3-M8-11/scripts/analyze_band.py",
     "evidence:evidence/v3-M8-11/device/final/analysis/fav_row_band.txt"
+   ],
+   "summary": "真机动画/视觉取证用录屏→抽帧→亮度序列量测，不用单张截图断言动画。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -282,14 +328,34 @@
    "status": "active",
    "card": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
    "created": "2026-12-25",
-   "updated": "2026-12-27",
+   "updated": "2026-12-31",
    "links": [
     "gate:G37",
     "doc:docs/knowledge/README.md",
     "doc:docs/dev/HANDOFF-TEMPLATE.md",
     "file:AGENTS.md",
     "file:docs/knowledge/README.md",
-    "doc:docs/dev/v3-M8-14-plan.md"
+    "doc:docs/dev/v3-M8-14-plan.md",
+    "kb:KB-0055"
+   ],
+   "summary": "知识库本体迭代流程：每个可复用根因/口径/修法落路径卡 + 索引 + G37 校验，跨模型可用。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-26",
+     "note": "追加：触发条件 / 免更新清单 / 流程位置（2026-12-26 老板授权执行 Agent 自行判断）"
+    },
+    {
+     "date": "2026-12-27",
+     "note": "追加：每轮固定判定门与规则迭代（2026-12-27 老板裁定）"
+    },
+    {
+     "date": "2026-12-31",
+     "note": "追加：索引摘要/变更记录与渐进式披露（KB-0055）"
+    }
    ]
   },
   {
@@ -333,7 +399,14 @@
     "gate:G34",
     "doc:AGENTS.md"
    ],
-   "source": "AGENTS.md 一套引擎；SESSION-LESSONS 1123-1127/1226/1250"
+   "source": "AGENTS.md 一套引擎；SESSION-LESSONS 1123-1127/1226/1250",
+   "summary": "一套引擎原则：搜索/身份/取流/队列/封面/导入同一能力全项目只许一个实现。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0009",
@@ -369,7 +442,14 @@
     "gate:G34",
     "test:testProgressSeekResetsManualLyricBrowsing"
    ],
-   "source": "CHANGELOG v2.5.5 / M8-8；v3-M8-8-plan；evidence/v3-M8-8/README"
+   "source": "CHANGELOG v2.5.5 / M8-8；v3-M8-8-plan；evidence/v3-M8-8/README",
+   "summary": "seek 只认单一真源：UI 不自存版本号，音频落点回传后由 reducer settleSeek。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0010",
@@ -410,7 +490,14 @@
     "gate:G34",
     "gate:G33"
    ],
-   "source": "CHANGELOG v2.5.5；v3-M8-8-plan；evidence/v3-M8-8/README"
+   "source": "CHANGELOG v2.5.5；v3-M8-8-plan；evidence/v3-M8-8/README",
+   "summary": "下载行和识曲“其他版本”必须复用统一 SongRow，不得视图自绘。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0011",
@@ -448,7 +535,14 @@
     "gate:G35",
     "test:LocalLyricsTests"
    ],
-   "source": "CHANGELOG v2.5.6；v3-M8-9-plan 46-47"
+   "source": "CHANGELOG v2.5.6；v3-M8-9-plan 46-47",
+   "summary": "本地导入歌词也走唯一 LyricsEngine（LocalLyricsAdapter + SidecarLocalLyricsProvider）。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0012",
@@ -499,7 +593,34 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/ImportSheet.swift",
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/LocalLibraryModel.swift"
    ],
-   "source": "docs/requirements/2026-12-24-下载导入与歌词交互修复.md；v3-M8-9-plan 28/42-44；CHANGELOG v2.4.49/2.4.51"
+   "source": "docs/requirements/2026-12-24-下载导入与歌词交互修复.md；v3-M8-9-plan 28/42-44；CHANGELOG v2.4.49/2.4.51",
+   "summary": "系统导入只留一条路：多选文件 + asCopy:true（C 方案）；后续追加记录了口径反转与最终保持现状。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 · T48 口径变更：恢复 App 内文件夹导入作为第二个入口，SUPERSEDED「不恢复 App 内列表」）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 晚 · T49 口径再次反转：App 内文件夹导入被否决，恢复 T31 前「导入页 → 选择文件」）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 晚 · T53：保留 asCopy 单入口，补即时反馈/连续进度；17:16 录屏再证 asCopy 风险）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 晚 · T55：19:15 录屏再证 + **asCopy:false 外部文件也失败**（真机 r33 diag））"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 21:30 · 老板定：**保持现状 B**，不动导入）"
+    }
+   ]
   },
   {
    "id": "KB-0013",
@@ -539,7 +660,14 @@
     "gate:G36",
     "test:testNeteaseSquareLoadsAllPages"
    ],
-   "source": "CHANGELOG v2.5.7；v3-M8-10-plan；evidence/v3-M8-10/api/netease-playlist-probe.txt"
+   "source": "CHANGELOG v2.5.7；v3-M8-10-plan；evidence/v3-M8-10/api/netease-playlist-probe.txt",
+   "summary": "网易歌单需要真分页：limit=100 + offset + total 翻页，并用缓存 v2。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0014",
@@ -578,7 +706,14 @@
     "gate:G30",
     "gate:G32"
    ],
-   "source": "CHANGELOG v2.5.7；v3-M8-10-plan T9；evidence/v3-M8-10/device/v10/paper-color-sample.txt"
+   "source": "CHANGELOG v2.5.7；v3-M8-10-plan T9；evidence/v3-M8-10/device/v10/paper-color-sample.txt",
+   "summary": "浅色纸底 #F4EFE5 是单一令牌；改颜色必须同步启动故事板和 LaunchPaper。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0015",
@@ -616,12 +751,27 @@
    "status": "active",
    "card": "docs/knowledge/paths/KB-0015-ui-ci-intel-timing-and-overlay.md",
    "created": "2026-12-25",
-   "updated": "2026-12-26",
+   "updated": "2026-12-28",
    "links": [
     "commit:32ca5b53",
     "gate:G36"
    ],
-   "source": "evidence/v3-M8-10/README.md §1；judge-request §2；ui-targeted-20/21"
+   "source": "evidence/v3-M8-10/README.md §1；judge-request §2；ui-targeted-20/21",
+   "summary": "Intel runner 的 UI 测试时序坑：先区分夹具/时序问题与产品回归，再修。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-26",
+     "note": "追加（2026-12-26，M8-11 T11：编辑多选删除用例在慢 runner 上「晴天没删掉」）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28，M8-17 T49：UI targeted #53/#54 的 `kAXErrorCannotComplete` 环境失败与分类修复）"
+    }
+   ]
   },
   {
    "id": "KB-0016",
@@ -656,7 +806,14 @@
     "gate:G36",
     "test:testSwitchToHeartbeatShowsReasonAndMode"
    ],
-   "source": "evidence/v3-M8-10/README.md 30；judge-request §2.2；CHANGELOG v2.5.7"
+   "source": "evidence/v3-M8-10/README.md 30；judge-request §2.2；CHANGELOG v2.5.7",
+   "summary": "不要在按钮/行 overlay 里放 GeometryReader，它会改变命中范围和 AX 快照范围。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0017",
@@ -690,13 +847,24 @@
    "status": "active",
    "card": "docs/knowledge/paths/KB-0017-delivery-final-package-judge.md",
    "created": "2026-12-25",
-   "updated": "2026-12-25",
+   "updated": "2026-12-29",
    "links": [
     "doc:evidence/v3-M8-10/README.md",
     "doc:evidence/v3-M8-10/judge/judge-request.md",
     "gate:G37"
    ],
-   "source": "evidence/v3-M8-10/{README.md,manifest.json,judge/*}；CHANGELOG v2.5.5-v2.5.7"
+   "source": "evidence/v3-M8-10/{README.md,manifest.json,judge/*}；CHANGELOG v2.5.5-v2.5.7",
+   "summary": "交付口径：一个候选只出一个最终包、独立裁判 PASS、产品树零差异、CI-only 记录。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-29",
+     "note": "追加（2026-12-29 · 出包闸版本解析对 CRLF 的复发（同型第 2 次）：工作流剥离 `\\r`）"
+    }
+   ]
   },
   {
    "id": "KB-0018",
@@ -736,7 +904,14 @@
     "doc:docs/dev/v3-M8-10-plan.md",
     "doc:docs/dev/v3-M8-11-plan.md"
    ],
-   "source": "v3-M8-10-plan §0 历史查重表；v3-M8-9-plan 46；v3-M8-11-plan §0"
+   "source": "v3-M8-10-plan §0 历史查重表；v3-M8-9-plan 46；v3-M8-11-plan §0",
+   "summary": "重写后最常见回归是旧能力未迁移或旧口径被改坏；先对照冻结旧线 ios/ 与历史查重。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0019",
@@ -779,7 +954,14 @@
     "doc:AGENTS.md",
     "gate:G37"
    ],
-   "source": "evidence/v3-M8-10/README.md §6；device/v10 脚本；evidence/v3-M8-11/device/final/"
+   "source": "evidence/v3-M8-10/README.md §6；device/v10 脚本；evidence/v3-M8-11/device/final/",
+   "summary": "真机与模拟器分工及证据诚实口径：demo 不冒充真机，定向测试不写成全量。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0020",
@@ -818,7 +1000,14 @@
     "doc:tools/dev/test_baseline.txt",
     "gate:G37"
    ],
-   "source": "tools/gates/README.md；tools/dev/verify.sh；test_baseline.txt"
+   "source": "tools/gates/README.md；tools/dev/verify.sh；test_baseline.txt",
+   "summary": "闸体系规则：没有考试的闸不许合，测试执行数只增不减，能交给编译器的别写闸。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0021",
@@ -868,7 +1057,14 @@
     "gate:G22",
     "doc:AGENTS.md"
    ],
-   "source": "tools/gates/g17/g18/g20/g21/g22；g21 头部 player.lyricFont 说明；AGENTS.md"
+   "source": "tools/gates/g17/g18/g20/g21/g22；g21 头部 player.lyricFont 说明；AGENTS.md",
+   "summary": "数据与状态单一真源：禁止 Feature 自存 UserDefaults、第二份 JSON 或第二套存储。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0022",
@@ -910,6 +1106,17 @@
     "evidence:evidence/v3-M8-11/ci/ui-targeted-final-*",
     "evidence:evidence/v3-M8-11/device/final/t5-more-artist2.png",
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerArtistSheet.swift"
+   ],
+   "summary": "SwiftUI 连续弹层竞态：透明解析弹层在展示动画中 dismiss 会吞后续详情；标识不要挂在 NavigationStack 上。",
+   "changes": [
+    {
+     "date": "2026-12-25",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-26",
+     "note": "内容更新（历史明细见卡片正文）"
+    }
    ]
   },
   {
@@ -953,6 +1160,17 @@
     "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/NeteasePlaylistRemote.swift",
     "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift",
     "evidence:evidence/v3-M8-12"
+   ],
+   "summary": "网易歌单详情 tracks 默认只回 10 首；导入与发现必须共用 trackIds + song/detail 补歌取数器。",
+   "changes": [
+    {
+     "date": "2026-12-26",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-26",
+     "note": "追加：升级后仍显示 10/20 —— 旧日缓存 v1 复用（2026-12-26 真机复验）"
+    }
    ]
   },
   {
@@ -1015,7 +1233,7 @@
    "status": "active",
    "card": "docs/knowledge/paths/KB-0024-rescue-alternates-retry.md",
    "created": "2026-12-26",
-   "updated": "2026-12-27",
+   "updated": "2026-12-29",
    "links": [
     "gate:G36",
     "doc:docs/dev/v3-M8-12-plan.md",
@@ -1024,6 +1242,29 @@
     "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
     "evidence:evidence/v3-M8-12",
     "doc:docs/dev/v3-M8-14-plan.md"
+   ],
+   "summary": "跨平台补源忽略 alternates、只验前 3 候选、适配层无瞬态重试，导致偶发加载失败/加载更多无响应。",
+   "changes": [
+    {
+     "date": "2026-12-26",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-26",
+     "note": "追加（2026-12-26 晚 · T25 显示更多自动重试加档）"
+    },
+    {
+     "date": "2026-12-27",
+     "note": "追加（2026-12-27 · T34：10 秒恢复窗口 + 失败文案不早于窗口显示）"
+    },
+    {
+     "date": "2026-12-27",
+     "note": "追加（2026-12-27 · T40：10s 窗口被老板体验推翻 → 查清酷我限流根因，改节流 + 队列 + 页缓存）"
+    },
+    {
+     "date": "2026-12-29",
+     "note": "追加（2026-12-29 · 下载选档的「前 3 条有成功但未达所选档」兜底）"
+    }
    ]
   },
   {
@@ -1069,6 +1310,13 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerModel.swift",
     "file:ios-v3/Packages/JZMusicUI/Sources/JZUI/TransitionCompletion.swift",
     "evidence:evidence/v3-M8-12"
+   ],
+   "summary": "iOS 交互时序三则：点行立即开播放页；搜索页等转场结束再聚焦；队列打开后当前曲居中。",
+   "changes": [
+    {
+     "date": "2026-12-26",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -1165,6 +1413,53 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/ImportSheet.swift",
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadEntry.swift",
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadPanel.swift"
+   ],
+   "summary": "M8-12 口径变更集：播放加载只留转圈、搜索四段条、下载页入口收窄、体积最大单位、保存位置只在设置页；后续追加记录新反转。",
+   "changes": [
+    {
+     "date": "2026-12-26",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-26",
+     "note": "追加（2026-12-26 晚 · M8-13 下载页口径：T28/T30/T31）"
+    },
+    {
+     "date": "2026-12-27",
+     "note": "追加（2026-12-27 · T36：导入直达系统选择器，彻底去掉 autoPick 中间页）"
+    },
+    {
+     "date": "2026-12-27",
+     "note": "追加（2026-12-27 · T43：1.5s 菜单退场等待被推翻；选择器 Inbox 同名残留导致不再回调）"
+    },
+    {
+     "date": "2026-12-27",
+     "note": "追加（2026-12-27 · 选择器 present 确认：不能用 1s 看门狗或同步 presentingViewController 判“没挂上”）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 · asCopy 选 App 自己 Documents 里的 690 首：无回调 → 取消 → 再点空白 sheet）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 · 有效解法：恢复 App 内文件夹导入入口，绕开 asCopy 整批复制；r21 真机已验）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 晚 · T49 口径变更：导入回到 T31 前；下载页固定头部控件下移）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 17:16 录屏 + import.log · T53）"
+    },
+    {
+     "date": "2026-12-29",
+     "note": "追加（2026-12-29 · T67 下载弹窗形态口径：全宽贴底 + 整屏不透明背板）— SUPERSEDED：被下方「2026-12-29 11:2x 第二次修订」取代（现行=0.45 半遮盖 + 面板不透明 + 三档分组列表）"
+    },
+    {
+     "date": "2026-12-29",
+     "note": "追加（2026-12-29 11:2x · 第二次修订，取代上面 T67「整屏不透明背板」口径）"
+    }
    ]
   },
   {
@@ -1205,6 +1500,13 @@
     "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/PlaybackReducer+Prefetch.swift",
     "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/PlaybackReducer.swift",
     "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/PlaybackPolicies.swift"
+   ],
+   "summary": "播放预取只规划不消费会切歌重取、随机错歌；迟到结果需 token 防串歌。",
+   "changes": [
+    {
+     "date": "2026-12-26",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -1252,6 +1554,17 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerArtistSheet.swift",
     "kb:KB-0018",
     "doc:docs/dev/v3-M8-14-plan.md"
+   ],
+   "summary": "重构丢失旧线交互：同曲再点重载、队列露头再跳、多歌手选择卡走样；修法是迁回旧口径。",
+   "changes": [
+    {
+     "date": "2026-12-26",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-27",
+     "note": "追加（2026-12-27 · T35：多歌手选择弹层全宽贴底 + 提高不透明度）"
+    }
    ]
   },
   {
@@ -1300,6 +1613,17 @@
     "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/Parsing/DiscoverParsingSupport.swift",
     "kb:KB-0008",
     "doc:docs/dev/v3-M8-14-plan.md"
+   ],
+   "summary": "多源歌手字段清洗口径不一（酷我 // 等）；统一走 ArtistText 唯一入口。",
+   "changes": [
+    {
+     "date": "2026-12-26",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-27",
+     "note": "追加（2026-12-27 · T37：酷我双重转义残留反斜杠，artistLine 出现“V 形”）"
+    }
    ]
   },
   {
@@ -1342,6 +1666,13 @@
     "kb:KB-0007",
     "kb:KB-0024",
     "kb:KB-0026"
+   ],
+   "summary": "双裁判：证据对账 + 功能裁判；延迟报错/加等待/加次数等掩盖症状一律 FAIL。",
+   "changes": [
+    {
+     "date": "2026-12-27",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -1383,6 +1714,13 @@
     "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/Parsing/KuwoSearchParser.swift",
     "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchCoverBackfill.swift",
     "kb:KB-0008"
+   ],
+   "summary": "搜索行缺封面：酷我解析丢弃专辑封面且兜底预算耗尽；修法=解析字段 + 同结果集跨源回填。",
+   "changes": [
+    {
+     "date": "2026-12-27",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -1425,6 +1763,17 @@
     "kb:KB-0027",
     "kb:KB-0024",
     "file:docs/knowledge/paths/KB-0047-playback-resolve-no-source-lookup-contention-and-auto-retry.md"
+   ],
+   "summary": "下一首加载失败只能人工重试；修法=loadFailed 换源重取 + 网络恢复自动续播。",
+   "changes": [
+    {
+     "date": "2026-12-27",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-30",
+     "note": "2026-12-30 补充（T87）：解析阶段（未 resolved）`noSource` 的自动重试"
+    }
    ]
   },
   {
@@ -1468,6 +1817,13 @@
     "file:ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/MediaCacheFiles.swift",
     "kb:KB-0018",
     "kb:KB-0027"
+   ],
+   "summary": "《星晴》信息对却播伴奏：补源取第一个过闸候选 + 缓存自证身份；修法=按时长差排序 + 缓存写真实来源 v2。",
+   "changes": [
+    {
+     "date": "2026-12-27",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -1532,6 +1888,25 @@
     "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/LocalImportModels.swift",
     "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/LocalImportCopy.swift",
     "kb:KB-0035"
+   ],
+   "summary": "导入入口第三次反转（T49）+ 下载页头部逐帧平滑收缩、收藏页胶囊按钮行、多选右上（T50/T51）。",
+   "changes": [
+    {
+     "date": "2026-12-28",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 晚 · T50/T51：阈值瞬时切换改逐帧连续收缩；四等宽条改收藏页同款胶囊行 + 多选移导航栏右上）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 晚 · T52/T53：滚动收缩 240pt + ease-out + 只重算头部；导入即时等待/取消/连续进度）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 夜 · T60/M8-20：**搜索聚焦不再折叠头图/操作行**——推翻 M8-7 #6 口径）"
+    }
    ]
   },
   {
@@ -1574,6 +1949,21 @@
     "kb:KB-0034",
     "kb:KB-0001",
     "doc:docs/requirements/2026-12-28-导入即时反馈与下载页滚动收缩手感.md"
+   ],
+   "summary": "头部收缩顺滑靠足够行程 + ease-out + 每帧只重算头部子视图，不是补帧。",
+   "changes": [
+    {
+     "date": "2026-12-28",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 晚 · T54：同一套头部收缩共享到发现榜单/详情与收藏页）"
+    },
+    {
+     "date": "2026-12-28",
+     "note": "追加（2026-12-28 夜 · T60/M8-20：搜索焦点不再折叠头图——口径变更）"
+    }
    ]
   },
   {
@@ -1609,6 +1999,13 @@
     "file:AGENTS.md",
     "kb:KB-0007",
     "kb:KB-0030"
+   ],
+   "summary": "需求门补最小解预检：按 Ponytail 阶梯先问要不要存在/能否复用，再写代码；只落项目规则。",
+   "changes": [
+    {
+     "date": "2026-12-29",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -1660,6 +2057,29 @@
     "kb:KB-0008",
     "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Stream.swift",
     "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/KuwoKugouAdapters.swift"
+   ],
+   "summary": "下载选档仅在本平台无源时才跨平台补源，选无损被判只有标准；修法是跨平台补源 + 过滤/择优。",
+   "changes": [
+    {
+     "date": "2026-12-29",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-29",
+     "note": "追加（2026-12-29 12:0x · r30 真机复测：仍是「只有高品」→ 根因=前 3 候选被完成顺序截断）"
+    },
+    {
+     "date": "2026-12-29",
+     "note": "追加（2026-12-29 13:0x · 功能裁判 F1：在线播放补源不得等全部候选）"
+    },
+    {
+     "date": "2026-12-29",
+     "note": "追加（2026-12-29 13:40 · 最终包 r34 真机重验被上游 gdstudio HTTP 521 阻断）"
+    },
+    {
+     "date": "2026-12-29",
+     "note": "追加（2026-12-29 14:26–15:1x · 老板全源要求：《别离开》酷我妖狐腿有真 FLAC，下载选档查全所有可查音源）"
+    }
    ]
   },
   {
@@ -1697,6 +2117,13 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
     "gate:G36",
     "kb:KB-0026"
+   ],
+   "summary": "下载 Tab 只展示真正开始下载/完成/失败；未开始（等确认/排队/解析）不展示也不计角标。",
+   "changes": [
+    {
+     "date": "2026-12-29",
+     "note": "初始建卡"
+    }
    ]
   },
   {
@@ -1741,7 +2168,14 @@
     "kb:KB-0011",
     "kb:KB-0009"
    ],
-   "source": "设备只读取证 Documents/Data/Downloads.json（2026-12-29，681 条）+ tools/notify/inbox/12-29_184917_175444175.mov.mov 录屏帧"
+   "source": "设备只读取证 Documents/Data/Downloads.json（2026-12-29，681 条）+ tools/notify/inbox/12-29_184917_175444175.mov.mov 录屏帧",
+   "summary": "旧文件歌词是一字一行展开的坏 LRC，本地词源曾直接当官方词；需质量闸拦截。",
+   "changes": [
+    {
+     "date": "2026-12-29",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0040",
@@ -1782,7 +2216,14 @@
     "kb:KB-0039",
     "kb:KB-0041"
    ],
-   "source": "18:49 录屏音频互相关 + 真机 FLAC SEEKTABLE 只读解析（2026-12-29）"
+   "source": "18:49 录屏音频互相关 + 真机 FLAC SEEKTABLE 只读解析（2026-12-29）",
+   "summary": "（已被 KB-0041 取代）FLAC seektable 稀疏导致 seek 偏差的旧假设，已被受控复测证伪。",
+   "changes": [
+    {
+     "date": "2026-12-29",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0041",
@@ -1827,7 +2268,18 @@
     "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/LocalLosslessPlaybackPolicies.swift",
     "file:tools/gates/g34_m8_8_contracts.py"
    ],
-   "source": "真机受控复测（iPhone 15/r38，2026-12-29）：同刻截屏+系统音频 RTP 互相关；稀疏 vs 密 seektable 同文件对比"
+   "source": "真机受控复测（iPhone 15/r38，2026-12-29）：同刻截屏+系统音频 RTP 互相关；稀疏 vs 密 seektable 同文件对比",
+   "summary": "AVPlayer/CoreMedia 播 FLAC 的 seek 落点与 currentTime 不一致；修法改用 AVAudioFile 采样级精确 seek。",
+   "changes": [
+    {
+     "date": "2026-12-29",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-30",
+     "note": "2026-12-30 01:00 真机补充回归（r40 / b483f112）"
+    }
+   ]
   },
   {
    "id": "KB-0042",
@@ -1864,7 +2316,14 @@
     "kb:KB-0037",
     "kb:KB-0024"
    ],
-   "source": "CI verify-fast #80 logic 日志（52560013370）+ 本地复现"
+   "source": "CI verify-fast #80 logic 日志（52560013370）+ 本地复现",
+   "summary": "并行验真按完成顺序返回导致下载同档候选偶发不一致；修法是按完成顺序择优并补确定性。",
+   "changes": [
+    {
+     "date": "2026-12-30",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0043",
@@ -1911,7 +2370,18 @@
     "evidence:evidence/v3-M8-23/t82-genre/README.md",
     "file:docs/knowledge/paths/KB-0045-genre-tags-centered-platform-auto.md"
    ],
-   "source": "老板 2026-12-30 09:46 反馈 + 10:00 拍板；iTunes CN/TW 只读探针"
+   "source": "老板 2026-12-30 09:46 反馈 + 10:00 拍板；iTunes CN/TW 只读探针",
+   "summary": "曲风标签口径（T82）；T84 起平台标签按需读取由 KB-0045 补充，仍不批量。",
+   "changes": [
+    {
+     "date": "2026-12-30",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-30",
+     "note": "2026-12-30 口径变更（T84，KC-0045）"
+    }
+   ]
   },
   {
    "id": "KB-0044",
@@ -1969,6 +2439,17 @@
     "evidence:evidence/v3-M8-23/t80-piano/",
     "evidence:evidence/v3-M8-23/t80-piano/multi-source/",
     "file:docs/requirements/2026-12-30-标签与播放模式反馈.md"
+   ],
+   "summary": "助眠钢琴（T80）：唯一歌单引擎只读取数 + 独立钢琴层接入 SleepEngine 混音/定时，只对当前/下一首发取流。",
+   "changes": [
+    {
+     "date": "2026-12-30",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-30",
+     "note": "2026-12-30 口径变更（T86）：钢琴层改为列表循环"
+    }
    ]
   },
   {
@@ -2015,7 +2496,22 @@
     "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Genre/PlatformGenreLookups.swift",
     "file:docs/requirements/2026-12-30-标签与播放模式反馈.md"
    ],
-   "source": "老板 2026-12-30 12:41 实机反馈 + 四平台只读单次探针 + QQ 歌曲级码表公开抽样"
+   "source": "老板 2026-12-30 12:41 实机反馈 + 四平台只读单次探针 + QQ 歌曲级码表公开抽样",
+   "summary": "曲风标签靠左 + 标签单一：FlowLayout 按容器宽左排；外部只有 iTunes 一个来源（T83/T84）。",
+   "changes": [
+    {
+     "date": "2026-12-30",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-30",
+     "note": "2026-12-30 追加 T88：标签不足用技术标签补位"
+    },
+    {
+     "date": "2026-12-30",
+     "note": "2026-12-30 追加 T89/T90：标签全自动只读 + 后台预取缓存（推翻「不批量」口径）"
+    }
+   ]
   },
   {
    "id": "KB-0046",
@@ -2057,7 +2553,22 @@
     "task:T93",
     "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/QueueStarter.swift"
    ],
-   "source": "老板 2026-12-30 12:41 实机反馈 + 手机 Settings.json 实测"
+   "source": "老板 2026-12-30 12:41 实机反馈 + 手机 Settings.json 实测",
+   "summary": "播放模式双真值：旧快照 mode 覆盖 Settings.playMode，导致列表循环重启变随机；修法是单真值。",
+   "changes": [
+    {
+     "date": "2026-12-30",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-30",
+     "note": "T93 追加（2026-12-30 夜）：列表「随机」被写成播放模式"
+    },
+    {
+     "date": "2026-12-31",
+     "note": "内容更新（历史明细见卡片正文）"
+    }
+   ]
   },
   {
    "id": "KB-0047",
@@ -2098,7 +2609,18 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerScreen.swift",
     "file:docs/requirements/2026-12-30-标签与播放模式反馈.md"
    ],
-   "source": "老板 2026-12-30 测试反馈 + r47 真机诊断"
+   "source": "老板 2026-12-30 测试反馈 + r47 真机诊断",
+   "summary": "切歌瞬间暂无音源重试页：曲风外部补全与取流抢网络 + 解析阶段无自动重试；修法是单队列让路+自动重试。",
+   "changes": [
+    {
+     "date": "2026-12-30",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-30",
+     "note": "2026-12-30 追加 T90/T91：唯一后台队列 + 解析空闲闸 + autoNext 重试（同型变体收口）"
+    }
+   ]
   },
   {
    "id": "KB-0048",
@@ -2135,7 +2657,14 @@
     "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/LosslessUpgrade.swift",
     "evidence:evidence/v3-M8-23/t76-lossless-upgrade/"
    ],
-   "source": "老板 2026-12-29 拍板 + 2026-12-30 r51 真机受控验证"
+   "source": "老板 2026-12-29 拍板 + 2026-12-30 r51 真机受控验证",
+   "summary": "下载库无损升级（T76）：身份+真无损闸、验真后交换记录再删旧；用户取消不发传输事件需自有 waiter。",
+   "changes": [
+    {
+     "date": "2026-12-30",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0049",
@@ -2171,7 +2700,14 @@
     "file:ios-v3/App/AppContainer+Cover.swift",
     "evidence:evidence/v3-M8-23/t89-t91/"
    ],
-   "source": "r53 真机 T90 验证（2026-12-30）"
+   "source": "r53 真机 T90 验证（2026-12-30）",
+   "summary": "启动时并发 items() 拿到空下载列表（started 提前置位），导致后台标签预取漏 681 首下载库。",
+   "changes": [
+    {
+     "date": "2026-12-30",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0050",
@@ -2207,7 +2743,22 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricsPane.swift",
     "task:T94"
    ],
-   "source": "用户 2026-12-30 真机反馈"
+   "source": "用户 2026-12-30 真机反馈",
+   "summary": "纯音乐歌词页曾显示没找到+重试，缺本来就无歌词的空态（T94）；后续追加纯音乐短声明识别与 T97 去图标。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "初始建卡"
+    },
+    {
+     "date": "2026-12-31",
+     "note": "追加：平台把「纯音乐，请欣赏」+ 制作名单当歌词返回（2026-12-31 真机发现）"
+    },
+    {
+     "date": "2026-12-31",
+     "note": "追加：纯音乐空态去掉留言框图标，只保留文案（T97，2026-12-31）"
+    }
+   ]
   },
   {
    "id": "KB-0051",
@@ -2248,7 +2799,14 @@
     "task:T95",
     "session:session-fd701b4d-1a45-4060-99d1-c02cf33c69d2"
    ],
-   "source": "用户 2026-12-30 真机反馈 + r54 设备取证"
+   "source": "用户 2026-12-30 真机反馈 + r54 设备取证",
+   "summary": "搜索去重保留信息最完整的跨平台代表；演唱会录音低码率/无封面/无歌词属源侧资源限制（T95）。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "初始建卡"
+    }
+   ]
   },
   {
    "id": "KB-0052",
@@ -2286,7 +2844,18 @@
     "task:T96",
     "kb:KB-0035"
    ],
-   "source": "用户 2026-12-31 真机反馈 + 发布群录屏 12-31_100257_4033224402.mov.mov 逐帧量测"
+   "source": "用户 2026-12-31 真机反馈 + 发布群录屏 12-31_100257_4033224402.mov.mov 逐帧量测",
+   "summary": "短列表滚到底抖动：内容与视口几乎同高仍回弹，头部收缩跟随回弹位移形成反馈；修法=clamp 真实滚动行程 + basedOnSize。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "新增：短列表回弹抖动根因/修法（T96）"
+    },
+    {
+     "date": "2026-12-31",
+     "note": "校正：r44 实测约 6pt 可滚（非不可滚动）"
+    }
+   ]
   },
   {
    "id": "KB-0053",
@@ -2324,7 +2893,18 @@
     "task:T98",
     "kb:KB-0054"
    ],
-   "source": "老板 2026-12-31 12:45 指示（风险段只在必须处理时展示 + 进台账）"
+   "source": "老板 2026-12-31 12:45 指示（风险段只在必须处理时展示 + 进台账）",
+   "summary": "汇报门：默认只报结论+依据；风险只在影响大、必须处理、可执行时展示，且先入 handoff_tasks 台账并进入迭代。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "新增：汇报门规则（风险只在必须处理时展示，先入台账进入迭代）"
+    },
+    {
+     "date": "2026-12-31",
+     "note": "互链：敢否定门 KB-0054"
+    }
+   ]
   },
   {
    "id": "KB-0054",
@@ -2365,7 +2945,64 @@
     "kb:KB-0053",
     "kb:KB-0036"
    ],
-   "source": "老板 2026-12-31 指示（用户方案可被否定，给原因与推荐；优先级很高）"
+   "source": "老板 2026-12-31 指示（用户方案可被否定，给原因与推荐；优先级很高）",
+   "summary": "敢否定门：用户的一切指令/话语/方案/建议都可被评估、质疑或否定，需说明担忧/原因与后续建议；合理就照做，不表演反对。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "新增：敢否定门（先覆盖用户方案/建议）"
+    },
+    {
+     "date": "2026-12-31",
+     "note": "扩展：覆盖老板的一切指令与话语，说明担忧/原因/后续建议"
+    }
+   ]
+  },
+  {
+   "id": "KB-0055",
+   "title": "知识库图书馆索引：summary + changes 先读摘要再展开全文（渐进式披露）",
+   "type": "process",
+   "areas": [
+    "知识库",
+    "索引",
+    "渐进式披露",
+    "流程"
+   ],
+   "keywords": [
+    "图书馆索引",
+    "渐进式披露",
+    "progressive disclosure",
+    "summary",
+    "changes",
+    "修改记录",
+    "摘要",
+    "更新时间",
+    "kb.py list",
+    "kb.py search",
+    "先读摘要",
+    "token",
+    "G37"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0055-knowledge-index-summary-changes-progressive-disclosure.md",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "links": [
+    "file:docs/knowledge/index.json",
+    "file:tools/dev/kb.py",
+    "file:tools/dev/kb_lib.py",
+    "task:T100",
+    "kb:KB-0007",
+    "kb:KB-0053"
+   ],
+   "source": "老板 2026-12-31 指示（图书馆索引/摘要/修改记录/渐进式披露）",
+   "summary": "知识库图书馆索引：每条补 summary + changes（日期+改动），kb.py list/search 先显示摘要与更新时间，再按需 show 全文（渐进式披露）。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "新增：索引 summary/changes 与 kb.py 渐进式披露（T100）"
+    }
+   ]
   }
  ]
 }

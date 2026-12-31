@@ -681,8 +681,8 @@ python tools/gates/g29_diagnostics_export_test.py
 
 ## G37 知识库本体契约（2026-12-25，老板 23:31：发现问题就记“路径”，跨模型长期记忆）
 
-- **抓什么**：仓库知识库本体 `docs/knowledge/` 的结构与规则钩子：`index.json` 合法/字段齐全/枚举合法/id 唯一；索引 ↔ `paths/*.md` 双向一致；卡片文件名带 id、首行是 `# KB-XXXX` 标题、必含五章节（现象/取证/根因/有效解法/防再犯）；`README.md` 给出 `kb.py search` 与 `kb.py check`；模板存在；`AGENTS.md` 引用 `docs/knowledge/`。
+- **抓什么**：仓库知识库本体 `docs/knowledge/` 的结构与规则钩子：`index.json` 合法/字段齐全（含 summary/changes）/枚举合法/id 唯一；summary 非空、changes 非空且日期/note 合法、日期升序且最新日期=updated；索引 ↔ `paths/*.md` 双向一致；卡片文件名带 id、首行是 `# KB-XXXX` 标题、必含五章节（现象/取证/根因/有效解法/防再犯）；`README.md` 给出 `kb.py search` 与 `kb.py check`；模板存在；`AGENTS.md` 引用 `docs/knowledge/`。
 - **口径**：唯一校验实现在 `tools/dev/kb_lib.py`（`python tools/dev/kb.py check` 与 G37 共用，不造第二套）；路径卡与 `index.json` 是唯一真源，DSH `handoff_library` 只是镜像；`docs/knowledge/README.md` + `AGENTS.md` §0-C 是规则文本；skill/裁判/HANDOFF 模板挂钩。
-- **考试**：`g37_knowledge_base_test.py`（绿：齐全；红：缺 docs/knowledge / 缺 index / 坏 JSON / entries 空 / 缺必填字段 / type 非法 / status 非法 / id 非法 / id 重复 / 索引指向缺失卡 / 卡未登记 / 缺根因 / 缺防再犯 / 首行没 id / 文件名不以 id 开头 / README 缺 search 或 check / 缺模板 / AGENTS 未引用 / 缺 AGENTS）。
-- **真实仓库**：`python tools/dev/kb.py check` → 21 张路径卡（7 张本轮新发现 + 14 张跨会话导入）；`g37_knowledge_base.py --root .` 通过；`g37_knowledge_base_test.py` 全部通过。
+- **考试**：`g37_knowledge_base_test.py`（绿：齐全；红：缺 docs/knowledge / 缺 index / 坏 JSON / entries 空 / 缺必填字段（含 summary/changes）/ type 非法 / status 非法 / id 非法 / id 重复 / 索引指向缺失卡 / 卡未登记 / 缺根因 / 缺防再犯 / 首行没 id / 文件名不以 id 开头 / README 缺 search 或 check / 缺模板 / AGENTS 未引用 / 缺 AGENTS / summary 空 / changes 空或少 note / changes 坏日期或乱序 / 最新日期≠updated）。
+- **真实仓库**：`python tools/dev/kb.py check` → 55 张路径卡；`g37_knowledge_base.py --root .` 通过；`g37_knowledge_base_test.py` 全部通过。
 - **为什么编译器管不了**：“知识库有没有记、卡片结构是否完整、索引与卡片是否一致、规则有没有挂到会话开场”都是文档/流程约束；用 G37 + `kb_lib` 唯一校验 + 裁判 MUST_FIX 兜住。
