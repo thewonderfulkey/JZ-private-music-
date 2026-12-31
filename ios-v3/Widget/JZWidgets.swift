@@ -211,12 +211,15 @@ private struct RecognizeActivityActionRow: View {
         .font(.caption.weight(.semibold))
     }
 
+    @ViewBuilder
     private var viewResultLink: some View {
-        Link(destination: AppLinkPolicy.url(for: .recognize)) {
-            Text(RecognizeCopy.activityViewResult)
+        if let url = AppLinkPolicy.url(for: .recognize) {
+            Link(destination: url) {
+                Text(RecognizeCopy.activityViewResult)
+            }
+            .buttonStyle(.bordered)
+            .tint(WidgetMetrics.accentRed)
         }
-        .buttonStyle(.bordered)
-        .tint(WidgetMetrics.accentRed)
     }
 }
 

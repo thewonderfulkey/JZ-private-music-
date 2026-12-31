@@ -32,7 +32,7 @@ public final class RecognizeModel {
     private let settingsOpener: any SystemSettingsOpening
     fileprivate let activity: (any RecognitionActivityPublishing)?
     /// 收藏页唯一状态源（T110：结果卡心形 / 小卡「收藏/已收藏」）；只读状态，写经 `FavoriteModel`。
-    private let favorites: FavoriteModel?
+    private let favoriteModel: FavoriteModel?
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
     @ObservationIgnored private var levelsTask: Task<Void, Never>?
@@ -60,7 +60,7 @@ public final class RecognizeModel {
         self.settings = settings
         self.settingsOpener = settingsOpener
         self.activity = activity
-        self.favorites = favorites
+        self.favoriteModel = favorites
     }
 
     // MARK: - 设置（与设置页同一个 SettingsStore；改完下一次开始生效）
@@ -209,14 +209,14 @@ public final class RecognizeModel {
     // MARK: - T110：结果收藏（与收藏页同一 FavoriteModel；结果卡心形/小卡收藏按钮）
 
     public var isResultFavorite: Bool {
-        guard let main = result?.main, let favorites else { return false }
-        return favorites.isFavorite(main.id)
+        guard let main = result?.main, let favoriteModel else { return false }
+        return favoriteModel.isFavorite(main.id)
     }
 
     public func toggleResultFavorite() async {
-        guard let main = result?.main, let favorites else { return }
-        await favorites.start()
-        await favorites.toggle(main)
+        guard let main = result?.main, let favoriteModel else { return }
+        await favoriteModel.start()
+        await favoriteModel.toggle(main)
         requestActivityPublish()
     }
 
