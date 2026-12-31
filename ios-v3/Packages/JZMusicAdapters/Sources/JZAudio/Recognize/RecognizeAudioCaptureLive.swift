@@ -10,13 +10,16 @@ import AVFoundation
 /// 识曲采集（JZAudio 实现）：麦克风权限 → 采集会话 → `AVAudioEngine` → 8k 单声道 Int16 → 只内存 PCM/peak/电平。
 ///
 /// - 会话配置只在 `AudioSessionLive`（`beginRecognitionCapture`/`endRecognitionCapture`）：
-///   开始 `.playAndRecord + [.mixWithOthers, .defaultToSpeaker]` + 外放；结束恢复 `.playback + [.mixWithOthers]`（FR-PLAY-014）。
+///   一次识别会话只开始一次（`.playAndRecord + [.mixWithOthers, .defaultToSpeaker]` + 外放），
+///   会话结束才恢复 `.playback + [.mixWithOthers]`（FR-PLAY-014）。
+/// - T107 持续识别：`AVAudioEngine` 与音频会话都按会话持有——轮间 `stopCapture` 只取走本轮 PCM 切片，
+///   引擎保持运行；iOS 在后台拒绝重设 category/重新 start 引擎（否则第 2 轮“没采到声音”）。
 /// - PCM 只在内存（`Data`），不写任何文件、不落盘（NFR-PRIV-002 / G24 R4）。
 /// - 线程安全：`pcm`/`peak`/电平订阅者/引擎/转换器状态由 `lock` 保护；tap 回调在音频线程，只做转换、
 ///   加锁累加、给当前电平订阅者各发一条原始 RMS（0...1，增益/平滑由展示层按 `RecognizePolicies` 处理）。
-/// - 电平流按「一次采集」生命周期：`levels()` 每次返回新 stream（可多订阅）；`stopCapture`/`cancelCapture`/
-///   `startCapture` 失败收尾时 finish 当前所有订阅者，下一轮重新 `levels()`。
-/// - 失败一律抛 `AppFailure` 并先收尾（`removeTap` + 结束采集会话 + finish 电平流），不把半启动状态留给下一次。
+/// - 电平流按「一次会话」生命周期：`levels()` 每次返回新 stream（可多订阅）；会话结束（`endSession`/
+///   `cancelCapture`/启动失败）时 finish 当前所有订阅者。
+/// - 失败一律抛 `AppFailure` 并先收尾（`removeTap` + 引擎清理），不把半启动状态留给下一次。
 public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchecked Sendable {
     private let session: any RecognitionCaptureSessionPort
     private let diagnostics: (any DiagnosticsPort)?
@@ -55,8 +58,9 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         }
     }
 
-    /// 会话结束（结果/失败/取消）才释放音频会话并恢复播放会话。
+    /// 会话结束（结果/失败/取消）才停采集引擎、释放音频会话并恢复播放会话。
     public func endSession() async {
+        stopEngine(finishStreams: true)
         await session.endRecognitionCapture()
     }
 
@@ -70,15 +74,14 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
     }
 
     public func startCapture() async throws(AppFailure) {
-        // 上一次异常残留（未走 stop/cancel）：先按正常收尾清掉，避免两套 tap 并存。
-        let stale = lock.withLock { running }
-        if stale {
-            _ = await stopCapture()
-        }
+        // T107：持续会话的轮间不重启 AVAudioEngine（iOS 在后台会拒绝重新 start 引擎）；
+        // 引擎已在跑 → 只清空上一轮缓冲，从这一轮重新累计。
+        let alreadyRunning = lock.withLock { engine != nil && running }
         lock.withLock {
             pcm.removeAll(keepingCapacity: false)
             peak = 0
         }
+        if alreadyRunning { return }
 
         let engine = AVAudioEngine()
         let input = engine.inputNode
@@ -130,41 +133,45 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         lock.withLock { RecognizeCaptureSnapshot(pcm: pcm, peak: peak) }
     }
 
-    /// 停止并取回本轮采集（拷贝后清空内存与缓冲）；只停 AVAudioEngine，音频会话留给会话级收尾。
-    /// 幂等：重复调用返回空快照。
+    /// 取回本轮采集（拷贝后清空缓冲）；引擎与电平流保持到会话结束（T107 持续识别：
+    /// 轮间的“辨认/续轮”期间继续听着，下一轮不重启引擎）。
     public func stopCapture() async -> RecognizeCaptureSnapshot {
+        lock.withLock { () -> RecognizeCaptureSnapshot in
+            let snapshot = RecognizeCaptureSnapshot(pcm: pcm, peak: peak)
+            pcm.removeAll(keepingCapacity: false)
+            peak = 0
+            return snapshot
+        }
+    }
+
+    /// 取消采集：停引擎并丢掉本轮缓冲（结果不返回、不留内存）；随后会话收尾释放音频会话。
+    public func cancelCapture() async {
+        stopEngine(finishStreams: true)
+    }
+
+    /// 停采集引擎（幂等）。音频会话留给会话级收尾。
+    private func stopEngine(finishStreams: Bool) {
         let stop = lock.withLock { () -> (engine: AVAudioEngine?, wasActive: Bool) in
-            let active = running
+            let active = running || engine != nil
             running = false
             let current = engine
             engine = nil
             converter = nil
             outputFormat = nil
+            pcm.removeAll(keepingCapacity: false)
+            peak = 0
             return (current, active)
         }
         if let current = stop.engine {
             current.inputNode.removeTap(onBus: 0)
             current.stop()
         }
-        let result = lock.withLock { () -> RecognizeCaptureSnapshot in
-            let snapshot = RecognizeCaptureSnapshot(pcm: pcm, peak: peak)
-            pcm.removeAll(keepingCapacity: false)
-            peak = 0
-            return snapshot
-        }
-        // 只有确实停掉了一轮采集才结束电平流；空转的 stop/cancel 不会误杀下一轮已订阅的 stream。
-        if stop.wasActive {
+        if finishStreams, stop.wasActive {
             finishLevels()
         }
-        return result
     }
 
-    /// 取消采集：与 stop 同一条收尾路径，结果直接丢弃（不返回、不留内存）。
-    public func cancelCapture() async {
-        _ = await stopCapture()
-    }
-
-    /// 每次调用返回一条新的电平流（多订阅者各自收同一份 RMS）；收尾（stop/cancel/启动失败）时 finish。
+    /// 每次调用返回一条新的电平流（多订阅者各自收同一份 RMS）；整段会话结束（endSession/cancel/启动失败）才 finish。
     public func levels() async -> AsyncStream<Float> {
         AsyncStream { continuation in
             let id = UUID()

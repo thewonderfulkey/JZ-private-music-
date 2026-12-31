@@ -241,7 +241,7 @@ public actor RecognizeEngine: RecognizeControlling {
         await playback.pauseForRecognition()
         guard isCurrent(runGeneration), !Task.isCancelled else { return }
 
-        // 3) 会话音频会话只在第一轮获取一次；续轮只重开采集引擎（不重设 category）。
+        // 3) 会话音频会话只在第一轮获取一次；续轮不再重设 category/音频会话。
         if !sessionActive {
             do {
                 try await capture.beginSession()
@@ -258,7 +258,7 @@ public actor RecognizeEngine: RecognizeControlling {
             }
         }
 
-        // 3b) 启动本轮采集；失败 → captureUnavailable（不进入 listening）。
+        // 3b) 启动/复用本轮采集（持续会话由采集实现保持引擎不重启）；失败 → captureUnavailable。
         do {
             try await capture.startCapture()
         } catch {
