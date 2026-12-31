@@ -197,7 +197,7 @@ struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityInte
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
-        await IntentInbox.shared.post(.retryRecognition)
+        await IntentInbox.shared.postAndWaitForHandling(.retryRecognition)
         return .result()
     }
 }
@@ -206,7 +206,7 @@ struct CancelRecognitionIntent: AppIntent, LiveActivityIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
-        await IntentInbox.shared.post(.cancelRecognition)
+        await IntentInbox.shared.postAndWaitForHandling(.cancelRecognition)
         return .result()
     }
 }
@@ -978,6 +978,34 @@ def main() -> int:
         [_at(INTENTS_FILE, sample,
              "struct CancelRecognitionIntent: AppIntent {")],
         expect_count=1, must_contain=["CancelRecognitionIntent", "LiveActivityIntent"],
+    )
+
+    # 后台小卡 Intent 必须 postAndWaitForHandling：只 post 会返回后挂起 App，音频会话来不及激活。
+    sample = _replace_once(
+        GREEN_INTENTS,
+        "await IntentInbox.shared.postAndWaitForHandling(.retryRecognition)",
+        "await IntentInbox.shared.post(.retryRecognition)",
+    )
+    _red_in_green(
+        failures, "R1RetryMustWaitForHandling", INTENTS_FILE, sample,
+        [_at_after(INTENTS_FILE, sample, "struct RetryRecognitionIntent",
+                   "await IntentInbox.shared.post(.retryRecognition)")],
+        expect_count=1,
+        must_contain=["postAndWaitForHandling", "音频会话来不及激活"],
+    )
+
+    # 前台 Intent 不许用 postAndWaitForHandling（只留给后台小卡动作）。
+    sample = _replace_once(
+        GREEN_INTENTS,
+        "await IntentInbox.shared.post(.playFavorites)",
+        "await IntentInbox.shared.postAndWaitForHandling(.playFavorites)",
+    )
+    _red_in_green(
+        failures, "R1ForegroundIntentMustPlainPost", INTENTS_FILE, sample,
+        [_at_after(INTENTS_FILE, sample, "struct PlayFavoritesIntent",
+                   "await IntentInbox.shared.postAndWaitForHandling(.playFavorites)")],
+        expect_count=1,
+        must_contain=["前台 Intent", "postAndWaitForHandling"],
     )
 
     extra = (

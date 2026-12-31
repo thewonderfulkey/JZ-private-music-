@@ -38,7 +38,9 @@ struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityInte
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
-        await IntentInbox.shared.post(.retryRecognition)
+        // 等路由器把新一轮真正启动（或结束）才返回：后台 Intent 返回后系统会挂起 App，
+        // 音频会话来不及激活（见 IntentInbox.postAndWaitForHandling）。
+        await IntentInbox.shared.postAndWaitForHandling(.retryRecognition)
         return .result()
     }
 }
@@ -49,7 +51,8 @@ struct CancelRecognitionIntent: AppIntent, LiveActivityIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
-        await IntentInbox.shared.post(.cancelRecognition)
+        // 等取消真正走完再返回（后台 Intent 在同一轮内完成，见 IntentInbox.postAndWaitForHandling）。
+        await IntentInbox.shared.postAndWaitForHandling(.cancelRecognition)
         return .result()
     }
 }

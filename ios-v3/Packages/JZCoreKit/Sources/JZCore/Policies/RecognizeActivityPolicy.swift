@@ -63,4 +63,16 @@ public enum RecognizeActivityPolicy {
                                              failureDetail: detail)
         }
     }
+
+    /// 实时活动排序权重（iOS 18+ `ActivityContent.relevanceScore`）：系统在多个 App 的实时活动
+    /// 之间排先后时参考它。识曲进行中（listening/resolving）最高、结果次之、停住的状态最低——
+    /// 让「正在识曲」尽量压过别的 App 挂着的静态/已完成卡（Apple 不允许 App 踢掉别的 App 的活动，
+    /// 只提供这个排序手段）。
+    public static func relevanceScore(for phase: RecognizeActivityPhase) -> Double {
+        switch phase {
+        case .listening, .resolving: return 100
+        case .result: return 90
+        case .noMatch, .failed: return 70
+        }
+    }
 }

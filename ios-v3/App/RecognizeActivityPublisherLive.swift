@@ -31,13 +31,12 @@ final class RecognizeActivityPublisherLive: RecognitionActivityPublishing {
             return
         }
         if let activity = currentActivity() {
-            let content = ActivityContent(state: snapshot, staleDate: nil)
-            await activity.update(content)
+            await activity.update(content(for: snapshot))
             diagnostics?.record("recognize.activity:update", level: .info)
             return
         }
         do {
-            let content = ActivityContent(state: snapshot, staleDate: nil)
+            let content = content(for: snapshot)
             _ = try Activity<RecognizeActivityAttributes>.request(
                 attributes: RecognizeActivityAttributes(),
                 content: content,
@@ -46,6 +45,16 @@ final class RecognizeActivityPublisherLive: RecognitionActivityPublishing {
         } catch {
             diagnostics?.record("recognize.activity:request-failed", level: .warning)
         }
+    }
+
+    /// 实时活动内容：iOS 18+ 带 `relevanceScore`——系统在多个 App 的实时活动间排先后时优先
+    /// 让「正在识曲」的卡展示（Apple 只提供排序手段，App 不能结束/踢掉别的 App 的活动）。
+    private func content(for snapshot: RecognizeActivitySnapshot) -> ActivityContent<RecognizeActivitySnapshot> {
+        if #available(iOS 18.0, *) {
+            return ActivityContent(state: snapshot, staleDate: nil,
+                                   relevanceScore: RecognizeActivityPolicy.relevanceScore(for: snapshot.phase))
+        }
+        return ActivityContent(state: snapshot, staleDate: nil)
     }
 
     /// 当前活动（同一属性类型的 live activities；通常 0 或 1 个）。

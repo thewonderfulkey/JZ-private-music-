@@ -54,6 +54,9 @@ final class AppIntentRouter {
             guard !requests.isEmpty else { return }
             for request in requests {
                 await route(request)
+                // 唤醒等「处理完」的后台小卡 Intent（postAndWaitForHandling）：
+                // 处理完才让 perform 返回，系统才保持 App 运行到动作真正开始/结束（T109/T110）。
+                await IntentInbox.shared.acknowledge(request)
             }
         }
     }
@@ -80,8 +83,8 @@ final class AppIntentRouter {
         case .retryRecognition:
             // T109：小卡手动「重试 / 继续识别」——不切 Tab、不弹回 App；
             // 只在当前没有进行中的一轮时开新一轮。
-            // App 在后台时仍由 RootShellView 的 wakeup 循环消费（与快捷指令同一个 Inbox）。
-            recognize.retryFromSystem()
+            // 等新一轮真正开始（或到终态）才返回：后台 Intent 靠这段时间保活，音频会话才激活得了。
+            await recognize.retryFromSystemAwaitingStart()
         case .cancelRecognition:
             // T110：小卡「取消识别」——后台停止本轮并结束实时活动。
             await recognize.cancel()

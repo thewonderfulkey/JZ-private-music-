@@ -292,7 +292,8 @@ OPEN_APP_WHEN_RUN = re.compile(
     r"\bopenAppWhenRun\b(?:\s*:\s*Bool\s*)?"
     r"(?:\s*=\s*(?P<assign>true|false)\b|\s*\{\s*(?:return\s+)?(?P<computed>true|false)\s*\})"
 )
-INTENT_POST = re.compile(r"\bIntentInbox\s*\.\s*shared\s*\.\s*post\s*\(")
+INTENT_POST = re.compile(
+    r"\bIntentInbox\s*\.\s*shared\s*\.\s*(?P<method>postAndWaitForHandling|post)\s*\(")
 PERFORM_DECL = re.compile(r"\bfunc\s+perform\s*\(")
 
 # ── R2：Inbox 唯一 ────────────────────────────────────────────────────────────
@@ -706,11 +707,13 @@ def _scan_r1(sources: list[_Source], by_rel: dict[str, _Source],
             post_matches = list(INTENT_POST.finditer(perform))
             if not post_matches:
                 _report(violations, src.tails, src.rel, src.code, func_offset,
-                        f"`{decl.name}.perform` 未调用 `IntentInbox.shared.post(...)` —— "
-                        "Intent 只经 Inbox（G28 R1 / K4 / K5）")
+                        f"`{decl.name}.perform` 未调用 `IntentInbox.shared.post(...)` / "
+                        "`postAndWaitForHandling(...)` —— Intent 只经 Inbox（G28 R1 / K4 / K5）")
                 continue
             expected = EXPECTED_POST.get(decl.name)
+            needs_wait = decl.name in LIVE_ACTIVITY_INTENTS
             for post in post_matches:
+                method = post.group("method")
                 open_paren = body_start + post.end() - 1
                 args, _close = _paren_args(src.code, open_paren)
                 argument = args.strip()
@@ -719,6 +722,18 @@ def _scan_r1(sources: list[_Source], by_rel: dict[str, _Source],
                             body_start + post.start(),
                             f"`{decl.name}` 投递 `{argument or '（空）'}` 与类型不匹配 —— "
                             f"期望 `{expected}...`（G28 R1 / K5 一一对应）")
+                if needs_wait and method != "postAndWaitForHandling":
+                    _report(violations, src.tails, src.rel, src.code,
+                            body_start + post.start(),
+                            f"后台小卡 Intent `{decl.name}.perform` 必须用 "
+                            "`IntentInbox.shared.postAndWaitForHandling(...)` —— "
+                            "`openAppWhenRun = false` 的 Intent 返回后系统会挂起 App，"
+                            "不等处理完音频会话来不及激活（T109/T110 真机 r63）")
+                if not needs_wait and method == "postAndWaitForHandling":
+                    _report(violations, src.tails, src.rel, src.code,
+                            body_start + post.start(),
+                            f"前台 Intent `{decl.name}.perform` 只能用 `IntentInbox.shared.post(...)` —— "
+                            "postAndWaitForHandling 只留给 openAppWhenRun = false 的后台小卡 Intent")
 
         # 类型体之外的 openAppWhenRun = false 也要抓（例如挂到 helper 上）。
         for match in OPEN_APP_WHEN_RUN.finditer(src.code):

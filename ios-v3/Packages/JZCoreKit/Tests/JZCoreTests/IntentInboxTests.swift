@@ -1,6 +1,24 @@
 import XCTest
 @testable import JZCore
 
+/// 线程安全布尔盒：判断后台 Intent 的 Task 是否已经返回（postAndWaitForHandling 的放行时机）。
+private final class FlagBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored = false
+
+    func set() {
+        lock.lock()
+        stored = true
+        lock.unlock()
+    }
+
+    var value: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return stored
+    }
+}
+
 private actor SignalProbe {
     private(set) var count = 0
 
@@ -172,6 +190,39 @@ final class IntentInboxTests: XCTestCase {
     }
 
     // MARK: - 并发
+
+    func testPostAndWaitForHandlingReturnsOnlyAfterAcknowledge() async {
+        let inbox = IntentInbox()
+        let flag = FlagBox()
+        let waiter = Task {
+            await inbox.postAndWaitForHandling(.retryRecognition)
+            flag.set()
+        }
+        // 50ms 内必须仍未返回（未 acknowledge），且请求已入队。
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertFalse(flag.value, "acknowledge 之前后台 Intent 不得返回")
+        let pendingBefore = await inbox.pendingCount()
+        XCTAssertEqual(pendingBefore, 1, "postAndWaitForHandling 也要把请求入队")
+        let taken = await inbox.takeAll()
+        XCTAssertEqual(taken, [.retryRecognition])
+        // 后台 Intent 在消费方 acknowledge 之前不得返回（否则系统挂起 App，音频会话来不及激活）。
+        await inbox.acknowledge(.retryRecognition)
+        await waiter.value
+        XCTAssertTrue(flag.value, "acknowledge 后后台 Intent 才返回")
+        let pendingAfter = await inbox.pendingCount()
+        XCTAssertEqual(pendingAfter, 0)
+    }
+
+    func testAcknowledgeWithoutWaiterIsNoOp() async {
+        let inbox = IntentInbox()
+        await inbox.post(.retryRecognition)
+        await inbox.acknowledge(.retryRecognition)
+        await inbox.acknowledge(.cancelRecognition)
+        let taken = await inbox.takeAll()
+        XCTAssertEqual(taken, [.retryRecognition])
+        let pending = await inbox.pendingCount()
+        XCTAssertEqual(pending, 0)
+    }
 
     func testConcurrentPostsAreAllDeliveredExactlyOnce() async {
         let inbox = IntentInbox()

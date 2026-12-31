@@ -3063,6 +3063,62 @@
      "note": "补充：第三方为何能给 VIP 整首（共享账号/卡密 ticket/宽松接口/错版假活）与跨平台授权差异"
     }
    ]
+  },
+  {
+   "id": "KB-0057",
+   "title": "时间敏感操作的真机纪律：慢工具命令插在动作之间会让窗口早已结束 → 动作批处理 + 时间戳 + 日志时间线对账",
+   "type": "method",
+   "areas": [
+    "真机验证",
+    "工具链",
+    "时序",
+    "识曲实时活动"
+   ],
+   "keywords": [
+    "真机测试",
+    "时序",
+    "延迟",
+    "12 秒",
+    "识曲",
+    "切后台",
+    "按 Home",
+    "截图慢",
+    "pymobiledevice3",
+    "launch-application",
+    "诊断清空",
+    "环形缓冲",
+    "批处理",
+    "时间戳",
+    "录屏",
+    "时间敏感",
+    "限时",
+    "定时器",
+    "toast",
+    "转场",
+    "有效期"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0057-device-timing-test-batch-actions.md",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "links": [
+    "file:evidence/v3-M8-25/device/r63-t109-listening.png",
+    "file:evidence/v3-M8-25/device/r63-t109-bg-2s.png",
+    "file:evidence/v3-M8-25/device/r63-diag-t109-1.txt",
+    "file:tools/dev/phone_tool.py",
+    "kb:KB-0006",
+    "kb:KB-0019",
+    "task:T109",
+    "task:T110"
+   ],
+   "source": "老板 2026-12-31 22:2x 当场指出：测试设置的时序不对（12 秒窗口中间插截图），并要求记录进知识库、推广到所有时间敏感任务",
+   "summary": "时间敏感操作（识曲 12/15/20 秒、切后台/锁屏/灵动岛、转场/toast/定时器等）不能在动作之间插慢工具命令：单次截图 15–20 秒会让窗口早已结束；动作批处理 + 时间戳 + 诊断/录屏时间线对账，回前台别用 launch（会清空诊断）。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "新增：真机时序测试批处理纪律（识曲 12 秒窗口插截图导致证据无效），并推广到所有时间敏感任务"
+    }
+   ]
   }
  ]
 }

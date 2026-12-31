@@ -3,7 +3,7 @@ import Foundation
 /// 快捷指令（App Intents）要 App 做的事（FR-SYS-004 / FR-APP-012）。
 ///
 /// 只传意图值：不携带队列、模型、URL 或播放器指令；回前台后由 `AppIntentRouter` 统一消费。
-public enum AppIntentRequest: Equatable, Sendable {
+public enum AppIntentRequest: Hashable, Sendable {
     case playFavorites
     case startRecognition
     /// T109/T110：小卡上的手动「重试 / 继续识别」按钮（不自动续轮；只在用户点下时开新一轮）。
@@ -28,6 +28,8 @@ public actor IntentInbox {
 
     private var pending: [AppIntentRequest] = []
     private var continuations: [UUID: AsyncStream<Void>.Continuation] = [:]
+    /// 后台 Intent 的「处理完再返回」等待者（按请求类型；postAndWaitForHandling 注册，acknowledge 唤醒）。
+    private var handledWaiters: [AppIntentRequest: [CheckedContinuation<Void, Never>]] = [:]
 
     public init() {}
 
@@ -36,6 +38,30 @@ public actor IntentInbox {
         pending.append(request)
         for continuation in continuations.values {
             continuation.yield(())
+        }
+    }
+
+    /// 入队并**等消费方处理完**再返回（后台小卡 Intent 用：T109/T110）。
+    ///
+    /// 为什么必须等：`openAppWhenRun = false` 的 AppIntent 一返回，iOS 就会再次挂起 App；
+    /// 真机 r63 复现——重试 Intent 返回时新一轮只走到 `audio.owner:acquire:recognize`，
+    /// 音频会话还没激活，剩下流程被挂到回前台才继续（22:33:27 起、22:34:06 才跑）。
+    /// 让 Intent 的 `perform()` 挂到 AppIntentRouter 真正开始/结束动作再返回，系统便保持 App 运行。
+    public func postAndWaitForHandling(_ request: AppIntentRequest) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            handledWaiters[request, default: []].append(continuation)
+            pending.append(request)
+            for wakeup in continuations.values {
+                wakeup.yield(())
+            }
+        }
+    }
+
+    /// 消费方（`AppIntentRouter`）处理完一条请求后调用：唤醒等待该请求的后台 Intent。
+    public func acknowledge(_ request: AppIntentRequest) {
+        guard let waiters = handledWaiters.removeValue(forKey: request) else { return }
+        for waiter in waiters {
+            waiter.resume()
         }
     }
 

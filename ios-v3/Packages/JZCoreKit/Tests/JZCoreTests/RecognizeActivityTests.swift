@@ -34,6 +34,22 @@ final class RecognizeActivityTests: XCTestCase {
         XCTAssertNil(RecognizeActivityPolicy.snapshot(for: .idle, appActive: true))
     }
 
+    // MARK: - RecognizeActivityPolicy（relevanceScore：多实时活动排序）
+
+    func testRelevanceScoreRanksActiveRecognitionAboveIdleResults() {
+        XCTAssertEqual(RecognizeActivityPolicy.relevanceScore(for: .listening), 100)
+        XCTAssertEqual(RecognizeActivityPolicy.relevanceScore(for: .resolving), 100)
+        XCTAssertEqual(RecognizeActivityPolicy.relevanceScore(for: .result), 90)
+        XCTAssertEqual(RecognizeActivityPolicy.relevanceScore(for: .noMatch), 70)
+        XCTAssertEqual(RecognizeActivityPolicy.relevanceScore(for: .failed), 70)
+        XCTAssertGreaterThan(RecognizeActivityPolicy.relevanceScore(for: .listening),
+                             RecognizeActivityPolicy.relevanceScore(for: .result),
+                             "进行中的识曲优先级必须高于已出结果的卡")
+        XCTAssertGreaterThan(RecognizeActivityPolicy.relevanceScore(for: .result),
+                             RecognizeActivityPolicy.relevanceScore(for: .failed),
+                             "结果卡优先级高于停住的状态")
+    }
+
     // MARK: - RecognizeActivityPolicy（listening 秒数）
 
     func testListeningSnapshotCarriesRemainingAndTotal() {

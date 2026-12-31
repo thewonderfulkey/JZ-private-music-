@@ -46,6 +46,8 @@ public final class RecognizeModel {
     @ObservationIgnored fileprivate var activityPublishRequested = false
     /// 会话启动间隙点取消的意图（`start()` 在调用引擎前先检查，避免「取消后仍开录」）。
     @ObservationIgnored private var sessionCancelRequested = false
+    /// 后台重试 Intent 的「等开始」等待者：第一次状态变化（listening/resolving/终态）或 `start()` 返回时唤醒。
+    @ObservationIgnored private var startWaiters: [CheckedContinuation<Void, Never>] = []
     /// 会话序号：取消后立刻重新开始，上一轮 `start()` 收尾不得清掉新会话的 `isSessionActive`。
     @ObservationIgnored private var sessionToken: UInt64 = 0
 
@@ -168,14 +170,19 @@ public final class RecognizeModel {
         guard token == sessionToken else { return }
         isSessionActive = false
         requestActivityPublish()
+        resumeStartWaiters()
     }
 
-    /// 系统小卡「重试」按钮的唯一入口（T109）：App 可在后台；不改 Tab/不切页面。
+    /// 系统小卡「重试 / 继续识别」按钮的唯一入口（T109）：App 可在后台；不改 Tab/不切页面。
     /// 只在当前没有进行中的那一轮时开新一轮；识曲页的「再听一次/再试一次」走同一个 `start()`。
-    public func retryFromSystem() {
+    /// **等这一轮真正开始（或到终态）才返回**：后台 Intent 要在这段时间里保持执行，
+    /// 否则系统在 perform 返回后挂起 App，音频会话来不及激活（真机 r63：起一轮后挂到回前台才继续）。
+    /// 只等启动阶段，不等整轮结束（取消仍能及时被消费）。
+    public func retryFromSystemAwaitingStart() async {
         guard !isBusy else { return }
-        Task { [weak self] in
-            await self?.start()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            startWaiters.append(continuation)
+            Task { [weak self] in await self?.start() }
         }
     }
 
@@ -184,6 +191,7 @@ public final class RecognizeModel {
         sessionCancelRequested = true
         levelsTask?.cancel()
         await engine.cancel()
+        resumeStartWaiters()
     }
 
     /// 保留给旧调用（RootShellView 已不再在切 Tab/开播放页时调用）：只取消进行中的识别；
@@ -353,6 +361,18 @@ public final class RecognizeModel {
             break
         }
         requestActivityPublish()
+        // 后台重试 Intent 等的是「这一轮真的开始/有了终态」：第一次状态变化即放行（只等启动阶段）。
+        resumeStartWaiters()
+    }
+
+    /// 放行所有等「新一轮开始」的后台重试 Intent（幂等；无等待者时为空操作）。
+    private func resumeStartWaiters() {
+        guard !startWaiters.isEmpty else { return }
+        let waiters = startWaiters
+        startWaiters.removeAll()
+        for waiter in waiters {
+            waiter.resume()
+        }
     }
 
     /// 结果态刷新历史（引擎已先写 `LibraryStore`，再 emit result；这里只重读，不自己写）。
