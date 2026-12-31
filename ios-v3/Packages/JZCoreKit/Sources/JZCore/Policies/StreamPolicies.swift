@@ -49,6 +49,8 @@ public enum StreamPolicies {
     ]
 
     // ── 质量择优（FR-SRC-001 第 4 步）──
+    /// 在线播放默认期望档；T108 分享与播放同一条取流口径（先到先用，不按档位召回全部源排序）。
+    public static let playbackQuality: QualityTier = .high
     /// 更高档位的加分
     public static let tierBonus = 100
     /// 无损仅在无 320k 时接受（D-03）

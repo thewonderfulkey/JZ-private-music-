@@ -12,7 +12,10 @@ public enum ShareCopy {
     public static let cardHint = "以封面为主视觉，生成一张纸色卡片"
     public static let cardGenerating = "正在生成卡片…"
     public static let cardRenderFailed = "卡片没生成出来，再试一次"
-    public static let songChooseQuality = FailureCopy.downloadChooseQuality
+    /// T108 歌曲模式只有一个按钮：跟播放同一取流口径自动准备（已下载/播放缓存直接用，不再询问音质）。
+    public static let songSend = "分享歌曲"
+    public static let songHint = "已下载或正在播放（已缓存）的直接分享；未下载按播放同一口径取流，不再询问音质"
+    public static let songPreparing = "正在准备音频…"
     public static let shareSending = "正在打开系统分享…"
     public static let shareDone = "已分享"
     public static let shareCancelled = "已取消"
@@ -31,23 +34,23 @@ public enum ShareCopy {
         }
     }
 
-    /// 已下载档位标注（列表标明哪档可直接分享）。
-    public static let downloadedDirect = "已下载，可直接分享"
+    /// 已下载档位标注（T108：不管哪一档，已下载就直接分享，不再让人选档）。
+    public static let downloadedDirect = "已下载，直接分享"
 
     public static func downloadedBanner(_ tier: QualityTier) -> String {
         "\(tier.displayName) \(qualityBadge(tier)) · \(downloadedDirect)"
     }
 
-    /// 已下载但音质不一致：不下载、不分享，回到音质选择并明确提示已下载档位。
-    public static func qualityMismatch(downloaded: QualityTier) -> String {
-        let badge = qualityBadge(downloaded)
-        return "已下载的是 \(badge)，要直接分享请选 \(badge)"
+    /// 临时下载时显示自动选中的实际档位（如「正在下载 FLAC 无损…」）。
+    public static func songDownloading(_ tier: QualityTier?) -> String {
+        guard let tier else { return FailureCopy.downloadInProgress }
+        return "正在下载 \(tier.displayName) \(qualityBadge(tier))…"
     }
 
     // MARK: - 歌曲文件元数据内嵌失败提示
 
     public static let missingCoverForShare = "这首歌没有封面，分享不了带信息的歌曲文件"
-    public static let embeddingUnsupported = "这个音质格式不能把封面写进文件，换一个音质再试"
+    public static let embeddingUnsupported = "这个格式的文件写不进封面和歌曲信息，分享不了"
     public static let songFileUnavailable = "歌曲文件没准备好，再试一次"
 
     // MARK: - 卡片内容

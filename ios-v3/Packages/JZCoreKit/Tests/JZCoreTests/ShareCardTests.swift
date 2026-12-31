@@ -45,13 +45,19 @@ final class ShareCardTests: XCTestCase {
         }
     }
 
-    func testQualityBadgesAndMismatchCopy() {
+    func testQualityBadgesAndAutoShareCopy() {
         XCTAssertEqual(ShareCopy.qualityBadge(.standard), "128K")
         XCTAssertEqual(ShareCopy.qualityBadge(.high), "320K")
         XCTAssertEqual(ShareCopy.qualityBadge(.lossless), "FLAC")
         XCTAssertEqual(QualityTier.high.displayName, "高品")
-        XCTAssertEqual(ShareCopy.qualityMismatch(downloaded: .high),
-                       "已下载的是 320K，要直接分享请选 320K")
+        // T108：分享与播放同一取流口径（默认档为播放档），不再有档位选择/低档确认文案。
+        XCTAssertEqual(StreamPolicies.playbackQuality, .high)
+        XCTAssertEqual(ShareCopy.songSend, "分享歌曲")
+        XCTAssertTrue(ShareCopy.songHint.contains("播放同一口径"))
+        XCTAssertEqual(ShareCopy.songDownloading(.high), "正在下载 高品 320K…")
+        XCTAssertEqual(ShareCopy.songDownloading(nil), FailureCopy.downloadInProgress)
+        XCTAssertEqual(ShareCopy.downloadedBanner(.high),
+                       "高品 320K · 已下载，直接分享")
         XCTAssertFalse(ShareCopy.missingCoverForShare.isEmpty)
         XCTAssertFalse(ShareCopy.embeddingUnsupported.isEmpty)
     }

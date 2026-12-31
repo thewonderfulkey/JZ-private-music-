@@ -156,6 +156,14 @@ private actor WBFiles: ImportFilePorting {
         "/tmp/JZShare/\(requestID.rawValue.uuidString)/\(fileName)"
     }
 
+    func copyIntoShareTemp(from source: URL, to path: String) async -> Bool {
+        guard path.hasPrefix("/tmp/JZShare/") else { return false }
+        let sourceKey = source.isFileURL ? source.path : source.absoluteString
+        guard let data = contents[sourceKey] else { return false }
+        contents[path] = data
+        return true
+    }
+
     func removeShareTemp(at path: String) async -> Bool {
         guard path.hasPrefix("/tmp/JZShare/") else { return false }
         let existed = contents[path] != nil

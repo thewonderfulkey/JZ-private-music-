@@ -3,8 +3,9 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// T106 分享面板（从播放页更多菜单「分享」弹出）：顶部歌曲信息 + 卡片/歌曲两模式。
-/// 纸色 JZ 风，固定浅色令牌；卡片预览走 ShareCardView，歌曲走三档/确认/进度/失败。
+/// T106/T108 分享面板（从播放页更多菜单「分享」弹出）：顶部歌曲信息 + 卡片/歌曲两模式。
+/// 纸色 JZ 风，固定浅色令牌；卡片预览走 ShareCardView；歌曲模式只有一个「分享歌曲」按钮：
+/// 已下载/播放缓存直发，未下载跟播放同一取流口径（不再手动选档/低档确认）。
 @MainActor
 public struct ShareSheet: View {
     private let model: ShareModel
@@ -71,7 +72,7 @@ public struct ShareSheet: View {
 
     private func trackCard(_ track: DisplayedTrack) -> some View {
         let content = ShareCardContent(track: track)
-        let quality = model.selectedTier ?? model.downloadedQuality
+        let quality = model.downloadedQuality
         return HStack(alignment: .center, spacing: Spacing.m) {
             TrackArtwork(track: track, side: ShareSheetMetrics.artworkSide,
                          cornerRadius: Radius.artwork, identifier: "share.track.cover")
@@ -165,10 +166,6 @@ public struct ShareSheet: View {
                 if isBusy {
                     ProgressView()
                         .tint(Palette.splashAccent)
-                } else if isConfirming {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.warning)
                 }
                 Text(text)
                     .font(Typography.caption)
@@ -182,13 +179,7 @@ public struct ShareSheet: View {
 
     private var isBusy: Bool {
         if model.isPreparingCard { return true }
-        if case .confirming = model.songFlow { return false }
         return model.mode == .song && model.isSongBusy
-    }
-
-    private var isConfirming: Bool {
-        if case .confirming = model.songFlow { return true }
-        return false
     }
 
     // MARK: - 卡片模式
@@ -247,30 +238,6 @@ public struct ShareSheet: View {
     @ViewBuilder
     private var songSection: some View {
         switch model.songFlow {
-        case .confirming:
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                HStack(spacing: Spacing.m) {
-                    Button {
-                        Task { await model.confirmTier() }
-                    } label: {
-                        Text(FailureCopy.downloadContinue)
-                            .font(Typography.body)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .jzPrimaryButton()
-                    .accessibilityIdentifier("share.song.confirm")
-
-                    Button {
-                        Task { await model.declineTier() }
-                    } label: {
-                        Text(FailureCopy.downloadCancel)
-                            .font(Typography.body)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .jzSecondaryButton()
-                    .accessibilityIdentifier("share.song.decline")
-                }
-            }
         case .downloading(let item):
             VStack(alignment: .leading, spacing: Spacing.m) {
                 ProgressView(value: item.progress.fraction)
@@ -293,17 +260,17 @@ public struct ShareSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("share.song.progress")
-        case .idle, .done, .failed, .qualityMismatch:
-            tierList
+        case .idle, .done, .failed:
+            songAction
         }
     }
 
-    private var tierList: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(ShareCopy.songChooseQuality)
+    /// T108：只有一个按钮——已下载直接发；未下载自动取最高可用音质（不弹低档确认）。
+    private var songAction: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Text(ShareCopy.songHint)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.splashSecondaryText)
-                .padding(.leading, Spacing.xs)
             if let downloaded = model.downloadedQuality {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "checkmark.circle.fill")
@@ -315,79 +282,18 @@ public struct ShareSheet: View {
                         .foregroundStyle(Palette.splashAccent)
                         .accessibilityIdentifier("share.song.existing")
                 }
-                .padding(.leading, Spacing.xs)
             }
-            VStack(spacing: 0) {
-                ForEach(Array(QualityTier.allCases.enumerated()), id: \.element.rawValue) { index, tier in
-                    Button {
-                        Task { await model.selectTier(tier) }
-                    } label: {
-                        tierRow(tier)
-                    }
-                    .buttonStyle(.jzPress)
-                    .disabled(model.isSongBusy)
-                    .accessibilityIdentifier("share.song.tier.\(tier.rawValue)")
-                    if index < QualityTier.allCases.count - 1 {
-                        Rectangle()
-                            .fill(Palette.splashInk.opacity(0.08))
-                            .frame(height: ShareSheetMetrics.hairline)
-                            .padding(.leading, ShareSheetMetrics.tierDividerInset)
-                    }
-                }
+            Button {
+                Task { await model.sendSong() }
+            } label: {
+                Text(ShareCopy.songSend)
+                    .font(Typography.body)
+                    .frame(maxWidth: .infinity)
             }
-            .background(Palette.splashSurface)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                    .strokeBorder(Palette.splashInk.opacity(0.08), lineWidth: ShareSheetMetrics.hairline)
-            )
+            .jzPrimaryButton()
+            .disabled(model.isSongBusy)
+            .accessibilityIdentifier("share.song.send")
         }
-    }
-
-    private func tierRow(_ tier: QualityTier) -> some View {
-        let downloaded = model.downloadedQuality == tier
-        return HStack(spacing: Spacing.m) {
-            Text(ShareCopy.qualityBadge(tier))
-                .font(Typography.caption.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(Palette.splashAccent)
-                .frame(width: ShareSheetMetrics.tierBadgeSide,
-                       height: ShareSheetMetrics.tierBadgeSide)
-                .background(
-                    RoundedRectangle(cornerRadius: ShareSheetMetrics.tierBadgeRadius,
-                                     style: .continuous)
-                        .fill(Palette.splashAccent.opacity(0.14))
-                )
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: ShareSheetMetrics.tierTextGap) {
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                    Text(tier.displayName)
-                        .font(Typography.body.weight(.medium))
-                        .foregroundStyle(Palette.splashInk)
-                    if downloaded {
-                        Text(ShareCopy.downloadedDirect)
-                            .font(Typography.micro.weight(.semibold))
-                            .foregroundStyle(Palette.splashAccent)
-                            .padding(.horizontal, ShareSheetMetrics.badgeHorizontal)
-                            .padding(.vertical, ShareSheetMetrics.badgeVertical)
-                            .background(Capsule().fill(Palette.splashAccent.opacity(0.12)))
-                    }
-                }
-                Text(FailureCopy.qualityHint(tier))
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.splashSecondaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            Spacer(minLength: Spacing.s)
-            Image(systemName: downloaded ? "checkmark.circle.fill" : "square.and.arrow.up")
-                .font(Typography.body)
-                .foregroundStyle(Palette.splashAccent)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, Spacing.m)
-        .frame(minHeight: ShareSheetMetrics.tierRowHeight)
-        .contentShape(Rectangle())
     }
 }
 
@@ -401,9 +307,4 @@ private enum ShareSheetMetrics {
     static let previewShadowOpacity: Double = 0.16
     static let previewShadowRadius: CGFloat = 18
     static let previewShadowY: CGFloat = 8
-    static let tierRowHeight: CGFloat = 64
-    static let tierBadgeSide: CGFloat = 40
-    static let tierBadgeRadius: CGFloat = 10
-    static let tierDividerInset: CGFloat = 64
-    static let tierTextGap: CGFloat = 2
 }

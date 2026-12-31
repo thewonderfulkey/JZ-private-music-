@@ -23,7 +23,8 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     public init(adapters: [any StreamAdapting], transport: any HTTPTransport,
                 cache: any MediaCachePort, network: any NetworkStatusPort,
                 local: any LocalAudioLocating, rescue: (any CrossPlatformRescuing)? = nil,
-                diagnostics: any DiagnosticsPort, quality: QualityTier = .high) {
+                diagnostics: any DiagnosticsPort,
+                quality: QualityTier = StreamPolicies.playbackQuality) {
         self.adapters = adapters
         self.transport = transport
         self.cache = cache

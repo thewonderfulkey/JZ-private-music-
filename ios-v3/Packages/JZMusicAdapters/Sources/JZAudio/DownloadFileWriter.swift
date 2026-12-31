@@ -403,6 +403,37 @@ extension DownloadFileWriter {
         return directory.appendingPathComponent(Self.safeShareFileName(fileName)).path
     }
 
+    /// T108：把播放缓存等已有音频复制进分享临时目录（绝不改源文件、不重新取流）。
+    @discardableResult
+    public func copyIntoShareTemp(from source: URL, to path: String) async -> Bool {
+        guard path.hasPrefix("/") else {
+            diagnostics?.record("share.copy-outside-root", level: .warning)
+            return false
+        }
+        let destination = URL(fileURLWithPath: path).standardizedFileURL
+        guard isInsideShareTempRoot(destination) else {
+            diagnostics?.record("share.copy-outside-root", level: .warning)
+            return false
+        }
+        let manager = FileManager.default
+        guard manager.fileExists(atPath: source.path) else {
+            diagnostics?.record("share.copy-source-missing", level: .warning)
+            return false
+        }
+        do {
+            try manager.createDirectory(at: destination.deletingLastPathComponent(),
+                                        withIntermediateDirectories: true)
+            if manager.fileExists(atPath: destination.path) {
+                try manager.removeItem(at: destination)
+            }
+            try manager.copyItem(at: source, to: destination)
+            return true
+        } catch {
+            diagnostics?.record("share.copy-failed", level: .error)
+            return false
+        }
+    }
+
     /// 只允许删除分享临时根目录内的文件；越界路径（用户下载文件等）拒绝并返回 false。
     @discardableResult
     public func removeShareTemp(at path: String) async -> Bool {

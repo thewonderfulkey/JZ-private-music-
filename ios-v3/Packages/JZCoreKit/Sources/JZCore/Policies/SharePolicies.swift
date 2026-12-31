@@ -13,6 +13,12 @@ public enum SharePolicies {
     public static let temporaryDirectoryName = "JZShare"
     /// 系统分享卡片 PNG 的临时目录名（presenter 分享结束后自行清理）。
     public static let cardImageDirectoryName = "JZShareImage"
+    // T108 分享歌曲口径（规则在引擎里，这里不复制第二份）：
+    // ①已下载（任意档）→ 直接用用户文件分享，不删；
+    // ②未下载 → 跟播放同一条取流口径（本地文件/播放缓存优先，本平台/跨平台先到先用，
+    //   `StreamServing.resolve(_:intent:before:)`，不召回全部源按音质排序），
+    //   取到什么音质就分享什么音质（不弹低档确认）；
+    // ③播放缓存命中 → 复制到 `JZShare` 临时目录后内嵌信息再分享，不重新取流、不动缓存原件。
     /// 卡片 PNG 建议文件名（不含歌曲数据，避免文件名泄漏）。
     public static let cardFileName = "JZ-Share-Card.png"
 }

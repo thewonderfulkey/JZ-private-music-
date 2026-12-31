@@ -81,14 +81,15 @@ final class PlayerUITests: XCTestCase {
         attachScreen("分享面板-卡片模式")
 
         element("share.mode.song").tap()
-        XCTAssertTrue(element("share.song.tier.standard").waitForExistence(timeout: 5),
-                      "歌曲模式缺 128K 档")
-        XCTAssertTrue(element("share.song.tier.high").waitForExistence(timeout: 5),
-                      "歌曲模式缺 320K 档")
-        XCTAssertTrue(element("share.song.tier.lossless").waitForExistence(timeout: 5),
-                      "歌曲模式缺 FLAC 档")
+        XCTAssertTrue(element("share.song.send").waitForExistence(timeout: 5),
+                      "歌曲模式缺「分享歌曲」按钮")
         XCTAssertTrue(element("share.song.existing").waitForExistence(timeout: 5),
-                      "歌曲模式应标明已下载档位")
+                      "歌曲模式应标明已下载、直接分享")
+        for tier in ["standard", "high", "lossless"] {
+            XCTAssertFalse(element("share.song.tier.\(tier)").exists,
+                           "T108：歌曲模式不再有手动音质档位 \(tier)")
+        }
+        XCTAssertFalse(element("share.song.confirm").exists, "T108：不再有低档确认")
         attachScreen("分享面板-歌曲模式")
 
         element("share.mode.card").tap()
@@ -108,78 +109,68 @@ final class PlayerUITests: XCTestCase {
         attachScreen("分享卡片-已发送")
     }
 
-    func testShareSongDownloadedSameQualitySendsAndMismatchReturnsToTiers() {
+    func testShareSongDownloadedUsesExistingDirectly() {
         openPlayer()
         openSharePanel()
         element("share.mode.song").tap()
         XCTAssertTrue(element("share.song.existing").waitForExistence(timeout: 5),
-                      "演示「晴天」应标明已下载")
-        let high = element("share.song.tier.high")
-        XCTAssertTrue(high.waitForExistence(timeout: 5), "缺 320K 档")
-        high.tap()
+                      "演示「晴天」应标明已下载、直接分享")
+        let send = element("share.song.send")
+        XCTAssertTrue(send.waitForExistence(timeout: 5), "歌曲模式缺「分享歌曲」按钮")
+        for tier in ["standard", "high", "lossless"] {
+            XCTAssertFalse(element("share.song.tier.\(tier)").exists,
+                           "T108：不再有手动音质档位 \(tier)")
+        }
+        send.tap()
         XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 10),
-                      "已下载同档应直接分享，实际：\(element("share.status").label)")
-
-        let lossless = element("share.song.tier.lossless")
-        XCTAssertTrue(lossless.waitForExistence(timeout: 5), "分享完成后应回到音质选择")
-        lossless.tap()
-        let mismatch = "已下载的是 320K，要直接分享请选 320K"
-        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: mismatch, timeout: 8),
-                      "不同档应明确提示已下载档位，实际：\(element("share.status").label)")
-        XCTAssertTrue(element("share.song.tier.high").exists,
-                      "不同档后必须回到音质选择")
-        attachScreen("分享歌曲-已下载不同档提示")
+                      "已下载应直接分享，实际：\(element("share.status").label)")
+        attachScreen("分享歌曲-已下载直发")
     }
 
-    func testShareSongThreeTiersWithDemoService() {
+    func testShareSongFreshAutoResolvesAndSends() {
         relaunch(extra: ["JZ_DEMO_SHARE_SCENARIO": "fresh"])
         openPlayer()
         openSharePanel()
         element("share.mode.song").tap()
-        for tier in ["standard", "high", "lossless"] {
-            let button = element("share.song.tier.\(tier)")
-            XCTAssertTrue(button.waitForExistence(timeout: 5), "缺音质档：\(tier)")
-            button.tap()
-            XCTAssertTrue(waitUntil(timeout: 3) {
-                let status = self.element("share.status")
-                return status.exists && status.label != "已分享"
-            }, "\(tier) 分享未开始")
-            XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 12),
-                          "\(tier) 档分享未完成，实际：\(element("share.status").label)")
-        }
-        attachScreen("分享歌曲-三档完成")
+        let send = element("share.song.send")
+        XCTAssertTrue(send.waitForExistence(timeout: 5), "歌曲模式缺「分享歌曲」按钮")
+        XCTAssertFalse(element("share.song.existing").exists, "fresh 场景未下载，不应显示已下载")
+        send.tap()
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 12),
+                      "未下载应自动取最高可用音质并分享，实际：\(element("share.status").label)")
+        attachScreen("分享歌曲-未下载自动分享")
     }
 
-    func testShareSongLowQualityConfirmation() {
+    func testShareSongLowQualityAutoDowngradesWithoutPrompt() {
         relaunch(extra: ["JZ_DEMO_SHARE_SCENARIO": "low"])
         openPlayer()
         openSharePanel()
         element("share.mode.song").tap()
-        let lossless = element("share.song.tier.lossless")
-        XCTAssertTrue(lossless.waitForExistence(timeout: 5), "缺 FLAC 档")
-        lossless.tap()
-        let confirm = element("share.song.confirm")
-        XCTAssertTrue(confirm.waitForExistence(timeout: 10), "低档来源必须弹确认")
-        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "只有标准，还要下载吗？", timeout: 8),
-                      "低档确认文案应与下载一致，实际：\(element("share.status").label)")
-        confirm.tap()
+        let send = element("share.song.send")
+        XCTAssertTrue(send.waitForExistence(timeout: 5), "歌曲模式缺「分享歌曲」按钮")
+        send.tap()
         XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 12),
-                      "确认低档后应完成分享")
+                      "来源只有标准时应自动降档直接分享，实际：\(element("share.status").label)")
+        XCTAssertFalse(element("share.song.confirm").exists, "T108：低档不再弹确认")
+        XCTAssertFalse(element("share.song.decline").exists, "T108：低档不再让用户拒绝")
     }
 
-    func testShareSongMetadataFailureShowsMessageAndReturnsToTiers() {
+    func testShareSongMetadataFailureShowsMessageAndAllowsRetry() {
         relaunch(extra: ["JZ_DEMO_SHARE_SCENARIO": "missing-cover"])
         openPlayer()
         openSharePanel()
         element("share.mode.song").tap()
-        let standard = element("share.song.tier.standard")
-        XCTAssertTrue(standard.waitForExistence(timeout: 5), "缺 128K 档")
-        standard.tap()
+        let send = element("share.song.send")
+        XCTAssertTrue(send.waitForExistence(timeout: 5), "歌曲模式缺「分享歌曲」按钮")
+        send.tap()
         let expected = "这首歌没有封面，分享不了带信息的歌曲文件"
         XCTAssertTrue(waitForLabel(element("share.status"), equalTo: expected, timeout: 12),
                       "缺封面应明确提示，实际：\(element("share.status").label)")
-        XCTAssertTrue(element("share.song.tier.standard").exists,
-                      "失败后应回到音质选择，可换档重试")
+        XCTAssertTrue(send.exists, "失败后保留「分享歌曲」按钮，可重试")
+        for tier in ["standard", "high", "lossless"] {
+            XCTAssertFalse(element("share.song.tier.\(tier)").exists,
+                           "T108：失败后也没有手动档位")
+        }
     }
 
     /// T89：曲风标签只读（点按不再弹编辑）；音源详情展示曲风/来源，但无「编辑曲风」入口。

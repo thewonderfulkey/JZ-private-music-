@@ -69,6 +69,9 @@ public protocol DownloadFilePort: Sendable {
     // MARK: - T106 分享临时文件（独立系统临时目录，绝不写用户下载目录）
     /// 临时分享文件路径：系统临时目录下 `JZShare/<requestID>/<fileName>`。
     func shareTempPath(for requestID: DownloadID, fileName: String) async -> String
+    /// T108：把播放缓存/已有音频复制进分享临时目录（目标必须在 `JZShare` 内；
+    /// 不改源文件、不重新取流）；返回是否复制成功。
+    func copyIntoShareTemp(from source: URL, to path: String) async -> Bool
     /// 只允许删除分享临时根目录内的文件；越界路径必须拒绝并返回 false。
     @discardableResult
     func removeShareTemp(at path: String) async -> Bool

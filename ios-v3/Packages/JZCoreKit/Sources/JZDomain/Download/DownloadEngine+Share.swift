@@ -1,8 +1,9 @@
 import Foundation
 import JZCore
 
-/// T106：分享临时下载。复用同一个 DownloadMachine（降档确认）、DownloadVerifier、transport、取流与
-/// `DownloadFilePort.shareTempPath`；状态独立（不写 records、不进下载列表/通知/未解决清单）。
+/// T106/T108：分享临时下载。复用同一个 DownloadMachine（T108：自动接受最高可得档，不询问）、
+/// DownloadVerifier、transport、取流与 `DownloadFilePort.shareTempPath`；
+/// 状态独立（不写 records、不进下载列表/通知/未解决清单）。
 extension DownloadEngine: ShareSongServing {
     public func downloadedFileForShare(for trackID: TrackID) async -> DownloadedFile? {
         await downloadedFile(for: trackID)
@@ -25,12 +26,11 @@ extension DownloadEngine: ShareSongServing {
         return stream
     }
 
-    public func beginShareDownload(_ track: DisplayedTrack,
-                                   quality: QualityTier) async -> ShareDownloadStart {
+    public func beginShareDownload(_ track: DisplayedTrack) async -> ShareDownloadStart {
         await start()
+        // T108：已下载（任意档位）直接用，不删；不再比较档位/回选择。
         if let existing = await downloadedFile(for: track.id) {
-            if existing.quality == quality { return .useExisting(existing) }
-            return .qualityMismatch(downloaded: existing.quality)
+            return .useExisting(existing)
         }
         if await blockedByNetwork() { return .rejected(.cellularBlocked) }
         let active = shareOrder.filter {
@@ -41,7 +41,10 @@ extension DownloadEngine: ShareSongServing {
 
         let machine = DownloadMachine()
         var mutable = machine
-        _ = mutable.reduce(.enqueued(DownloadRequest(track: track, quality: quality)))
+        // T108：取流走播放口径（不按档位），这里只给状态机一个与播放默认档一致的比较值；
+        // 实际档位较低时由 runShareResolve 自动接受（不询问）。
+        _ = mutable.reduce(.enqueued(DownloadRequest(track: track,
+                                                     quality: StreamPolicies.playbackQuality)))
         guard let created = mutable.item else {
             return .rejected(.unknown("share-download-create"))
         }
@@ -50,20 +53,6 @@ extension DownloadEngine: ShareSongServing {
         let effects = reduceShare(created.id, .startRequested)
         await executeShare(effects, for: created.id)
         return .started(created.id)
-    }
-
-    public func confirmShareDownload(_ id: DownloadID) async {
-        guard shareMachines[id] != nil else { return }
-        let effects = reduceShare(id, .confirmationAccepted)
-        await executeShare(effects, for: id)
-    }
-
-    public func declineShareDownload(_ id: DownloadID) async {
-        guard shareMachines[id] != nil else { return }
-        let effects = reduceShare(id, .confirmationDeclined)
-        await executeShare(effects, for: id)
-        await removeShareTempIfNeeded(id: id)
-        removeShareRecord(id)
     }
 
     public func cancelShareDownload(_ id: DownloadID) async {
@@ -154,7 +143,9 @@ extension DownloadEngine: ShareSongServing {
 
     private func runShareResolve(_ id: DownloadID) async {
         guard let item = shareMachines[id]?.item else { return }
-        let deadline = Deadline.after(TimeBudget.downloadResolve)
+        // T108：与播放同一条取流口径与同一时间预算——本地文件/播放缓存优先（当前播放的直接命中，
+        // 不重新取流），否则本平台先到先用、再跨平台先到先用；不召回全部源按音质排序。
+        let deadline = Deadline.after(TimeBudget.firstAudio)
         let target: PlaybackTarget
         switch await seeds.seed(for: item.track, before: deadline) {
         case .failure(let failure):
@@ -164,11 +155,21 @@ extension DownloadEngine: ShareSongServing {
         case .success(let seed):
             target = PlaybackTarget(display: item.track, seed: seed)
         }
-        let outcome = await streams.resolve(target, quality: item.requestedQuality, before: deadline)
+        let outcome = await streams.resolve(target, intent: .userTap, before: deadline)
         switch outcome {
         case .resolved(let audio):
             resolvedAudio[id] = audio
-            await executeShare(reduceShare(id, .resolveSucceeded(audio)), for: id)
+            let effects = reduceShare(id, .resolveSucceeded(audio))
+            if shareMachines[id]?.item?.status == .awaitingConfirmation {
+                // T108：分享永远自动接受最高可得档（包括低于 128K 的实测源），不弹低档确认。
+                let requested = shareMachines[id]?.item?.requestedQuality.rawValue ?? "?"
+                let actual = shareMachines[id]?.item?.actualQuality?.rawValue ?? "?"
+                diagnostics.record("share-download.auto-lower \(requested)->\(actual)",
+                                   level: .info)
+                await executeShare(reduceShare(id, .confirmationAccepted), for: id)
+            } else {
+                await executeShare(effects, for: id)
+            }
         case .failed(let failure):
             diagnostics.record("share-download.resolve-failed \(failure)", level: .warning)
             await executeShare(reduceShare(id, .resolveFailed(failure)), for: id)
@@ -181,8 +182,8 @@ extension DownloadEngine: ShareSongServing {
             await executeShare(reduceShare(id, .transferFailed(.noSource)), for: id)
             return
         }
-        if audio.origin.isLocal {
-            // 本地 origin（下载/缓存命中）只能分享：绝不落临时路径、绝不进入删除路径。
+        if audio.origin == .localFile {
+            // 用户本地文件（已下载）：直接分享、绝不改写、绝不删除。
             item.fileName = audio.url.lastPathComponent
             item.localPath = audio.url.path
             shareMachines[id]?.item = item
@@ -196,6 +197,19 @@ extension DownloadEngine: ShareSongServing {
         item.fileName = fileName
         item.localPath = path
         shareMachines[id]?.item = item
+        if audio.origin == .playbackCache {
+            // T108：当前播放/缓存命中的音频直接复制到分享临时目录（不重新取流），
+            // 之后只对临时副本内嵌信息、分享完删副本；播放缓存原件不动。
+            let copied = await files.copyIntoShareTemp(from: audio.url, to: path)
+            guard copied else {
+                diagnostics.record("share-download.cache-copy-failed", level: .warning)
+                await executeShare(reduceShare(id, .transferFailed(.fileMissing)), for: id)
+                return
+            }
+            await executeShare(reduceShare(id, .transferCompleted(bytes: audio.facts.totalBytes)),
+                               for: id)
+            return
+        }
         lastProgress[id] = 0
         let transfer = DownloadTransfer(id: id, url: audio.url, headers: audio.headers,
                                         destinationPath: path)
@@ -232,7 +246,9 @@ extension DownloadEngine: ShareSongServing {
 
     private func removeShareTempIfNeeded(id: DownloadID) async {
         guard let item = shareMachines[id]?.item, let path = item.localPath else { return }
-        if item.origin?.isLocal == true { return }
+        // 只有用户本地文件（已下载）不删；播放缓存被复制到 JZShare 的临时副本要清理
+        // （removeShareTemp 自身还会拒绝临时根之外的路径，双保险）。
+        if item.origin == .localFile { return }
         let removed = await files.removeShareTemp(at: path)
         if !removed {
             diagnostics.record("share-download.temp-remove-skipped", level: .info)

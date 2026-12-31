@@ -150,6 +150,18 @@ actor FakeDownloadFiles: DownloadFilePort {
         "\(Self.shareTempRoot)/\(requestID.rawValue.uuidString)/\(fileName)"
     }
 
+    func copyIntoShareTemp(from source: URL, to path: String) async -> Bool {
+        guard path.hasPrefix("/") else { return false }
+        let standardized = URL(fileURLWithPath: path).standardizedFileURL.path
+        guard standardized.hasPrefix(Self.shareTempRoot + "/") else { return false }
+        let sourceKey = source.isFileURL
+            ? URL(fileURLWithPath: source.path).standardizedFileURL.path
+            : source.absoluteString
+        guard let data = contents[sourceKey] else { return false }
+        contents[standardized] = data
+        return true
+    }
+
     func removeShareTemp(at path: String) async -> Bool {
         guard path.hasPrefix("/") else { return false }
         let standardized = URL(fileURLWithPath: path).standardizedFileURL.path

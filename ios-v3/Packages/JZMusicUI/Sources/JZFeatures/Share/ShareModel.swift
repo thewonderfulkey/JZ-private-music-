@@ -19,18 +19,17 @@ public enum ShareMode: String, CaseIterable, Equatable, Sendable {
     public var identifier: String { "share.mode.\(rawValue)" }
 }
 
-/// 发歌曲子流程（全部从分享临时下载的状态推导；没有第二份临时下载状态）。
+/// 发歌曲子流程（T108：全部从分享临时下载的状态推导；没有第二份临时下载状态）。
+/// 没有手动档位、没有低档确认：已下载直接发；未下载由引擎自动取最高可用音质。
 public enum ShareSongFlow: Equatable, Sendable {
     case idle
     case preparing
-    case confirming(DownloadItem)
     case downloading(DownloadItem)
     case verifying(DownloadItem)
     case embedding
     case sharing
     case done
     case failed(String)
-    case qualityMismatch(downloaded: QualityTier)
 }
 
 /// T106 分享唯一视图模型：卡片（ImageRenderer + 系统分享）与歌曲（临时下载/已下载直发/
@@ -45,7 +44,6 @@ public final class ShareModel {
     public private(set) var downloadedQuality: QualityTier?
     public private(set) var songFlow: ShareSongFlow = .idle
     public private(set) var statusText: String?
-    public private(set) var selectedTier: QualityTier?
 
     @ObservationIgnored private let share: any ShareSongServing
     @ObservationIgnored private let metadata: any ShareMetadataEmbedding
@@ -78,7 +76,7 @@ public final class ShareModel {
 
     public var isSongBusy: Bool {
         switch songFlow {
-        case .preparing, .confirming, .downloading, .verifying, .embedding, .sharing:
+        case .preparing, .downloading, .verifying, .embedding, .sharing:
             return true
         default:
             return false
@@ -105,7 +103,6 @@ public final class ShareModel {
         coverData = nil
         isPreparingCard = false
         downloadedQuality = nil
-        selectedTier = nil
         songFlow = .idle
         statusText = nil
         handledCompletionID = nil
@@ -129,7 +126,6 @@ public final class ShareModel {
         coverData = nil
         isPreparingCard = false
         downloadedQuality = nil
-        selectedTier = nil
         songFlow = .idle
         statusText = nil
         handledCompletionID = nil
@@ -178,15 +174,17 @@ public final class ShareModel {
         }
     }
 
-    // MARK: - 歌曲
+    // MARK: - 歌曲（T108：一键自动最高可用音质；已下载直接发）
 
-    public func selectTier(_ tier: QualityTier) async {
+    /// 歌曲模式唯一入口（T108）：已下载直接用（不删）；未下载跟播放同一取流口径
+    /// （当前播放缓存命中直接复制复本，不重新取流），自动接受实际档位，
+    /// 临时文件内嵌信息 + 系统分享后清理。没有任何手动档位/低档确认。
+    public func sendSong() async {
         guard let track, !isSongBusy else { return }
         let token = sessionToken
-        selectedTier = tier
         songFlow = .preparing
-        statusText = FailureCopy.downloadPreparing
-        let result = await share.beginShareDownload(track, quality: tier)
+        statusText = ShareCopy.songPreparing
+        let result = await share.beginShareDownload(track)
         guard sessionToken == token, self.track?.id == track.id else {
             if case .started(let id) = result {
                 await share.cancelShareDownload(id)
@@ -197,11 +195,6 @@ public final class ShareModel {
         case .useExisting(let file):
             downloadedQuality = file.quality
             presentFile(file.url, shareID: nil, token: token)
-        case .qualityMismatch(let downloaded):
-            downloadedQuality = downloaded
-            selectedTier = nil
-            songFlow = .qualityMismatch(downloaded: downloaded)
-            statusText = ShareCopy.qualityMismatch(downloaded: downloaded)
         case .started(let id):
             pendingShareID = id
             songFlow = .preparing
@@ -223,23 +216,6 @@ public final class ShareModel {
         }
     }
 
-    public func confirmTier() async {
-        guard let id = pendingShareID else { return }
-        statusText = FailureCopy.downloadPreparing
-        await share.confirmShareDownload(id)
-    }
-
-    public func declineTier() async {
-        guard let id = pendingShareID else { return }
-        let token = sessionToken
-        pendingShareID = nil
-        await share.declineShareDownload(id)
-        guard sessionToken == token else { return }
-        songFlow = .idle
-        selectedTier = nil
-        statusText = ShareCopy.shareCancelled
-    }
-
     public func cancelSong() async {
         guard let id = pendingShareID else { return }
         let token = sessionToken
@@ -247,7 +223,6 @@ public final class ShareModel {
         await share.cancelShareDownload(id)
         guard sessionToken == token else { return }
         songFlow = .idle
-        selectedTier = nil
         statusText = ShareCopy.shareCancelled
     }
 
@@ -272,15 +247,15 @@ public final class ShareModel {
         switch item.status {
         case .queued, .resolving:
             songFlow = .preparing
-            statusText = FailureCopy.downloadPreparing
+            statusText = ShareCopy.songPreparing
         case .awaitingConfirmation:
-            songFlow = .confirming(item)
-            statusText = FailureCopy.qualityLower(
-                requested: item.requestedQuality,
-                actual: item.actualQuality ?? item.requestedQuality)
+            // T108：分享引擎在解析出更低档的同一拍自动接受（不广播暂停态）；
+            // 若极短暂看到，也只显示“准备中”，绝不弹确认。
+            songFlow = .preparing
+            statusText = ShareCopy.songPreparing
         case .downloading:
             songFlow = .downloading(item)
-            statusText = FailureCopy.downloadInProgress
+            statusText = ShareCopy.songDownloading(item.actualQuality)
         case .verifying:
             songFlow = .verifying(item)
             statusText = FailureCopy.downloadVerifying
@@ -306,9 +281,10 @@ public final class ShareModel {
     private func embedAndShare(item: DownloadItem, token: UUID) async {
         guard sessionToken == token, let track = self.track else { return }
         let id = item.id
-        // beginShareDownload 已先查已下载；走到这里只可能是未下载的临时项，除非取流命中本地缓存。
-        // 本地 origin 是已有文件（可能是用户文件），只分享、绝不内嵌改写、绝不删除。
-        if item.origin?.isLocal != true {
+        // beginShareDownload 已先查已下载；走到这里的临时项：
+        // - 网络取流 / 播放缓存命中的复制品（T108）→ 对临时文件内嵌封面/歌名/歌手/专辑；
+        // - 用户本地文件（.localFile）→ 只分享、绝不内嵌改写、绝不删除。
+        if item.origin != .localFile {
             guard let path = item.localPath else {
                 await failShare(id: id, token: token, message: ShareCopy.songFileUnavailable)
                 return

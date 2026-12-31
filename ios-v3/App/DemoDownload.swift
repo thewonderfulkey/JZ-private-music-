@@ -315,16 +315,14 @@ actor DemoShareServing: ShareSongServing {
         return stream
     }
 
-    func beginShareDownload(_ track: DisplayedTrack,
-                            quality: QualityTier) async -> ShareDownloadStart {
-        if let existing = downloadedFiles[track.id] {
-            if existing.quality == quality { return .useExisting(existing) }
-            return .qualityMismatch(downloaded: existing.quality)
-        }
-        let actual: QualityTier = scenario == "low" ? .standard : quality
+    func beginShareDownload(_ track: DisplayedTrack) async -> ShareDownloadStart {
+        // T108：已下载任意档位直接发；未下载取最高可用档，来源不够自动降档（不询问）。
+        if let existing = downloadedFiles[track.id] { return .useExisting(existing) }
+        let requested = StreamPolicies.playbackQuality
+        let actual: QualityTier = scenario == "low" ? .standard : .lossless
         let container: AudioContainer = actual == .lossless ? .flac : .mp3
         let fileName = "\(track.artistLine) - \(track.title).\(container.fileExtension)"
-        let item = DownloadItem(track: track, requestedQuality: quality,
+        let item = DownloadItem(track: track, requestedQuality: requested,
                                 actualQuality: actual, backend: BackendID("qq-official"),
                                 container: container, status: .resolving,
                                 progress: .zero, fileName: fileName)
@@ -332,21 +330,9 @@ actor DemoShareServing: ShareSongServing {
         order.append(item.id)
         broadcast()
         let id = item.id
-        Task { await self.run(id: id, requested: quality, actual: actual) }
+        Task { await self.run(id: id, requested: requested, actual: actual) }
         return .started(id)
     }
-
-    func confirmShareDownload(_ id: DownloadID) async {
-        guard var item = itemsByID[id], item.status == .awaitingConfirmation else { return }
-        item.status = .downloading
-        item.confirmedLowerQuality = true
-        item.progress = DownloadProgress(receivedBytes: 0, expectedBytes: 2_000_000)
-        itemsByID[id] = item
-        broadcast()
-        Task { await self.finish(id: id) }
-    }
-
-    func declineShareDownload(_ id: DownloadID) async { remove(id) }
 
     func cancelShareDownload(_ id: DownloadID) async { remove(id) }
 
@@ -365,12 +351,7 @@ actor DemoShareServing: ShareSongServing {
         }
         guard var item = itemsByID[id] else { return }
         item.actualQuality = actual
-        if actual.rank < requested.rank {
-            item.status = .awaitingConfirmation
-            itemsByID[id] = item
-            broadcast()
-            return
-        }
+        if actual.rank < requested.rank { item.confirmedLowerQuality = true }
         item.status = .downloading
         item.progress = DownloadProgress(receivedBytes: 0, expectedBytes: 2_000_000)
         itemsByID[id] = item
