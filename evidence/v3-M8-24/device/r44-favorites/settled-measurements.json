@@ -1,0 +1,18 @@
+{
+ "frames_total": 495,
+ "range": "150..494",
+ "search_after150": {
+  "min": 708,
+  "max": 708,
+  "range": 0,
+  "samples": 345,
+  "n": 345
+ },
+ "row2_after150": {
+  "min": 1004,
+  "max": 1004,
+  "range": 0,
+  "samples": 345,
+  "n": 345
+ }
+}

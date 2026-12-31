@@ -1,0 +1,30 @@
+﻿2026-12-31T02:49:16.2362630Z ##[group]Run set -euo pipefail
+2026-12-31T02:49:16.2365570Z [36;1mset -euo pipefail[0m
+2026-12-31T02:49:16.2366790Z [36;1mAPP=build/products/Release-iphoneos/JZMusicHelper.app[0m
+2026-12-31T02:49:16.2368210Z [36;1mtest -d "$APP" || { echo "::error::没找到 .app"; exit 1; }[0m
+2026-12-31T02:49:16.2370070Z [36;1mAPP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")[0m
+2026-12-31T02:49:16.2372470Z [36;1mAPP_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")[0m
+2026-12-31T02:49:16.2374820Z [36;1mtest "$APP_VERSION" = "$VERSION" || { echo "::error::包内版本 $APP_VERSION != $VERSION"; exit 1; }[0m
+2026-12-31T02:49:16.2376830Z [36;1mtest "$APP_BUILD" = "$CODE" || { echo "::error::包内构建号 $APP_BUILD != $CODE"; exit 1; }[0m
+2026-12-31T02:49:16.2378870Z [36;1mtest -d "$APP/PlugIns/JZWidgets.appex" || { echo "::error::Widget 没被嵌入"; exit 1; }[0m
+2026-12-31T02:49:16.2381550Z [36;1mWIDGET_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/PlugIns/JZWidgets.appex/Info.plist")[0m
+2026-12-31T02:49:16.2384760Z [36;1mtest "$WIDGET_VERSION" = "$VERSION" || { echo "::error::Widget 版本 $WIDGET_VERSION != $VERSION"; exit 1; }[0m
+2026-12-31T02:49:16.2387930Z [36;1mWIDGET_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/PlugIns/JZWidgets.appex/Info.plist")[0m
+2026-12-31T02:49:16.2391880Z [36;1mtest "$WIDGET_BUILD" = "$CODE" || { echo "::error::Widget 构建号 $WIDGET_BUILD != $CODE"; exit 1; }[0m
+2026-12-31T02:49:16.2394350Z [36;1mWIDGET_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/PlugIns/JZWidgets.appex/Info.plist")[0m
+2026-12-31T02:49:16.2397340Z [36;1mtest "$WIDGET_ID" = "com.jz.musichelper.widgets" || { echo "::error::Widget bundle id $WIDGET_ID != com.jz.musichelper.widgets"; exit 1; }[0m
+2026-12-31T02:49:16.2400240Z [36;1mSCHEME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP/Info.plist")[0m
+2026-12-31T02:49:16.2402740Z [36;1mtest "$SCHEME" = "jzmusic" || { echo "::error::App 缺 URL scheme jzmusic（实际 $SCHEME）"; exit 1; }[0m
+2026-12-31T02:49:16.2404880Z [36;1mif grep -rqE "application-groups|group\.com\.jz" "$APP" 2>/dev/null; then[0m
+2026-12-31T02:49:16.2406590Z [36;1m  echo "::error::包内出现 App Group 字样（M8 不做 App Group）"; exit 1[0m
+2026-12-31T02:49:16.2407820Z [36;1mfi[0m
+2026-12-31T02:49:16.2408760Z [36;1mif find "$APP" -name '*.entitlements' | grep -q .; then[0m
+2026-12-31T02:49:16.2410550Z [36;1m  echo "::error::包内出现 entitlements（M8 不做 App Group / CarPlay / Live Activity）"; exit 1[0m
+2026-12-31T02:49:16.2412280Z [36;1mfi[0m
+2026-12-31T02:49:16.2413570Z [36;1mecho "✔ 版本单一源、Widget 嵌入/构建号/id、URL scheme、无 App Group 都通过"[0m
+2026-12-31T02:49:16.3168930Z shell: /bin/bash -e {0}
+2026-12-31T02:49:16.3169780Z env:
+2026-12-31T02:49:16.3170840Z   VERSION: 2.5.24
+2026-12-31T02:49:16.3171510Z   CODE: 31
+2026-12-31T02:49:16.3172190Z ##[endgroup]
+2026-12-31T02:49:19.5258580Z ✔ 版本单一源、Widget 嵌入/构建号/id、URL scheme、无 App Group 都通过

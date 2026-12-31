@@ -1,0 +1,8 @@
+2026-12-31 11:09:19 zhou pymobiledevice3.services.installation_proxy[13720] INFO Uploading JZ 音乐_2.5.24_20261231110815.ipa...
+JZ 音乐_2.5.24_20261231110815.ipa ---------- 100% 7.3/7.3    16.5 MiB/s 0:00:00
+                                                  MiB                          
+2026-12-31 11:09:20 zhou pymobiledevice3.services.installation_proxy[13720] INFO Upload complete.
+2026-12-31 11:09:21 zhou pymobiledevice3.services.installation_proxy[13720] INFO Stage: GeneratingApplicationMap
+2026-12-31 11:09:21 zhou pymobiledevice3.services.installation_proxy[13720] INFO Stage: InstallComplete
+install ---------------------------------------- 100% 100/100  0:00:01
+2026-12-31 11:09:21 zhou pymobiledevice3.services.installation_proxy[13720] INFO Installation succeed.

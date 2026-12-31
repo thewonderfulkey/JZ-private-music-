@@ -1,0 +1,29 @@
+﻿2026-12-31T02:41:06.4132510Z ##[group]Run actions/cache@v4
+2026-12-31T02:41:06.4133230Z with:
+2026-12-31T02:41:06.4134030Z   path: ios-v3/Packages/JZCoreKit/.build
+~/Library/Caches/org.swift.swiftpm
+~/.swiftpm
+
+2026-12-31T02:41:06.4136050Z   key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-b054ed9425c871563840dd090dea4e6d33e21360ef88423a0aa39e7cec5a4ac9
+2026-12-31T02:41:06.4137720Z   restore-keys: spm-macOS-
+
+2026-12-31T02:41:06.4138290Z   enableCrossOsArchive: false
+2026-12-31T02:41:06.4138870Z   fail-on-cache-miss: false
+2026-12-31T02:41:06.4139400Z   lookup-only: false
+2026-12-31T02:41:06.4139870Z   save-always: false
+2026-12-31T02:41:06.4140380Z ##[endgroup]
+2026-12-31T02:41:06.6472580Z (node:1275) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T02:41:06.6475190Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T02:41:06.8516720Z Cache hit for restore-key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-0c6656d49c41d8e5dcd31985d6d8e81d97e161321ff9f446564cdebb55b586a0
+2026-12-31T02:41:06.8704590Z (node:1275) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-31T02:41:08.6063720Z Received 4194304 of 128962240 (3.3%), 2.6 MBs/sec
+2026-12-31T02:41:09.6655430Z Received 16777216 of 128962240 (13.0%), 6.1 MBs/sec
+2026-12-31T02:41:11.6075500Z Received 33554432 of 128962240 (26.0%), 7.0 MBs/sec
+2026-12-31T02:41:12.6346680Z Received 46137344 of 128962240 (35.8%), 7.9 MBs/sec
+2026-12-31T02:41:14.0202190Z Received 79691776 of 128962240 (61.8%), 10.9 MBs/sec
+2026-12-31T02:41:15.0766310Z Received 109051904 of 128962240 (84.6%), 12.9 MBs/sec
+2026-12-31T02:41:15.6367520Z Received 128962240 of 128962240 (100.0%), 14.3 MBs/sec
+2026-12-31T02:41:15.6417780Z Cache Size: ~123 MB (128962240 B)
+2026-12-31T02:41:15.6671340Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/dcd4bdb7-9676-4d59-8813-4d962af2f593/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-31T02:41:24.7800970Z Cache restored successfully
+2026-12-31T02:41:24.8201570Z Cache restored from key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-0c6656d49c41d8e5dcd31985d6d8e81d97e161321ff9f446564cdebb55b586a0
