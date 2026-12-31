@@ -90,7 +90,8 @@ final class RecognizeEngineTests: XCTestCase {
         let state = await harness.engine.state()
         XCTAssertEqual(state, .failed(.captureUnavailable))
         let log = harness.log.all
-        XCTAssertEqual(log, ["capture.requestPermission", "playback.pause", "capture.start"])
+        XCTAssertEqual(log, ["capture.requestPermission", "playback.pause",
+                             "capture.beginSession", "capture.start", "capture.endSession"])
         let events = harness.diagnostics.recorded
         XCTAssertTrue(events.contains("recognize.capture.failed:recognize-no-input"))
         XCTAssertTrue(events.contains("recognize.fail:captureUnavailable"))
