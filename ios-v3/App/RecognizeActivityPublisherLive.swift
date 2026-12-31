@@ -14,6 +14,8 @@ import JZDomain
 final class RecognizeActivityPublisherLive: RecognitionActivityPublishing {
     private let diagnostics: (any DiagnosticsPort)?
     private let cleanup: Task<Void, Never>
+    /// 上一次发布的阶段：T115 只在「刚到 result」这一次更新带提醒（自动弹出灵动岛），不重复响。
+    private var lastPublishedPhase: RecognizeActivityPhase?
 
     init(diagnostics: (any DiagnosticsPort)? = nil) {
         self.diagnostics = diagnostics
@@ -28,10 +30,17 @@ final class RecognizeActivityPublisherLive: RecognitionActivityPublishing {
         await cleanup.value
         guard let snapshot else {
             await endAll()
+            lastPublishedPhase = nil
             return
         }
+        let alert = alertConfiguration(for: snapshot)
+        lastPublishedPhase = snapshot.phase
         if let activity = currentActivity() {
-            await activity.update(content(for: snapshot))
+            if let alert {
+                await activity.update(content(for: snapshot), alertConfiguration: alert)
+            } else {
+                await activity.update(content(for: snapshot))
+            }
             diagnostics?.record("recognize.activity:update", level: .info)
             return
         }
@@ -45,6 +54,24 @@ final class RecognizeActivityPublisherLive: RecognitionActivityPublishing {
         } catch {
             diagnostics?.record("recognize.activity:request-failed", level: .warning)
         }
+    }
+
+    /// T115：识别出结果的那一次更新带 `AlertConfiguration`，让系统自动把灵动岛弹开显示歌名
+    /// （老板：不能要求长按——点灵动岛会回 App 打断别的 App 播放）。只在「刚到 result」时提醒一次。
+    private func alertConfiguration(for snapshot: RecognizeActivitySnapshot) -> AlertConfiguration? {
+        guard snapshot.phase == .result, lastPublishedPhase != .result else { return nil }
+        let bodyText: String
+        if snapshot.title.isEmpty {
+            bodyText = RecognizeCopy.resultTitle
+        } else if snapshot.artist.isEmpty {
+            bodyText = snapshot.title
+        } else {
+            bodyText = "\(snapshot.title) · \(snapshot.artist)"
+        }
+        return AlertConfiguration(
+            title: LocalizedStringResource(stringLiteral: RecognizeCopy.resultTitle),
+            body: LocalizedStringResource(stringLiteral: bodyText),
+            sound: .default)
     }
 
     /// 实时活动内容：iOS 18+ 带 `relevanceScore`——系统在多个 App 的实时活动间排先后时优先

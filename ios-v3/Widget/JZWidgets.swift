@@ -284,8 +284,13 @@ private struct RecognizeActivityLockView: View {
                     }
                     if snapshot.phase == .listening {
                         if let range = RecognizeActivityTimer.range(snapshot) {
-                            ProgressView(timerInterval: range, countsDown: false)
-                                .tint(WidgetMetrics.accentRed)
+                            // 不要默认的已用秒数标签（真机 r65 出现多余的「0:02」）；只留进度条。
+                            ProgressView(timerInterval: range, countsDown: false) {
+                                EmptyView()
+                            } currentValueLabel: {
+                                EmptyView()
+                            }
+                            .tint(WidgetMetrics.accentRed)
                         } else {
                             ProgressView(value: RecognizeActivityText.progress(snapshot))
                                 .tint(WidgetMetrics.accentRed)
@@ -324,8 +329,13 @@ private struct RecognizeActivityExpandedBottom: View {
             }
             if snapshot.phase == .listening {
                 if let range = RecognizeActivityTimer.range(snapshot) {
-                    ProgressView(timerInterval: range, countsDown: false)
-                        .tint(WidgetMetrics.accentRed)
+                    // 只留进度条（默认标签会多显示一个已用秒数「0:02」，真机 r65 所见）。
+                    ProgressView(timerInterval: range, countsDown: false) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        EmptyView()
+                    }
+                    .tint(WidgetMetrics.accentRed)
                 } else {
                     ProgressView(value: RecognizeActivityText.progress(snapshot))
                         .tint(WidgetMetrics.accentRed)
@@ -350,12 +360,9 @@ private struct RecognizeLiveActivityWidget: Widget {
                         .foregroundStyle(WidgetMetrics.accentRed)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if let timer = RecognizeActivityTimer.countdownText(context.state) {
-                        timer
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    } else {
+                    // 展开态中间已经是「正在识别 0:12」（原生走秒）；右上再放倒计时会被挤成「0:…」，
+                    // listening 留空，其余阶段仍显示短状态（辨认中/没听出/失败/歌名）。
+                    if context.state.phase != .listening {
                         Text(RecognizeActivityText.compact(context.state))
                             .font(.caption)
                             .foregroundStyle(.secondary)
