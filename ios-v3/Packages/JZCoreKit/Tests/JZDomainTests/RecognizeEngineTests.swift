@@ -975,6 +975,10 @@ final class RecognizeEngineTests: XCTestCase {
         XCTAssertEqual(kugouCalls, 3, "第一轮早问/满时长 + 第二轮早问")
         XCTAssertEqual(neteaseCalls, 1, "只有第一轮满时长问了网易")
         XCTAssertEqual(starts, 2, "两轮各启动一次采集")
+        let sessionBegins = await harness.capture.sessionBegins
+        let sessionEnds = await harness.capture.sessionEnds
+        XCTAssertEqual(sessionBegins, 1, "T107：会话音频会话只开一次（续轮不重设 category）")
+        XCTAssertEqual(sessionEnds, 1, "会话终态才释放音频会话")
         XCTAssertEqual(permissionRequests, 2, "每轮重新请求权限（系统已授权时即时返回）")
         XCTAssertEqual(pauses, 2, "每轮采集前暂停本机播放")
         XCTAssertEqual(stops, 2)
@@ -1055,6 +1059,28 @@ final class RecognizeEngineTests: XCTestCase {
         let cancels = await harness.capture.cancels
         let recorded = await harness.history.recorded
         XCTAssertEqual(cancels, 1, "取消要停采集")
+        let sessionEnds = await harness.capture.sessionEnds
+        XCTAssertEqual(sessionEnds, 1, "取消要释放会话音频会话")
         XCTAssertTrue(recorded.isEmpty)
+    }
+
+    /// T107 回归：会话音频会话启动失败（真机后台每轮重设 category 的失败形态）→ captureUnavailable，
+    /// 不启动本机采集、不自动续轮，且不重复 endSession。
+    func testSessionBeginFailureStopsAsCaptureUnavailable() async {
+        let harness = RecognizeHarnessFactory.make(
+            sessionFailure: .unknown("audio-session-recognize-category"))
+        await harness.engine.startSession(seconds: 12)
+
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.captureUnavailable))
+        let starts = await harness.capture.starts
+        let sessionBegins = await harness.capture.sessionBegins
+        let sessionEnds = await harness.capture.sessionEnds
+        XCTAssertEqual(starts, 0, "音频会话没开成功不得启动采集")
+        XCTAssertEqual(sessionBegins, 1)
+        XCTAssertEqual(sessionEnds, 0, "beginSession 失败由实现自行收尾，引擎不重复 end")
+        let events = harness.diagnostics.recorded
+        XCTAssertFalse(events.contains("recognize.session.retry"))
+        XCTAssertTrue(events.contains("recognize.capture.failed:audio-session-recognize-category"))
     }
 }

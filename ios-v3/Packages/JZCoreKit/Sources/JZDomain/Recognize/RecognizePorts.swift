@@ -14,6 +14,11 @@ public struct RecognizeCaptureSnapshot: Equatable, Sendable {
 
 /// 麦克风采集端口（JZAudio 实现；只内存、不落盘、不上传录音）。
 public protocol RecognizeAudioCapturePort: Sendable {
+    /// 会话级音频会话（T107）：一次识别会话只获取一次（权限通过后、第一轮采集前），
+    /// 会话结束（结果/失败/取消）才释放。轮与轮之间不重设 AVAudioSession category——
+    /// iOS 在后台拒绝改 category，每轮重开会把“离开 App 继续听”打成“没采到声音”。
+    func beginSession() async throws(AppFailure)
+    func endSession() async
     func requestPermission() async -> Bool
     func startCapture() async throws(AppFailure)
     func snapshot() async -> RecognizeCaptureSnapshot

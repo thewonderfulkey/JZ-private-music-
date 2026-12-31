@@ -276,6 +276,10 @@ actor DemoRecognizeCapture: RecognizeAudioCapturePort {
         self.scenario = scenario
     }
 
+    func beginSession() async throws(AppFailure) {}
+
+    func endSession() async {}
+
     func requestPermission() async -> Bool {
         scenario != .noperm
     }

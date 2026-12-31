@@ -38,6 +38,9 @@ public actor RecognizeEngine: RecognizeControlling {
     private var continuations: [UUID: AsyncStream<RecognizeState>.Continuation] = [:]
     private var runTask: Task<Void, Never>?
     private var captureActive = false
+    /// T107：一次识别会话的音频会话只开一次（权限通过后、第一轮采集前）——轮间不重设
+    /// AVAudioSession category（后台会被 iOS 拒绝），会话结束（结果/失败/取消）才释放。
+    private var sessionActive = false
 
     public init(capture: any RecognizeAudioCapturePort,
                 kugou: any RecognizeChannelPort,
@@ -120,16 +123,31 @@ public actor RecognizeEngine: RecognizeControlling {
         if isCurrent(runGeneration) { runTask = nil }
     }
 
-    /// 会话内循环（T107）：单轮 `run` 到终态后按 `RecognizeSessionPolicy` 决定是否续轮。
+    /// 会话内循环（T107）：单轮 `run` 到终态后按 `RecognizeSessionPolicy` 决定是否续轮；
+    /// 整个会话（含续轮）共用一次采集音频会话，循环退出才释放。
     private func runSession(generation runGeneration: UInt64, totalSeconds: Int, continuous: Bool) async {
         while true {
-            guard isCurrent(runGeneration), !Task.isCancelled else { return }
+            guard isCurrent(runGeneration), !Task.isCancelled else {
+                await endSessionIfNeeded()
+                return
+            }
             await run(generation: runGeneration, totalSeconds: totalSeconds)
-            guard isCurrent(runGeneration), !Task.isCancelled else { return }
+            guard isCurrent(runGeneration), !Task.isCancelled else {
+                await endSessionIfNeeded()
+                return
+            }
             let outcome = sessionOutcome(of: currentState)
-            guard continuous, RecognizeSessionPolicy.shouldContinue(after: outcome) else { return }
+            guard continuous, RecognizeSessionPolicy.shouldContinue(after: outcome) else { break }
             diagnostics?.record("recognize.session.retry", level: .info)
         }
+        await endSessionIfNeeded()
+    }
+
+    /// 会话级收尾（幂等）：结果/失败/单轮 noMatch/取消都走这里释放音频会话。
+    private func endSessionIfNeeded() async {
+        guard sessionActive else { return }
+        sessionActive = false
+        await capture.endSession()
     }
 
     /// Domain 状态 → JZCore 续轮归类（只是映射；续轮策略只在 `RecognizeSessionPolicy`）。
@@ -162,6 +180,7 @@ public actor RecognizeEngine: RecognizeControlling {
             captureActive = false
             await capture.cancelCapture()
         }
+        await endSessionIfNeeded()
         diagnostics?.record("recognize.cancel", level: .info)
         setState(.idle)
     }
@@ -222,7 +241,24 @@ public actor RecognizeEngine: RecognizeControlling {
         await playback.pauseForRecognition()
         guard isCurrent(runGeneration), !Task.isCancelled else { return }
 
-        // 3) 启动采集；失败 → captureUnavailable（不进入 listening）。
+        // 3) 会话音频会话只在第一轮获取一次；续轮只重开采集引擎（不重设 category）。
+        if !sessionActive {
+            do {
+                try await capture.beginSession()
+            } catch {
+                guard isCurrent(runGeneration), !Task.isCancelled else { return }
+                diagnostics?.record("recognize.capture.failed:\(captureFailureReason(error))", level: .error)
+                emitFailure(.captureUnavailable, generation: runGeneration)
+                return
+            }
+            sessionActive = true
+            guard isCurrent(runGeneration), !Task.isCancelled else {
+                await endSessionIfNeeded()
+                return
+            }
+        }
+
+        // 3b) 启动本轮采集；失败 → captureUnavailable（不进入 listening）。
         do {
             try await capture.startCapture()
         } catch {
@@ -235,6 +271,7 @@ public actor RecognizeEngine: RecognizeControlling {
         guard isCurrent(runGeneration), !Task.isCancelled else {
             captureActive = false
             await capture.cancelCapture()
+            await endSessionIfNeeded()
             return
         }
 

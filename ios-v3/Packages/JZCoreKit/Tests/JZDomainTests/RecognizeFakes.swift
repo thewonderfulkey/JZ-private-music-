@@ -108,17 +108,33 @@ actor FakeRecognizeCapture: RecognizeAudioCapturePort {
     private(set) var stops = 0
     private(set) var cancels = 0
     private(set) var levelsCalls = 0
+    private(set) var sessionBegins = 0
+    private(set) var sessionEnds = 0
+    private let sessionFailure: AppFailure?
 
     init(log: RecognizeCallLog = RecognizeCallLog(),
          permissionGranted: Bool = true,
          startFailure: AppFailure? = nil,
+         sessionFailure: AppFailure? = nil,
          earlySnapshot: RecognizeCaptureSnapshot = RecognizeFixture.snapshot(seconds: 2),
          finalSnapshot: RecognizeCaptureSnapshot = RecognizeFixture.snapshot(seconds: 12)) {
         self.log = log
         self.permissionGranted = permissionGranted
         self.startFailure = startFailure
+        self.sessionFailure = sessionFailure
         self.earlySnapshot = earlySnapshot
         self.finalSnapshot = finalSnapshot
+    }
+
+    func beginSession() async throws(AppFailure) {
+        sessionBegins += 1
+        log.append("capture.beginSession")
+        if let sessionFailure { throw sessionFailure }
+    }
+
+    func endSession() async {
+        sessionEnds += 1
+        log.append("capture.endSession")
     }
 
     func requestPermission() async -> Bool {
@@ -415,6 +431,7 @@ struct RecognizeHarness {
 enum RecognizeHarnessFactory {
     static func make(permissionGranted: Bool = true,
                      startFailure: AppFailure? = nil,
+                     sessionFailure: AppFailure? = nil,
                      earlySnapshot: RecognizeCaptureSnapshot? = nil,
                      finalSnapshot: RecognizeCaptureSnapshot? = nil,
                      kugouResults: [Result<[RecognizeCandidate], AppFailure>] = [],
@@ -430,6 +447,7 @@ enum RecognizeHarnessFactory {
             log: log,
             permissionGranted: permissionGranted,
             startFailure: startFailure,
+            sessionFailure: sessionFailure,
             earlySnapshot: earlySnapshot ?? RecognizeFixture.snapshot(seconds: 2),
             finalSnapshot: finalSnapshot ?? RecognizeFixture.snapshot(seconds: 12))
         let kugou = FakeRecognizeChannel(channel: .kugou, results: kugouResults,

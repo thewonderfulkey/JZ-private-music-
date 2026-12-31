@@ -28,7 +28,6 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
     private var pcm = Data()
     private var peak: Float = 0
     private var running = false
-    private var sessionHeld = false
     private var levelContinuations: [UUID: AsyncStream<Float>.Continuation] = [:]
 
     public init(session: any RecognitionCaptureSessionPort, diagnostics: (any DiagnosticsPort)? = nil) {
@@ -36,28 +35,11 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         self.diagnostics = diagnostics
     }
 
-    // MARK: - RecognizeAudioCapturePort
+    // MARK: - RecognizeAudioCapturePort（会话级音频会话 + 每轮采集）
 
-    /// 麦克风权限：iOS 17 的 `AVAudioApplication.requestRecordPermission`（旧 `AVAudioSession` API 已弃用）。
-    public func requestPermission() async -> Bool {
-        await withCheckedContinuation { continuation in
-            AVAudioApplication.requestRecordPermission { granted in
-                continuation.resume(returning: granted)
-            }
-        }
-    }
-
-    public func startCapture() async throws(AppFailure) {
-        // 上一次异常残留（未走 stop/cancel）：先按正常收尾清掉，避免两套 tap/会话并存。
-        let stale = lock.withLock { running || sessionHeld }
-        if stale {
-            _ = await stopCapture()
-        }
-        lock.withLock {
-            pcm.removeAll(keepingCapacity: false)
-            peak = 0
-        }
-
+    /// 一次识别会话只获取一次音频会话（在 App 前台调用）；轮与轮之间保持激活，
+    /// 不在后台重设 AVAudioSession category（iOS 会拒绝）。
+    public func beginSession() async throws(AppFailure) {
         do {
             try await session.beginRecognitionCapture()
         } catch let failure as AppFailure {
@@ -71,6 +53,32 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
             await session.endRecognitionCapture()
             throw AppFailure.unknown("recognize-capture-session")
         }
+    }
+
+    /// 会话结束（结果/失败/取消）才释放音频会话并恢复播放会话。
+    public func endSession() async {
+        await session.endRecognitionCapture()
+    }
+
+    /// 麦克风权限：iOS 17 的 `AVAudioApplication.requestRecordPermission`（旧 `AVAudioSession` API 已弃用）。
+    public func requestPermission() async -> Bool {
+        await withCheckedContinuation { continuation in
+            AVAudioApplication.requestRecordPermission { granted in
+                continuation.resume(returning: granted)
+            }
+        }
+    }
+
+    public func startCapture() async throws(AppFailure) {
+        // 上一次异常残留（未走 stop/cancel）：先按正常收尾清掉，避免两套 tap 并存。
+        let stale = lock.withLock { running }
+        if stale {
+            _ = await stopCapture()
+        }
+        lock.withLock {
+            pcm.removeAll(keepingCapacity: false)
+            peak = 0
+        }
 
         let engine = AVAudioEngine()
         let input = engine.inputNode
@@ -78,7 +86,6 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
             diagnostics?.record("recognize.capture.live:no-input", level: .error)
             finishLevels()
-            await session.endRecognitionCapture()
             throw AppFailure.unknown("recognize-no-input")
         }
         guard let outputFormat = AVAudioFormat(commonFormat: .pcmFormatInt16,
@@ -88,7 +95,6 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
               let converter = AVAudioConverter(from: inputFormat, to: outputFormat) else {
             diagnostics?.record("recognize.capture.live:converter", level: .error)
             finishLevels()
-            await session.endRecognitionCapture()
             throw AppFailure.unknown("recognize-converter")
         }
 
@@ -97,7 +103,6 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
             self.converter = converter
             self.outputFormat = outputFormat
             self.running = true
-            self.sessionHeld = true
         }
         input.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { [weak self] buffer, _ in
             self?.consume(buffer)
@@ -112,13 +117,11 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
                 self.converter = nil
                 self.outputFormat = nil
                 self.running = false
-                self.sessionHeld = false
                 pcm.removeAll(keepingCapacity: false)
                 peak = 0
             }
             diagnostics?.record("recognize.capture.live:engine", level: .error)
             finishLevels()
-            await session.endRecognitionCapture()
             throw AppFailure.unknown("recognize-engine")
         }
     }
@@ -127,18 +130,17 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         lock.withLock { RecognizeCaptureSnapshot(pcm: pcm, peak: peak) }
     }
 
-    /// 停止并取回本次采集（拷贝后清空内存与缓冲；恢复播放会话）。幂等：重复调用返回空快照、不再动会话。
+    /// 停止并取回本轮采集（拷贝后清空内存与缓冲）；只停 AVAudioEngine，音频会话留给会话级收尾。
+    /// 幂等：重复调用返回空快照。
     public func stopCapture() async -> RecognizeCaptureSnapshot {
-        let stop = lock.withLock { () -> (engine: AVAudioEngine?, heldSession: Bool, wasActive: Bool) in
-            let held = sessionHeld
-            let active = running || held
-            sessionHeld = false
+        let stop = lock.withLock { () -> (engine: AVAudioEngine?, wasActive: Bool) in
+            let active = running
             running = false
             let current = engine
             engine = nil
             converter = nil
             outputFormat = nil
-            return (current, held, active)
+            return (current, active)
         }
         if let current = stop.engine {
             current.inputNode.removeTap(onBus: 0)
@@ -153,9 +155,6 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
         // 只有确实停掉了一轮采集才结束电平流；空转的 stop/cancel 不会误杀下一轮已订阅的 stream。
         if stop.wasActive {
             finishLevels()
-        }
-        if stop.heldSession {
-            await session.endRecognitionCapture()
         }
         return result
     }
@@ -257,6 +256,13 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
     public init(session: any RecognitionCaptureSessionPort, diagnostics: (any DiagnosticsPort)? = nil) {
         self.diagnostics = diagnostics
     }
+
+    public func beginSession() async throws(AppFailure) {
+        diagnostics?.record("recognize.capture.live:avfoundation-unavailable", level: .error)
+        throw AppFailure.unknown("avfoundation-unavailable")
+    }
+
+    public func endSession() async {}
 
     public func requestPermission() async -> Bool { false }
 
