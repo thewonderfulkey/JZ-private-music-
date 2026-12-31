@@ -76,7 +76,7 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
     public func startCapture() async throws(AppFailure) {
         // T107：持续会话的轮间不重启 AVAudioEngine（iOS 在后台会拒绝重新 start 引擎）；
         // 引擎已在跑 → 只清空上一轮缓冲，从这一轮重新累计。
-        let alreadyRunning = lock.withLock { engine != nil && running }
+        let alreadyRunning = lock.withLock { self.engine != nil && self.running }
         lock.withLock {
             pcm.removeAll(keepingCapacity: false)
             peak = 0

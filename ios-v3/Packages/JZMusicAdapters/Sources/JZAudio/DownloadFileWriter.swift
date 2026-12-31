@@ -154,7 +154,7 @@ public actor DownloadFileWriter: ImportFilePorting {
     public func remove(at path: String) async {
         let target = fileURL(for: path)
         // 主下载删除口绝不碰分享临时根：临时文件只走 removeShareTemp/cleanupShareTemps。
-        if isInsideShareTempRoot(target.standardizedFileURL) {
+        if isInsideShareTempRoot(target.standardized) {
             diagnostics?.record("download.remove-share-temp-refused", level: .warning)
             return
         }
@@ -410,9 +410,10 @@ extension DownloadFileWriter {
             diagnostics?.record("share.copy-outside-root", level: .warning)
             return false
         }
-        let destination = URL(fileURLWithPath: path).standardizedFileURL
+        let destination = URL(fileURLWithPath: path).standardized
         guard isInsideShareTempRoot(destination) else {
-            diagnostics?.record("share.copy-outside-root", level: .warning)
+            diagnostics?.record("share.copy-outside-root dest=\(destination.path)"
+                                + " root=\(shareTempRoot().path)", level: .warning)
             return false
         }
         let manager = FileManager.default
@@ -441,9 +442,10 @@ extension DownloadFileWriter {
             diagnostics?.record("share.remove-outside-root", level: .warning)
             return false
         }
-        let target = URL(fileURLWithPath: path).standardizedFileURL
+        let target = URL(fileURLWithPath: path).standardized
         guard isInsideShareTempRoot(target) else {
-            diagnostics?.record("share.remove-outside-root", level: .warning)
+            diagnostics?.record("share.remove-outside-root target=\(target.path)"
+                                + " root=\(shareTempRoot().path)", level: .warning)
             return false
         }
         guard FileManager.default.fileExists(atPath: target.path) else { return false }
@@ -468,14 +470,17 @@ extension DownloadFileWriter {
     }
 
     func shareTempRoot() -> URL {
+        // T108：只做词法标准化（`.standardized`），不用 `.standardizedFileURL`——后者对
+        // 已存在的目录会解析 `/var → /private/var`、对尚不存在的目标文件不解析，
+        // 复制前按路径判越界会误判 out-of-root（真机 20:27:33 share.copy-outside-root）。
         FileManager.default.temporaryDirectory
             .appendingPathComponent(SharePolicies.temporaryDirectoryName, isDirectory: true)
-            .standardizedFileURL
+            .standardized
     }
 
     func isInsideShareTempRoot(_ url: URL) -> Bool {
         let root = shareTempRoot().path
-        let target = url.standardizedFileURL.path
+        let target = url.standardized.path
         return target.hasPrefix(root + "/")
     }
 
