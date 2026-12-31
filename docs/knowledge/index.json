@@ -3003,6 +3003,62 @@
      "note": "新增：索引 summary/changes 与 kb.py 渐进式披露（T100）"
     }
    ]
+  },
+  {
+   "id": "KB-0056",
+   "title": "自建取流端口可行性：取流直链由平台按权限签发，第三方只是代办；先酷我，网易/QQ/酷狗靠登录与权限",
+   "type": "method",
+   "areas": [
+    "音源",
+    "取流",
+    "网络",
+    "合规边界"
+   ],
+   "keywords": [
+    "取流链接",
+    "自己制作",
+    "自建端口",
+    "自建取流",
+    "不依赖第三方",
+    "第一方",
+    "平台接口",
+    "vkey",
+    "weapi",
+    "eapi",
+    "mobi.s",
+    "getSongInfo",
+    "antiserver",
+    "匿名可用",
+    "VIP",
+    "登录态",
+    "版权",
+    "合规",
+    "红线",
+    "聚合站",
+    "12 条腿"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0056-self-hosted-stream-resolver-feasibility.md",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "links": [
+    "file:docs/dev/2026-12-31-自建取流端口调研.md",
+    "file:docs/api/线路基线实测-2026-11-26.md",
+    "file:docs/api/晴天连通性测试报告.md",
+    "file:docs/api/星澜音源StellarWave-解析与连通性测试报告.md",
+    "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamEndpoints.swift",
+    "task:T103",
+    "kb:KB-0008",
+    "kb:KB-0037"
+   ],
+   "source": "老板 2026-12-31 提问：取流链接怎么制作/怎么来的、能否自建取流端口",
+   "summary": "自建取流端口可行性：取流直链是平台按权限临时签发的，第三方聚合只是代办；现有 12 腿 9 条第三方、第一方匿名几乎不可用；建议先酷我，网易/QQ/酷狗需登录与权限，禁止绕 VIP/DRM/风控。",
+   "changes": [
+    {
+     "date": "2026-12-31",
+     "note": "新增：自建取流端口可行性与边界（平台签发/第一方与第三方/分平台难度/红线）"
+    }
+   ]
   }
  ]
 }
