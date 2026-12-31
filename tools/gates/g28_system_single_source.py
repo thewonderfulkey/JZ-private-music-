@@ -271,10 +271,11 @@ EXPECTED_POST = {
     "ToggleRecognizedFavoriteIntent": ".toggleRecognizedFavorite",
     "SearchMusicIntent": ".search",
 }
-# T109/T110：小卡后台动作（重试/继续识别、取消识别）允许 openAppWhenRun = false，
-# 且必须采用对应的后台 Intent 协议；其余快捷指令/结果动作仍必须 openAppWhenRun = true。
+# T109/T110/T113：小卡后台动作只留「取消识别」（openAppWhenRun = false + LiveActivityIntent）；
+# 其余快捷指令/结果动作/小卡重试都必须 openAppWhenRun = true。
+# 为什么重试改回前台：iOS 不允许 App 被小卡唤醒后在后台从零启动录音（真机 r65 诊断
+# recognize.capture.live:engine → 没采到声音）；老板 2026-12-31 选 A「点小卡重试打开 App 并开始」。
 LIVE_ACTIVITY_INTENTS = {
-    "RetryRecognitionIntent": ("AudioRecordingIntent", "LiveActivityIntent"),
     "CancelRecognitionIntent": ("LiveActivityIntent",),
 }
 INTENT_ALLOWED_IMPORTS = {"AppIntents", "Foundation", "JZCore"}

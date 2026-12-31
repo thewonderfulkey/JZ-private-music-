@@ -81,9 +81,12 @@ final class AppIntentRouter {
             root.selectedTab = .recognize
             recognize.requestAutoStart()
         case .retryRecognition:
-            // T109：小卡手动「重试 / 继续识别」——不切 Tab、不弹回 App；
-            // 只在当前没有进行中的一轮时开新一轮。
-            // 等新一轮真正开始（或到终态）才返回：后台 Intent 靠这段时间保活，音频会话才激活得了。
+            // T109/T113：小卡手动「重试 / 继续识别」→ 回 App 识曲页并开始新一轮。
+            // iOS 不允许 App 被小卡唤醒后在后台从零启动录音（真机 r65：AVAudioEngine 启动被拒），
+            // 老板 2026-12-31 选 A：点小卡重试直接打开 App 并开始。
+            closeOverlays()
+            root.clearLinkNotice()
+            root.selectedTab = .recognize
             await recognize.retryFromSystemAwaitingStart()
         case .cancelRecognition:
             // T110：小卡「取消识别」——后台停止本轮并结束实时活动。

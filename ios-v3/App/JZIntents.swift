@@ -32,15 +32,17 @@ struct StartRecognitionIntent: AppIntent {
     }
 }
 
-struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityIntent {
+/// T109/T113：小卡「重试 / 继续识别」→ 回 App 识曲页并开始新一轮。
+/// iOS 不允许 App 被小卡唤醒后在后台从零启动录音（真机 r65 诊断：会话激活成功、
+/// `recognize.capture.live:engine` 启动被拒 → 「没采到声音」）；老板 2026-12-31 选 A：
+/// 点小卡重试直接打开 App 并开始（前台启动录音是可靠的）。
+struct RetryRecognitionIntent: AppIntent {
     static var title: LocalizedStringResource = "重试听歌识曲"
     static var description: IntentDescription? = IntentDescription("在小卡上手动重试或继续听歌识曲")
-    static var openAppWhenRun: Bool = false
+    static var openAppWhenRun: Bool = true
 
     func perform() async throws -> some IntentResult {
-        // 等路由器把新一轮真正启动（或结束）才返回：后台 Intent 返回后系统会挂起 App，
-        // 音频会话来不及激活（见 IntentInbox.postAndWaitForHandling）。
-        await IntentInbox.shared.postAndWaitForHandling(.retryRecognition)
+        await IntentInbox.shared.post(.retryRecognition)
         return .result()
     }
 }

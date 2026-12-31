@@ -193,11 +193,11 @@ struct StartRecognitionIntent: AppIntent {
     }
 }
 
-struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityIntent {
-    static var openAppWhenRun: Bool = false
+struct RetryRecognitionIntent: AppIntent {
+    static var openAppWhenRun: Bool = true
 
     func perform() async throws -> some IntentResult {
-        await IntentInbox.shared.postAndWaitForHandling(.retryRecognition)
+        await IntentInbox.shared.post(.retryRecognition)
         return .result()
     }
 }
@@ -942,30 +942,31 @@ def main() -> int:
         expect_count=1, must_contain=["必须为 `true`"],
     )
 
+    # T113：小卡「重试」回 App 识曲页开始（iOS 不允许后台从零启动录音）→ 必须 openAppWhenRun = true。
     sample = _replace_once(
         GREEN_INTENTS,
-        "struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityIntent {",
-        "struct RetryRecognitionIntent: AppIntent {",
+        "struct RetryRecognitionIntent: AppIntent {\n    static var openAppWhenRun: Bool = true",
+        "struct RetryRecognitionIntent: AppIntent {\n    static var openAppWhenRun: Bool = false",
     )
     _red_in_green(
-        failures, "R1RetryLiveActivityProtocolsMissing", INTENTS_FILE, sample,
-        [_at(INTENTS_FILE, sample, "struct RetryRecognitionIntent: AppIntent {")],
-        expect_count=2, must_contain=["AudioRecordingIntent", "LiveActivityIntent"],
+        failures, "R1RetryMustReturnToApp", INTENTS_FILE, sample,
+        [_at_after(INTENTS_FILE, sample, "struct RetryRecognitionIntent",
+                   "openAppWhenRun: Bool = false")],
+        expect_count=1, must_contain=["必须为 `true`"],
     )
 
+    # 后台小卡 Intent（取消识别）必须 postAndWaitForHandling：只 post 会返回后挂起 App。
     sample = _replace_once(
         GREEN_INTENTS,
-        "    static var openAppWhenRun: Bool = false\n\n",
-        "    static var openAppWhenRun: Bool = true\n\n",
+        "await IntentInbox.shared.postAndWaitForHandling(.cancelRecognition)",
+        "await IntentInbox.shared.post(.cancelRecognition)",
     )
     _red_in_green(
-        failures, "R1RetryMustStayInBackground", INTENTS_FILE, sample,
-        [_at(INTENTS_FILE, sample,
-             "struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent, LiveActivityIntent"),
-         _at_after(INTENTS_FILE, sample, "struct RetryRecognitionIntent",
-                   "openAppWhenRun: Bool = true")],
-        expect_count=2,
-        must_contain=["缺 `openAppWhenRun = false`", "小卡后台动作 `openAppWhenRun` 必须为 `false`"],
+        failures, "R1CancelMustWaitForHandling", INTENTS_FILE, sample,
+        [_at_after(INTENTS_FILE, sample, "struct CancelRecognitionIntent",
+                   "await IntentInbox.shared.post(.cancelRecognition)")],
+        expect_count=1,
+        must_contain=["postAndWaitForHandling", "音频会话来不及激活"],
     )
 
     sample = _replace_once(
@@ -978,20 +979,6 @@ def main() -> int:
         [_at(INTENTS_FILE, sample,
              "struct CancelRecognitionIntent: AppIntent {")],
         expect_count=1, must_contain=["CancelRecognitionIntent", "LiveActivityIntent"],
-    )
-
-    # 后台小卡 Intent 必须 postAndWaitForHandling：只 post 会返回后挂起 App，音频会话来不及激活。
-    sample = _replace_once(
-        GREEN_INTENTS,
-        "await IntentInbox.shared.postAndWaitForHandling(.retryRecognition)",
-        "await IntentInbox.shared.post(.retryRecognition)",
-    )
-    _red_in_green(
-        failures, "R1RetryMustWaitForHandling", INTENTS_FILE, sample,
-        [_at_after(INTENTS_FILE, sample, "struct RetryRecognitionIntent",
-                   "await IntentInbox.shared.post(.retryRecognition)")],
-        expect_count=1,
-        must_contain=["postAndWaitForHandling", "音频会话来不及激活"],
     )
 
     # 前台 Intent 不许用 postAndWaitForHandling（只留给后台小卡动作）。
