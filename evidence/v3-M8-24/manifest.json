@@ -1,6 +1,6 @@
 {
  "round": "v3-M8-24",
- "generated_at": "2026-12-31T07:28:37Z",
+ "generated_at": "2026-12-31T07:29:21Z",
  "branch": "fix/m811",
  "head_at_build": "7201877f",
  "version": "2.5.24 (31)",
@@ -791,8 +791,8 @@
   },
   {
    "path": "docs/knowledge/index.json",
-   "bytes": 89393,
-   "sha256": "2fb82f2e477eb9d70edf8938011cb0990b342df2de258c5ef30234536db3856f"
+   "bytes": 86329,
+   "sha256": "c39de8dd9f1912290d18ac5048da16c0bade1acb3543d45ff29f9a9822183ace"
   },
   {
    "path": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
