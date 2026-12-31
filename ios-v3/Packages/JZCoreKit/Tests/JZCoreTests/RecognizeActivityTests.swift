@@ -50,6 +50,53 @@ final class RecognizeActivityTests: XCTestCase {
                              "结果卡优先级高于停住的状态")
     }
 
+    // MARK: - T112：倒计时稳定结束时间 + 更新去重（不再每秒 Activity.update）
+
+    func testListeningSnapshotCarriesEndsAtAndPerSecondRemainingDoesNotRepublish() {
+        let endsAt = 1_800_000_012.0
+        let first = RecognizeActivityPolicy.snapshot(
+            for: .listening(remainingSeconds: 12, totalSeconds: 12), appActive: false,
+            listeningEndsAt: endsAt)
+        let second = RecognizeActivityPolicy.snapshot(
+            for: .listening(remainingSeconds: 11, totalSeconds: 12), appActive: false,
+            listeningEndsAt: endsAt)
+        XCTAssertEqual(first?.listeningEndsAt, endsAt)
+        XCTAssertEqual(second?.listeningEndsAt, endsAt)
+        XCTAssertEqual(first?.remainingSeconds, 12)
+        XCTAssertEqual(second?.remainingSeconds, 11)
+        if let first, let second {
+            XCTAssertTrue(RecognizeActivityPolicy.hasSamePublishedContent(first, second),
+                          "listening 每秒 remaining 变化不应触发 Activity.update（否则灵动岛每秒重绘会闪）")
+        }
+
+        let nextRound = RecognizeActivityPolicy.snapshot(
+            for: .listening(remainingSeconds: 12, totalSeconds: 12), appActive: false,
+            listeningEndsAt: endsAt + 12)
+        if let first, let nextRound {
+            XCTAssertFalse(RecognizeActivityPolicy.hasSamePublishedContent(first, nextRound),
+                           "结束时间不同（新一轮）必须更新")
+        }
+
+        let result = RecognizeActivityPolicy.snapshot(
+            for: .result(result(heard: candidate("晴天"), main: track("m1", "晴天"))),
+            appActive: false)
+        if let first, let result {
+            XCTAssertFalse(RecognizeActivityPolicy.hasSamePublishedContent(first, result),
+                           "listening→result 必须更新")
+        }
+    }
+
+    func testSnapshotDecodesOldJSONWithoutListeningEndsAt() throws {
+        let json = """
+        {"phase":"listening","remainingSeconds":7,"totalSeconds":12,"title":"","artist":"","failureTitle":"","failureDetail":"","isFavorite":false}
+        """
+        let snapshot = try JSONDecoder().decode(RecognizeActivitySnapshot.self,
+                                                 from: Data(json.utf8))
+        XCTAssertEqual(snapshot.phase, .listening)
+        XCTAssertNil(snapshot.listeningEndsAt, "旧活动 JSON 没有 listeningEndsAt 也要能解码")
+        XCTAssertEqual(snapshot.remainingSeconds, 7)
+    }
+
     // MARK: - RecognizeActivityPolicy（listening 秒数）
 
     func testListeningSnapshotCarriesRemainingAndTotal() {

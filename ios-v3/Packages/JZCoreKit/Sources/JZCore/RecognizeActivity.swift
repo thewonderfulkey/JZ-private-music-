@@ -44,6 +44,9 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
     public let failureDetail: String
     /// T110：result 的主结果是否已收藏（App 写入；Widget 只读显示「收藏/已收藏」）。
     public let isFavorite: Bool
+    /// T112：listening 的结束时间（epoch 秒；整轮固定不变）——Widget 用 `Text(timerInterval:)`
+    /// 原生走秒，App 不再每秒 update 活动（避免灵动岛每秒重绘闪动）。旧 JSON 缺失为 nil。
+    public let listeningEndsAt: Double?
 
     public init(phase: RecognizeActivityPhase,
                 remainingSeconds: Int,
@@ -52,7 +55,8 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
                 artist: String,
                 failureTitle: String,
                 failureDetail: String,
-                isFavorite: Bool = false) {
+                isFavorite: Bool = false,
+                listeningEndsAt: Double? = nil) {
         self.phase = phase
         self.remainingSeconds = remainingSeconds
         self.totalSeconds = totalSeconds
@@ -61,11 +65,12 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
         self.failureTitle = failureTitle
         self.failureDetail = failureDetail
         self.isFavorite = isFavorite
+        self.listeningEndsAt = listeningEndsAt
     }
 
     private enum CodingKeys: String, CodingKey {
         case phase, remainingSeconds, totalSeconds, title, artist
-        case failureTitle, failureDetail, isFavorite
+        case failureTitle, failureDetail, isFavorite, listeningEndsAt
     }
 
     public init(from decoder: Decoder) throws {
@@ -78,6 +83,7 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
         failureTitle = try container.decode(String.self, forKey: .failureTitle)
         failureDetail = try container.decode(String.self, forKey: .failureDetail)
         isFavorite = try container.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+        listeningEndsAt = try container.decodeIfPresent(Double.self, forKey: .listeningEndsAt)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -90,6 +96,7 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
         try container.encode(failureTitle, forKey: .failureTitle)
         try container.encode(failureDetail, forKey: .failureDetail)
         try container.encode(isFavorite, forKey: .isFavorite)
+        try container.encodeIfPresent(listeningEndsAt, forKey: .listeningEndsAt)
     }
 
     // T110：小卡上的动作由阶段唯一决定（按钮显隐只读这里，Widget 不另写一套阶段判断）。

@@ -48,6 +48,9 @@ public final class RecognizeModel {
     @ObservationIgnored private var sessionCancelRequested = false
     /// 后台重试 Intent 的「等开始」等待者：第一次状态变化（listening/resolving/终态）或 `start()` 返回时唤醒。
     @ObservationIgnored private var startWaiters: [CheckedContinuation<Void, Never>] = []
+    /// T112：本轮 listening 的固定结束时间（epoch 秒）——整轮不变，供小卡原生走秒；
+    /// 模型只在阶段变化时 update 活动（不再每秒 update，避免灵动岛闪）。
+    @ObservationIgnored private var listeningEndsAt: Double?
     /// 会话序号：取消后立刻重新开始，上一轮 `start()` 收尾不得清掉新会话的 `isSessionActive`。
     @ObservationIgnored private var sessionToken: UInt64 = 0
 
@@ -345,10 +348,15 @@ public final class RecognizeModel {
 
     private func apply(_ next: RecognizeState) {
         state = next
-        if case .listening = next {
-            // 保持电平平滑；离开 listening 时归零（失败/结果/取消后舞台不残留电平）。
+        if case .listening(let remaining, _) = next {
+            // T112：进入本轮 listening 时定一次结束时间，之后每秒的 remaining 变化不再改它。
+            if listeningEndsAt == nil {
+                listeningEndsAt = Date().timeIntervalSince1970 + Double(max(0, remaining))
+            }
         } else {
+            // 保持电平平滑；离开 listening 时归零（失败/结果/取消后舞台不残留电平）。
             level = 0
+            listeningEndsAt = nil
         }
         switch next {
         case .result:
@@ -443,11 +451,26 @@ extension RecognizeModel {
         let snapshot = backgroundRecognitionEnabled
             ? RecognizeActivityPolicy.snapshot(for: activityState,
                                                appActive: appActive,
-                                               isFavorite: isResultFavorite)
+                                               isFavorite: isResultFavorite,
+                                               listeningEndsAt: listeningEndsAt)
             : nil
-        guard !hasPublishedActivity || snapshot != lastPublishedActivity else { return }
+        guard shouldPublishActivity(snapshot) else { return }
         hasPublishedActivity = true
         lastPublishedActivity = snapshot
         await activity.publish(snapshot)
+    }
+
+    /// T112：只在内容真的变了才 `Activity.update`——listening 的每秒剩余秒数不算变化
+    /// （倒计时由 Widget 原生走秒）；阶段/歌名/收藏/失败说明变化才算。
+    fileprivate func shouldPublishActivity(_ snapshot: RecognizeActivitySnapshot?) -> Bool {
+        guard hasPublishedActivity else { return true }
+        switch (snapshot, lastPublishedActivity) {
+        case (nil, nil):
+            return false
+        case let (next?, previous?):
+            return !RecognizeActivityPolicy.hasSamePublishedContent(next, previous)
+        default:
+            return true
+        }
     }
 }

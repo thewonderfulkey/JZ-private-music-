@@ -83,6 +83,9 @@ public enum RecognizeCopy {
         "正在识别 \(remainingSeconds)s"
     }
 
+    /// T112：小卡倒计时前缀（秒数交给 Widget 的 `Text(timerInterval:)` 原生走，App 不再每秒 update）。
+    public static let activityListeningPrefix = "正在识别 "
+
     public static func activityListeningTotal(_ totalSeconds: Int) -> String {
         "共 \(totalSeconds)s"
     }

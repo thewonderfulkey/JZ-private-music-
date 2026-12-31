@@ -156,6 +156,35 @@ private enum RecognizeActivityText {
     }
 }
 
+/// T112：listening 倒计时由系统原生 `Text(timerInterval:)` / `ProgressView(timerInterval:)` 走秒，
+/// App 只在阶段变化时 update 活动（不再每秒 update，避免灵动岛闪动）。
+private enum RecognizeActivityTimer {
+    static func range(_ snapshot: RecognizeActivitySnapshot) -> ClosedRange<Date>? {
+        guard snapshot.phase == .listening, let endsAt = snapshot.listeningEndsAt else { return nil }
+        let end = Date(timeIntervalSince1970: endsAt)
+        let start = end.addingTimeInterval(-Double(max(1, snapshot.totalSeconds)))
+        return start <= end ? start...end : nil
+    }
+
+    static func countdownText(_ snapshot: RecognizeActivitySnapshot) -> Text? {
+        guard let range = range(snapshot) else { return nil }
+        return Text(timerInterval: range, countsDown: true, showsHours: false)
+    }
+}
+
+/// 状态行：listening 有结束时间时用原生计时（「正在识别 0:12」逐秒走，不重绘整张卡）。
+private struct RecognizeActivityStatusText: View {
+    let snapshot: RecognizeActivitySnapshot
+
+    var body: some View {
+        if snapshot.phase == .listening, let timer = RecognizeActivityTimer.countdownText(snapshot) {
+            Text(RecognizeCopy.activityListeningPrefix) + timer
+        } else {
+            Text(RecognizeActivityText.status(snapshot))
+        }
+    }
+}
+
 /// 小卡动作行（T109/T110）：阶段只由快照决定，不另写一套判断。
 /// - listening/resolving：取消识别（后台）+ 查看结果（回 App）
 /// - noMatch/failed：重试（后台）+ 查看结果
@@ -238,7 +267,7 @@ private struct RecognizeActivityLockView: View {
                     .frame(width: 28, height: 28)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(RecognizeActivityText.status(snapshot))
+                    RecognizeActivityStatusText(snapshot: snapshot)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -254,8 +283,13 @@ private struct RecognizeActivityLockView: View {
                             .lineLimit(2)
                     }
                     if snapshot.phase == .listening {
-                        ProgressView(value: RecognizeActivityText.progress(snapshot))
-                            .tint(WidgetMetrics.accentRed)
+                        if let range = RecognizeActivityTimer.range(snapshot) {
+                            ProgressView(timerInterval: range, countsDown: false)
+                                .tint(WidgetMetrics.accentRed)
+                        } else {
+                            ProgressView(value: RecognizeActivityText.progress(snapshot))
+                                .tint(WidgetMetrics.accentRed)
+                        }
                     }
                 }
                 Spacer(minLength: 0)
@@ -289,8 +323,13 @@ private struct RecognizeActivityExpandedBottom: View {
                     .lineLimit(1)
             }
             if snapshot.phase == .listening {
-                ProgressView(value: RecognizeActivityText.progress(snapshot))
-                    .tint(WidgetMetrics.accentRed)
+                if let range = RecognizeActivityTimer.range(snapshot) {
+                    ProgressView(timerInterval: range, countsDown: false)
+                        .tint(WidgetMetrics.accentRed)
+                } else {
+                    ProgressView(value: RecognizeActivityText.progress(snapshot))
+                        .tint(WidgetMetrics.accentRed)
+                }
             }
             RecognizeActivityActionRow(snapshot: snapshot)
         }
@@ -311,13 +350,20 @@ private struct RecognizeLiveActivityWidget: Widget {
                         .foregroundStyle(WidgetMetrics.accentRed)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(RecognizeActivityText.compact(context.state))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    if let timer = RecognizeActivityTimer.countdownText(context.state) {
+                        timer
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    } else {
+                        Text(RecognizeActivityText.compact(context.state))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(RecognizeActivityText.status(context.state))
+                    RecognizeActivityStatusText(snapshot: context.state)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                 }
@@ -329,10 +375,17 @@ private struct RecognizeLiveActivityWidget: Widget {
                     .foregroundStyle(WidgetMetrics.accentRed)
                     .widgetURL(AppLinkPolicy.url(for: .recognize))
             } compactTrailing: {
-                Text(RecognizeActivityText.compact(context.state))
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-                    .widgetURL(AppLinkPolicy.url(for: .recognize))
+                if let timer = RecognizeActivityTimer.countdownText(context.state) {
+                    timer
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .widgetURL(AppLinkPolicy.url(for: .recognize))
+                } else {
+                    Text(RecognizeActivityText.compact(context.state))
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .widgetURL(AppLinkPolicy.url(for: .recognize))
+                }
             } minimal: {
                 Image(systemName: RecognizeActivityText.icon(context.state))
                     .foregroundStyle(WidgetMetrics.accentRed)

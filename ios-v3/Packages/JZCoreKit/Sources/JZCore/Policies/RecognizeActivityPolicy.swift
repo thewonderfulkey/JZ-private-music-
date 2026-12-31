@@ -12,7 +12,8 @@ import Foundation
 public enum RecognizeActivityPolicy {
     public static func snapshot(for state: RecognizeActivityState,
                                 appActive: Bool,
-                                isFavorite: Bool = false) -> RecognizeActivitySnapshot? {
+                                isFavorite: Bool = false,
+                                listeningEndsAt: Double? = nil) -> RecognizeActivitySnapshot? {
         guard !appActive else { return nil }
         switch state {
         case .idle:
@@ -26,7 +27,8 @@ public enum RecognizeActivityPolicy {
                                              title: "",
                                              artist: "",
                                              failureTitle: "",
-                                             failureDetail: "")
+                                             failureDetail: "",
+                                             listeningEndsAt: listeningEndsAt)
         case .resolving:
             return RecognizeActivitySnapshot(phase: .resolving,
                                              remainingSeconds: 0,
@@ -74,5 +76,18 @@ public enum RecognizeActivityPolicy {
         case .result: return 90
         case .noMatch, .failed: return 70
         }
+    }
+
+    /// 两次快照是否属于同一份「活动内容」（决定要不要再 `Activity.update`）。
+    /// listening：只看 `totalSeconds` + `listeningEndsAt`——每秒变动的 `remainingSeconds`
+    /// 不算内容变化（倒计时由 Widget 的 `Text(timerInterval:)` 原生走，App 不每秒 update，
+    /// 否则灵动岛每秒重绘会闪，老板 2026-12-31 报）。其它阶段整份快照相等才算没变。
+    public static func hasSamePublishedContent(_ lhs: RecognizeActivitySnapshot,
+                                               _ rhs: RecognizeActivitySnapshot) -> Bool {
+        if lhs.phase == .listening && rhs.phase == .listening {
+            return lhs.totalSeconds == rhs.totalSeconds
+                && lhs.listeningEndsAt == rhs.listeningEndsAt
+        }
+        return lhs == rhs
     }
 }

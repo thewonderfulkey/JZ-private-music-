@@ -124,13 +124,14 @@ final class RecognizeUITests: XCTestCase {
     // MARK: - 1b. 没听出来停止 + 必须手动重试（nomatch；T107/T109）
 
     func testNoMatchStopsAndManualRetryStartsNextRound() {
-        // tick 400ms：一轮 12 tick ≈ 4.8s；等 6.2s 应停在本轮 noMatch，不自动开下一轮。
-        launch(scenario: "nomatch", extra: ["JZ_RECOGNIZE_TICK_MS": "400"])
+        // tick 1000ms：一轮 12 tick = 12s（慢 runner 上 XCUITest 每次查询要 1–2s：窗口太短会在
+        // 「等一下倒计时」时这一轮已经结束——旧写法 400ms 曾在 Intel runner 上红，KB-0057 同类）。
+        launch(scenario: "nomatch", extra: ["JZ_RECOGNIZE_TICK_MS": "1000"])
         tapStage()
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 8),
                       "点麦克风后应进入聆听态，实际：\(element("recognize.status.title").label)")
         XCTAssertEqual(element("recognize.mic").label, "取消识曲", "聆听态舞台 aria label 应为取消")
-        settle(6.2)
+        settle(13.5)
         XCTAssertTrue(waitForStatusTitle("这次没听出来", timeout: 8),
                       "nomatch 一轮后应停在没听出来，不能自动续轮，实际：\(element("recognize.status.title").label)")
         XCTAssertFalse(element("recognize.countdown").exists, "没听出来后不应仍有倒计时")
@@ -227,12 +228,13 @@ final class RecognizeUITests: XCTestCase {
     // MARK: - 2a. T110：后台识别开关 + 结果页收藏心形 + 继续识别（华为录屏功能对齐）
 
     func testBackgroundToggleAndResultActions() {
-        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "500"])
+        // tick 800ms：一轮 9.6s —— 既给「继续识别→取消」留够慢 runner 的操作窗口，又把出结果等待放宽到 25s。
+        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "800"])
         XCTAssertTrue(element("recognize.background.toggle").waitForExistence(timeout: 8),
                       "识曲页应有后台识别小卡开关（华为录屏的悬浮窗开关映射）")
         XCTAssertTrue(element("recognize.background.detail").exists, "开关应有 iOS 能力说明")
         tapStage()
-        XCTAssertTrue(waitForResultCard(), "识曲没有出结果卡")
+        XCTAssertTrue(waitForResultCard(timeout: 25), "识曲没有出结果卡")
         let favorite = element("recognize.result.favorite")
         XCTAssertTrue(favorite.waitForExistence(timeout: 8), "结果卡应有收藏心形")
         let before = favorite.label
