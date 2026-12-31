@@ -1,6 +1,6 @@
 # v3-M8-24 计划（2026-12-31：收藏页底部抖动 / 纯音乐歌词空态去图标）
 
-> 状态：**M8-24 已交付**（T96/T97 完成；r44 = 2.5.24 (31)，产品 `7201877f`）；T78 等硬件条件保留。
+> 状态：**M8-24 已交付**（T96/T97 完成；r44 = 2.5.24 (31)，产品 `7201877f`）；T78 已按老板 2026-12-31 指示收口清出台账（核心已验；锁屏/来电/耳机蓝牙路由未验事实保留在 M8-23）。
 > 来源：用户 2026-12-31 10:10 反馈（发布群录屏 `12-31_100257_4033224402.mov.mov`，19.1s）。
 
 ## 0 历史查重（0-B / 0-C）
@@ -30,7 +30,7 @@
 
 ## 4 验证
 
-- 本地（`7201877f`）：gates 66/66（33 闸 + 33 考试，586.3s，`evidence/v3-M8-24/local/gates.log`）；Core/Domain 1,964/0（`local/core-tests.log`，基线 1,964）；KB 52 张（`kb.py check` 通过）。
+- 本地（`7201877f`）：gates 66/66（33 闸 + 33 考试，586.3s，`evidence/v3-M8-24/local/gates.log`）；Core/Domain 1,964/0（`local/core-tests.log`，基线 1,964）；KB 52 张（交付时；2026-12-31 规则收尾后 KB 54，`kb.py check` 通过）。
 - CI（head `7201877f`）：verify-fast #101（run 52888089936）success（gates 66/66、logic 1,964/0、adapters 53/0）；ipa #44（run 52888089923）success → r44；ui-targeted ALL #96 已取消，定向 #97（run 52889881395，scope=FavoritesUITests PlayerUITests DiscoverUITests）**success**（25 tests / 0 failures）。
 - 最终包 r44：`JZ-Music-v2.5.24-7201877-r44-ios-unsigned.ipa` 7,446,775 B，sha256 `ff82c2e4bd33b2e78dac3bf1473c91870edc3db3146a6ebdc38c896d80bc3a89`，audit 16/16；11:09:21 安装真机（`evidence/v3-M8-24/device/install-r44.log`）。
 - GitHub Release **v2.5.24** 已创建（id `504902624`，仅 r44 IPA，target `7201877f`；记录 `evidence/v3-M8-24/delivery/github-release.json`）。
@@ -39,4 +39,4 @@
 
 ## 5 KB 本轮
 
-- 新增 KB-0052（短列表回弹 + 头部收缩反馈抖动）、追加 KB-0050（纯音乐空态去图标，T97）；`kb.py check` 52 张通过。
+- 新增 KB-0052（短列表回弹 + 头部收缩反馈抖动）、追加 KB-0050（纯音乐空态去图标，T97）；交付时 `kb.py check` 52 张通过。2026-12-31 规则收尾新增 KB-0053（汇报门）/ KB-0054（敢否定门），当前 54 张。

@@ -2287,6 +2287,85 @@
     "kb:KB-0035"
    ],
    "source": "用户 2026-12-31 真机反馈 + 发布群录屏 12-31_100257_4033224402.mov.mov 逐帧量测"
+  },
+  {
+   "id": "KB-0053",
+   "title": "汇报门：风险只在「必须处理」时展示，且先入台账进入迭代",
+   "type": "rule",
+   "areas": [
+    "汇报",
+    "风险",
+    "台账",
+    "流程",
+    "知识库"
+   ],
+   "keywords": [
+    "风险与未知",
+    "汇报门",
+    "风险段",
+    "不要每次展示",
+    "心情焦虑",
+    "临时方案",
+    "未来扩展性",
+    "handoff_tasks",
+    "台账",
+    "自动迭代",
+    "结论+依据",
+    "未验/风险"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0053-risk-reporting-gate-actionable-only.md",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "links": [
+    "file:AGENTS.md",
+    "file:docs/knowledge/README.md",
+    "file:docs/dev/HANDOFF-TEMPLATE.md",
+    "task:T98",
+    "kb:KB-0054"
+   ],
+   "source": "老板 2026-12-31 12:45 指示（风险段只在必须处理时展示 + 进台账）"
+  },
+  {
+   "id": "KB-0054",
+   "title": "敢否定门：用户的一切指令、话语、方案、建议都可被质疑——说明担忧、原因与后续建议（不盲从）",
+   "type": "rule",
+   "areas": [
+    "决策",
+    "沟通",
+    "方案评估",
+    "质疑",
+    "流程"
+   ],
+   "keywords": [
+    "否定老板",
+    "反驳用户",
+    "不盲从",
+    "言听计从",
+    "方案评估",
+    "权衡利弊",
+    "推荐方案",
+    "独立判断",
+    "取舍",
+    "好好先生",
+    "用户方案",
+    "一切指令",
+    "质疑",
+    "担忧",
+    "质疑老板"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0054-user-proposal-challenge-and-alternative.md",
+   "created": "2026-12-31",
+   "updated": "2026-12-31",
+   "links": [
+    "file:AGENTS.md",
+    "file:docs/knowledge/README.md",
+    "task:T99",
+    "kb:KB-0053",
+    "kb:KB-0036"
+   ],
+   "source": "老板 2026-12-31 指示（用户方案可被否定，给原因与推荐；优先级很高）"
   }
  ]
 }

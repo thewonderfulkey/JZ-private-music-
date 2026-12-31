@@ -1,13 +1,13 @@
 {
  "round": "v3-M8-24",
- "generated_at": "2026-12-31T04:35:19Z",
+ "generated_at": "2026-12-31T04:50:46Z",
  "branch": "fix/m811",
  "head_at_build": "7201877f",
  "version": "2.5.24 (31)",
  "base_commit": "4ec966bd",
  "product_commit": "7201877f",
- "note": "r44 = 2.5.24 (31) 7201877f：T96 收藏页短列表回弹抖动（clampedOffset 夹回真实滚动行程 + 收藏 ScrollView basedOnSize）；T97 纯音乐歌词空态去留言框图标，只留文字。",
- "task": "T96 收藏页底部抖动 + T97 纯音乐歌词空态去图标；T78 等硬件条件。",
+ "note": "r44 = 2.5.24 (31) 7201877f：T96 收藏页短列表回弹抖动（clampedOffset 夹回真实滚动行程 + 收藏 ScrollView basedOnSize）；T97 纯音乐歌词空态去留言框图标，只留文字。2026-12-31 规则收尾：KB-0053 汇报门、KB-0054 建议评估门、T78 台账收口。",
+ "task": "T96 收藏页底部抖动 + T97 纯音乐歌词空态去图标；规则收尾 KB-0053/0054 + T78 台账收口（0 未完成）。",
  "criteria": [
   {
    "id": "T96-favorites-bottom-jitter",
@@ -50,7 +50,7 @@
   {
    "id": "local-gates-core-kb",
    "ok": true,
-   "detail": "本地 gates 66/66（33 闸 + 33 考试，586.3s）、Core/Domain 1,964/0（基线 1,964，+2 滚动夹紧单测）、KB 52 张（kb.py check 通过）。",
+   "detail": "本地 gates 66/66（33 闸 + 33 考试，586.3s）、Core/Domain 1,964/0（基线 1,964，+2 滚动夹紧单测）；交付时 KB 52 张，2026-12-31 规则收尾后 KB 54 张（新增 KB-0053/0054，kb.py check 通过）。",
    "evidence": [
     "evidence/v3-M8-24/local/gates.log",
     "evidence/v3-M8-24/local/core-tests.log",
@@ -78,7 +78,7 @@
   {
    "id": "docs-consistency",
    "ok": true,
-   "detail": "CHANGELOG v2.5.24 条目、plan §4、README/docs README/ARCHITECTURE/QUICKSTART/RELEASE/FAQ/ios-v3 README 更新到 2.5.24 (31)/1,964/52 张 KB/r44 包名/大小/SHA/CI；release-notes 与 GitHub Release 记录见 delivery/。",
+   "detail": "CHANGELOG v2.5.24 条目、plan §4、README/docs README/ARCHITECTURE/QUICKSTART/RELEASE/FAQ/ios-v3 README 更新到 2.5.24 (31)/1,964/r44 包名/大小/SHA/CI；release-notes 与 GitHub Release 记录见 delivery/；2026-12-31 规则收尾新增 AGENTS §0-F/§0-G、KB-0053/0054（交付时 KB 52，现 54），T78 台账收口。",
    "evidence": [
     "README.md",
     "CHANGELOG.md",
@@ -89,6 +89,10 @@
     "docs/FAQ.md",
     "ios-v3/README.md",
     "docs/dev/v3-M8-24-plan.md",
+    "AGENTS.md",
+    "docs/knowledge/README.md",
+    "docs/knowledge/paths/KB-0053-risk-reporting-gate-actionable-only.md",
+    "docs/knowledge/paths/KB-0054-user-proposal-challenge-and-alternative.md",
     "evidence/v3-M8-24/delivery/release-notes.md"
    ]
   }
@@ -219,7 +223,7 @@
   "status": "recorded"
  },
  "residuals": [
-  "T78：锁屏/来电打断/耳机蓝牙路由未验（缺硬件条件，不伪造）；用户选择保留等有条件再验。",
+  "T78：核心修复/验证已在 M8-23 r40 完成；锁屏/来电打断/耳机蓝牙路由未验（缺硬件条件，不伪造），2026-12-31 按老板指示收口清出台账（done），未验事实保留在 M8-23 证据/CHANGELOG，不宣称已验。",
   "T96：收藏 5 首（用户当前数据）路径已验；收藏多到需要滚动时的收藏页未单独录屏，偏移夹紧由 Core 单测覆盖、下载页长列表回归验证共享观察器。",
   "T96：Discover 列表有下拉刷新，未加 basedOnSize；其头部收缩已由 clampedOffset 忽略回弹。",
   "T97：纯音乐判定口径不变（仅显式声明）；普通无词/失败仍显示图标、原因与重试。T97 证据经歌词按钮进入同一 LyricsPane；双击封面手势未单独录屏（CoverPane 双击与歌词按钮共用同一 showsLyrics 状态/视图），功能裁判判定不阻断。",
@@ -238,9 +242,13 @@
   "docs/dev/v3-M8-24-plan.md",
   "docs/dev/HANDOFF.md",
   "docs/requirements/2026-12-31-收藏页底部抖动与纯音乐空态图标.md",
+  "AGENTS.md",
+  "docs/knowledge/README.md",
   "docs/knowledge/index.json",
   "docs/knowledge/paths/KB-0050-instrumental-lyrics-empty-state.md",
-  "docs/knowledge/paths/KB-0052-short-list-bounce-header-collapse-jitter.md"
+  "docs/knowledge/paths/KB-0052-short-list-bounce-header-collapse-jitter.md",
+  "docs/knowledge/paths/KB-0053-risk-reporting-gate-actionable-only.md",
+  "docs/knowledge/paths/KB-0054-user-proposal-challenge-and-alternative.md"
  ],
  "files": [
   {
@@ -680,13 +688,13 @@
   },
   {
    "path": "evidence/v3-M8-24/README.md",
-   "bytes": 7619,
-   "sha256": "45ad7aa82c346505b2befd45d8d3858a4aeb20b6545b849e5c16242512f6872e"
+   "bytes": 7844,
+   "sha256": "d29b3dab1818fa1af129c31137a930daae01bacaff0c4a33ec11176f2e039f44"
   },
   {
    "path": "evidence/v3-M8-24/scripts/build_manifest.py",
-   "bytes": 15762,
-   "sha256": "1e61e0e20ccb70c363fc1d8e23c04e0a5d52209f85f038f6f0f55b7f23f40c9f"
+   "bytes": 16966,
+   "sha256": "4bb2b72ce1bba8de6fc11d8de56a3a61d34b9068ea02f5bbba7d524b449850f2"
   },
   {
    "path": "evidence/v3-M8-24/scripts/fetch_ci.py",
@@ -745,13 +753,13 @@
   },
   {
    "path": "docs/dev/v3-M8-24-plan.md",
-   "bytes": 5483,
-   "sha256": "0becae71bc0b57b3f9b6c9f1c79ce5425c81ce3d0aae0f252c1d3732ea5fdd38"
+   "bytes": 5745,
+   "sha256": "a317f232a66431755bf3f6b92734d500260d0f4ae59eb6c4cdbcfd299dd53bf0"
   },
   {
    "path": "docs/dev/HANDOFF.md",
-   "bytes": 9208,
-   "sha256": "b7e2af195c183cb0dc8b327ea45fef79bc3ed45015f24fe08eda4f3dd471adb0"
+   "bytes": 7461,
+   "sha256": "4539822bf43b9ea164d4bf14a205584ebe5f858d335547274e30c967823babf0"
   },
   {
    "path": "docs/requirements/2026-12-31-收藏页底部抖动与纯音乐空态图标.md",
@@ -759,9 +767,24 @@
    "sha256": "4423d78f45e035f9bbe27ad9b3e883c5e8b4aa183db4851d9def491d50ed2897"
   },
   {
+   "path": "AGENTS.md",
+   "bytes": 20034,
+   "sha256": "efad37c2efb44899a43aa49393bfe83fb40594c556223f90a77282262e27bfc3"
+  },
+  {
+   "path": "docs/dev/HANDOFF-TEMPLATE.md",
+   "bytes": 3558,
+   "sha256": "0bc6547db57c92856726c4733a815d56fd24ca91c19baa43068cc5bdc8f10520"
+  },
+  {
+   "path": "docs/knowledge/README.md",
+   "bytes": 12467,
+   "sha256": "df20c35ec8f80f6fd9cfc799da936ce42c42c1d11537fbcf7237f4c8efc78358"
+  },
+  {
    "path": "docs/knowledge/index.json",
-   "bytes": 63297,
-   "sha256": "25e239d7784ec96d57104e16499474b4b93b3437cd3066e74d4d995da2fd2236"
+   "bytes": 65291,
+   "sha256": "8dbb2f64fee63b21cfd33f7193aaab634200060628774e253408cb9ffae4f121"
   },
   {
    "path": "docs/knowledge/paths/KB-0050-instrumental-lyrics-empty-state.md",
@@ -770,8 +793,18 @@
   },
   {
    "path": "docs/knowledge/paths/KB-0052-short-list-bounce-header-collapse-jitter.md",
-   "bytes": 5547,
-   "sha256": "ae80af56d321eaf7733056f8982d73d986ba6146f24f4ab2606984e8be809e57"
+   "bytes": 5722,
+   "sha256": "29ec2a661f8eb4e6f8c388ba3d49e584334ae23a48da2327bd74a07f0e01ce7f"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0053-risk-reporting-gate-actionable-only.md",
+   "bytes": 5086,
+   "sha256": "6426b8c4c4d587711b1bc02e0bc7595c3f22dfa12c79a317c32fe1bfa2877d4f"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0054-user-proposal-challenge-and-alternative.md",
+   "bytes": 5419,
+   "sha256": "aab93bbc00c01570042827c033b43fe22607e860099f79991f2e1bcb0d26e27f"
   },
   {
    "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DownloadHeaderScrollPolicy.swift",

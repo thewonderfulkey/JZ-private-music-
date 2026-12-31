@@ -41,7 +41,7 @@
 
 ## 6 允许改 / 未动文件 / 风险
 - 允许改：…；未动：…
-- 风险与未知（每条给建议）：…
+- 必须处理的风险（只列必须处理且已入 handoff_tasks 编号的；每条给建议）：…；已知/接受的未验项写 plan/CHANGELOG/证据，不在这里堆。
 
 ## 7 新会话第一件事（≤3 条，可直接执行）
 1. 读 `docs/dev/v3-M*-plan.md` 任务台账与本文 §3；`python tools/dev/kb.py search <本轮关键词>` 查知识库（AGENTS.md §0-C）；确认旧会话 goal 已 paused。
