@@ -1,6 +1,6 @@
 {
  "round": "v3-M8-24",
- "generated_at": "2026-12-31T05:10:18Z",
+ "generated_at": "2026-12-31T06:26:25Z",
  "branch": "fix/m811",
  "head_at_build": "7201877f",
  "version": "2.5.24 (31)",
@@ -765,8 +765,8 @@
   },
   {
    "path": "docs/dev/HANDOFF.md",
-   "bytes": 4884,
-   "sha256": "28a60b736363c2dfa1719159f1163ac9950acc4a47d3e920a071287e16344d49"
+   "bytes": 5011,
+   "sha256": "16c0b55d385ee210c6036e538670703d7b0ad53ab0aea4af956b884884e204c3"
   },
   {
    "path": "docs/requirements/2026-12-31-收藏页底部抖动与纯音乐空态图标.md",
