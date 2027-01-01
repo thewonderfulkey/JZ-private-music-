@@ -136,7 +136,7 @@ public struct ShareCardView: View {
 
     private var placeholderCover: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: ShareCardMetrics.placeHolderRingRadius,
+            RoundedRectangle(cornerRadius: ShareCardMetrics.placeholderRingRadius,
                              style: .continuous)
                 .strokeBorder(Color.white.opacity(0.20),
                               lineWidth: ShareCardMetrics.placeholderRingWidth)
