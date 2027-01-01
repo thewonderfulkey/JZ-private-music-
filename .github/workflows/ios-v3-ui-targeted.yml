@@ -157,6 +157,24 @@ jobs:
           set -euo pipefail
           bash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"
 
+      - name: 取回 UI 走查截图（T114 卡片预览由 UI 测试落到 runner Documents）
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p build/ui-shots
+          find "$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Containers/Data/Application" \
+            -name "t114-*.png" -print -exec cp {} build/ui-shots/ \; 2>/dev/null || true
+          ls -la build/ui-shots || true
+
+      - name: 留存 UI 走查截图（有则传）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-ui-card-preview
+          path: build/ui-shots
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: 失败时附日志
         if: failure()
         uses: actions/upload-artifact@v4

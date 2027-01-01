@@ -104,6 +104,10 @@ final class PlayerUITests: XCTestCase {
         openPlayer()
         openSharePanel()
         XCTAssertTrue(element("share.card.preview").waitForExistence(timeout: 5), "卡片模式缺预览")
+        // T114 视觉走查：等预览稳定后把卡片预览截图落到 UI 测试 runner 的 Documents，CI 取回成 artifact
+        // （真机 App 真实渲染 ShareCardView + 内置霞鹜文楷；正式包无此 UI 用例，不影响产品行为）。
+        settle(1.5)
+        savePreviewScreenshot(named: "t114-share-card-preview")
         let send = element("share.card.send")
         XCTAssertTrue(send.waitForExistence(timeout: 5), "卡片模式缺分享按钮")
         send.tap()
@@ -573,6 +577,22 @@ final class PlayerUITests: XCTestCase {
         }
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "App 没在前台启动")
+    }
+
+    /// T114：把当前分享面板预览截图写到 UI 测试 runner 的 Documents（CI 步骤从模拟器容器取回）。
+    private func savePreviewScreenshot(named name: String) {
+        let targets: [(String, Data?)] = [
+            ("\(name)-preview", element("share.card.preview").screenshot().pngRepresentation),
+            ("\(name)-full", XCUIScreen.main.screenshot().pngRepresentation),
+        ]
+        guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            return
+        }
+        for (fileName, data) in targets {
+            guard let data else { continue }
+            let url = dir.appendingPathComponent("\(fileName).png")
+            try? data.write(to: url, options: .atomic)
+        }
     }
 
     private func closeSheet(_ identifier: String) {
