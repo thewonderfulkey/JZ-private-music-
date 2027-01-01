@@ -33,7 +33,7 @@
 - CI（head `d1186b79`，2.5.26 (33)）：
   - **verify-fast 53160881922 success**（attempt 2；attempt 1 的 logic 偶发 `GenrePrefetchEngineTests.testLibraryPrefetchIsSerialAndPersists` 1 失败 —— 与改动无关，重跑 **2012 tests / 0 failures**；gates success、adapters success）。
   - **fast-ipa 53160891681 success** → **r70**：`ipa/final-d1186b79/JZ-Music-v2.5.26-d1186b7-r70-ios-unsigned.ipa`，**10,748,246 B**，sha256 `6476a71ba98f665e41476a79ae8cb43dd8d8c3a184a5d501a497888743a5576e`，`ipa/audit-ipa-r70-d1186b79.json` **17/17**；包内 `LXGWWenKai-Medium.ttf` 4,849,808 B、Info.plist UIAppFonts `['LXGWWenKai-Medium.ttf']`、版本 2.5.26 / 33。
-  - **ui-targeted 53160886655**（scope：`PlayerUITests/testLyricsLineSeekAndBackToCurrent`、`PlayerUITests/testShareCardPreviewGeneratesAndSends`、`PlayerUITests/testShareSongFreshAutoResolvesAndSends`、`SystemSurfaceUITests/testMoreMenuShareOpensShareSheet`）：结果见 §7。
+  - **ui-targeted 53160886655 success**（scope：`PlayerUITests/testLyricsLineSeekAndBackToCurrent`、`PlayerUITests/testShareCardPreviewGeneratesAndSends`、`PlayerUITests/testShareSongFreshAutoResolvesAndSends`、`SystemSurfaceUITests/testMoreMenuShareOpensShareSheet`）：**4 tests / 0 failures**（358s + 78s；`TEST SUCCEEDED`；卡片发送 `testShareCardPreviewGeneratesAndSends` 通过=新 ShareCardView 在模拟器可渲染；歌词「回到当前」通过=auto-return 时长缝生效；`ci/ui-targeted-d1186b7-*.json`）。
 - 前次 UI targeted 52993537166（6847db86，29 tests / 5 failures）→ 本会话修复；53143515270（0bc679d2，6 tests）只剩歌词 1 条（自动回位 4s 窗口 < 慢 runner 查询）→ 加 demo 时长缝（`JZ_LYRIC_AUTO_RETURN_SECONDS=30`，仅 DEBUG+demo，正式默认 4s 不变）。
 
 ## 4 真机（iPhone 15 / iOS 27.2.1）
@@ -45,7 +45,7 @@
 ## 5 未验 / 如实记录
 
 - T114 新卡片与 T116/T117/T118 的真机表现**尚未验证**（新包 r70 未装；等老板手动录屏）。
-- UI targeted 结果见 §7（若 pending 则以本会话最终更新为准）。
+- 模拟器 UI 已验证新卡片渲染可发送（`testShareCardPreviewGeneratesAndSends` 通过，4/0），真机视觉效果以老板 r70 录屏为准。
 - T107/T109/T110 各自完整回归沿用 r47 手动录屏 + 53143515270 通过项；最终交付前以 UI targeted（含本 head 的完整 scope）与老板 r70 录屏为准。
 - 封面清晰度：样张里「爱情转移」封面取自 r65 真机截图（约 676px），质量受来源限制；App 内取图上限 1024px。
 - 字体子集不含繁体扩展区（Big5 一级常用已含）；极少数生僻/繁体字会由系统字体兜底（不崩）。
@@ -56,10 +56,10 @@
 - 新增：KB-0057（真机/UI 慢 runner 时序纪律 + 2027-01-01 五红复盘）、KB-0058（分享一键自动/缓存副本/out-of-root + T118 仅 Wi-Fi 顺序）、KB-0059（识曲实时活动 iOS 边界 + T116 小卡改灵动岛）、KB-0060（T117 显式播放同曲暂停不恢复 → playAndStart）、KB-0061（T114 卡片重设计：仿 App 卡 + 内置霞鹜文楷子集 + 黑胶装饰 + 字体登记）。
 - `kb.py check` **61 张**通过。
 
-## 7 当前状态 / 待办（2027-01-02 00:0x 更新）
+## 7 当前状态 / 待办（2027-01-02 00:3x 更新）
 
-- ui-targeted 53160886655（d1186b79）：**见下方最终记录**。
-- 下一步：老板用 r70 按 `manual-test-r48.md` 连续录一条视频发交付群 → 逐帧核对 → 证据包/manifest → 双裁判 → CHANGELOG/README/plan/HANDOFF 定稿 → Release v2.5.26 + main。
+- 代码/CI 全绿：d1186b79 → verify-fast 53160881922 success（2012/0）、fast-ipa 53160891681 success（r70，audit 17/17）、ui-targeted 53160886655 success（4/0）；本地 gates 66/66、kb 61 张。
+- **唯一剩余外部依赖：老板用 r70 按 `manual-test-r48.md` 连续录一条视频发交付群** → 逐帧核对 T114 卡片新样式/缺封面、T116 开关新文案、T117 播放暂停恢复、T118 仅 Wi-Fi 下载+蜂窝分享已缓存/未缓存 → 证据包/manifest → 双裁判 → CHANGELOG/README/plan/HANDOFF 定稿 → Release v2.5.26 + main。
 
 ## 8 发布
 

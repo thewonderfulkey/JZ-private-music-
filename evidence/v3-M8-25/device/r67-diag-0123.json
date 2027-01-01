@@ -1,0 +1,827 @@
+{
+  "app" : {
+    "build" : "32",
+    "version" : "2.5.25"
+  },
+  "counts" : {
+    "downloadFailuresIncluded" : 0,
+    "downloadFailuresTotal" : 0,
+    "favoritesIncluded" : 5,
+    "favoritesTotal" : 5,
+    "logsIncluded" : 78,
+    "logsTotal" : 78,
+    "recentPlaysIncluded" : 50,
+    "recentPlaysTotal" : 50,
+    "truncated" : false
+  },
+  "device" : {
+    "modelIdentifier" : "iPhone15,4",
+    "modelName" : "iPhone",
+    "systemName" : "iOS",
+    "systemVersion" : "27.2.1"
+  },
+  "downloadFailures" : [
+
+  ],
+  "favorites" : [
+    {
+      "album" : "爱情转移·2023",
+      "artist" : "刘大拿/SipSu小口酥",
+      "platform" : "local",
+      "title" : "爱情转移·2023",
+      "trackID" : "local_刘大拿_SipSu小口酥 - 爱情转移·2023.flac"
+    },
+    {
+      "album" : "甲乙丙丁",
+      "artist" : "李佳薇",
+      "platform" : "local",
+      "title" : "甲乙丙丁 (你我怎么两清)",
+      "trackID" : "local_李佳薇 - 甲乙丙丁 (你我怎么两清).flac"
+    },
+    {
+      "album" : "Avid / Hands Up to the Sky",
+      "artist" : "SawanoHiroyuki[nZk]/瑞葵",
+      "platform" : "local",
+      "title" : "Avid",
+      "trackID" : "local_SawanoHiroyuki[nZk]_瑞葵 - Avid.flac"
+    },
+    {
+      "album" : "03 (Explicit)",
+      "artist" : "Gareth.T",
+      "platform" : "kuwo",
+      "title" : "玻璃",
+      "trackID" : "kuwo_687900858"
+    },
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    }
+  ],
+  "format" : "jz-diagnostics",
+  "generatedAt" : "2026-12-31T16:23:13Z",
+  "lastLaunch" : {
+    "cleanExit" : false,
+    "stage" : "ready"
+  },
+  "logs" : [
+    {
+      "at" : "2026-12-31T16:08:52Z",
+      "event" : "car.monitor:started",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:52Z",
+      "event" : "audio-session-route-observe:on",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:52Z",
+      "event" : "genre.prefetch:progress:done=25",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:52Z",
+      "event" : "genre.prefetch:progress:done=50",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:52Z",
+      "event" : "genre.prefetch:progress:done=75",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:52Z",
+      "event" : "genre.prefetch:progress:done=100",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=125",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=150",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=175",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=200",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=225",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=250",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=275",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=300",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=325",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=350",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=375",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=400",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=425",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=450",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=475",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=500",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=525",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=550",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=575",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=600",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=625",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=650",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=675",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:53Z",
+      "event" : "genre.prefetch:progress:done=700",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:55Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 在加纳共和国离婚.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:08:56Z",
+      "event" : "lyrics.outcome local_黄霄雲 - 愿你.flac loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 0, text: \"作曲 : 瞿子千/臧传伟\", words: []), JZCore.LyricLine(startMs: 580, text: \"作词 : 温莨\", words: []), JZCore.LyricLine(startMs: 1170, text: \"制作人 : 瞿子千/黄霄云\", words: []), JZCore.LyricLine(startMs: 1750, text: \"编曲 : 瞿子千\", words: []), JZCore.LyricLine(startMs: 2340, text: \"吉他 : 瞿子千\", words: []), JZCore.LyricLine(startMs: 2920, text: \"钢琴 : 臧传伟\", words: []), JZCore.LyricLine(startMs: 3510, text: \"弦乐 : 刘博洋\", words: []), JZCore.LyricLine(startMs: 4090, text: \"Bass : 吴海涛\", words: []), JZCore.LyricLine(startMs: 4680, text: \"和声 : 瞿子千/念慈\", words: []), JZCore.LyricLine(startMs: 5260, text: \"配唱制作人 : 沈力\", words: []), JZCore.LyricLine(startMs: 5850, text: \"录音师/音频编辑 : 邢铜/孔令祎@TONGX\", words: []), JZCore.LyricLine(startMs: 6430, text: \"混音母带 : 祝非凡\", words: []), JZCore.LyricLine(startMs: 7020, text: \"总监制 : 艾维Evy\", words: []), JZCore.LyricLine(startMs: 7600, text: \"推广 : 麻雀音乐人\", words: []), JZCore.LyricLine(startMs: 8190, text: \"营销 : 慝慝慝/沛沛/Likeyang杨皓翔\", words: []), JZCore.LyricLine(startMs: 8770, text: \"项目策划 : 黄才娟/杜思潮\", words: []), JZCore.LyricLine(startMs: 9360, text: \"项目总监 : 杰森\", words: []), JZCore.LyricLine(startMs: 9940, text: \"特别鸣谢 : 黄霄云工作室\", words: []), JZCore.LyricLine(startMs: 10530, text: \"监制 : 许雯静/卢冠囝\", words: []), JZCore.LyricLine(startMs: 11110, text: \"出品 : 环球音乐×百纳娱乐\", words: []), JZCore.LyricLine(startMs: 11710, text: \"【未经著作权人许可不得翻唱翻录或使用】\", words: []), JZCore.LyricLine(startMs: 17670, text: \"我穿过荒漠和森林\", words: []), JZCore.LyricLine(startMs: 20350, text: \"只为了能够拥抱你\", words: []), JZCore.LyricLine(startMs: 30090, text: \"无论海角或是天际\", words: []), JZCore.LyricLine(startMs: 33270, text: \"我不问你要去哪里\", words: []), JZCore.LyricLine(startMs: 42460, text: \"风啊 看过最多的哭泣\", words: []), JZCore.LyricLine(startMs: 47190, text: \"听过最痛的呼吸\", words: []), JZCore.LyricLine(startMs: 50460, text: \"你张开双臂站在那风里\", words: []), JZCore.LyricLine(startMs: 54100, text: \"愿你此后满眼星光\", words: []), JZCore.LyricLine(startMs: 57240, te",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:03Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 就让这大雨全都落下.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:06Z",
+      "event" : "metadata.auto-written local_黑屋乐队 - 穿过星空拥抱你.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:08Z",
+      "event" : "metadata.auto-written local_DinDin - 烟花易冷(R&B).mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:11Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 跳楼机.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:19Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 我不难过.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:22Z",
+      "event" : "metadata.auto-written local_大头针 - 海屿你 2.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:25Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 我的滑板鞋.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:27Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 淘金小镇（Eng.）.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:33Z",
+      "event" : "metadata.auto-written local_SUNO V5 - 不值得.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:35Z",
+      "event" : "metadata.auto-written local_SUNO V5 - Simon.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:38Z",
+      "event" : "lyrics.outcome local_周深 - 空壳 2.flac empty(JZCore.LyricsEmptyReason.rejectedByQuality)",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:41Z",
+      "event" : "metadata.auto-written local_魏爱梓欣 - 锁（R&B女生版）.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:43Z",
+      "event" : "metadata.auto-written local_SUNO V5 - Letting Go.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:43Z",
+      "event" : "metadata.backfill-done selected=19",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:09:43Z",
+      "event" : "metadata.auto-start initial=681",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:04Z",
+      "event" : "playback.resolve.start track=local_黄霄雲 - 愿你.flac index=6 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:04Z",
+      "event" : "stream.local local_黄霄雲 - 愿你.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:04Z",
+      "event" : "playback.resolve.ok track=local_黄霄雲 - 愿你.flac generation=2 backend=localFile origin=localFile",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:04Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:04Z",
+      "event" : "playback.load.start track=local_黄霄雲 - 愿你.flac generation=2 origin=localFile backend=localFile",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:04Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:18Z",
+      "event" : "recognize.start:seconds=12",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:18Z",
+      "event" : "audio.owner:acquire:recognize",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:18Z",
+      "event" : "audio.owner:yield:music->recognize",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:25Z",
+      "event" : "recognize.capture.early:peak=0.0701,rms=0.0030,active=0.00,wmed=0.0030,wmax=0.0037,act0.004=0.00,act0.010=0.00,act0.020=0.00",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:25Z",
+      "event" : "recognize.early.kugou:skip-silent",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:31Z",
+      "event" : "recognize.capture:peak=0.0701,rms=0.0034,active=0.00,wmed=0.0034,wmax=0.0040,act0.004=0.40,act0.010=0.00,act0.020=0.00",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:31Z",
+      "event" : "recognize.fail:tooQuiet",
+      "level" : "warning"
+    },
+    {
+      "at" : "2026-12-31T16:19:31Z",
+      "event" : "audio.owner:release:recognize",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:19:31Z",
+      "event" : "audio.session:deactivate",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:06Z",
+      "event" : "recognize.start:seconds=12",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:06Z",
+      "event" : "audio.owner:acquire:recognize",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:07Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:07Z",
+      "event" : "audio.owner:yield:recognize->music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:07Z",
+      "event" : "recognize.cancel",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:36Z",
+      "event" : "recognize.start:seconds=12",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:36Z",
+      "event" : "audio.owner:acquire:recognize",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:36Z",
+      "event" : "audio.owner:yield:music->recognize",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:38Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:38Z",
+      "event" : "audio.owner:yield:recognize->music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:38Z",
+      "event" : "recognize.cancel",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:21:52Z",
+      "event" : "stream.local local_林俊杰 - 当你 2.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:22:11Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:22:11Z",
+      "event" : "playback.load.start track=local_林俊杰 - 当你 2.flac generation=3 origin=localFile backend=localFile",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:22:11Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-31T16:22:13Z",
+      "event" : "lyrics.outcome local_林俊杰 - 当你 2.flac loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 0, text: \"当你 - 林俊杰 (JJ Lin)\", words: []), JZCore.LyricLine(startMs: 3010, text: \"词：张思尔\", words: []), JZCore.LyricLine(startMs: 6030, text: \"曲：林俊杰\", words: []), JZCore.LyricLine(startMs: 9040, text: \"编曲：吴庆隆\", words: []), JZCore.LyricLine(startMs: 12060, text: \"制作人：吴剑泓\", words: []), JZCore.LyricLine(startMs: 15070, text: \"如果有一天\", words: []), JZCore.LyricLine(startMs: 16740, text: \"我回到从前\", words: []), JZCore.LyricLine(startMs: 20370, text: \"回到最原始的我\", words: []), JZCore.LyricLine(startMs: 24640, text: \"你是否会觉得我不错\", words: []), JZCore.LyricLine(startMs: 29220, text: \"如果有一天\", words: []), JZCore.LyricLine(startMs: 31050, text: \"我离你遥远\", words: []), JZCore.LyricLine(startMs: 34710, text: \"不能再和你相约\", words: []), JZCore.LyricLine(startMs: 38950, text: \"你是否会发觉我已经说再见\", words: []), JZCore.LyricLine(startMs: 46770, text: \"当你的眼睛眯着笑\", words: []), JZCore.LyricLine(startMs: 50310, text: \"当你喝可乐当你吵\", words: []), JZCore.LyricLine(startMs: 53830, text: \"我想对你好\", words: []), JZCore.LyricLine(startMs: 55890, text: \"你从来不知道\", words: []), JZCore.LyricLine(startMs: 57460, text: \"想你想你\", words: []), JZCore.LyricLine(startMs: 59490, text: \"也能成为嗜好\", words: []), JZCore.LyricLine(startMs: 61080, text: \"当你说今天的烦恼\", words: []), JZCore.LyricLine(startMs: 64630, text: \"当你说夜深你睡不着\", words: []), JZCore.LyricLine(startMs: 68210, text: \"我想对你说\", words: []), JZCore.LyricLine(startMs: 70240, text: \"却害怕都说错\", words: []), JZCore.LyricLine(startMs: 71830, text: \"好喜欢你\", words: []), JZCore.LyricLine(startMs: 73990, text: \"知不知道\", words: []), JZCore.LyricLine(startMs: 82990, text: \"如果有一天\", words: []), JZCore.LyricLine(startMs: 84850, text: \"梦想都实现\", words: []), JZCore.LyricLine(startMs: 88510, text: \"回忆都成了永远\", words: []), JZCore.LyricLine(startMs: 92670, text: \"你是否还会记得今天\", words: []), JZCore.LyricLine(startMs: 97390, text: \"如果有一天\", words: []), JZCore.LyricLine(startMs: 99080, text: \"我们都发觉\", words: []), JZCore.LyricLine(startMs",
+      "level" : "info"
+    }
+  ],
+  "recentPlays" : [
+    {
+      "album" : "她说 概念自选辑",
+      "artist" : "林俊杰",
+      "platform" : "local",
+      "title" : "当你",
+      "trackID" : "local_林俊杰 - 当你 2.flac"
+    },
+    {
+      "album" : "愿你",
+      "artist" : "黄霄雲",
+      "platform" : "local",
+      "title" : "愿你",
+      "trackID" : "local_黄霄雲 - 愿你.flac"
+    },
+    {
+      "album" : "爱情转移·2023",
+      "artist" : "刘大拿/SipSu小口酥",
+      "platform" : "local",
+      "title" : "爱情转移·2023",
+      "trackID" : "local_刘大拿_SipSu小口酥 - 爱情转移·2023.flac"
+    },
+    {
+      "album" : "平凡的一天",
+      "artist" : "毛不易",
+      "platform" : "local",
+      "title" : "盛夏",
+      "trackID" : "local_毛不易 - 盛夏.flac"
+    },
+    {
+      "album" : "意外",
+      "artist" : "薛之谦",
+      "platform" : "local",
+      "title" : "你还要我怎样",
+      "trackID" : "local_薛之谦 - 你还要我怎样 2.flac"
+    },
+    {
+      "album" : "平凡的一天",
+      "artist" : "毛不易",
+      "platform" : "local",
+      "title" : "像我这样的人",
+      "trackID" : "local_毛不易 - 像我这样的人.flac"
+    },
+    {
+      "album" : "离地十公分·A面",
+      "artist" : "银临",
+      "platform" : "local",
+      "title" : "眉南边",
+      "trackID" : "local_银临 - 眉南边 2.flac"
+    },
+    {
+      "album" : "别离开",
+      "artist" : "HENRY刘宪华",
+      "platform" : "qq",
+      "title" : "别离开",
+      "trackID" : "qq_002hwtIV2QWZNl"
+    },
+    {
+      "album" : "再次寻找周杰伦",
+      "artist" : "刘瑞琦",
+      "platform" : "qq",
+      "title" : "晴天",
+      "trackID" : "qq_000pgbEQ1C4Hsv"
+    },
+    {
+      "album" : "晴天",
+      "artist" : "舟子",
+      "platform" : "netease",
+      "title" : "晴天",
+      "trackID" : "netease_3443412579"
+    },
+    {
+      "album" : "网瘾少女叽",
+      "artist" : "蓝心羽",
+      "platform" : "kugou",
+      "title" : "晴天",
+      "trackID" : "kugou_48c685f679ffc7cf08b8a8341ca9db44"
+    },
+    {
+      "album" : "晴天",
+      "artist" : "Lucky小爱",
+      "platform" : "netease",
+      "title" : "晴天",
+      "trackID" : "netease_3465688742"
+    },
+    {
+      "album" : "叶惠美",
+      "artist" : "周杰伦",
+      "platform" : "qq",
+      "title" : "晴天",
+      "trackID" : "qq_0039MnYb0qxYhV"
+    },
+    {
+      "album" : "甲乙丙丁",
+      "artist" : "墨兮白",
+      "platform" : "kuwo",
+      "title" : "甲乙丙丁(轻快版)",
+      "trackID" : "kuwo_503146045"
+    },
+    {
+      "album" : "",
+      "artist" : "王俊凯",
+      "platform" : "kugou",
+      "title" : "甲乙丙丁 (2026当潮汐漫溢巡回演唱会贵阳站)",
+      "trackID" : "kugou_6254758f5343dbbbb27da1005458806a"
+    },
+    {
+      "album" : "FOREVER(inst)",
+      "artist" : "PASSER-A",
+      "platform" : "kugou",
+      "title" : "情绪幻影",
+      "trackID" : "kugou_3c9bd856e1addf143f83c7407263f2ac"
+    },
+    {
+      "album" : "高能进行曲（DJ混音版）",
+      "artist" : "DJ铁柱",
+      "platform" : "kugou",
+      "title" : "情绪幻影",
+      "trackID" : "kugou_db43eb8959b585bea9068e2cd2c577b2"
+    },
+    {
+      "album" : "情绪幻影",
+      "artist" : "UM/只是情绪交织",
+      "platform" : "qq",
+      "title" : "情绪幻影",
+      "trackID" : "qq_0047roJv2igI8X"
+    },
+    {
+      "album" : "The Circus",
+      "artist" : "MAN WITH A MISSION/milet",
+      "platform" : "netease",
+      "title" : "絆ノ奇跡",
+      "trackID" : "netease_3468498519"
+    },
+    {
+      "album" : "unravel",
+      "artist" : "ヨルシカ",
+      "platform" : "netease",
+      "title" : "unravel",
+      "trackID" : "netease_3676847041"
+    },
+    {
+      "album" : "祝福",
+      "artist" : "YOASOBI",
+      "platform" : "local",
+      "title" : "祝福",
+      "trackID" : "local_YOASOBI - 祝福 2.flac"
+    },
+    {
+      "album" : "Waking Up (International Deluxe Version) [Explicit]",
+      "artist" : "OneRepublic",
+      "platform" : "local",
+      "title" : "Secrets",
+      "trackID" : "local_OneRepublic - Secrets 2.flac"
+    },
+    {
+      "album" : "Fighting！生存之道",
+      "artist" : "Tank",
+      "platform" : "local",
+      "title" : "三国恋",
+      "trackID" : "local_Tank - 三国恋 2.flac"
+    },
+    {
+      "album" : "没语季节",
+      "artist" : "黄霄雲",
+      "platform" : "local",
+      "title" : "没语季节",
+      "trackID" : "local_黄霄雲 - 没语季节 2.flac"
+    },
+    {
+      "album" : "你从未离去",
+      "artist" : "白挺/熊出没",
+      "platform" : "local",
+      "title" : "你从未离去",
+      "trackID" : "local_白挺_熊出没 - 你从未离去.flac"
+    },
+    {
+      "album" : "逆旅",
+      "artist" : "黑屋乐队",
+      "platform" : "local",
+      "title" : "逆旅",
+      "trackID" : "local_黑屋乐队 - 逆旅 2.flac"
+    },
+    {
+      "album" : "甲乙丙丁",
+      "artist" : "李佳薇",
+      "platform" : "local",
+      "title" : "甲乙丙丁 (你我怎么两清)",
+      "trackID" : "local_李佳薇 - 甲乙丙丁 (你我怎么两清).flac"
+    },
+    {
+      "album" : "溺火（纯音乐）",
+      "artist" : "特污兔",
+      "platform" : "qq",
+      "title" : "溺火",
+      "trackID" : "qq_001nWjaL43XH9r"
+    },
+    {
+      "album" : "JJ陆",
+      "artist" : "林俊杰",
+      "platform" : "local",
+      "title" : "醉赤壁",
+      "trackID" : "local_林俊杰 - 醉赤壁 2.flac"
+    },
+    {
+      "album" : "Dreaming Out Loud",
+      "artist" : "OneRepublic",
+      "platform" : "local",
+      "title" : "Apologize",
+      "trackID" : "local_OneRepublic - Apologize 2.flac"
+    },
+    {
+      "album" : "溺火（Vocal Version）",
+      "artist" : "特污兔-Dirtyrabbit2",
+      "platform" : "netease",
+      "title" : "溺火(Vocal Version)",
+      "trackID" : "netease_3358428756"
+    },
+    {
+      "album" : "溺火（纯音乐）",
+      "artist" : "特污兔-Dirtyrabbit2",
+      "platform" : "netease",
+      "title" : "溺火",
+      "trackID" : "netease_3348646189"
+    },
+    {
+      "album" : "甲乙丙丁",
+      "artist" : "李佳薇",
+      "platform" : "kuwo",
+      "title" : "甲乙丙丁 (你我怎么两清) (伴奏)",
+      "trackID" : "kuwo_611237214"
+    },
+    {
+      "album" : "缘灭",
+      "artist" : "特污兔",
+      "platform" : "kuwo",
+      "title" : "缘灭",
+      "trackID" : "kuwo_516826957"
+    },
+    {
+      "album" : "溺火",
+      "artist" : "MANTA",
+      "platform" : "kuwo",
+      "title" : "溺火 (和声伴奏)",
+      "trackID" : "kuwo_288048968"
+    },
+    {
+      "album" : "溺火",
+      "artist" : "MANTA",
+      "platform" : "kuwo",
+      "title" : "溺火 (伴奏)",
+      "trackID" : "kuwo_288077697"
+    },
+    {
+      "album" : "溺火（Vocal Version）",
+      "artist" : "特污兔-Dirtyrabbit2",
+      "platform" : "netease",
+      "title" : "溺火(Vocal Version)(和声伴奏)",
+      "trackID" : "netease_3358430173"
+    },
+    {
+      "album" : "",
+      "artist" : "特污兔",
+      "platform" : "kuwo",
+      "title" : "特污兔创作的原声 (Live)",
+      "trackID" : "kuwo_388718071"
+    },
+    {
+      "album" : "",
+      "artist" : "特污兔",
+      "platform" : "kuwo",
+      "title" : "特污兔创作的原声1 (Live)",
+      "trackID" : "kuwo_388718823"
+    },
+    {
+      "album" : "",
+      "artist" : "特污兔",
+      "platform" : "kuwo",
+      "title" : "特污兔创作的原声2 (Live)",
+      "trackID" : "kuwo_409360796"
+    },
+    {
+      "album" : "03 (Explicit)",
+      "artist" : "Gareth.T",
+      "platform" : "kuwo",
+      "title" : "玻璃",
+      "trackID" : "kuwo_687900858"
+    },
+    {
+      "album" : "WJK",
+      "artist" : "王俊凯",
+      "platform" : "qq",
+      "title" : "破晓",
+      "trackID" : "qq_001IXEnW4OmqLF"
+    },
+    {
+      "album" : "WJK",
+      "artist" : "王俊凯",
+      "platform" : "kuwo",
+      "title" : "无声潮汐",
+      "trackID" : "kuwo_611872976"
+    },
+    {
+      "album" : "甲乙丙丁 (粤语版)",
+      "artist" : "李佳薇",
+      "platform" : "netease",
+      "title" : "甲乙丙丁 (粤语版)",
+      "trackID" : "netease_3426685199"
+    },
+    {
+      "album" : "王俊凯翻唱集",
+      "artist" : "王俊凯",
+      "platform" : "netease",
+      "title" : "Make You Feel My Love",
+      "trackID" : "netease_409931530"
+    },
+    {
+      "album" : "Champion My Way",
+      "artist" : "王俊凯",
+      "platform" : "netease",
+      "title" : "Champion My Way",
+      "trackID" : "netease_2626695941"
+    },
+    {
+      "album" : "到人民中去 (群星版)",
+      "artist" : "殷秀梅/黄渤/康辉/林永健/吴碧霞/张凯丽/舒楠/任鲁豫/阿云嘎/王凯/王丽达/吕薇/刘劲/吴京安/张秋歌/宗平/黄品沅/李丹阳/鞠萍/朱迅/张蕾/杨洪基/李宇春/佟丽娅/关牧村/降央卓玛/杨千嬅/王祖蓝/王俊凯/乌兰图雅/王喆/王小玮/平安/张英席/沈腾/徐春妮/曾小敏/周笔畅/杜江/王雷/梁嘉宝/欧阳娜娜/何赛飞/胡文阁",
+      "platform" : "kuwo",
+      "title" : "到人民中去 (群星版)",
+      "trackID" : "kuwo_628471678"
+    },
+    {
+      "album" : "心引力",
+      "artist" : "王俊凯/蔡依林",
+      "platform" : "kuwo",
+      "title" : "心引力",
+      "trackID" : "kuwo_80615466"
+    },
+    {
+      "album" : "拉阔音乐 Music Is Live 压轴篇98",
+      "artist" : "华语群星",
+      "platform" : "kuwo",
+      "title" : "甲乙丙丁 (Live)",
+      "trackID" : "kuwo_191475001"
+    },
+    {
+      "album" : "Timber",
+      "artist" : "CDM Project",
+      "platform" : "netease",
+      "title" : "Timber",
+      "trackID" : "netease_1340890767"
+    }
+  ],
+  "schemaVersion" : 1,
+  "settings" : {
+    "appearance" : "system",
+    "backgroundDownload" : true,
+    "carAutoPlay" : true,
+    "heartbeatOldShare" : 0.35000000000000003,
+    "iCloudBackup" : false,
+    "lyricFont" : "system",
+    "lyricsCacheLimit" : 200,
+    "playMode" : "listLoop",
+    "playbackCacheLimit" : 20,
+    "recognizeSeconds" : 12,
+    "wifiOnlyDownload" : true
+  }
+}

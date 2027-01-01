@@ -1,0 +1,289 @@
+{
+ "total_count": 3,
+ "jobs": [
+  {
+   "id": 164624348957,
+   "run_id": 53160881922,
+   "workflow_name": "iOS v3 verify-fast",
+   "head_branch": "fix/m811",
+   "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/53160881922",
+   "run_attempt": 2,
+   "node_id": "CR_kwDOVckzQ88AAAAmVGA3HQ",
+   "head_sha": "d1186b79ae7dc58f2d5f39e6bb11a8675a4a5e77",
+   "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/164624348957",
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/53160881922/job/164624348957",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-01T15:55:03Z",
+   "started_at": "2027-01-01T15:55:06Z",
+   "completed_at": "2027-01-01T15:59:47Z",
+   "name": "logic（swift test + 测试数基线）",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-01T15:55:07Z",
+     "completed_at": "2027-01-01T15:55:09Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-01T15:55:09Z",
+     "completed_at": "2027-01-01T15:55:14Z"
+    },
+    {
+     "name": "Swift 版本",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-01T15:55:14Z",
+     "completed_at": "2027-01-01T15:55:21Z"
+    },
+    {
+     "name": "缓存 SwiftPM / 构建产物（只加速，不影响判据）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-01T15:55:21Z",
+     "completed_at": "2027-01-01T15:55:34Z"
+    },
+    {
+     "name": "Core/Domain 断言（执行数不得低于基线）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-01T15:55:34Z",
+     "completed_at": "2027-01-01T15:59:36Z"
+    },
+    {
+     "name": "失败时附日志",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 6,
+     "started_at": "2027-01-01T15:59:36Z",
+     "completed_at": "2027-01-01T15:59:36Z"
+    },
+    {
+     "name": "Post 缓存 SwiftPM / 构建产物（只加速，不影响判据）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-01T15:59:36Z",
+     "completed_at": "2027-01-01T15:59:43Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 12,
+     "started_at": "2027-01-01T15:59:43Z",
+     "completed_at": "2027-01-01T15:59:44Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-01T15:59:44Z",
+     "completed_at": "2027-01-01T15:59:45Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/164624348957",
+   "labels": [
+    "macos-15-intel"
+   ],
+   "runner_id": 1000002742,
+   "runner_name": "GitHub Actions 1000002742",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164624351013,
+   "run_id": 53160881922,
+   "workflow_name": "iOS v3 verify-fast",
+   "head_branch": "fix/m811",
+   "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/53160881922",
+   "run_attempt": 2,
+   "node_id": "CR_kwDOVckzQ88AAAAmVGA_JQ",
+   "head_sha": "d1186b79ae7dc58f2d5f39e6bb11a8675a4a5e77",
+   "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/164624351013",
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/53160881922/job/164624351013",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-01T15:55:03Z",
+   "started_at": "2027-01-01T15:45:53Z",
+   "completed_at": "2027-01-01T15:47:06Z",
+   "name": "adapters（适配器 14 条 + 假绿自检）",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-01T15:45:54Z",
+     "completed_at": "2027-01-01T15:45:54Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-01T15:45:54Z",
+     "completed_at": "2027-01-01T15:45:57Z"
+    },
+    {
+     "name": "适配器测试 + 假绿自检",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-01T15:45:57Z",
+     "completed_at": "2027-01-01T15:47:04Z"
+    },
+    {
+     "name": "失败时附日志",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 4,
+     "started_at": "2027-01-01T15:47:04Z",
+     "completed_at": "2027-01-01T15:47:04Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-01T15:47:04Z",
+     "completed_at": "2027-01-01T15:47:04Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-01T15:47:04Z",
+     "completed_at": "2027-01-01T15:47:04Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/164624351013",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000002737,
+   "runner_name": "GitHub Actions 1000002737",
+   "runner_group_id": null,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164624351607,
+   "run_id": 53160881922,
+   "workflow_name": "iOS v3 verify-fast",
+   "head_branch": "fix/m811",
+   "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/53160881922",
+   "run_attempt": 2,
+   "node_id": "CR_kwDOVckzQ88AAAAmVGBBdw",
+   "head_sha": "d1186b79ae7dc58f2d5f39e6bb11a8675a4a5e77",
+   "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/164624351607",
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/53160881922/job/164624351607",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-01T15:55:03Z",
+   "started_at": "2027-01-01T15:45:53Z",
+   "completed_at": "2027-01-01T15:49:19Z",
+   "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-01T15:45:53Z",
+     "completed_at": "2027-01-01T15:45:54Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-01T15:45:54Z",
+     "completed_at": "2027-01-01T15:46:59Z"
+    },
+    {
+     "name": "静态闸 + 闸的考试",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-01T15:46:59Z",
+     "completed_at": "2027-01-01T15:48:12Z"
+    },
+    {
+     "name": "pbxproj 离线检查",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-01T15:48:12Z",
+     "completed_at": "2027-01-01T15:48:12Z"
+    },
+    {
+     "name": "旧线冻结（Q2-A：ios/ 只许改 FROZEN.md）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-01T15:48:12Z",
+     "completed_at": "2027-01-01T15:48:12Z"
+    },
+    {
+     "name": "旧线冻结自检（篡改 ios/ 必红）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-01T15:48:12Z",
+     "completed_at": "2027-01-01T15:48:12Z"
+    },
+    {
+     "name": "A-1 依赖方向演练（G19/G02 注入必须红）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-01T15:48:12Z",
+     "completed_at": "2027-01-01T15:48:12Z"
+    },
+    {
+     "name": "一条命令自检（本地与 CI 同一脚本，只跑闸）",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-01T15:48:12Z",
+     "completed_at": "2027-01-01T15:49:18Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 16,
+     "started_at": "2027-01-01T15:49:18Z",
+     "completed_at": "2027-01-01T15:49:18Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 17,
+     "started_at": "2027-01-01T15:49:18Z",
+     "completed_at": "2027-01-01T15:49:18Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/164624351607",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000002736,
+   "runner_name": "GitHub Actions 1000002736",
+   "runner_group_id": null,
+   "runner_group_name": "GitHub Actions"
+  }
+ ]
+}

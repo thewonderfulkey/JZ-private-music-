@@ -4,8 +4,8 @@
 |---|---|
 | 包内版本 | 2.5.26 / 33（最终包参数见 evidence/v3-M8-25/README.md；产品提交见交付记录） |
 | 本版改动 | ① **分享卡片重设计（T114）**：按老板选型改成仿 App「最新单曲/我的歌单」卡片——封面缩到 200pt 居中、黑胶唱片从右侧滑出填空白（唱片纹 + 朱砂标签 JZ）；背景为封面模糊 + 深色压暗 + 暗角（随封面变化）；信息放大居中：来源徽标、歌名（霞鹜文楷 Medium，长歌名自动缩到两行）、歌手、专辑、朱砂短线；底部「来自… · JZ 音乐」居中；字体换成随包内置的霞鹜文楷 Medium（LXGW WenKai，SIL OFL 1.1，子集 9977 字 / 4.85MB，Info.plist UIAppFonts + pbxproj Resources）；缺封面走深墨底 + 占位封面；无链接/二维码/签名。② **识曲文案（T116）**：听歌识曲小卡不做、用灵动岛代替；识曲页开关「开启后台识别小卡」→「开启后台识别」、说明同步；锁屏由系统随实时活动自动呈现、不作交付目标。③ **识曲「播放」恢复（T117）**：结果页/灵动岛的「播放」在当前曲已加载且暂停时，先建队列再补 `.command(.play)` 恢复播放（`QueueStarting.playAndStart`）；列表再点当前曲仍只换队列不重新加载（T32）。④ **已缓存分享不被仅 Wi-Fi 拦（T118）**：仅 Wi-Fi 下载 + 蜂窝时先看本地/播放缓存（不触网）命中直接分享，确实需要联网取流才拦；`StreamServing.resolveLocalOrCached`。⑤ UI 测试慢 runner 五红修复：识曲 tick 1000/800→2000、分享等待 12→30s、歌词自动回位 demo 时长缝 `JZ_LYRIC_AUTO_RETURN_SECONDS`（只影响 demo，默认 4s 不变）、隐藏 Tab AX 断言改底栏选中态。 |
-| 测试与闸 | 见 evidence/v3-M8-25/README.md（本地：gates 66/66、kb 61 张、CI verify-fast / ui-targeted / fast-ipa 结果以最终证据包为准）。 |
-| 真机 / 未验 | 见 evidence/v3-M8-25/README.md（新包手动录屏测试：卡片新样式/缺封面、识曲开关新文案、灵动岛「播放」暂停恢复、仅 Wi-Fi 下载+5G 分享正在播的歌；未验项如实列在证据 README）。 |
+| 测试与闸 | 本地：gates **66/66**（33 闸 + 33 场考试）、`kb.py check` **61 张**、pbxproj 检查通过。CI（head `d1186b79`）：verify-fast **53160881922 success**（attempt 2；logic **2012/0**，attempt 1 的曲风预取测试为偶发、与改动无关）、fast-ipa **53160891681 success** → **r70**（10,748,246 B，sha256 `6476a71ba98f665e41476a79ae8cb43dd8d8c3a184a5d501a497888743a5576e`，audit **17/17**，包内含 `LXGWWenKai-Medium.ttf` + UIAppFonts）、ui-targeted **53160886655 success**（scope 4 条：歌词回到当前 / 卡片发送 / 分享歌曲 / 更多菜单分享，**4 tests / 0 failures**）。 |
+| 真机 / 未验 | r47（2.5.25 (32)）手动录屏已验证 T105/T106/T108/T109/T110/T115 等；**r70（2.5.26 (33)）待老板手动录屏验证**（手动测试单 `evidence/v3-M8-25/manual-test-r48.md`）：T114 卡片新样式/缺封面占位、T116 识曲开关新文案、T117 灵动岛/结果页「播放」暂停恢复、T118 仅 Wi-Fi 下载+蜂窝分享已缓存直接成功/未缓存仍拦；测试通过前不把 T114/T116/T117/T118 视为真机已验。其他未验项见证据 README。 |
 | 交付 | GitHub Release 与 `main` 更新见 evidence/v3-M8-25/README.md；Android 与 Windows 不发布。 |
 
 ### v2.5.25 / 32 · M8-25：更多菜单只留分享；分享卡片与一键自动歌曲分享；听歌识曲单轮 + 后台小卡自动弹出（2026-12-31）

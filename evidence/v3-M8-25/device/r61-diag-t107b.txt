@@ -1,0 +1,58 @@
+20:46:52 [info] car.monitor:started
+20:46:52 [info] lyrics.cache qq_000pgbEQ1C4Hsv
+20:46:52 [info] audio-session-route-observe:on
+20:46:53 [info] genre-itunes-no-match
+20:46:54 [info] genre.prefetch:progress:done=25
+20:46:54 [info] genre.prefetch:progress:done=50
+20:46:54 [info] genre.prefetch:progress:done=75
+20:46:54 [info] genre.prefetch:progress:done=100
+20:46:54 [info] genre.prefetch:progress:done=125
+20:46:54 [info] genre.prefetch:progress:done=150
+20:46:54 [info] genre.prefetch:progress:done=175
+20:46:54 [info] genre.prefetch:progress:done=200
+20:46:54 [info] genre.prefetch:progress:done=225
+20:46:54 [info] genre.prefetch:progress:done=250
+20:46:54 [info] genre.prefetch:progress:done=275
+20:46:54 [info] genre.prefetch:progress:done=300
+20:46:54 [info] metadata.auto-written local_SUNO V5 - 在加纳共和国离婚.mp3
+20:46:54 [info] genre.prefetch:progress:done=325
+20:46:54 [info] genre.prefetch:progress:done=350
+20:46:54 [info] genre.prefetch:progress:done=375
+20:46:54 [info] genre.prefetch:progress:done=400
+20:46:54 [info] genre.prefetch:progress:done=425
+20:46:55 [info] genre.prefetch:progress:done=450
+20:46:55 [info] genre.prefetch:progress:done=475
+20:46:55 [info] genre.prefetch:progress:done=500
+20:46:55 [info] genre.prefetch:progress:done=525
+20:46:55 [info] genre.prefetch:progress:done=550
+20:46:55 [info] genre.prefetch:progress:done=575
+20:46:55 [info] genre.prefetch:progress:done=600
+20:46:55 [info] genre.prefetch:progress:done=625
+20:46:55 [info] genre.prefetch:progress:done=650
+20:46:55 [info] genre.prefetch:progress:done=675
+20:46:55 [info] genre.prefetch:progress:done=700
+20:46:58 [info] metadata.auto-written local_SUNO V5 - 就让这大雨全都落下.mp3
+20:47:00 [info] metadata.auto-written local_黑屋乐队 - 穿过星空拥抱你.flac
+20:47:01 [info] metadata.auto-written local_DinDin - 烟花易冷(R&B).mp3
+20:47:02 [info] metadata.auto-written local_SUNO V5 - 跳楼机.mp3
+20:47:06 [info] metadata.auto-written local_SUNO V5 - 我不难过.mp3
+20:47:08 [info] metadata.auto-written local_大头针 - 海屿你 2.flac
+20:47:10 [info] metadata.auto-written local_SUNO V5 - 我的滑板鞋.mp3
+20:47:12 [info] metadata.auto-written local_SUNO V5 - 淘金小镇（Eng.）.mp3
+20:47:14 [info] metadata.auto-written local_SUNO V5 - 不值得.mp3
+20:47:16 [info] metadata.auto-written local_SUNO V5 - Simon.mp3
+20:47:17 [info] lyrics.outcome local_周深 - 空壳 2.flac empty(JZCore.LyricsEmptyReason.rejectedByQuality)
+20:47:19 [info] metadata.auto-written local_魏爱梓欣 - 锁（R&B女生版）.mp3
+20:47:20 [info] metadata.auto-written local_SUNO V5 - Letting Go.mp3
+20:47:20 [info] metadata.backfill-done selected=19
+20:47:20 [info] metadata.auto-start initial=681
+20:47:53 [info] recognize.start:seconds=12
+20:47:53 [info] audio.owner:acquire:recognize
+20:48:00 [info] recognize.capture.early:peak=0.0271,rms=0.0042,active=0.00,wmed=0.0038,wmax=0.0068,act0.004=2.08,act0.010=0.00,act0.020=0.00
+20:48:00 [info] recognize.early.kugou:skip-silent
+20:48:06 [info] recognize.capture:peak=0.0271,rms=0.0041,active=0.00,wmed=0.0038,wmax=0.0068,act0.004=5.00,act0.010=0.00,act0.020=0.00
+20:48:06 [warning] recognize.fail:tooQuiet
+20:48:06 [info] audio.owner:release:recognize
+20:48:06 [info] audio.session:deactivate
+20:49:28 [info] recognize.activity:request
+20:52:16 [info] recognize.activity:end

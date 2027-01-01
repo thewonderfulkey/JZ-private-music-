@@ -1,0 +1,99 @@
+19:28:20 [info] car.monitor:started
+19:28:20 [info] lyrics.cache kuwo_503146045
+19:28:20 [info] audio-session-route-observe:on
+19:28:21 [info] genre.prefetch:progress:done=25
+19:28:21 [info] genre.prefetch:progress:done=50
+19:28:21 [info] genre.prefetch:progress:done=75
+19:28:21 [info] genre.prefetch:progress:done=100
+19:28:21 [info] genre.prefetch:progress:done=125
+19:28:21 [info] genre.prefetch:progress:done=150
+19:28:21 [info] genre.prefetch:progress:done=175
+19:28:21 [info] genre.prefetch:progress:done=200
+19:28:21 [info] genre.prefetch:progress:done=225
+19:28:21 [info] genre.prefetch:progress:done=250
+19:28:21 [info] genre.prefetch:progress:done=275
+19:28:21 [info] genre.prefetch:progress:done=300
+19:28:21 [info] genre.prefetch:progress:done=325
+19:28:21 [info] genre.prefetch:progress:done=350
+19:28:21 [info] genre.prefetch:progress:done=375
+19:28:21 [info] genre.prefetch:progress:done=400
+19:28:21 [info] genre.prefetch:progress:done=425
+19:28:21 [info] genre.prefetch:progress:done=450
+19:28:21 [info] genre.prefetch:progress:done=475
+19:28:21 [info] genre.prefetch:progress:done=500
+19:28:21 [info] genre.prefetch:progress:done=525
+19:28:21 [info] genre.prefetch:progress:done=550
+19:28:21 [info] genre.prefetch:progress:done=575
+19:28:21 [info] genre.prefetch:progress:done=600
+19:28:21 [info] genre.prefetch:progress:done=625
+19:28:21 [info] genre.prefetch:progress:done=650
+19:28:21 [info] genre.prefetch:progress:done=675
+19:28:21 [info] genre.prefetch:progress:done=700
+19:28:23 [info] metadata.auto-written local_SUNO V5 - 在加纳共和国离婚.mp3
+19:28:27 [info] metadata.auto-written local_SUNO V5 - 就让这大雨全都落下.mp3
+19:28:29 [info] metadata.auto-written local_黑屋乐队 - 穿过星空拥抱你.flac
+19:28:30 [info] metadata.auto-written local_DinDin - 烟花易冷(R&B).mp3
+19:28:31 [info] metadata.auto-written local_SUNO V5 - 跳楼机.mp3
+19:28:35 [info] metadata.auto-written local_SUNO V5 - 我不难过.mp3
+19:28:37 [info] metadata.auto-written local_大头针 - 海屿你 2.flac
+19:28:39 [info] metadata.auto-written local_SUNO V5 - 我的滑板鞋.mp3
+19:28:40 [info] metadata.auto-written local_SUNO V5 - 淘金小镇（Eng.）.mp3
+19:28:43 [info] metadata.auto-written local_SUNO V5 - 不值得.mp3
+19:28:44 [info] metadata.auto-written local_SUNO V5 - Simon.mp3
+19:28:45 [info] lyrics.outcome local_周深 - 空壳 2.flac empty(JZCore.LyricsEmptyReason.rejectedByQuality)
+19:28:47 [info] metadata.auto-written local_魏爱梓欣 - 锁（R&B女生版）.mp3
+19:28:48 [info] metadata.auto-written local_SUNO V5 - Letting Go.mp3
+19:28:48 [info] metadata.backfill-done selected=19
+19:28:48 [info] metadata.auto-start initial=681
+19:55:00 [info] recognize.start:seconds=12
+19:55:00 [info] audio.owner:acquire:recognize
+19:55:07 [info] recognize.capture.early:peak=0.2063,rms=0.0223,active=3.97,wmed=0.0171,wmax=0.0533,act0.004=5.17,act0.010=3.97,act0.020=2.17
+19:55:08 [info] recognize.channel.kugou:ok=0
+19:55:08 [info] recognize.early.kugou:miss
+19:55:14 [info] audio.owner:release:recognize
+19:55:14 [info] audio.session:deactivate
+19:55:14 [info] recognize.capture:peak=0.2162,rms=0.0245,active=9.57,wmed=0.0211,wmax=0.0533,act0.004=11.77,act0.010=9.57,act0.020=6.20
+19:55:14 [info] recognize.fingerprint:ok
+19:55:14 [info] recognize.channel.netease:ok=0
+19:55:16 [info] recognize.channel.kugou:ok=0
+19:55:16 [info] recognize.session.retry
+19:55:16 [info] recognize.start:seconds=12
+19:55:16 [info] audio.owner:acquire:recognize
+19:55:16 [info] recognize.activity:request
+19:55:17 [info] recognize.activity:update
+19:55:18 [info] recognize.activity:update
+19:55:19 [info] recognize.activity:update
+19:55:20 [info] recognize.activity:update
+19:55:21 [info] recognize.activity:update
+19:55:22 [info] recognize.capture.early:peak=0.5287,rms=0.0545,active=4.97,wmed=0.0404,wmax=0.1312,act0.004=5.17,act0.010=4.97,act0.020=4.80
+19:55:22 [info] recognize.activity:update
+19:55:23 [info] recognize.channel.kugou:ok=0
+19:55:23 [info] recognize.early.kugou:miss
+19:55:24 [info] recognize.activity:update
+19:55:25 [info] recognize.activity:update
+19:55:26 [info] recognize.activity:update
+19:55:27 [info] recognize.activity:update
+19:55:28 [info] recognize.activity:update
+19:55:29 [warning] audio-session-recognize-restore-failed:unknown("audio-session-category")
+19:55:29 [info] audio.owner:release:recognize
+19:55:29 [info] recognize.activity:update
+19:55:29 [warning] audio-session-route-observe-failed:unknown("audio-session-category")
+19:55:29 [info] audio.session:deactivate
+19:55:29 [info] recognize.capture:peak=0.5287,rms=0.0412,active=10.00,wmed=0.0338,wmax=0.1312,act0.004=12.03,act0.010=10.00,act0.020=8.00
+19:55:29 [info] recognize.activity:update
+19:55:29 [info] recognize.fingerprint:ok
+19:55:29 [info] recognize.channel.netease:ok=0
+19:55:31 [info] recognize.channel.kugou:ok=0
+19:55:31 [info] recognize.session.retry
+19:55:31 [info] recognize.start:seconds=12
+19:55:31 [info] audio.owner:acquire:recognize
+19:55:31 [error] audio-session-recognize-start-failed:unknown("audio-session-recognize-category")
+19:55:31 [info] audio.owner:release:recognize
+19:55:31 [warning] audio-session-route-observe-failed:unknown("audio-session-category")
+19:55:31 [info] audio.session:deactivate
+19:55:31 [error] recognize.capture.live:audio-session-recognize-category
+19:55:31 [error] recognize.capture.failed:audio-session-recognize-category
+19:55:31 [warning] recognize.fail:captureUnavailable
+19:55:31 [info] recognize.activity:update
+19:55:31 [info] recognize.activity:update
+19:57:42 [info] recognize.activity:end

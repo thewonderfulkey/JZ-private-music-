@@ -1,0 +1,126 @@
+20:17:16 [info] car.monitor:started
+20:17:16 [info] lyrics.cache kuwo_503146045
+20:17:16 [info] audio-session-route-observe:on
+20:17:17 [info] genre.prefetch:progress:done=25
+20:17:17 [info] genre.prefetch:progress:done=50
+20:17:17 [info] genre.prefetch:progress:done=75
+20:17:17 [info] genre.prefetch:progress:done=100
+20:17:17 [info] genre.prefetch:progress:done=125
+20:17:17 [info] genre.prefetch:progress:done=150
+20:17:17 [info] genre.prefetch:progress:done=175
+20:17:17 [info] genre.prefetch:progress:done=200
+20:17:17 [info] genre.prefetch:progress:done=225
+20:17:17 [info] genre.prefetch:progress:done=250
+20:17:17 [info] genre.prefetch:progress:done=275
+20:17:17 [info] genre.prefetch:progress:done=300
+20:17:17 [info] genre.prefetch:progress:done=325
+20:17:17 [info] genre.prefetch:progress:done=350
+20:17:17 [info] genre.prefetch:progress:done=375
+20:17:17 [info] genre.prefetch:progress:done=400
+20:17:17 [info] genre.prefetch:progress:done=425
+20:17:17 [info] genre.prefetch:progress:done=450
+20:17:17 [info] genre.prefetch:progress:done=475
+20:17:17 [info] genre.prefetch:progress:done=500
+20:17:17 [info] genre.prefetch:progress:done=525
+20:17:17 [info] genre.prefetch:progress:done=550
+20:17:17 [info] genre.prefetch:progress:done=575
+20:17:17 [info] genre.prefetch:progress:done=600
+20:17:17 [info] genre.prefetch:progress:done=625
+20:17:17 [info] genre.prefetch:progress:done=650
+20:17:17 [info] genre.prefetch:progress:done=675
+20:17:17 [info] genre.prefetch:progress:done=700
+20:17:19 [info] metadata.auto-written local_SUNO V5 - 在加纳共和国离婚.mp3
+20:17:23 [info] metadata.auto-written local_SUNO V5 - 就让这大雨全都落下.mp3
+20:17:24 [info] metadata.auto-written local_黑屋乐队 - 穿过星空拥抱你.flac
+20:17:25 [info] metadata.auto-written local_DinDin - 烟花易冷(R&B).mp3
+20:17:26 [info] metadata.auto-written local_SUNO V5 - 跳楼机.mp3
+20:17:30 [info] metadata.auto-written local_SUNO V5 - 我不难过.mp3
+20:17:34 [info] metadata.auto-written local_大头针 - 海屿你 2.flac
+20:17:35 [info] metadata.auto-written local_SUNO V5 - 我的滑板鞋.mp3
+20:17:37 [info] metadata.auto-written local_SUNO V5 - 淘金小镇（Eng.）.mp3
+20:17:39 [info] metadata.auto-written local_SUNO V5 - 不值得.mp3
+20:17:40 [info] metadata.auto-written local_SUNO V5 - Simon.mp3
+20:17:42 [info] lyrics.outcome local_周深 - 空壳 2.flac empty(JZCore.LyricsEmptyReason.rejectedByQuality)
+20:17:44 [info] metadata.auto-written local_魏爱梓欣 - 锁（R&B女生版）.mp3
+20:17:46 [info] metadata.auto-written local_SUNO V5 - Letting Go.mp3
+20:17:46 [info] metadata.backfill-done selected=19
+20:17:46 [info] metadata.auto-start initial=681
+20:17:47 [info] recognize.start:seconds=12
+20:17:47 [info] audio.owner:acquire:recognize
+20:17:53 [info] recognize.capture.early:peak=0.3125,rms=0.0475,active=4.68,wmed=0.0334,wmax=0.0821,act0.004=5.08,act0.010=4.68,act0.020=4.00
+20:17:54 [info] recognize.channel.kugou:ok=0
+20:17:54 [info] recognize.early.kugou:miss
+20:18:00 [info] recognize.capture:peak=0.3694,rms=0.0555,active=11.63,wmed=0.0527,wmax=0.1082,act0.004=12.03,act0.010=11.63,act0.020=10.03
+20:18:01 [info] recognize.fingerprint:ok
+20:18:01 [info] recognize.channel.netease:ok=0
+20:18:02 [info] recognize.activity:request
+20:18:03 [info] recognize.channel.kugou:ok=0
+20:18:03 [info] recognize.session.retry
+20:18:03 [info] recognize.start:seconds=12
+20:18:03 [error] recognize.capture.live:engine
+20:18:03 [error] recognize.capture.failed:recognize-engine
+20:18:03 [warning] recognize.fail:captureUnavailable
+20:18:03 [warning] audio-session-recognize-restore-failed:unknown("audio-session-category")
+20:18:03 [info] audio.owner:release:recognize
+20:18:03 [warning] audio-session-route-observe-failed:unknown("audio-session-category")
+20:18:03 [info] audio.session:deactivate
+20:18:03 [info] recognize.activity:update
+20:18:03 [info] recognize.activity:update
+20:18:57 [info] recognize.activity:end
+20:19:19 [info] recognize.start:seconds=12
+20:19:19 [info] audio.owner:acquire:recognize
+20:19:25 [info] recognize.capture.early:peak=0.3834,rms=0.0723,active=4.80,wmed=0.0762,wmax=0.0976,act0.004=5.00,act0.010=4.80,act0.020=4.80
+20:19:26 [info] recognize.channel.kugou:ok=0
+20:19:26 [info] recognize.early.kugou:miss
+20:19:32 [info] recognize.capture:peak=0.3834,rms=0.0616,active=10.97,wmed=0.0529,wmax=0.1055,act0.004=11.77,act0.010=10.97,act0.020=10.57
+20:19:32 [info] recognize.fingerprint:ok
+20:19:32 [info] recognize.channel.netease:ok=0
+20:19:35 [info] recognize.channel.kugou:ok=0
+20:19:35 [info] recognize.session.retry
+20:19:35 [info] recognize.start:seconds=12
+20:19:41 [info] recognize.capture.early:peak=0.3687,rms=0.0697,active=4.86,wmed=0.0667,wmax=0.1080,act0.004=5.26,act0.010=4.86,act0.020=4.66
+20:19:42 [info] recognize.channel.kugou:ok=0
+20:19:42 [info] recognize.early.kugou:miss
+20:19:48 [info] recognize.capture:peak=0.4094,rms=0.0528,active=7.14,wmed=0.0293,wmax=0.1080,act0.004=11.94,act0.010=7.14,act0.020=6.54
+20:19:48 [info] recognize.fingerprint:ok
+20:19:48 [info] recognize.channel.netease:ok=0
+20:19:51 [info] recognize.channel.kugou:ok=0
+20:19:51 [info] recognize.session.retry
+20:19:51 [info] recognize.start:seconds=12
+20:19:57 [info] recognize.capture.early:peak=0.2951,rms=0.0126,active=1.00,wmed=0.0052,wmax=0.0428,act0.004=5.08,act0.010=1.00,act0.020=0.60
+20:19:59 [info] recognize.channel.kugou:ok=0
+20:19:59 [info] recognize.early.kugou:miss
+20:20:05 [info] recognize.capture:peak=0.2951,rms=0.0092,active=1.20,wmed=0.0050,wmax=0.0428,act0.004=12.80,act0.010=1.20,act0.020=0.80
+20:20:05 [info] recognize.fingerprint:ok
+20:20:05 [info] recognize.channel.netease:ok=0
+20:20:08 [info] recognize.channel.kugou:ok=0
+20:20:08 [info] recognize.session.retry
+20:20:08 [info] recognize.start:seconds=12
+20:20:14 [info] recognize.capture.early:peak=0.4565,rms=0.0404,active=1.80,wmed=0.0066,wmax=0.1414,act0.004=5.00,act0.010=1.80,act0.020=1.80
+20:20:15 [info] recognize.channel.kugou:ok=0
+20:20:15 [info] recognize.early.kugou:miss
+20:20:21 [info] recognize.capture:peak=0.4596,rms=0.0407,active=4.83,wmed=0.0055,wmax=0.1414,act0.004=12.03,act0.010=4.83,act0.020=4.43
+20:20:22 [info] recognize.fingerprint:ok
+20:20:22 [info] recognize.channel.netease:ok=0
+20:20:24 [info] recognize.channel.kugou:ok=1
+20:20:25 [info] recognize.resolve:main=1,others=0
+20:20:25 [info] recognize.history:written
+20:20:25 [info] audio.owner:release:recognize
+20:20:26 [info] audio.session:deactivate
+20:20:26 [info] image.disk-evicted:564cd03ef6815d5d84377773522f3e48
+20:25:52 [info] image.disk-evicted:93659c1e3bcc4e78b501727038c89aa1
+20:26:21 [info] playback.resolve.start track=qq_0039MnYb0qxYhV index=0 intent=userTap excluding=0
+20:26:21 [info] stream.cache qq_0039MnYb0qxYhV
+20:26:21 [info] playback.resolve.ok track=qq_0039MnYb0qxYhV generation=2 backend=playbackCache origin=playbackCache
+20:26:21 [info] audio.owner:acquire:music
+20:26:21 [info] playback.load.start track=qq_0039MnYb0qxYhV generation=2 origin=playbackCache backend=playbackCache
+20:26:21 [info] lyrics.cache-expired qq_0039MnYb0qxYhV
+20:26:21 [info] audio.owner:acquire:music
+20:26:23 [info] lyrics.outcome qq_0039MnYb0qxYhV loaded(JZCore.LyricsDocument(lines: [JZCore.LyricLine(startMs: 0, text: "晴天 - 周杰伦 (Jay Chou)", words: []), JZCore.LyricLine(startMs: 2250, text: "词：周杰伦", words: []), JZCore.LyricLine(startMs: 4500, text: "曲：周杰伦", words: []), JZCore.LyricLine(startMs: 6750, text: "编曲：周杰伦", words: []), JZCore.LyricLine(startMs: 9000, text: "制作人：周杰伦", words: []), JZCore.LyricLine(startMs: 11250, text: "合声：周杰伦", words: []), JZCore.LyricLine(startMs: 13500, text: "合声编写：周杰伦", words: []), JZCore.LyricLine(startMs: 15750, text: "吉他：蔡科俊Again", words: []), JZCore.LyricLine(startMs: 18000, text: "贝斯：陈任佑", words: []), JZCore.LyricLine(startMs: 20250, text: "鼓：陈柏州", words: []), JZCore.LyricLine(startMs: 22510, text: "录音助理：刘勇志", words: []), JZCore.LyricLine(startMs: 24760, text: "录音工程：杨瑞代（Alfa Studio）", words: []), JZCore.LyricLine(startMs: 27010, text: "混音工程：杨大纬（杨大纬录音工作室）", words: []), JZCore.LyricLine(startMs: 29260, text: "故事的小黄花", words: []), JZCore.LyricLine(startMs: 32710, text: "从出生那年就飘着", words: []), JZCore.LyricLine(startMs: 36240, text: "童年的荡秋千", words: []), JZCore.LyricLine(startMs: 39750, text: "随记忆一直晃到现在", words: []), JZCore.LyricLine(startMs: 42910, text: "Re So So Si Do Si La", words: []), JZCore.LyricLine(startMs: 45930, text: "So La Si Si Si Si La Si La So", words: []), JZCore.LyricLine(startMs: 49870, text: "吹着前奏望着天空", words: []), JZCore.LyricLine(startMs: 53200, text: "我想起花瓣试着掉落", words: []), JZCore.LyricLine(startMs: 56720, text: "为你翘课的那一天", words: []), JZCore.LyricLine(startMs: 58830, text: "花落的那一天", words: []), JZCore.LyricLine(startMs: 60600, text: "教室的那一间", words: []), JZCore.LyricLine(startMs: 62320, text: "我怎么看不见", words: []), JZCore.LyricLine(startMs: 64120, text: "消失的下雨天", words: []), JZCore.LyricLine(startMs: 65810, text: "我好想再淋一遍", words: []), JZCore.LyricLine(startMs: 69990, text: "没想到失去的勇气我还留着", words: []), JZCore.LyricLine(startMs: 76120, text: "好想再问一遍", words: []), JZCore.LyricLine(startMs: 77970, text: "你会等待还是离开", words: []), JZCore.LyricLine(startMs: 84910, text: "刮风这天我试过握着你手", words: []), JZCore.LyricLine(startMs: 90450, text: "但偏偏雨渐渐大到我看你不见", words: []), JZCore.LyricLine(startMs: 98880, text: "还要多久我才能在你身边", words: []), JZCore.LyricLine(startMs: 105440, text: "等到放晴的那天也许我会比较好一点", words: []), JZCore.LyricLine(startMs: 112870, text: "从前从前有个人爱你很久", words: []), JZCore.LyricLine(startMs: 118540, text: "但偏偏风渐渐把距离吹得好远", words: []), JZCore.LyricLine(startMs: 126940, text: "好不容易又能再多爱一天", words: []), JZCore.LyricLine(startMs: 133500, text: "但故事的最后你好像还是说了拜拜", words: []), JZCore.LyricLine(startMs: 154900, text: "为你翘课的那一天", words: []), JZCore.LyricLine(startMs: 156880, text: "花落的那一天", words: []), JZCore.LyricLine(startMs: 158660, text: "教室的那一间", words: []), JZCore.LyricLine(startMs: 160390, text: "我怎么看不见", words: []), JZCore.LyricLine(startMs: 162150, text: "消失的下雨天", words: []), JZCore.LyricLine(startMs: 163870, text: "我好想再淋一遍", words: []), JZCore.LyricLine(startMs: 168000, text: "没想到失去的勇气我还留着", words: []), JZCore.LyricLine(startMs: 174150, text: "好想再问一遍", words: []), JZCore.LyricLine(startMs: 176030, text: "你会等待还是离开", words: []), JZCore.LyricLine(startMs: 182920, text: "刮风这天我试过握着你手", words: []), JZCore.LyricLine(startMs: 188490, text: "但偏偏雨渐渐大到我看你不见", words: []), JZCore.LyricLine(startMs: 196940, text: "还要多久我才能在你身边", words: []), JZCore.LyricLine(startMs: 203430, text: "等到放晴的那天也许我会比较好一点", words: []), JZCore.LyricLine(startMs: 210870, text: "从前从前有个人爱你很久", words: []), JZCore.LyricLine(startMs: 217140, text: "偏偏风渐渐把距离吹得好远", words: []), JZCore.LyricLine(startMs: 224880, text: "好不容易又能再多爱一天", words: []), JZCore.LyricLine(startMs: 231420, text: "但故事的最后你好像还是说了拜拜", words: []), JZCore.LyricLine(startMs: 238490, text: "刮风这天我试过握着你手", words: []), JZCore.LyricLine(startMs: 241970, text: "但偏偏雨渐渐大到我看你不见", words: []), JZCore.LyricLine(startMs: 245650, text: "还要多久我才能够在你身边", words: []), JZCore.LyricLine(startMs: 249070, text: "等到放晴那天也许我会比较好一点", words: []), JZCore.LyricLine(startMs: 252920, text: "从前从前有个人爱你很久", words: []), JZCore.LyricLine(startMs: 255910, text: "但偏偏雨渐渐把距离吹得好远", words: []), JZCore.LyricLine(startMs: 259380, text: "好不容易又能再多爱一天", words: []), JZCore.LyricLine(startMs: 262860, text: "但故事的最后你好像还是说了拜", words: [])], source: qq, alignment: nil, declaredDuration: nil))
+20:27:33 [info] stream.cache qq_0039MnYb0qxYhV
+20:27:33 [warning] share.copy-outside-root
+20:27:33 [warning] share-download.cache-copy-failed
+20:27:33 [warning] share.remove-outside-root
+20:27:33 [info] share-download.temp-remove-skipped
+20:27:33 [warning] share.remove-outside-root
+20:27:33 [info] share-download.temp-remove-skipped

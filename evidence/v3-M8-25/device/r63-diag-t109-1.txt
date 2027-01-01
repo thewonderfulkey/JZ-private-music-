@@ -1,0 +1,33 @@
+22:17:18 [info] car.monitor:started
+22:17:18 [info] lyrics.cache qq_000pgbEQ1C4Hsv
+22:17:18 [info] audio-session-route-observe:on
+22:17:19 [info] genre.prefetch:progress:done=25
+22:17:19 [info] genre.prefetch:progress:done=50
+22:17:19 [info] genre.prefetch:progress:done=75
+22:17:19 [info] genre.prefetch:progress:done=100
+22:17:19 [info] genre.prefetch:progress:done=125
+22:17:19 [info] genre.prefetch:progress:done=150
+22:17:19 [info] genre.prefetch:progress:done=175
+22:17:19 [info] genre.prefetch:progress:done=200
+22:17:19 [info] genre.prefetch:progress:done=225
+22:17:19 [info] genre.prefetch:progress:done=250
+22:17:19 [info] genre.prefetch:progress:done=275
+22:17:19 [info] genre.prefetch:progress:done=300
+22:17:19 [info] genre.prefetch:progress:done=325
+22:17:19 [info] genre.prefetch:progress:done=350
+22:17:19 [info] genre.prefetch:progress:done=375
+22:17:19 [info] genre.prefetch:progress:done=400
+22:17:19 [info] genre.prefetch:progress:done=425
+22:17:19 [info] genre.prefetch:progress:done=450
+22:17:19 [info] genre.prefetch:progress:done=475
+22:17:19 [info] genre.prefetch:progress:done=500
+22:17:19 [info] genre.prefetch:progress:done=525
+22:17:19 [info] genre.prefetch:progress:done=550
+22:17:19 [info] genre.prefetch:progress:done=575
+22:17:19 [info] genre.prefetch:progress:done=600
+22:17:19 [info] genre.prefetch:progress:done=625
+22:17:19 [info] genre.prefetch:progress:done=650
+22:17:19 [info] genre.prefetch:progress:done=675
+22:17:19 [info] genre.prefetch:progress:done=700
+22:17:21 [info] metadata.auto-written local_SUNO V5 - 在加纳共和国离婚.mp3
+22:17:31 [info] metadata.auto-written local_SUNO V5 - 就让这大雨全都落下.mp3
