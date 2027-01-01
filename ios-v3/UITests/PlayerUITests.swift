@@ -547,7 +547,8 @@ final class PlayerUITests: XCTestCase {
         let button = app.buttons["player.more"]
         XCTAssertTrue(button.waitForExistence(timeout: 5), "没有更多按钮")
         tapCenter(button)
-        XCTAssertTrue(waitUntil(timeout: 8) {
+        // KB-0057（慢 runner 2027-01-02 复现）：一次 AX 查询可达 1–2s，小菜单出现窗口从 8s 放宽到 15s。
+        XCTAssertTrue(waitUntil(timeout: 15) {
             self.element("menu.share").exists
                 || self.app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "分享")).firstMatch.exists
         }, "更多小菜单没打开（menu.share）")
@@ -558,12 +559,17 @@ final class PlayerUITests: XCTestCase {
         target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
+    /// 打开分享面板（慢 runner 口径同 KB-0057）：等不到就重新打开菜单再点一次，最终态仍必须是 sheet.share。
     private func openSharePanel() {
-        openMoreMenu()
-        let share = shareMenuItem()
-        XCTAssertTrue(share.waitForExistence(timeout: 5), "更多小菜单缺少分享入口")
-        tapCenter(share)
-        XCTAssertTrue(element("sheet.share").waitForExistence(timeout: 10), "分享面板没打开")
+        for attempt in 0..<2 {
+            openMoreMenu()
+            let share = shareMenuItem()
+            XCTAssertTrue(share.waitForExistence(timeout: 10), "更多小菜单缺少分享入口")
+            tapCenter(share)
+            if element("sheet.share").waitForExistence(timeout: 20) { return }
+            if attempt == 0 { settle() }
+        }
+        XCTFail("分享面板没打开")
     }
 
     /// 需要特定 demo 场景变量时重启 App（每个用例独立环境）。

@@ -60,6 +60,12 @@
   3. **依赖 AX 命中/动画时序的断言不可靠**（SystemSurface 1 条 + PlayerUITests 歌词 1 条）：隐藏 Tab 的搜索入口 `isHittable` 在慢 runner 上滞后 → 改断言用户可观察的底栏选中态（`tab.recognize` 的 `.isSelected`；JZTabBar 已加 trait）；seek 后的滚动动画期间 `swipeUp()` 被吞 → 先 settle，没出现「回到当前」再滑一次（仍必须真出现）。
 - 纪律：UI 等待一律等**用户可观察的最终态**，窗口按慢 runner 留足余量；不为过测去接受中间态/不加无意义 sleep；轮次时长只由测试环境变量控制；同一流程的多个用例共用同一窗口口径（参考 KB-0019 真机与模拟器分工）。
 
+## 慢 runner 追加（2027-01-02，ui-targeted 53171590617：21 tests / 2 failures）
+
+- 现象：`PlayerUITests.testShareCardPreviewGeneratesAndSends`、`PlayerUITests.testShareSongDownloadedUsesExistingDirectly` 卡在 `openSharePanel()` 的 `sheet.share` 10s 等待（「分享面板没打开」）；同一 run 里其它 4 条分享/更多菜单用例都通过（`testMoreMenuOnlyShareAndSharePanelHasBothModes`、`testShareSongFreshAutoResolvesAndSends`、`testShareSongLowQualityAutoDowngradesWithoutPrompt`、`SystemSurfaceUITests.testMoreMenuShareOpensShareSheet`），且同 run 慢到 `testEveryPanelOpens` 285s、`after` 单条 1–2 分钟 → 归类 **慢 runner 时序**，不是产品功能回归（T120/T122 未改更多菜单/分享链路）。
+- 有效解法（测试口径，不改产品）：`openMoreMenu` 等小菜单出现 8→15s；`openSharePanel` 分享项 5→10s、`sheet.share` 10→20s，等不到就重新打开菜单再点一次（最多两次），最终态仍必须是 `sheet.share` 真出现；沿用 `openPlayer()` 的二次点击口径。
+- 防再犯：任何新的「菜单点击 → 弹层出现」UI helper 一律用 15s/10s/20s 窗口 + 最多一次重试；等待断言只等最终态，不改成 `sleep`/不降级断言。
+
 ## 检索提示（下次遇到什么先看这张）
 
 - 「真机测试时序 / 12 秒 / 按 Home 切后台 / 截图太慢 / 测完诊断没了 / launch 重启清空 / 灵动岛证据怎么取 / UI targeted 慢 runner / JZ_RECOGNIZE_TICK_MS 窗口 / 隐藏 Tab isHittable」→ 先看这张。

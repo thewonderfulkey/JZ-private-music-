@@ -3131,7 +3131,7 @@
    "status": "active",
    "card": "docs/knowledge/paths/KB-0057-device-timing-test-batch-actions.md",
    "created": "2026-12-31",
-   "updated": "2027-01-01",
+   "updated": "2027-01-02",
    "links": [
     "file:evidence/v3-M8-25/device/r63-t109-listening.png",
     "file:evidence/v3-M8-25/device/r63-t109-bg-2s.png",
@@ -3152,6 +3152,10 @@
     {
      "date": "2027-01-01",
      "note": "追加：慢 runner UI 测试五红复盘（识曲 tick 窗口、分享等待窗口、隐藏 Tab isHittable、seek 后滑动被吞）与窗口纪律"
+    },
+    {
+     "date": "2027-01-02",
+     "note": "追加：慢 runner 分享面板等待（openMoreMenu 15s/openSharePanel 10s+20s+一次重试；21 tests / 2 failures 复盘）"
     }
    ]
   },
