@@ -1,6 +1,6 @@
-# evidence/v3-M8-25 交付（2.5.26 (33)，2027-01-01）
+# evidence/v3-M8-25 交付（2.5.27 (34)，2027-01-02）
 
-## 1 本轮任务（T105–T110、T114、T115、T116–T118；T102/T104 已取消）
+## 1 本轮任务（T105–T110、T114、T115、T116–T118、T120、T122；T102/T104/T119/T121 已取消/撤销）
 
 - **T105** 播放页更多菜单只留「分享」（心动模式额外保留「不感兴趣」），系统原生小菜单；r56/r59 真机 + r47 手动录屏已验证（`device/r47-manual-more-menu-t328.png`）。
 - **T106/T108** 分享面板（卡片/歌曲）：歌曲一键自动（已下载任意档直发且不删；未下载与播放同一取流口径；播放缓存命中复制临时目录后内嵌标签；临时清理；缺封面明确提示）。卡片已按 **T114** 重设计（见下）。
@@ -14,6 +14,10 @@
 - **T118** 仅 Wi-Fi 下载 + 蜂窝时把已缓存（正在播放）分享也拦：`StreamServing.resolveLocalOrCached`（只读本地/播放缓存、不触网），分享先查本地/缓存命中直接分享，未命中才拦；+5 单测。
 - **UI targeted 五红修复**（慢 runner）：识曲 tick 1000/800→2000、分享等待 12→30s、歌词手动浏览自动回位 demo 时长缝 `JZ_LYRIC_AUTO_RETURN_SECONDS`（只影响 demo，正式默认 4s 不变）、隐藏 Tab AX `isHittable` 断言→底栏 `tab.recognize` 选中态。
 - **T102/T104** 老板 2027-01-01 指示取消（未改代码）。
+- **T119/T121 撤销（2027-01-02）**：老板确认搜索「86 不存在的战区」Avid 两行（QQ/网易）与收藏 LilaS 两条（QQ 04:05 / 网易 04:06）都是**歌手/演唱不同的两首歌**，不是 bug；搜索去重与收藏去重未改代码。
+- **T120 多歌手弹层未收录/无头像歌手头像兜底**（老板 2027-01-02 00:37 截图 `IMG_5492`）：按旧版 `NowPlayingView.resolveArtist` / `ArtistSearchRules.songCover` 口径补齐。JZDomain 扩展 `ArtistSearchRules.songCover(from:artistName:)`（只认确实挂他名字的记录、solo 优先于合唱、封面 URL 过 `CoverMatch.acceptableRemoteURL`）+ Domain 端口 `ArtistCoverServing` / 唯一实现 `ArtistCoverLookup`（按歌手名走唯一 `SearchServing`，`recordHistory=false` 不写搜索历史，复用 `displayCoverURLs`）；`PlayerArtistSheet` 头像优先级 = 档案头像 → 搜到的挂名歌曲专辑封面 → 当前播放歌曲封面 → 首字（仅无头像时查封面）；`PlayerScreen` 传 `model.current?.coverURL`；App 组合根 `AppContainer.artistCover` 装配并透传。G25 闸不许 Player 直接依赖 `SearchServing` → 用 Domain 端口（无逃逸注释）。单测 `ArtistCoverFallbackTests` 6 条。
+- **T122 锁屏/控制中心 Now Playing 进度与 App 内进度统一**（老板 2027-01-02 新报）：根因 = `PlaybackReducer` 的 `.seekSettled` 只 `settleSeek` 后返回空 effects，不触发 `.updateNowPlaying`，锁屏 `ElapsedPlaybackTime` 仍是 seek 前旧值并按 rate 外推；修法 = `.seekSettled`（有效代次/令牌）返回 `[.updateNowPlaying]`，经既有 `pushNowPlaying` 写音频确认的实际落点。测试：`PlaybackReducerTests.testSeekSettledClearsInFlightAndThenTicksApply` 断言 effects == `[.updateNowPlaying]`；`PlaybackEngineTests.testSeekSettledPushesLockScreenProgress` 断言锁屏写入音频实际落点（118.5）且 isPlaying=true。
+- **UI 走查测试编译修正**：`PlayerUITests.settle` 支持等待秒数（T114 卡片预览截图走查 `testShareCardPreviewGeneratesAndSends` 才能编译/运行）。
 
 ## 2 关键改动（产品提交，分支 fix/m811）
 
@@ -26,6 +30,9 @@
 - `eed1dc28`：T114 卡片重设计（`ShareCardView` 重写 + `DesignTokens` 新令牌 + `Palette.shareCardBackdrop` + 字体 OFL 子集/Info.plist UIAppFonts/pbxproj + 版本 2.5.26 (33) + CHANGELOG + KB-0061 + 样张 round2/round3）；`StreamEngineTests` 参数顺序修复；`AppContainer.makeTuning`（歌词自动回位 demo 时长缝）；`PlayerUITests` 时序缝。
 - `2634fbf3`：T114 黑胶纹 24 圈 + 信息块宽 306.7pt 对齐样张。
 - `d1186b79`：T114 `placeholderRingRadius` 拼写修正（编译）。
+- `f558f765`：UI 测试落盘卡片预览截图 + 工作流取回 artifact（仅测试/CI 配置）。
+- `1df36063`：T120（`ArtistCoverFallback.swift`、`PlayerArtistSheet`、`PlayerScreen`、`RootShellView`、`AppContainer`、`JZMusicApp`）+ T122（`PlaybackReducer` `.seekSettled` 补 `.updateNowPlaying`）+ 测试；版本 2.5.27 (34) + CHANGELOG；KB-0028/KB-0009 追加。
+- `7d007fbb`：T122 引擎用例等锁屏写入落到 seek 落点再断言（仅测试，去起播 update 竞态）。
 
 ## 3 本地 / CI
 
@@ -35,16 +42,25 @@
   - **fast-ipa 53160891681 success** → **r70**：`ipa/final-d1186b79/JZ-Music-v2.5.26-d1186b7-r70-ios-unsigned.ipa`，**10,748,246 B**，sha256 `6476a71ba98f665e41476a79ae8cb43dd8d8c3a184a5d501a497888743a5576e`，`ipa/audit-ipa-r70-d1186b79.json` **17/17**；包内 `LXGWWenKai-Medium.ttf` 4,849,808 B、Info.plist UIAppFonts `['LXGWWenKai-Medium.ttf']`、版本 2.5.26 / 33。
   - **ui-targeted 53160886655 success**（scope：`PlayerUITests/testLyricsLineSeekAndBackToCurrent`、`PlayerUITests/testShareCardPreviewGeneratesAndSends`、`PlayerUITests/testShareSongFreshAutoResolvesAndSends`、`SystemSurfaceUITests/testMoreMenuShareOpensShareSheet`）：**4 tests / 0 failures**（358s + 78s；`TEST SUCCEEDED`；卡片发送 `testShareCardPreviewGeneratesAndSends` 通过=新 ShareCardView 在模拟器可渲染；歌词「回到当前」通过=auto-return 时长缝生效；`ci/ui-targeted-d1186b7-*.json`）。
 - 前次 UI targeted 52993537166（6847db86，29 tests / 5 failures）→ 本会话修复；53143515270（0bc679d2，6 tests）只剩歌词 1 条（自动回位 4s 窗口 < 慢 runner 查询）→ 加 demo 时长缝（`JZ_LYRIC_AUTO_RETURN_SECONDS=30`，仅 DEBUG+demo，正式默认 4s 不变）。
+- 2027-01-02（T120/T122，2.5.27 (34)）：
+  - 本地：gates **66/66**（33 闸 + 33 场考试，608.0s，`.tmp-m826/gates-t120-t122.log`；期间 G25 曾拦下 Player 直接引用 `SearchServing` → 改 Domain 端口 `ArtistCoverServing` 后全绿）；`kb.py check` **61 张**；pbxproj 153 对象通过。
+  - **verify-fast 53171831836 success**（head `7d007fbb`，gates success、adapters success、logic **2019 tests / 0 failures** = 2012 + T120 6 + T122 1）。
+  - **fast-ipa 53171584569 success** → **r71**：`ipa/fast-ipa-7d007fbb/out/JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa`，**10,754,376 B**，sha256 `3bdeb0572f7fe86c5d3f1edc9fa85d61fa35c08d0c79fabb248e789f77e4bfbf`，`ipa/fast-ipa-7d007fbb/build/ipa-audit.json` **17/17**，版本 2.5.27 / 34。
+  - ui-targeted **53171590617**（head `1df36067`，scope `PlayerUITests SystemSurfaceUITests`，21 条）：**19 passed / 2 failed**（1662s；`SystemSurfaceUITests` 9/9 含多歌手弹层两条；`PlayerUITests` 12 条里 2 条失败：`testShareCardPreviewGeneratesAndSends`、`testShareSongDownloadedUsesExistingDirectly`，都在 `openSharePanel()` 的 `sheet.share` 10s 等待处报「分享面板没打开」；同 run 其它 4 条分享/更多菜单用例通过，且 `testEveryPanelOpens` 285s、单条 1–2 分钟 → 慢 runner 时序，同 KB-0057 五红性质；产品代码未改分享/更多菜单链路）。修：`openMoreMenu` 8→15s、`openSharePanel` 5/10→10/20s + 等不到重新开菜单再点一次（提交 `fd456d6b`，KB-0057 追加）；已派定向重跑 **53177096257**（这两条，head `fd456d6b`；卡片截图 artifact 也将由该条落盘）。证据：`ci/ui-targeted-1df3606-{run,jobs}.json`、`.tmp-m826/ci/logs-ui-1df3606/`。
+  - 之前 ui-targeted 53165635147（f558f765，卡片截图走查）因 `PlayerUITests.swift:109 settle(1.5)` 编译错失败（helper 无参）→ 已修 `settle(_ seconds:)`。
+  - 本地（UI 测试健壮性提交后）：gates 的 G06/G37/G01 通过；`kb.py check` 61 张。
 
 ## 4 真机（iPhone 15 / iOS 27.2.1）
 
 - r47（2.5.25 (32) = cc029357）手动录屏（老板 2027-01-01 18:14 交付群，6:42）：结果页 ♡ 实/空、结果页播放、继续识别→取消回 idle、灵动岛展开/收藏/继续识别、后台开关关闭、更多菜单只分享、分享（关 Wi-Fi-only 后）均通过；关键帧 `device/r47-manual-*.png`。
 - r67/r65/r63 证据见 `device/r63-*`、`r65-*`、`r67-*`（识曲单轮/灵动岛/快捷入口/重试回 App/T115 自动弹开；T115 的 tooQuiet 根因=电脑输出音量 0+静音，已还原）。
-- **r70（2.5.26 (33)）待老板手动录屏验证**（手机离线，手动测试单 `manual-test-r48.md`）：T114 卡片新样式/缺封面、T116 开关新文案、T117 结果/灵动岛「播放」暂停恢复、T118 仅 Wi-Fi 下载+蜂窝分享已缓存/未缓存。
+- **r71（2.5.27 (34)）待老板手动录屏验证**（手机离线，手动测试单 `manual-test-r49.md`）：T120 多歌手弹层未收录行头像显示专辑封面、T122 锁屏进度跟随拖动、T114 卡片新样式/缺封面、T116 开关新文案、T117 结果/灵动岛「播放」暂停恢复、T118 仅 Wi-Fi 下载+蜂窝分享已缓存/未缓存。r70 未经验证（已被 r71 取代，含同样的 T114/T116/T117/T118 代码）。
 
 ## 5 未验 / 如实记录
 
-- T114 新卡片与 T116/T117/T118 的真机表现**尚未验证**（新包 r70 未装；等老板手动录屏）。
+- T120/T122/T114/T116/T117/T118 的真机表现**尚未验证**（新包 r71 等老板按 `manual-test-r49.md` 手动录屏；r70 未录屏）。
+- T120 的真机验证点：多歌手选择卡未收录行显示该歌手挂名歌曲的专辑封面（不再灰字母 H）；若该歌手搜不到挂名记录则退当前播放歌曲封面（逻辑由 `ArtistCoverFallbackTests` 覆盖；真机看实际网络结果）。
+- T122 的真机验证点：锁屏/控制中心进度时间随 App 内拖动/暂停拖动更新；逻辑由 reducer + engine 单测覆盖（含落点 118.5）。
 - 模拟器 UI 已验证新卡片渲染可发送（`testShareCardPreviewGeneratesAndSends` 通过，4/0），真机视觉效果以老板 r70 录屏为准。
 - T107/T109/T110 各自完整回归沿用 r47 手动录屏 + 53143515270 通过项；最终交付前以 UI targeted（含本 head 的完整 scope）与老板 r70 录屏为准。
 - 封面清晰度：样张里「爱情转移」封面取自 r65 真机截图（约 676px），质量受来源限制；App 内取图上限 1024px。
@@ -54,14 +70,17 @@
 ## 6 KB
 
 - 新增：KB-0057（真机/UI 慢 runner 时序纪律 + 2027-01-01 五红复盘）、KB-0058（分享一键自动/缓存副本/out-of-root + T118 仅 Wi-Fi 顺序）、KB-0059（识曲实时活动 iOS 边界 + T116 小卡改灵动岛）、KB-0060（T117 显式播放同曲暂停不恢复 → playAndStart）、KB-0061（T114 卡片重设计：仿 App 卡 + 内置霞鹜文楷子集 + 黑胶装饰 + 字体登记）。
+- 2027-01-02 追加：KB-0028 追加 T120（多歌手弹层未收录/无头像歌手头像兜底，含 G25 闸教训：Player 不直接依赖 SearchServing，用 Domain 端口）；KB-0009 追加 T122（seek 落点确认补 `.updateNowPlaying`，锁屏进度与 App 内统一）。
 - `kb.py check` **61 张**通过。
 
-## 7 当前状态 / 待办（2027-01-02 00:3x 更新）
+## 7 当前状态 / 待办（2027-01-02 01:3x 更新）
 
-- 代码/CI 全绿：d1186b79 → verify-fast 53160881922 success（2012/0）、fast-ipa 53160891681 success（r70，audit 17/17）、ui-targeted 53160886655 success（4/0）；本地 gates 66/66、kb 61 张。
-- **唯一剩余外部依赖：老板用 r70 按 `manual-test-r48.md` 连续录一条视频发交付群** → 逐帧核对 T114 卡片新样式/缺封面、T116 开关新文案、T117 播放暂停恢复、T118 仅 Wi-Fi 下载+蜂窝分享已缓存/未缓存 → 证据包/manifest → 双裁判 → CHANGELOG/README/plan/HANDOFF 定稿 → Release v2.5.26 + main。
+- 代码：1df36063（T120 + T122 + 版本 2.5.27 (34)）+ 7d007fbb（T122 测试去竞态）；verify-fast 53171831836 success（logic 2019/0）、fast-ipa 53171584569 success（r71，audit 17/17）；本地 gates 66/66、kb 61 张。
+- **ui-targeted 53171590617（21 条）：19 passed / 2 failed（慢 runner 分享面板等待超时）** → `fd456d6b` 加宽等待+重试（KB-0057 追加）→ 定向重跑 **53177096257**（这 2 条）在跑，结果待填。
+- **剩余外部依赖：老板装 r71 按 `manual-test-r49.md` 连续录一条视频发交付群** → 逐帧核对 T120/T122/T114/T116/T117/T118 → 证据包/manifest → 双裁判 → CHANGELOG/README/plan/HANDOFF 定稿 → Release v2.5.27 + main。
+- T105–T110/T114/T116/T117/T118 的收口随 r71 真机录屏一并完成（r47 已验证的部分沿用）。
 
 ## 8 发布
 
-- 当前候选包：**r70**（2.5.26 (33)，d1186b79，见 §3）；上一版 r47（2.5.25 (32)）为已验证手动包。
+- 当前候选包：**r71**（2.5.27 (34)，1df36063，见 §3）；上一版 r70（2.5.26 (33)）未真机录屏、被 r71 取代；r47（2.5.25 (32)）为已验证手动包。
 - Release/push main 待最终验证后更新（待填）。
