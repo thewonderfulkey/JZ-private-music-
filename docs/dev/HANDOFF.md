@@ -25,7 +25,7 @@
 - 已完成（历史）：T111/T112/T113/T115 done；T102/T104 取消。
 
 ## 3 未完成 / 阻塞 / 半成品（新会话先做）
-1. **ui-targeted 53171590617**（scope `PlayerUITests SystemSurfaceUITests`，21 条）：等结果；绿则取 artifact `v3-ui-card-preview`（t114-share-card-preview*.png，看新卡片真实渲染）并记证据；红则拉日志修（`python .tmp-m825/ci.py info 53171590617` / `logs` / `artifact`）。
+1. **ui-targeted 已收口**：53171590617 全跑（21 条）19 passed / 2 failed（慢 runner 分享面板等待）→ `fd456d6b` 放宽等待+一次重试（KB-0057 追加）→ **53177096257 success（2/0）**；artifact `v3-ui-card-preview` 已取回 `evidence/v3-M8-25/t114-samples/simulator-r71/`（真实 App 渲染的新卡片，demo 无封面版）。
 2. **等老板 r71 录屏**（交付群 `oc_7415e1f3f566578d75b858996e5b39e8`；最近无新消息，当前最新仍是 01-01 22:38）：`python tools/notify/lark_fetch.py oc_7415e1f3f566578d75b858996e5b39e8 --limit 12 --out .tmp-m826/lark/r49`（大视频用 `lark_fetch_media.py`）逐帧核对 manual-test-r49.md 的：T120 未收录头像专辑封面、T122 锁屏进度跟随拖动、T114 卡片新样式/缺封面、T116 文案、T117 播放恢复、T118 仅 Wi-Fi+蜂窝分享已缓存/未缓存。
 3. 通过后收口：证据 `evidence/v3-M8-25/README.md` 更新真机段 + manifest（照 `evidence/v3-M8-24/scripts/build_manifest.py` 写 M8-25 版；需 ci run/jobs json、judge、device、delivery）+ 双裁判（`tools/dev/judge-v3.md`：证据对账 + 功能，subagent 全新上下文只读）+ CHANGELOG/plan/HANDOFF/README + Release v2.5.27 + push main/fix/m811 + 台账 T105–T110/T114/T116–T118/T120/T122 标 done。
 4. 若老板又提新 bug：入台账 → 先查 KB/git 历史 → 落码 + 单测 + gates/CI → 新包。
@@ -39,6 +39,7 @@
 - 本地（T120+T122 落码后）：gates **66/66**（33 闸 + 33 场考试，608.0s，`.tmp-m826/gates-t120-t122.log`；期间 G25 拦下 `SearchServing` → Domain 端口后全绿）；`kb.py check` 61 张；pbxproj 153 对象通过。
 - CI：verify-fast **53171831836 success**（head 7d007fbb；gates/adapters success、logic **2019/0** = 2012 + T120 6 + T122 1）；fast-ipa **53171584569 success** → r71（audit 17/17）；ui-targeted 53171590617 在跑。
 - 历史：verify-fast 53160881922 success（2012/0，d1186b79）、fast-ipa 53160891681 → r70、ui-targeted 53160886655 success（4/0）。53165635147（f558f765 卡片截图走查）因 `PlayerUITests.swift:109 settle(1.5)` 编译错失败 → settle 支持参数后修复。
+- ui-targeted：53171590617（head 1df36067，scope PlayerUITests SystemSurfaceUITests，21 条）19 passed / 2 failed（`testShareCardPreviewGeneratesAndSends`、`testShareSongDownloadedUsesExistingDirectly` 卡在 `openSharePanel` 的 sheet.share 10s 等待；慢 runner）→ `fd456d6b` 放宽等待（15/10/20s）+ 一次重试（KB-0057 追加）→ **定向重跑 53177096257 success（2/0）**；artifact `v3-ui-card-preview` 存 `evidence/v3-M8-25/t114-samples/simulator-r71/t114-share-card-preview-{preview,full}.png`。
 - 真机：r47 手动录屏验证 T105/T106/T108/T109/T110/T115 等；r63/r65/r67 证据；**r71 未验**。
 - 独立裁判：未做。
 

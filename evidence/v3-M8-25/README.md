@@ -48,6 +48,7 @@
   - **fast-ipa 53171584569 success** → **r71**：`ipa/fast-ipa-7d007fbb/out/JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa`，**10,754,376 B**，sha256 `3bdeb0572f7fe86c5d3f1edc9fa85d61fa35c08d0c79fabb248e789f77e4bfbf`，`ipa/fast-ipa-7d007fbb/build/ipa-audit.json` **17/17**，版本 2.5.27 / 34。
   - ui-targeted **53171590617**（head `1df36067`，scope `PlayerUITests SystemSurfaceUITests`，21 条）：**19 passed / 2 failed**（1662s；`SystemSurfaceUITests` 9/9 含多歌手弹层两条；`PlayerUITests` 12 条里 2 条失败：`testShareCardPreviewGeneratesAndSends`、`testShareSongDownloadedUsesExistingDirectly`，都在 `openSharePanel()` 的 `sheet.share` 10s 等待处报「分享面板没打开」；同 run 其它 4 条分享/更多菜单用例通过，且 `testEveryPanelOpens` 285s、单条 1–2 分钟 → 慢 runner 时序，同 KB-0057 五红性质；产品代码未改分享/更多菜单链路）。修：`openMoreMenu` 8→15s、`openSharePanel` 5/10→10/20s + 等不到重新开菜单再点一次（提交 `fd456d6b`，KB-0057 追加）；已派定向重跑 **53177096257**（这两条，head `fd456d6b`；卡片截图 artifact 也将由该条落盘）。证据：`ci/ui-targeted-1df3606-{run,jobs}.json`、`.tmp-m826/ci/logs-ui-1df3606/`。
   - 之前 ui-targeted 53165635147（f558f765，卡片截图走查）因 `PlayerUITests.swift:109 settle(1.5)` 编译错失败（helper 无参）→ 已修 `settle(_ seconds:)`。
+  - **ui-targeted 定向重跑 53177096257 success**（head `fd456d6b`，scope 这两条）：`testShareCardPreviewGeneratesAndSends` 169.9s、`testShareSongDownloadedUsesExistingDirectly` 177.1s，**2 tests / 0 failures**，`TEST SUCCEEDED`；artifact `v3-ui-card-preview` 已取回 → `t114-samples/simulator-r71/t114-share-card-preview-{preview,full}.png`（真实 App 渲染的新卡片：demo「晴天」无封面 → 深墨底 + 描边占位 + 音符 + 黑胶 + 朱砂 JZ 标签 + 霞鹜文楷标题 + 来源徽标 + 底部「来自QQ音乐 · JZ 音乐」; 有封面版待 r71 真机）。证据：`ci/ui-targeted-fd456d6-{run,jobs}.json`、`.tmp-m826/ci/logs-ui-rerun/`。
   - 本地（UI 测试健壮性提交后）：gates 的 G06/G37/G01 通过；`kb.py check` 61 张。
 
 ## 4 真机（iPhone 15 / iOS 27.2.1）
@@ -76,7 +77,7 @@
 ## 7 当前状态 / 待办（2027-01-02 01:3x 更新）
 
 - 代码：1df36063（T120 + T122 + 版本 2.5.27 (34)）+ 7d007fbb（T122 测试去竞态）；verify-fast 53171831836 success（logic 2019/0）、fast-ipa 53171584569 success（r71，audit 17/17）；本地 gates 66/66、kb 61 张。
-- **ui-targeted 53171590617（21 条）：19 passed / 2 failed（慢 runner 分享面板等待超时）** → `fd456d6b` 加宽等待+重试（KB-0057 追加）→ 定向重跑 **53177096257**（这 2 条）在跑，结果待填。
+- **ui-targeted 53171590617（21 条）：19 passed / 2 failed（慢 runner 分享面板等待超时）** → `fd456d6b` 加宽等待+重试（KB-0057 追加）→ 定向重跑 **53177096257 success（2/0）**；两条都通过，卡片预览截图已取回。21 条在当前依赖上全部有 PASS（19 条在全跑、2 条在重跑）。
 - **剩余外部依赖：老板装 r71 按 `manual-test-r49.md` 连续录一条视频发交付群** → 逐帧核对 T120/T122/T114/T116/T117/T118 → 证据包/manifest → 双裁判 → CHANGELOG/README/plan/HANDOFF 定稿 → Release v2.5.27 + main。
 - T105–T110/T114/T116/T117/T118 的收口随 r71 真机录屏一并完成（r47 已验证的部分沿用）。
 
