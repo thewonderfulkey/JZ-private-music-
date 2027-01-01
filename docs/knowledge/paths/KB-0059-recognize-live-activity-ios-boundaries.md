@@ -43,6 +43,12 @@
 - **T115 自动弹开**：`RecognizeActivityPublisherLive` 在「刚到 result」的 update 带 `AlertConfiguration(title: 听出来了, body: 歌名 · 歌手, sound: .default)`（只一次）。
 - **首次授权**：新装后需要用户在锁屏/通知允许实时活动（「始终允许」）；属系统行为，App 不能绕过——验收/交付说明里如实写。
 
+## T116 追加（2027-01-01）：小卡不做，用灵动岛代替（开关文案口径）
+
+- 老板 2027-01-01：「听歌识曲小卡不做了，用灵动岛单纯代替小卡（小卡因系统原因做不了）」。
+- 口径：识曲页开关文案 `开启后台识别小卡` → `开启后台识别`；说明改为「离开 App 也能继续听环境声，识曲状态显示在灵动岛；iOS 不能录其他 App 内部声音，戴耳机时听不到」；锁屏由系统随实时活动自动渲染，**不作为交付目标**；App 内不显示；切到别的 App 才显示灵动岛。
+- 涉及：`RecognizeCopy.backgroundToggleTitle/Detail`、`RecognizeActivityTests` 锚点、`RecognizeUITests` 提示文案、需求/计划文档。
+
 ## 防再犯（闸 / 结构约束）
 
 - G28 R1（`tools/gates/g28_system_single_source.py` + 考试）：7 个 Intent 白名单；`RetryRecognitionIntent` 必须 `openAppWhenRun = true` + `IntentInbox.shared.post(`；`CancelRecognitionIntent` 必须 `openAppWhenRun = false` + `LiveActivityIntent` + `postAndWaitForHandling(`；前台 Intent 不得用 `postAndWaitForHandling`；重试改回 false/取消改回 post 都有红例。
@@ -51,5 +57,5 @@
 
 ## 检索提示（下次遇到什么先看这张）
 
-- 「识曲灵动岛闪 / 每秒刷新 / 后台重试没声音 / AVAudioEngine 后台 / 小卡重试 / 取消识别 / 听歌识曲快捷入口长按 / 自动弹开灵动岛 / 首次允许实时活动 / relevanceScore」→ 先看这张。
+- 「识曲灵动岛闪 / 每秒刷新 / 后台重试没声音 / AVAudioEngine 后台 / 小卡重试 / 取消识别 / 听歌识曲快捷入口长按 / 自动弹开灵动岛 / 首次允许实时活动 / relevanceScore / 小卡不做 / 开启后台识别」→ 先看这张。
 - 相关：KB-0057（真机时序纪律）、KB-0058（分享一键自动）。

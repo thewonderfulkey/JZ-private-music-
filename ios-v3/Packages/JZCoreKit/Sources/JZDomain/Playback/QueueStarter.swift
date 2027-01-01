@@ -25,6 +25,19 @@ public actor QueueStarter: QueueStarting {
         return true
     }
 
+    /// T117：显式「播放」动作（识曲结果卡 / 灵动岛结果）。
+    /// `play` 对「同曲且已加载」只发 `adoptQueue`（T32：列表再点当前曲不重载，暂停时也不重启）；
+    /// 但结果页/灵动岛的「播放」按钮必须真的响：同曲暂停时补一条 `.command(.play)` 恢复播放。
+    @discardableResult
+    public func playAndStart(from visible: [DisplayedTrack], tapped: TrackID,
+                             origin: QueueOrigin) async -> Bool {
+        guard await play(from: visible, tapped: tapped, origin: origin) else { return false }
+        if await engine.snapshot().phase == .paused {
+            await engine.send(.command(.play))
+        }
+        return true
+    }
+
     public func playAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {
         guard let queue = QueueFactory.all(visible, origin: origin) else { return }
         await engine.send(.startQueue(queue, index: 0, intent: .userTap))

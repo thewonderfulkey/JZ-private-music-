@@ -176,6 +176,66 @@ final class ShareDownloadTests: XCTestCase {
         XCTAssertFalse(tempAfter, "分享结束/取消后删临时副本")
     }
 
+    // MARK: - T118：Wi-Fi-only + 蜂窝：已缓存可直接分享，未缓存才拦
+
+    func testCachedShareBypassesWifiOnlyCellularBlock() async {
+        let cachePath = "/tmp/Caches/Media/song-key.mp3"
+        let files = FakeDownloadFiles()
+        await files.put(mp3Body(bytes: 2_400_000), at: cachePath)
+        let cached = ResolvedAudio(url: URL(fileURLWithPath: cachePath),
+                                   backend: "playbackCache",
+                                   facts: AudioFacts(container: .mp3, totalBytes: 2_400_000,
+                                                     measuredKbps: 320, measuredDuration: 60,
+                                                     method: .localFile),
+                                   identity: .same(.exactTitle), origin: .playbackCache)
+        let stream = FakeQualityStream(audio: resolvedAudio(kbps: 320, container: .mp3),
+                                       cachedAudio: cached)
+        let (engine, transport, _, _, _) = makeEngine(
+            stream: stream, files: files,
+            network: FakeDownloadNetwork(cellular: true),
+            settings: FakeDownloadSettings(wifiOnly: true))
+
+        let result = await engine.beginShareDownload(downloadSong())
+        guard case .started(let id) = result else {
+            return XCTFail("正在播放（已缓存）应能直接分享，不能被 Wi-Fi-only+蜂窝拒绝：\(result)")
+        }
+        let completed = await waitShareStatus(engine, id, .completed)
+        XCTAssertTrue(completed, "缓存命中应直接完成分享（不需要网络）")
+        let item = await shareItem(engine, id)
+        XCTAssertEqual(item?.origin, .playbackCache)
+        XCTAssertTrue(item?.localPath?.contains("JZShare") == true,
+                      "缓存命中仍复制到 JZShare 临时副本：\(String(describing: item?.localPath))")
+
+        let checks = await stream.localCacheChecks
+        XCTAssertEqual(checks, 1, "分享应先检查本地/播放缓存")
+        let targets = await stream.targets
+        XCTAssertTrue(targets.isEmpty, "缓存命中不得进入联网取流")
+        let started = await transport.started
+        XCTAssertTrue(started.isEmpty, "缓存命中不得发下载请求")
+    }
+
+    func testUncachedShareStillBlockedByWifiOnlyOnCellular() async {
+        let stream = FakeQualityStream(audio: resolvedAudio(kbps: 320, container: .mp3))
+        let (engine, transport, _, _, _) = makeEngine(
+            stream: stream,
+            network: FakeDownloadNetwork(cellular: true),
+            settings: FakeDownloadSettings(wifiOnly: true))
+
+        let result = await engine.beginShareDownload(downloadSong())
+        guard case .started(let id) = result else { return XCTFail("应创建分享临时项再判定") }
+        let failed = await waitShareStatus(engine, id, .failed)
+        XCTAssertTrue(failed, "未缓存 + 蜂窝 + 仅 Wi-Fi 下载：需要联网下载时仍应拦下")
+        let item = await shareItem(engine, id)
+        XCTAssertEqual(item?.failure, .cellularBlocked)
+        let checks = await stream.localCacheChecks
+        XCTAssertEqual(checks, 1, "拦截前应先确认本地/缓存是否命中")
+        let targets = await stream.targets
+        XCTAssertTrue(targets.isEmpty, "被拦下前不得联网取流")
+        let started = await transport.started
+        XCTAssertTrue(started.isEmpty, "被拦下时不得发下载请求")
+        await engine.finishShareDownload(id)
+    }
+
     // MARK: - 已下载：任意档位直接发、不删
 
     func testDownloadedFileIsUsedDirectlyRegardlessOfQualityAndNeverDeleted() async {

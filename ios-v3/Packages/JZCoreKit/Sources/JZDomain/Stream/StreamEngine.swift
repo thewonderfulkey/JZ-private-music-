@@ -71,44 +71,10 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
                          quality: QualityTier, before deadline: Deadline,
                          cacheAfterResolve: Bool,
                          upgradeForRequestedQuality: Bool) async -> StreamResolution {
-        let expected = expectedDuration(for: target)
         let excluded = rejectedURLs[target.trackID] ?? []
-        // 1) 本地文件（已下载）—— 断网也能播；下载选档时低于所选档的本地文件不复用
-        // （2026-12-29：本地/播放缓存也属于「本平台旧档」，不能拿 128k 顶「无损」）。
-        if let url = await local.localURL(for: target.trackID) {
-            if let localAudio = audio(at: url, origin: .localFile, backend: "localFile",
-                                      duration: expected) {
-                if !upgradeForRequestedQuality || QualityPicker.satisfies(localAudio, want: quality) {
-                    diagnostics.record("stream.local \(target.trackID.key)", level: .info)
-                    return .resolved(localAudio)
-                }
-                diagnostics.record("stream.local-below-quality \(target.trackID.key)"
-                                   + " want=\(quality.rawValue)", level: .info)
-            }
-        }
-
-        // 2) 播放缓存 —— 复用前复核身份，错歌不播；sidecar 存的是实际来源身份（T47），
-        // 旧版无 schema 的 sidecar 解码失败 → identity 为 nil → 不复用。
-        // 下载选档（upgrade=true）还要对照所选档位：播放缓存可能只是之前播过的 128k，
-        // 不能拿它顶「无损」（否则下载链根本走不到本平台/跨平台补源）。
-        if let url = await cache.cachedURL(for: target.trackID) {
-            let identity = await cache.cachedIdentity(for: target.trackID)
-            let verdict = identity.map {
-                IdentityEngine.verdict(target.seed.recordingRef, $0)
-            } ?? .different
-            if verdict.isSame,
-               let cacheAudio = audio(at: url, origin: .playbackCache, backend: "playbackCache",
-                                      duration: expected, identity: verdict) {
-                if !upgradeForRequestedQuality || QualityPicker.satisfies(cacheAudio, want: quality) {
-                    diagnostics.record("stream.cache \(target.trackID.key)", level: .info)
-                    return .resolved(cacheAudio)
-                }
-                diagnostics.record("stream.cache-below-quality \(target.trackID.key)"
-                                   + " want=\(quality.rawValue)", level: .info)
-            } else {
-                diagnostics.record("stream.cache-reject \(target.trackID.key) reason=identity",
-                                   level: .warning)
-            }
+        if let hit = await localOrCacheResolution(target, quality: quality,
+                                                  upgradeForRequestedQuality: upgradeForRequestedQuality) {
+            return hit
         }
 
         // 3) 离线短路：不进入换源循环、不跳歌（FR-SRC-008）
@@ -409,6 +375,59 @@ public actor StreamEngine: QualityStreamServing, StreamRejecting {
     }
 }
 
+
+// MARK: - 本地/缓存直取（G06：从 actor 主体拆出；T118 分享先看本地/播放缓存、不触网）
+
+extension StreamEngine {
+    /// T118：只读本地文件 / 播放缓存（不触网）。分享在「仅 Wi-Fi 下载」+ 蜂窝时要先看这里，
+    /// 命中即可直接分享（不需要网络，不能被 Wi-Fi-only 拦掉）；未命中才进入联网取流。
+    public func resolveLocalOrCached(_ target: PlaybackTarget) async -> StreamResolution? {
+        await localOrCacheResolution(target, quality: quality, upgradeForRequestedQuality: false)
+    }
+
+    fileprivate func localOrCacheResolution(_ target: PlaybackTarget, quality: QualityTier,
+                                            upgradeForRequestedQuality: Bool) async -> StreamResolution? {
+        let expected = expectedDuration(for: target)
+        // 1) 本地文件（已下载）—— 断网也能播；下载选档时低于所选档的本地文件不复用
+        // （2026-12-29：本地/播放缓存也属于「本平台旧档」，不能拿 128k 顶「无损」）。
+        if let url = await local.localURL(for: target.trackID) {
+            if let localAudio = audio(at: url, origin: .localFile, backend: "localFile",
+                                      duration: expected) {
+                if !upgradeForRequestedQuality || QualityPicker.satisfies(localAudio, want: quality) {
+                    diagnostics.record("stream.local \(target.trackID.key)", level: .info)
+                    return .resolved(localAudio)
+                }
+                diagnostics.record("stream.local-below-quality \(target.trackID.key)"
+                                   + " want=\(quality.rawValue)", level: .info)
+            }
+        }
+
+        // 2) 播放缓存 —— 复用前复核身份，错歌不播；sidecar 存的是实际来源身份（T47），
+        // 旧版无 schema 的 sidecar 解码失败 → identity 为 nil → 不复用。
+        // 下载选档（upgrade=true）还要对照所选档位：播放缓存可能只是之前播过的 128k，
+        // 不能拿它顶「无损」（否则下载链根本走不到本平台/跨平台补源）。
+        if let url = await cache.cachedURL(for: target.trackID) {
+            let identity = await cache.cachedIdentity(for: target.trackID)
+            let verdict = identity.map {
+                IdentityEngine.verdict(target.seed.recordingRef, $0)
+            } ?? .different
+            if verdict.isSame,
+               let cacheAudio = audio(at: url, origin: .playbackCache, backend: "playbackCache",
+                                      duration: expected, identity: verdict) {
+                if !upgradeForRequestedQuality || QualityPicker.satisfies(cacheAudio, want: quality) {
+                    diagnostics.record("stream.cache \(target.trackID.key)", level: .info)
+                    return .resolved(cacheAudio)
+                }
+                diagnostics.record("stream.cache-below-quality \(target.trackID.key)"
+                                   + " want=\(quality.rawValue)", level: .info)
+            } else {
+                diagnostics.record("stream.cache-reject \(target.trackID.key) reason=identity",
+                                   level: .warning)
+            }
+        }
+        return nil
+    }
+}
 
 // MARK: - 补源解析（G06：从 actor 主体拆出；仅下载选档等全部补源候选择优，在线播放不走这里）
 

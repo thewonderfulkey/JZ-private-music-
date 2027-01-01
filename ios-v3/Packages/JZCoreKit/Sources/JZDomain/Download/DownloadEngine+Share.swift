@@ -32,7 +32,8 @@ extension DownloadEngine: ShareSongServing {
         if let existing = await downloadedFile(for: track.id) {
             return .useExisting(existing)
         }
-        if await blockedByNetwork() { return .rejected(.cellularBlocked) }
+        // T118：「仅 Wi-Fi 下载」的拦截移到 `runShareResolve`——先看本地/播放缓存（不触网），
+        // 命中即可直接分享；真正需要联网取流时才拦（否则与面板「正在播放（已缓存）直接分享」矛盾）。
         let active = shareOrder.filter {
             shareMachines[$0]?.item?.track.id == track.id
                 && shareMachines[$0]?.item?.status.isActive == true
@@ -155,24 +156,47 @@ extension DownloadEngine: ShareSongServing {
         case .success(let seed):
             target = PlaybackTarget(display: item.track, seed: seed)
         }
+        // T118：先只看本地文件/播放缓存（不触网）——已下载/正在播放（已缓存）的不受 Wi-Fi-only+蜂窝影响。
+        if let cached = await streams.resolveLocalOrCached(target) {
+            switch cached {
+            case .resolved(let audio):
+                diagnostics.record("share-download.local-or-cached", level: .info)
+                await acceptShareResolved(id, audio: audio)
+            case .failed(let failure):
+                diagnostics.record("share-download.local-or-cached-failed \(failure)",
+                                   level: .warning)
+                await executeShare(reduceShare(id, .resolveFailed(failure)), for: id)
+            }
+            return
+        }
+        if await blockedByNetwork() {
+            diagnostics.record("share-download.cellular-blocked", level: .warning)
+            await executeShare(reduceShare(id, .resolveFailed(.cellularBlocked)), for: id)
+            return
+        }
         let outcome = await streams.resolve(target, intent: .userTap, before: deadline)
         switch outcome {
         case .resolved(let audio):
-            resolvedAudio[id] = audio
-            let effects = reduceShare(id, .resolveSucceeded(audio))
-            if shareMachines[id]?.item?.status == .awaitingConfirmation {
-                // T108：分享永远自动接受最高可得档（包括低于 128K 的实测源），不弹低档确认。
-                let requested = shareMachines[id]?.item?.requestedQuality.rawValue ?? "?"
-                let actual = shareMachines[id]?.item?.actualQuality?.rawValue ?? "?"
-                diagnostics.record("share-download.auto-lower \(requested)->\(actual)",
-                                   level: .info)
-                await executeShare(reduceShare(id, .confirmationAccepted), for: id)
-            } else {
-                await executeShare(effects, for: id)
-            }
+            await acceptShareResolved(id, audio: audio)
         case .failed(let failure):
             diagnostics.record("share-download.resolve-failed \(failure)", level: .warning)
             await executeShare(reduceShare(id, .resolveFailed(failure)), for: id)
+        }
+    }
+
+    /// T108：解析成功（含 T118 的本地/缓存直取）统一落状态：自动接受实际档位（不弹低档确认）。
+    private func acceptShareResolved(_ id: DownloadID, audio: ResolvedAudio) async {
+        resolvedAudio[id] = audio
+        let effects = reduceShare(id, .resolveSucceeded(audio))
+        if shareMachines[id]?.item?.status == .awaitingConfirmation {
+            // 分享永远自动接受最高可得档（包括低于 128K 的实测源），不弹低档确认。
+            let requested = shareMachines[id]?.item?.requestedQuality.rawValue ?? "?"
+            let actual = shareMachines[id]?.item?.actualQuality?.rawValue ?? "?"
+            diagnostics.record("share-download.auto-lower \(requested)->\(actual)",
+                               level: .info)
+            await executeShare(reduceShare(id, .confirmationAccepted), for: id)
+        } else {
+            await executeShare(effects, for: id)
         }
     }
 

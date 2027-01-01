@@ -43,6 +43,11 @@ private actor CarFakeStarter: QueueStarting {
         return true
     }
 
+    func playAndStart(from visible: [DisplayedTrack], tapped: TrackID,
+                      origin: QueueOrigin) async -> Bool {
+        await play(from: visible, tapped: tapped, origin: origin)
+    }
+
     func playAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {
         playAllCalls.append(CarPlayAllCall(tracks: visible, origin: origin))
     }

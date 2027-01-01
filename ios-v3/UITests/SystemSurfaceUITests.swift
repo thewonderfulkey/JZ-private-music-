@@ -63,12 +63,15 @@ final class SystemSurfaceUITests: XCTestCase {
         XCTAssertNotEqual(title.label, "点一下麦克风，开始听", "识曲 Intent 后仍是 idle（没有自动开录）")
         XCTAssertTrue(element("recognize.countdown").waitForExistence(timeout: 5),
                       "聆听态没有倒计时 recognize.countdown")
-        // Tab 保活（U21）：发现页是启动初始 Tab，切到识曲后仍留在视图树里（隐藏）。XCUITest 对 SwiftUI
-        // 隐藏树不敏感（`accessibilityHidden` / `children: .ignore` 后仍可能被 `exists` 查到；同开屏 AX 折叠
-        // 的已知限制），所以「不应停在发现页」改为验发现页搜索入口不可点（隐藏页 `.allowsHitTesting(false)`）。
-        // 慢 runner 上 tab 切换与 AX 命中测试有延迟：给 5s 收敛窗口再断言（不是放过：持续可点仍红）。
-        XCTAssertTrue(waitUntil(timeout: 5) { !app.buttons["search.entry"].isHittable },
-                      "识曲 Intent 不应停在发现页（发现页搜索入口仍可点）")
+        // Tab 保活（U21）：发现页是启动初始 Tab，切到识曲后仍留在视图树里（隐藏）。
+        // 「不该停在发现页」按用户可观察的选中态断言：底栏选中识曲 Tab（tab.recognize 带 .isSelected）。
+        // 不再依赖隐藏页搜索入口的 AX isHittable——慢 runner 上隐藏 Tab 的 AX 命中测试有延迟
+        // （2027-01-01 ui-targeted 52993537166 红在此，实际页面已落识曲页，KB-0057 时序纪律）。
+        let recognizeTab = app.buttons["tab.recognize"]
+        XCTAssertTrue(recognizeTab.waitForExistence(timeout: 5), "找不到识曲 Tab")
+        XCTAssertTrue(waitUntil(timeout: 5) { recognizeTab.isSelected },
+                      "识曲 Intent 后底栏应选中听歌识曲（实际 isSelected=\(recognizeTab.isSelected)）")
+        XCTAssertFalse(app.buttons["tab.discover"].isSelected, "识曲 Intent 后底栏不应仍选中发现")
         XCTAssertFalse(app.buttons["player.close"].exists, "识曲 Intent 应先关掉播放页")
         attachScreen("系统面-识曲Intent")
 

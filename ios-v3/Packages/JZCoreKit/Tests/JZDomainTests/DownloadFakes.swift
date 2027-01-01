@@ -6,20 +6,32 @@ import JZCore
 actor FakeQualityStream: QualityStreamServing {
     private let audio: ResolvedAudio?
     private let failure: AppFailure?
+    /// T118：本地文件/播放缓存直取结果（nil = 未命中，需要联网）。
+    private let cachedAudio: ResolvedAudio?
     private(set) var askedQualities: [QualityTier] = []
     /// 实际交给取流引擎的 target（S2：B 站行下载经 seed 解析，展示身份原样保留）。
     private(set) var targets: [PlaybackTarget] = []
+    /// T118：本地/缓存直取（resolveLocalOrCached）查询次数。
+    private(set) var localCacheChecks = 0
     /// 下载解析时传下来的剩余预算（2026-12-29：下载选档要用 `TimeBudget.downloadResolve`，不再是播放 8s）。
     private(set) var remainingBudgets: [Duration] = []
 
-    init(audio: ResolvedAudio) {
+    init(audio: ResolvedAudio, cachedAudio: ResolvedAudio? = nil) {
         self.audio = audio
         self.failure = nil
+        self.cachedAudio = cachedAudio
     }
 
     init(failure: AppFailure) {
         self.audio = nil
         self.failure = failure
+        self.cachedAudio = nil
+    }
+
+    func resolveLocalOrCached(_ target: PlaybackTarget) async -> StreamResolution? {
+        localCacheChecks += 1
+        guard let cachedAudio else { return nil }
+        return .resolved(cachedAudio)
     }
 
     func resolve(_ target: PlaybackTarget, intent: UserIntentKind,

@@ -60,6 +60,36 @@ private actor PIAdoptPlayback: PlaybackControlling {
     func updates() async -> AsyncStream<PlaybackState> { AsyncStream { _ in } }
 }
 
+/// T117：状态随事件变化（adoptQueue 保持暂停、startQueue 进 resolving、.command(.play) 回 playing），
+/// 用于验证显式「播放」动作真的把同曲暂停的当前曲恢复播放。
+private actor PIEnsurePlayback: PlaybackControlling {
+    private var state: PlaybackState
+    private(set) var events: [PlaybackEvent] = []
+
+    init(state: PlaybackState) { self.state = state }
+
+    func snapshot() async -> PlaybackState { state }
+
+    func send(_ event: PlaybackEvent) async {
+        events.append(event)
+        switch event {
+        case .adoptQueue(let queue, let index):
+            state.queue = queue
+            state.index = index
+        case .startQueue(let queue, let index, _):
+            state.queue = queue
+            state.index = index
+            state.phase = .resolving
+        case .command(.play):
+            if state.phase == .paused { state.phase = .playing }
+        default:
+            break
+        }
+    }
+
+    func updates() async -> AsyncStream<PlaybackState> { AsyncStream { _ in } }
+}
+
 final class QueueStarterShuffleTests: XCTestCase {
     private func tracks(_ count: Int) -> [DisplayedTrack] {
         (0..<count).map { index in
@@ -244,5 +274,69 @@ final class QueueStarterShuffleTests: XCTestCase {
             XCTAssertEqual(events, [.startQueue(queue, index: 1, intent: .userTap)],
                            "phase=\(phase) 不可复用当前曲，必须正常重新取流")
         }
+    }
+
+    // MARK: - T117：显式「播放」动作（识曲结果卡 / 灵动岛结果）必须真的播起来
+
+    func testPlayAndStartResumesPausedCurrentSongWithoutRefetching() async {
+        let visible = tracks(3)
+        let currentQueue = QueueFactory.all(visible, origin: .search)!
+        let engine = PIEnsurePlayback(state: playbackState(queue: currentQueue, index: 0,
+                                                           phase: .paused,
+                                                           resolved: resolvedAudio()))
+        let starter = QueueStarter(engine: engine)
+        let newVisible = [visible[2], visible[0]]
+        let expected = QueueFactory.all(newVisible, origin: .recognize)!
+
+        let result = await starter.playAndStart(from: newVisible, tapped: visible[0].id,
+                                                origin: .recognize)
+
+        XCTAssertTrue(result)
+        let events = await engine.events
+        XCTAssertEqual(events, [.adoptQueue(expected, index: 1), .command(.play)],
+                       "同曲暂停：换队列 + 恢复播放，不重新取流（T32 列表点行仍只 adoptQueue）")
+        let phase = await engine.snapshot().phase
+        XCTAssertEqual(phase, .playing)
+    }
+
+    func testPlayAndStartOnPlayingCurrentSongDoesNotSendPlay() async {
+        let visible = tracks(3)
+        let currentQueue = QueueFactory.all(visible, origin: .search)!
+        let engine = PIEnsurePlayback(state: playbackState(queue: currentQueue, index: 1,
+                                                           phase: .playing,
+                                                           resolved: resolvedAudio()))
+        let starter = QueueStarter(engine: engine)
+        let newVisible = [tracks(5)[4], visible[1], visible[2]]
+        let expected = QueueFactory.all(newVisible, origin: .playlist)!
+
+        let result = await starter.playAndStart(from: newVisible, tapped: visible[1].id,
+                                                origin: .playlist)
+
+        XCTAssertTrue(result)
+        let events = await engine.events
+        XCTAssertEqual(events, [.adoptQueue(expected, index: 1)],
+                       "正在播放的同曲：只换队列，不再多发播放命令")
+        let phase = await engine.snapshot().phase
+        XCTAssertEqual(phase, .playing)
+    }
+
+    func testPlayAndStartOnAnotherSongStartsQueueWithoutExtraPlay() async {
+        let visible = tracks(3)
+        let currentQueue = QueueFactory.all(visible, origin: .search)!
+        let engine = PIEnsurePlayback(state: playbackState(queue: currentQueue, index: 1,
+                                                           phase: .paused,
+                                                           resolved: resolvedAudio()))
+        let starter = QueueStarter(engine: engine)
+        let expected = QueueFactory.all(visible, origin: .recognize)!
+
+        let result = await starter.playAndStart(from: visible, tapped: visible[0].id,
+                                                origin: .recognize)
+
+        XCTAssertTrue(result)
+        let events = await engine.events
+        XCTAssertEqual(events, [.startQueue(expected, index: 0, intent: .userTap)],
+                       "换曲：正常 startQueue（解析成功即播放），不再补播放命令")
+        let phase = await engine.snapshot().phase
+        XCTAssertEqual(phase, .resolving)
     }
 }

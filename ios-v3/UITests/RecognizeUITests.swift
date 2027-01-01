@@ -124,14 +124,15 @@ final class RecognizeUITests: XCTestCase {
     // MARK: - 1b. 没听出来停止 + 必须手动重试（nomatch；T107/T109）
 
     func testNoMatchStopsAndManualRetryStartsNextRound() {
-        // tick 1000ms：一轮 12 tick = 12s（慢 runner 上 XCUITest 每次查询要 1–2s：窗口太短会在
-        // 「等一下倒计时」时这一轮已经结束——旧写法 400ms 曾在 Intel runner 上红，KB-0057 同类）。
-        launch(scenario: "nomatch", extra: ["JZ_RECOGNIZE_TICK_MS": "1000"])
+        // T109 UI 失败复盘（2027-01-01）：tick 1000ms 一轮只有 12s，慢 runner 上「重试→聆听→点取消」
+        // 之间 XCUITest 查询就要十几秒，取消点落在这轮结束后 → 又开新一轮（实际「正在聆听…」）。
+        // 改成 tick 2000ms（一轮 24s），给操作留足窗口；等待终态同步放宽。
+        launch(scenario: "nomatch", extra: ["JZ_RECOGNIZE_TICK_MS": "2000"])
         tapStage()
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 8),
                       "点麦克风后应进入聆听态，实际：\(element("recognize.status.title").label)")
         XCTAssertEqual(element("recognize.mic").label, "取消识曲", "聆听态舞台 aria label 应为取消")
-        settle(13.5)
+        settle(26.5)
         XCTAssertTrue(waitForStatusTitle("这次没听出来", timeout: 8),
                       "nomatch 一轮后应停在没听出来，不能自动续轮，实际：\(element("recognize.status.title").label)")
         XCTAssertFalse(element("recognize.countdown").exists, "没听出来后不应仍有倒计时")
@@ -228,13 +229,15 @@ final class RecognizeUITests: XCTestCase {
     // MARK: - 2a. T110：后台识别开关 + 结果页收藏心形 + 继续识别（华为录屏功能对齐）
 
     func testBackgroundToggleAndResultActions() {
-        // tick 800ms：一轮 9.6s —— 既给「继续识别→取消」留够慢 runner 的操作窗口，又把出结果等待放宽到 25s。
-        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "800"])
+        // T109 UI 失败复盘（2027-01-01）：tick 800ms 一轮 9.6s，慢 runner 上「继续识别→聆听→点取消」
+        // 查询窗口不足 → 取消点落在本轮结束后又开新一轮（实际「听出来了」）。tick 2000ms（一轮 24s），
+        // 结果等待放宽到 35s；取消窗口 24s。
+        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "2000"])
         XCTAssertTrue(element("recognize.background.toggle").waitForExistence(timeout: 8),
-                      "识曲页应有后台识别小卡开关（华为录屏的悬浮窗开关映射）")
+                      "识曲页应有后台识别开关（离开 App 继续听并在灵动岛显示）")
         XCTAssertTrue(element("recognize.background.detail").exists, "开关应有 iOS 能力说明")
         tapStage()
-        XCTAssertTrue(waitForResultCard(timeout: 25), "识曲没有出结果卡")
+        XCTAssertTrue(waitForResultCard(timeout: 35), "识曲没有出结果卡")
         let favorite = element("recognize.result.favorite")
         XCTAssertTrue(favorite.waitForExistence(timeout: 8), "结果卡应有收藏心形")
         let before = favorite.label

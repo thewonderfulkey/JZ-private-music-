@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "entries": [
   {
    "id": "KB-0001",
@@ -3095,12 +3095,17 @@
     "定时器",
     "toast",
     "转场",
-    "有效期"
+    "有效期",
+    "慢 runner",
+    "UI targeted",
+    "isHittable",
+    "JZ_RECOGNIZE_TICK_MS",
+    "窗口"
    ],
    "status": "active",
    "card": "docs/knowledge/paths/KB-0057-device-timing-test-batch-actions.md",
    "created": "2026-12-31",
-   "updated": "2026-12-31",
+   "updated": "2027-01-01",
    "links": [
     "file:evidence/v3-M8-25/device/r63-t109-listening.png",
     "file:evidence/v3-M8-25/device/r63-t109-bg-2s.png",
@@ -3117,6 +3122,10 @@
     {
      "date": "2026-12-31",
      "note": "新增：真机时序测试批处理纪律（识曲 12 秒窗口插截图导致证据无效），并推广到所有时间敏感任务"
+    },
+    {
+     "date": "2027-01-01",
+     "note": "追加：慢 runner UI 测试五红复盘（识曲 tick 窗口、分享等待窗口、隐藏 Tab isHittable、seek 后滑动被吞）与窗口纪律"
     }
    ]
   },
@@ -3145,12 +3154,17 @@
     "/private/var",
     "已下载直发",
     "临时文件清理",
-    "Downloads.json"
+    "Downloads.json",
+    "仅 Wi-Fi 下载",
+    "蜂窝",
+    "resolveLocalOrCached",
+    "分享被拒",
+    "5G"
    ],
    "status": "active",
    "card": "docs/knowledge/paths/KB-0058-share-song-one-tap-auto-and-temp-path.md",
    "created": "2026-12-31",
-   "updated": "2026-12-31",
+   "updated": "2027-01-01",
    "links": [
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Share/ShareModel.swift",
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Share/ShareSheet.swift",
@@ -3158,7 +3172,8 @@
     "file:evidence/v3-M8-25/device/r65-share-songsent.png",
     "kb:KB-0008",
     "task:T108",
-    "task:T106"
+    "task:T106",
+    "task:T118"
    ],
    "source": "老板 2026-12-31 19:23 T108 口径变更 + r59/r65 真机复验",
    "summary": "分享歌曲取消三档手选/低档确认：已下载直发且不删；未下载与播放同口径（先到先用）；播放缓存命中复制到独立 JZShare 临时目录再内嵌标签再分享、分享后清理、缓存不删；路径守卫要用词法 .standardized（standardizedFileURL 对存在/不存在路径解析不一致导致 out-of-root）。",
@@ -3166,6 +3181,10 @@
     {
      "date": "2026-12-31",
      "note": "新增：T108 分享一键自动口径、缓存副本与 out-of-root 坑（r59 暴露 / f6eae8a0 修 / r65 真机已下载直发）"
+    },
+    {
+     "date": "2027-01-01",
+     "note": "追加 T118：仅 Wi-Fi 下载+蜂窝时先看本地/播放缓存（不触网）再拦联网取流；resolveLocalOrCached + 单测"
     }
    ]
   },
@@ -3198,12 +3217,14 @@
     "自动弹出",
     "relevanceScore",
     "首次允许",
-    "后台录音被拒"
+    "后台录音被拒",
+    "小卡不做",
+    "开启后台识别"
    ],
    "status": "active",
    "card": "docs/knowledge/paths/KB-0059-recognize-live-activity-ios-boundaries.md",
    "created": "2026-12-31",
-   "updated": "2026-12-31",
+   "updated": "2027-01-01",
    "links": [
     "file:ios-v3/App/JZIntents.swift",
     "file:ios-v3/App/AppDelegate.swift",
@@ -3221,7 +3242,8 @@
     "task:T110",
     "task:T112",
     "task:T113",
-    "task:T115"
+    "task:T115",
+    "task:T116"
    ],
    "source": "2026-12-31 真机 r63/r65 反馈与诊断（老板：灵动岛闪、快捷入口不跳、后台重试没采到声音、结果要自动弹开）",
    "summary": "识曲实时活动在 iOS 上的硬边界与修法：每秒 update 会让灵动岛闪（改系统 Text/ProgressView(timerInterval:) + 只在阶段变化更新）；快捷入口在 SceneDelegate 不在 AppDelegate；后台 AppIntent 要 postAndWaitForHandling 保活，但 iOS 仍不允许后台从零启动 AVAudioEngine（重试改 openAppWhenRun=true 回 App）；结果自动弹开用 AlertConfiguration；App 不能踢掉别的 App 的实时活动（只能 relevanceScore 排序），新装首次要用户允许实时活动。",
@@ -3229,6 +3251,56 @@
     {
      "date": "2026-12-31",
      "note": "新增：T107/T109/T110/T112/T113/T115 真机边界、诊断证据与 G28/单测防再犯"
+    },
+    {
+     "date": "2027-01-01",
+     "note": "追加 T116：识曲小卡不做、用灵动岛代替；开关文案改为「开启后台识别」，锁屏系统自带不作交付目标"
+    }
+   ]
+  },
+  {
+   "id": "KB-0060",
+   "title": "显式「播放」动作在同曲已加载暂停时不恢复播放：QueueStarter.play 只 adoptQueue（T32 口径）→ 新增 playAndStart 补 .command(.play)",
+   "type": "bug",
+   "areas": [
+    "播放",
+    "队列",
+    "识曲结果动作"
+   ],
+   "keywords": [
+    "识曲结果",
+    "灵动岛",
+    "播放键",
+    "同曲暂停",
+    "adoptQueue",
+    "playAndStart",
+    "T32",
+    "QueueStarter",
+    "QueueStarting",
+    "暂停不恢复",
+    "只开播放页",
+    "显式播放"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0060-explicit-play-must-resume-paused-current-song.md",
+   "created": "2027-01-01",
+   "updated": "2027-01-01",
+   "links": [
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Playback.swift",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/QueueStarter.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Recognize/RecognizeModel.swift",
+    "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/QueueStarterShuffleTests.swift",
+    "file:evidence/v3-M8-25/device/r47-manual-island-play-paused-t144.png",
+    "kb:KB-0059",
+    "kb:KB-0008",
+    "task:T117"
+   ],
+   "source": "2027-01-01 老板手动录屏 r47（识曲结果/灵动岛「播放」回 App 仍暂停）+ 单测",
+   "summary": "识曲结果卡/灵动岛「播放」在同曲已加载且暂停时不恢复播放：T32 口径下 QueueStarter.play 只 adoptQueue；新增显式 playAndStart（play 后若 paused 补 .command(.play)），列表点行仍 play 不变。",
+   "changes": [
+    {
+     "date": "2027-01-01",
+     "note": "新增：T117 根因（adoptQueue 不恢复暂停）、playAndStart 修法、3 条事件序列单测"
     }
    ]
   }

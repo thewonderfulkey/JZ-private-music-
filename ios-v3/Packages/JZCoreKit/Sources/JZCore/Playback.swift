@@ -80,6 +80,11 @@ public enum QueueFactory {
 public protocol QueueStarting: Sendable {
     @discardableResult
     func play(from visible: [DisplayedTrack], tapped: TrackID, origin: QueueOrigin) async -> Bool
+    /// 显式「播放」动作（识曲结果卡 / 灵动岛结果，T117）：同 `play` 口径建队列；当前曲就是这一首
+    /// 且处于暂停时必须恢复播放（列表点行仍走 `play`——T32 只换队列不重载）。
+    @discardableResult
+    func playAndStart(from visible: [DisplayedTrack], tapped: TrackID,
+                      origin: QueueOrigin) async -> Bool
     func playAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async
     func shuffleAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async
 }

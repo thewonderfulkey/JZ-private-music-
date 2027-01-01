@@ -284,6 +284,14 @@ public protocol StreamAdapting: Sendable {
 public protocol StreamServing: Sendable {
     func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                  before deadline: Deadline) async -> StreamResolution
+    /// T118：只解析本地文件 / 播放缓存（不触网）。分享在「仅 Wi-Fi 下载」+ 蜂窝时
+    /// 仍允许已下载/已缓存（正在播放）的歌曲直接分享；返回 nil 表示需联网取流。
+    /// 默认实现视为未命中（保持旧行为：进入联网流程）。
+    func resolveLocalOrCached(_ target: PlaybackTarget) async -> StreamResolution?
+}
+
+public extension StreamServing {
+    func resolveLocalOrCached(_ target: PlaybackTarget) async -> StreamResolution? { nil }
 }
 
 /// 坏源拉黑能力（FR-SRC-007）：播放层把当前曲已确认失效的 URL 集合交给取流引擎，

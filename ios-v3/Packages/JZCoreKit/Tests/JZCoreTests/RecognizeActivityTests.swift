@@ -260,7 +260,7 @@ final class RecognizeActivityTests: XCTestCase {
         XCTAssertEqual(RecognizeCopy.activityFavorite, "收藏")
         XCTAssertEqual(RecognizeCopy.activityFavorited, "已收藏")
         XCTAssertEqual(RecognizeCopy.continueRecognition, "继续识别")
-        XCTAssertEqual(RecognizeCopy.backgroundToggleTitle, "开启后台识别小卡")
+        XCTAssertEqual(RecognizeCopy.backgroundToggleTitle, "开启后台识别")
         XCTAssertFalse(RecognizeCopy.backgroundToggleDetail.isEmpty)
         XCTAssertEqual(RecognizeCopy.shortcutWidgetTitle, "听歌识曲")
         XCTAssertFalse(RecognizeCopy.shortcutWidgetSubtitle.isEmpty)

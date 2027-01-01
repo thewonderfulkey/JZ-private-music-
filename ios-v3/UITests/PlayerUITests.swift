@@ -136,7 +136,9 @@ final class PlayerUITests: XCTestCase {
         XCTAssertTrue(send.waitForExistence(timeout: 5), "歌曲模式缺「分享歌曲」按钮")
         XCTAssertFalse(element("share.song.existing").exists, "fresh 场景未下载，不应显示已下载")
         send.tap()
-        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 12),
+        // T109 慢 runner 复盘（2027-01-01）：取流→下载→内嵌→系统分享→回调完成这条链在慢 runner 上
+        // 每次 AX 查询要 1–2s，12s 只够走到「正在打开系统分享…」；放宽到 30s，最终态仍必须是「已分享」。
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 30),
                       "未下载应自动取最高可用音质并分享，实际：\(element("share.status").label)")
         attachScreen("分享歌曲-未下载自动分享")
     }
@@ -149,7 +151,8 @@ final class PlayerUITests: XCTestCase {
         let send = element("share.song.send")
         XCTAssertTrue(send.waitForExistence(timeout: 5), "歌曲模式缺「分享歌曲」按钮")
         send.tap()
-        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 12),
+        // 同 testShareSongFreshAutoResolvesAndSends：慢 runner 上完整分享链需要 >12s（KB-0057 时序纪律）。
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 30),
                       "来源只有标准时应自动降档直接分享，实际：\(element("share.status").label)")
         XCTAssertFalse(element("share.song.confirm").exists, "T108：低档不再弹确认")
         XCTAssertFalse(element("share.song.decline").exists, "T108：低档不再让用户拒绝")
@@ -222,8 +225,17 @@ final class PlayerUITests: XCTestCase {
         XCTAssertTrue(waitForLabelChange(position, from: before, timeout: 10),
                       "连续两次点第 3 行后位置文本没变化")
 
+        // seek 后播放页会动画滚回当前行（onChange(seekRevision) → scrollToCurrent(animated: true)）。
+        // 慢 runner 上紧跟着的 swipe 可能在这次滚动动画/重排期间被吞（2027-01-01 ui-targeted
+        // 52993537166 红在此，同文件 testProgressSeekResetsManualLyricBrowsing 先滑再 seek 就过）。
+        // 先等动画落定再滑；一次没出现再滑一次（仍必须真出现「回到当前」——不是放过）。
+        settle()
         app.swipeUp()
-        XCTAssertTrue(element("player.lyrics.back").waitForExistence(timeout: 5),
+        if !element("player.lyrics.back").waitForExistence(timeout: 5) {
+            settle()
+            app.swipeUp()
+        }
+        XCTAssertTrue(element("player.lyrics.back").waitForExistence(timeout: 10),
                       "滚开后没有「回到当前」")
     }
 

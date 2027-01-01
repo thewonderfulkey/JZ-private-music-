@@ -35,13 +35,22 @@
 3. 路径守卫统一**词法** `.standardized`（不触磁盘解析符号链接差异）；临时根只允许 `Documents/tmp/JZShare`（不写下载目录、不进 Downloads.json）。
 4. 分享完成/取消（`presentationFinished`）→ `finishShareDownload` 清理临时项；`ShareModel.close()`/切歌取消；删除只针对临时项。
 
+## T118 追加（2027-01-01）：Wi-Fi-only + 蜂窝时先看本地/播放缓存，再拦联网取流
+
+- **现象**：默认「仅 Wi-Fi 下载」开 + 5G，正在播放（已缓存）的歌点分享歌曲被拒「仅 Wi-Fi 下载已开启，连上 Wi-Fi 再下」（`evidence/v3-M8-25/device/r47-manual-share-wifionly-rejected-t284.png`），与面板提示「已下载或正在播放（已缓存）直接分享」矛盾；老板在设置里关掉「仅 Wi-Fi 下载」后重试成功（`r47-manual-share-sheet-shiguang-t332.png` 36.4 MB、`r47-manual-share-sheet-fengziyou-t390.png` 2.7 MB）。
+- **根因**：`beginShareDownload` 在所有共享逻辑之前先 `blockedByNetwork()`（wifiOnly+cellular）直接拒绝，没有先判定本地/播放缓存可直发；拦截的位置错了（应在「确实需要联网取流」时）。
+- **修法**：`StreamServing` 新增 `resolveLocalOrCached(_:)`（默认 nil；`StreamEngine` 只读本地文件/播放缓存、不触网，复用 `localOrCacheResolution`）；`beginShareDownload` 删前置 `blockedByNetwork()`；`runShareResolve` 先 `resolveLocalOrCached` 命中 → `acceptShareResolved` 直接走 T108 自动接受；未命中才 `blockedByNetwork()` → `.cellularBlocked`，再 `streams.resolve`。`acceptShareResolved` 抽出复用自动降档接受。
+- **防再犯单测**：`ShareDownloadTests.testCachedShareBypassesWifiOnlyCellularBlock`（缓存命中绕过拦截、复制到 JZShare、不触网/不发下载请求）、`testUncachedShareStillBlockedByWifiOnlyOnCellular`（未缓存仍拦）；`StreamEngineTests` 三条（cache hit 不触网 / 本地优先 / miss 返回 nil 不触网）。
+- **口径**：「仅 Wi-Fi 下载」只拦**需要联网下载**的分享；已下载/播放缓存（正在播放）分享不触网，不受它影响。
+
 ## 防再犯（闸 / 结构约束）
 
 - 单测：`ShareDownloadTests`、`ShareCardTests`（临时根越界/清理/缓存不删/任一档直发）；G36 分享锚点/红例（见 `tools/gates`）。
+- T118：联网拦截必须在本地/播放缓存判定之后（`resolveLocalOrCached` 命中不得进入 `blockedByNetwork`）；`StreamEngineTests` 保证 `resolveLocalOrCached` 不触网。
 - 分享不得再引入档位选择/低档确认（T108 口径；`ShareSheet` 只留一个「分享歌曲」按钮）。
 - 临时分享目录独立于下载目录；Downloads.json 不得出现分享临时文件（真机/单测核对）。
 
 ## 检索提示（下次遇到什么先看这张）
 
-- 「分享歌曲 / 发歌曲 / 三档 / 播放缓存分享 文件不见了 / out-of-root / standardizedFileURL / JZShare 临时 / 分享后删除」→ 先看这张。
+- 「分享歌曲 / 发歌曲 / 三档 / 播放缓存分享 文件不见了 / out-of-root / standardizedFileURL / JZShare 临时 / 分享后删除 / 仅 Wi-Fi 下载 分享被拒 / 5G 分享正在播放」→ 先看这张。
 - 相关：KB-0008（一套引擎）、KB-0037（下载跨平台补源）、KB-0057（真机时序）。

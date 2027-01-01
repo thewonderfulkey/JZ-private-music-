@@ -104,6 +104,47 @@ final class StreamEngineTests: XCTestCase {
         XCTAssertEqual(result.audio?.origin, .playbackCache)
     }
 
+    // MARK: - T118：分享用「只读本地/播放缓存」解析（不触网）
+
+    func testResolveLocalOrCachedReturnsCacheHitWithoutNetwork() async throws {
+        let file = try makeFile("cached-share.mp3")
+        let cache = FakeCache()
+        let target = Fixture.target()
+        await cache.set(url: file,
+                        identity: RecordingRef(title: target.display.title,
+                                               artists: target.display.artists,
+                                               duration: target.display.duration),
+                        for: target.trackID)
+        let transport = FakeTransport()
+        let engine = makeEngine(adapters: [], transport: transport, cache: cache,
+                                network: FakeNetwork(offline: true))
+        let hit = await engine.resolveLocalOrCached(target)
+        XCTAssertEqual(hit?.audio?.origin, .playbackCache)
+        let urls = await transport.requestedURLs
+        XCTAssertTrue(urls.isEmpty, "本地/缓存直取不得发任何网络请求")
+    }
+
+    func testResolveLocalOrCachedReturnsLocalFileFirst() async throws {
+        let file = try makeFile("local-share.mp3")
+        let local = FakeLocal()
+        let target = Fixture.target()
+        await local.set(file, for: target.trackID)
+        let engine = makeEngine(adapters: [], transport: FakeTransport(), local: local,
+                                network: FakeNetwork(offline: true))
+        let hit = await engine.resolveLocalOrCached(target)
+        XCTAssertEqual(hit?.audio?.origin, .localFile)
+    }
+
+    func testResolveLocalOrCachedMissReturnsNilWithoutNetwork() async {
+        let transport = FakeTransport()
+        let engine = makeEngine(adapters: [], transport: transport)
+        let target = Fixture.target()
+        let hit = await engine.resolveLocalOrCached(target)
+        XCTAssertNil(hit, "没有本地文件/播放缓存时返回 nil（由调用方决定是否联网）")
+        let urls = await transport.requestedURLs
+        XCTAssertTrue(urls.isEmpty, "本地/缓存检查不得触发网络请求")
+    }
+
     func testRejectedURLIsSkippedOnReResolve() async {
         let url = URL(string: "https://x.example/bad.mp3")!
         let transport = FakeTransport()

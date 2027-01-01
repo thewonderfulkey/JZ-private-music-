@@ -240,10 +240,11 @@ public final class RecognizeModel {
 
     /// 返回值 = 是否真的起播（P6：起播成功才自动打开播放页；失败/无队列不打开）。
     @discardableResult
+    /// T117：结果卡/灵动岛的「播放」是显式播放动作——同曲暂停时要恢复播放（不能只开播放页）。
     public func playMain() async -> Bool {
         guard case .result(let result) = state, let main = result.main else { return false }
         let tracks = [main] + result.others.map(\.track)
-        return await starter.play(from: tracks, tapped: main.id, origin: .recognize)
+        return await starter.playAndStart(from: tracks, tapped: main.id, origin: .recognize)
     }
 
     @discardableResult

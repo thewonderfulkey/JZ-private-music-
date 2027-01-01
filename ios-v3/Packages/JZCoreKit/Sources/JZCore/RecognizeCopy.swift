@@ -65,9 +65,9 @@ public enum RecognizeCopy {
     public static let idleTitle = "点一下麦克风，开始听"
     public static let idleDetail = "手机外放，或靠近正在外放的音箱；戴耳机时麦克风听不到"
     public static let listeningTitle = "正在聆听…"
-    // T110：类似华为识曲页的「悬浮窗/后台识别」开关（iOS 映射为后台继续 + 实时活动小卡）。
-    public static let backgroundToggleTitle = "开启后台识别小卡"
-    public static let backgroundToggleDetail = "离开 App 也能继续听环境声并显示实时活动；iOS 不能录其他 App 内部声音，戴耳机时听不到"
+    // T110/T116：类似华为识曲页的「悬浮窗/后台识别」开关（iOS 映射为后台继续 + 灵动岛；小卡不做）。
+    public static let backgroundToggleTitle = "开启后台识别"
+    public static let backgroundToggleDetail = "离开 App 也能继续听环境声，识曲状态显示在灵动岛；iOS 不能录其他 App 内部声音，戴耳机时听不到"
 
     public static func listeningDetail(remaining: Int) -> String {
         "还能听 \(remaining) 秒 · 再点一下可取消 · 切到别的 App 也能继续听（戴耳机听不到）"
@@ -77,7 +77,7 @@ public enum RecognizeCopy {
     public static let resolvingDetail = "比对曲库中"
     public static let resultTitle = "听出来了"
 
-    // MARK: 系统小卡（实时活动，T107；App 内不显示，切到别的 App 才显示；T109 手动重试）
+    // MARK: 灵动岛（实时活动，T107；App 内不显示，切到别的 App 才显示；T109 手动重试）
 
     public static func activityListening(_ remainingSeconds: Int) -> String {
         "正在识别 \(remainingSeconds)s"
