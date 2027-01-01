@@ -46,6 +46,8 @@ final class AppContainer {
     let settings: SettingsStore
     let library: LibraryStore
     let searchEngine: any SearchServing
+    /// T120：播放页多歌手弹层未收录/无头像歌手的头像兜底（走唯一搜索入口的唯一装配）。
+    let artistCover: any ArtistCoverServing
     let features: FeatureFactory
     let rootViewModel: RootViewModel
     let searchModel: SearchModel
@@ -129,6 +131,7 @@ final class AppContainer {
                                   history: library)
         let search = Self.makeSearch(demo: demo, fallback: engine)
         self.searchEngine = search
+        self.artistCover = ArtistCoverLookup(search: search)
 
         // ── M3 取流 + 播放（demo 只换音频与取流，链路仍是同一套）──
         let audio = Self.makeAudio(demo: demo, diagnostics: diagnostics)

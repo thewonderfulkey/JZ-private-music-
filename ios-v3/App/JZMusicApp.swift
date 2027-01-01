@@ -51,6 +51,7 @@ struct JZMusicApp: App {
                               diagnosticsModel: container.diagnosticsModel,
                               discoverModel: container.discoverModel,
                               discoverRepository: container.discoverRepository,
+                              artistCover: container.artistCover,
                               recognizeModel: container.recognizeModel,
                               sleepModel: container.sleep.model,
                               playlistImport: container.playlistImportModel,

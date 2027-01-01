@@ -24,6 +24,8 @@ public struct RootShellView: View {
     private let diagnosticsModel: PlaybackDiagnosticsModel
     private let discoverModel: DiscoverModel
     private let discoverRepository: DiscoverRepository
+    /// T120：未收录歌手头像兜底（Domain 端口；按歌手名搜歌取挂名歌曲专辑封面）。
+    private let artistCover: (any ArtistCoverServing)?
     private let recognizeModel: RecognizeModel
     private let sleepModel: SleepModel
     /// M8-6 IMP：歌单导入 / 我的歌单唯一视图模型（发现模块/整页/详情 + 设置 → 歌单 → 导入歌单共用同一份）。
@@ -54,6 +56,7 @@ public struct RootShellView: View {
                 diagnosticsModel: PlaybackDiagnosticsModel,
                 discoverModel: DiscoverModel,
                 discoverRepository: DiscoverRepository,
+                artistCover: (any ArtistCoverServing)? = nil,
                 recognizeModel: RecognizeModel,
                 sleepModel: SleepModel,
                 playlistImport: PlaylistImportModel,
@@ -76,6 +79,7 @@ public struct RootShellView: View {
         self.diagnosticsModel = diagnosticsModel
         self.discoverModel = discoverModel
         self.discoverRepository = discoverRepository
+        self.artistCover = artistCover
         self.recognizeModel = recognizeModel
         self.sleepModel = sleepModel
         self.playlistImport = playlistImport
@@ -130,6 +134,7 @@ public struct RootShellView: View {
         .fullScreenCover(isPresented: $showsPlayer) {
             PlayerScreen(model: player, favorites: favorites, downloads: downloads, genre: genre,
                          discoverRepository: discoverRepository,
+                         artistCover: artistCover,
                          sheetColorScheme: settingsModel.appearance.colorScheme ?? colorScheme,
                          onOpenArtist: openArtist,
                          shareModel: shareModel)

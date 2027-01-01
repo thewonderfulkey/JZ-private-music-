@@ -602,8 +602,8 @@ final class PlayerUITests: XCTestCase {
         settle()
     }
 
-    private func settle() {
-        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    private func settle(_ seconds: TimeInterval = 0.5) {
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
     }
 
     /// M4 证据：把当前屏幕作为附件留在 xcresult 里，CI 用 xcresulttool 导出成 PNG。

@@ -1139,7 +1139,8 @@ final class PlaybackReducerTests: XCTestCase {
         }
         let settled = reduce(&state, .seekSettled(generation: state.generation, token: token,
                                                   position: 120))
-        XCTAssertTrue(settled.isEmpty)
+        XCTAssertEqual(settled, [.updateNowPlaying],
+                       "T122：seek 落点确认后要把锁屏/控制中心进度推到新位置")
         XCTAssertNil(state.pendingSeekToken)
 
         _ = reduce(&state, .tick(state.generation, position: 123, duration: 210))

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "entries": [
   {
    "id": "KB-0001",
@@ -431,16 +431,26 @@
     "在途 tick",
     "连续 seek",
     "被拒 seek",
-    "手动浏览重置"
+    "手动浏览重置",
+    "锁屏进度",
+    "控制中心进度",
+    "ElapsedPlaybackTime",
+    "Now Playing",
+    "updateNowPlaying",
+    "T122",
+    "悬浮播放栏"
    ],
    "status": "active",
    "card": "docs/knowledge/paths/KB-0009-seek-single-source.md",
    "created": "2026-12-25",
-   "updated": "2026-12-25",
+   "updated": "2027-01-02",
    "links": [
     "commit:d69986b3",
     "gate:G34",
-    "test:testProgressSeekResetsManualLyricBrowsing"
+    "test:testProgressSeekResetsManualLyricBrowsing",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/PlaybackReducer.swift",
+    "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackEngineTests.swift",
+    "test:testSeekSettledPushesLockScreenProgress"
    ],
    "source": "CHANGELOG v2.5.5 / M8-8；v3-M8-8-plan；evidence/v3-M8-8/README",
    "summary": "seek 只认单一真源：UI 不自存版本号，音频落点回传后由 reducer settleSeek。",
@@ -448,6 +458,10 @@
     {
      "date": "2026-12-25",
      "note": "初始建卡"
+    },
+    {
+     "date": "2027-01-02",
+     "note": "追加（2027-01-02 · T122：seek 落点确认后补 .updateNowPlaying，锁屏/控制中心 Now Playing 进度与 App 内进度统一）"
     }
    ]
   },
@@ -1539,12 +1553,18 @@
     "歌手选择弹层贴底",
     "0.97",
     "弹层贴底",
-    "背景透出"
+    "背景透出",
+    "未收录歌手头像",
+    "灰字母 H",
+    "歌手弹层头像",
+    "songCover",
+    "fetchArtistSongCover",
+    "Honoka Takahashi"
    ],
    "status": "active",
    "card": "docs/knowledge/paths/KB-0028-legacy-interaction-migration-t32-t26-t27.md",
    "created": "2026-12-26",
-   "updated": "2026-12-27",
+   "updated": "2027-01-02",
    "links": [
     "gate:G36",
     "doc:docs/dev/v3-M8-13-plan.md",
@@ -1553,7 +1573,9 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/QueueSheet.swift",
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerArtistSheet.swift",
     "kb:KB-0018",
-    "doc:docs/dev/v3-M8-14-plan.md"
+    "doc:docs/dev/v3-M8-14-plan.md",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/ArtistCoverFallback.swift",
+    "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/ArtistCoverFallbackTests.swift"
    ],
    "summary": "重构丢失旧线交互：同曲再点重载、队列露头再跳、多歌手选择卡走样；修法是迁回旧口径。",
    "changes": [
@@ -1564,6 +1586,10 @@
     {
      "date": "2026-12-27",
      "note": "追加（2026-12-27 · T35：多歌手选择弹层全宽贴底 + 提高不透明度）"
+    },
+    {
+     "date": "2027-01-02",
+     "note": "追加（2027-01-02 · T120：多歌手弹层未收录/无头像歌手头像兜底：按歌手名搜歌取挂名歌曲专辑封面 → 当前歌曲封面 → 首字）"
     }
    ]
   },

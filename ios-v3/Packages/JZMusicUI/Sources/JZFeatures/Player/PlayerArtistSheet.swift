@@ -13,6 +13,13 @@ enum PlayerArtistResolver {
         guard case .success(let items) = outcome else { return nil }
         return DiscoverArtistSearchRank.bestMatch(items, for: name)
     }
+
+    /// T120：未收录/无头像歌手的头像兜底——走 Domain 的 `ArtistCoverServing`（唯一搜索入口装配在组合根；
+    /// 旧版 `resolveArtist` 的 `fetchArtistSongCover` 口径）；不可用/搜不到返回 nil。
+    static func songCover(name: String, artistCover: (any ArtistCoverServing)?) async -> String? {
+        guard let artistCover else { return nil }
+        return await artistCover.coverURL(artistName: name)
+    }
 }
 
 /// 播放页多歌手选择弹层（M8-10 T4；T27 回旧版 `artistChooserCard`；T35 全宽贴底；T41 完全不透明）：
@@ -33,6 +40,8 @@ struct PlayerArtistSheet: View {
         let id: String
         let name: String
         var status: Status = .pending
+        /// T120：按歌手名搜到的挂名歌曲专辑封面（未收录/无头像兜底，旧版 songCover 口径）。
+        var coverFallbackURL: String? = nil
 
         var artist: ArtistSummary? {
             if case .found(let artist) = status { return artist }
@@ -42,6 +51,8 @@ struct PlayerArtistSheet: View {
 
     let names: [String]
     let repository: any DiscoverRepositoryProtocol
+    let artistCover: (any ArtistCoverServing)?
+    let songCoverURL: String?
     let onFound: (ArtistSummary) -> Void
     let onFallbackSearch: (String) -> Void
 
@@ -52,10 +63,14 @@ struct PlayerArtistSheet: View {
 
     init(names: [String],
          repository: any DiscoverRepositoryProtocol,
+         artistCover: (any ArtistCoverServing)? = nil,
+         songCoverURL: String? = nil,
          onFound: @escaping (ArtistSummary) -> Void,
          onFallbackSearch: @escaping (String) -> Void) {
         self.names = names
         self.repository = repository
+        self.artistCover = artistCover
+        self.songCoverURL = songCoverURL
         self.onFound = onFound
         self.onFallbackSearch = onFallbackSearch
         _choices = State(initialValue: names.enumerated().map { index, name in
@@ -80,8 +95,16 @@ struct PlayerArtistSheet: View {
             guard !Task.isCancelled else { return }
             // 查不到/搜索失败都按旧版口径回退：行标「未收录」仍可点去搜索。
             let status: Choice.Status = match.map { .found($0) } ?? .missing
+            // T120：没有自己头像（未收录/档案缺图）时按旧版口径找该歌手挂名歌曲的专辑封面。
+            var coverFallbackURL: String?
+            if !Self.hasAvatar(match) {
+                coverFallbackURL = await PlayerArtistResolver.songCover(name: name,
+                                                                       artistCover: artistCover)
+                guard !Task.isCancelled else { return }
+            }
             if choices.indices.contains(index) {
                 choices[index].status = status
+                choices[index].coverFallbackURL = coverFallbackURL
             }
         }
         let deduped = Self.dedupedChoices(choices)
@@ -245,7 +268,7 @@ struct PlayerArtistSheet: View {
     private func artistAvatar(_ choice: Choice, side: CGFloat) -> some View {
         let shape = Circle()
         Group {
-            if let url = choice.artist?.avatarURL, !url.isEmpty {
+            if let url = Self.avatarURL(for: choice, songCoverURL: songCoverURL) {
                 RemoteImage(urlString: url, contentMode: .fill, maxPixel: 300)
             } else {
                 ZStack {
@@ -259,6 +282,24 @@ struct PlayerArtistSheet: View {
         .frame(width: side, height: side)
         .clipShape(shape)
         .accessibilityHidden(true)
+    }
+
+    /// T120 头像优先级（旧版 resolveArtist 口径）：歌手自己的头像 → 按歌手名搜到的挂名歌曲专辑封面
+    /// → 当前播放歌曲封面 → 首字占位（绝不空白）。
+    private static func avatarURL(for choice: Choice, songCoverURL: String?) -> String? {
+        for candidate in [choice.artist?.avatarURL, choice.coverFallbackURL, songCoverURL] {
+            if let url = candidate?.trimmingCharacters(in: .whitespacesAndNewlines), !url.isEmpty {
+                return url
+            }
+        }
+        return nil
+    }
+
+    private static func hasAvatar(_ artist: ArtistSummary?) -> Bool {
+        guard let url = artist?.avatarURL?.trimmingCharacters(in: .whitespacesAndNewlines) else {
+            return false
+        }
+        return !url.isEmpty
     }
 
     private static func initial(for name: String) -> String {

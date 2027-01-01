@@ -1,6 +1,6 @@
 # v3-M8-25 计划（2026-12-31：更多菜单 / 分享卡片与歌曲 / 识曲持续与灵动岛）
 
-> 状态：进行中（T105–T110、T114、T115、T116；T102/T104 已按老板 2027-01-01 指示取消）。需求：`docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md`。
+> 状态：进行中（T105–T110、T114、T115、T116；T102/T104 已按老板 2027-01-01 指示取消；T119 搜索去重/T121 收藏去重经老板 2027-01-02 确认不是 bug——两首歌手/演唱不同的歌、测试误判——已撤；新增 T120 未收录歌手头像兜底）。需求：`docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md`。
 > 老板拍板：菜单保留三点+原生小菜单；分享=发卡片+发歌两种；卡片纸色 JZ 风；识曲=实时活动灵动岛+后台麦克风+快捷入口；识曲只在切到别的 App 时显示灵动岛（T116：小卡不做了，用灵动岛代替）。
 > 2026-12-31 19:23 T108 追加拍板：发歌曲取消三档手选与低档确认——已下载任意档直发；未下载跟播放同一取流口径（先返回什么音质就分享什么，不召回全部源按音质排序），当前播放的直接用播放缓存，不再次取流。
 > 2026-12-31 21:xx T109 纠正：**不自动续轮**；一轮没听出/失败就停在当前态，重试必须手动；灵动岛直接提供「重试」按钮（老板选后台开新一轮）。
@@ -27,6 +27,8 @@
 | T116 | 识曲小卡取消改灵动岛：开关文案/需求/计划/测试收口 | 已落码待验 | `RecognizeCopy.backgroundToggleTitle`「开启后台识别」+ detail「离开 App 也能继续听环境声，识曲状态显示在灵动岛；…」；`RecognizeActivityTests` 锚点、`RecognizeUITests` 文案同步；需求/计划已改；锁屏随系统实时活动自动呈现、不作交付目标 |
 | T117 | 显式「播放」动作（结果卡/灵动岛）同曲暂停不恢复 | 已落码待验 | `Playback.swift` QueueStarting 新增 `playAndStart`；`QueueStarter` = play 成功后若 snapshot.phase == .paused 发 `.command(.play)`；`RecognizeModel.playMain` 改走它；列表点行仍 `play`（T32）；`QueueStarterShuffleTests` +3；KB-0060 |
 | T118 | 仅 Wi-Fi 下载 + 蜂窝误拦已缓存（正在播放）分享 | 已落码待验 | `StreamServing` 新增 `resolveLocalOrCached`（StreamEngine 扩展实现，不触网）；`DownloadEngine+Share.beginShareDownload` 删前置 `blockedByNetwork`，`runShareResolve` 先本地/缓存命中 → `acceptShareResolved`，未命中才拦；`StreamEngineTests` +3、`ShareDownloadTests` +2；KB-0058 追加 |
+| T120 | 播放页多歌手弹层：未收录/无头像歌手头像兜底显示该歌手专辑封面（老板 00:37 截图 IMG_5492；参考旧版 resolveArtist/songCover） | 已落码待验 | 规则在 JZDomain 扩展 `ArtistSearchRules`：`songCover(from:artistName:)`（只认挂名记录，solo 优先合唱，URL 过 `CoverMatch.acceptableRemoteURL`）；Domain 端口 `ArtistCoverServing` + 唯一实现 `ArtistCoverLookup`（走唯一 `SearchServing`，`recordHistory=false`，复用 `displayCoverURLs`；G25 不许 Player 直接依赖 SearchServing，由 App 组合根 `AppContainer.artistCover` 装配）；`PlayerArtistSheet` 头像优先级：档案头像 → 搜到的挂名歌曲专辑封面 → 当前播放歌曲封面（`PlayerScreen` 传 `model.current?.coverURL`）→ 首字；单测 `ArtistCoverFallbackTests`；KB-0028 追加；待 CI/新包真机验 |
+| T122 | 锁屏/控制中心 Now Playing 进度条在拖动播放进度后不更新（与歌曲/歌词进度统一） | 已落码待验 | 根因：`PlaybackReducer` 的 `.seekSettled` 只 `settleSeek` 后返回空 effects，不触发 `.updateNowPlaying` → 锁屏 `ElapsedPlaybackTime` 仍是 seek 前旧值并继续按 rate 外推；修法：`.seekSettled`（有效令牌/当前代次）返回 `[.updateNowPlaying]`，经既有 `pushNowPlaying` 写新落点；测试 `PlaybackReducerTests.testSeekSettledClearsInFlightAndThenTicksApply` 断言 effects、`PlaybackEngineTests.testSeekSettledPushesLockScreenProgress` 断言锁屏写入音频实际落点（118.5）；KB-0009 追加；待 CI/新包真机验 |
 
 ## 2 验收（用户可观察）
 
@@ -50,6 +52,7 @@
 
 ## 5 KB 本轮（计划）
 
+- 2027-01-02：KB-0028 追加 T120（多歌手弹层未收录/无头像歌手头像兜底：按歌手名搜歌取挂名歌曲专辑封面 → 当前歌曲封面 → 首字；走唯一 SearchServing，recordHistory=false）；KB-0009 追加 T122（seek 落点确认后补 `.updateNowPlaying`，锁屏 Now Playing 进度与 App 内进度统一；根因=seekSettled 返回空 effects）；T119/T121 经老板确认不是 bug，未改码、无新卡。
 - 已更新（2027-01-01）：KB-0061 新增（T114 分享卡片重设计：仿 App 卡语言 + 内置霞鹜文楷子集 + 黑胶装饰 + 字体登记 4 处）；KB-0060 新增（T117 显式播放同曲暂停不恢复 → playAndStart）；KB-0058 追加 T118（Wi-Fi-only+蜂窝先看本地/缓存再拦联网）；KB-0059 追加 T116（小卡改灵动岛、开关文案）；KB-0057 追加慢 runner UI 测试五红复盘（tick 窗口、分享等待、隐藏 Tab isHittable、seek 后滑动被吞）；index 61 张，`kb.py check` 通过。
 - 之前已入库：识曲单轮不自动续轮 + 灵动岛动作（KB-0059）、分享取流跟播放同口径/临时目录隔离（KB-0058）、T112/T113/T115（KB-0059）；更多菜单收口属 UI 收口，无独立卡。
 

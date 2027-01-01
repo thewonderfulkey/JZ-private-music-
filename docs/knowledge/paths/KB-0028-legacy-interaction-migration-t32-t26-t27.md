@@ -53,6 +53,17 @@
 - 结构要点：不是只调颜色——先去掉“悬浮卡”的留白结构（不再像盖在页面上的浮窗），再用上圆角 + 底部安全区延展做成真正的底部面板；不能恢复 `.padding(.horizontal, 16)` / `.padding(.bottom, 24)`。
 - 防再犯：G36 R15/T35 要求 `UnevenRoundedRectangle`、`ignoresSafeArea(edges: .bottom)`、`topCornerRadius`，禁止旧留白，并要求 `floatingDarkSurface = Color.black.opacity(0.97)`；红例覆盖恢复底部留白与回退 0.86。
 
+## 追加（2027-01-02 · T120：多歌手弹层未收录/无头像歌手头像兜底）
+
+- **现象**：老板 2027-01-02 00:37 截图 `IMG_5492`：播放页多歌手选择卡里已收录的 `SawanoHiroyuki[nZk]` 有头像，未收录的 `Honoka Takahashi` 只有灰字母 H；旧版会显示该歌手的图，不能空着/字母占位。
+- **根因**：v3 迁移多歌手选择卡只迁了「有档案头像 / 首字占位」，漏迁旧版 `NowPlayingView.resolveArtist` 的头像兜底链：有档案 → `best.picURL` →（空）`fetchArtistCoverURL(artistID:)` →（空）`songCover`（当前播放歌曲封面）；未收录 → `fetchArtistSongCover(name:)`（按歌手名搜歌 → `ArtistSearchRules.songCover(records:artistName:)`：**只认确实挂他名字的记录**、solo 记录优先于合唱）→（没有）当前播放歌曲封面 → 名字首字（旧版 v2.4.163 口径，CHANGELOG 有据）。
+- **有效解法**：
+  - 规则（JZDomain 扩展 JZCore `ArtistSearchRules`，`Sources/JZDomain/Search/ArtistCoverFallback.swift`）：`songCover(from:artistName:)` 按唯一 `fold`/`uniqueNames` 判挂名，solo 优先、合唱兜底，封面 URL 过 `CoverMatch.acceptableRemoteURL`（拒歌手头像/无效图）；`ArtistCoverLookup` 实现 Domain 端口 `ArtistCoverServing.coverURL(artistName:)`：走唯一搜索入口 `SearchServing`（`SearchRequest(text: 歌手名, scope: .all, page: 1, recordHistory: false)`，复用 `displayCoverURLs` 回填），不另写搜索请求、不污染搜索历史。
+  - 视图（`PlayerArtistSheet`）：头像优先级 = 歌手自己档案头像 → 按歌手名搜到的挂名歌曲专辑封面（`coverFallbackURL`）→ 当前播放歌曲封面（`songCoverURL`）→ 首字占位；仅无头像（未收录/档案缺图）时才发起查封面。`PlayerScreen` 传 `model.current?.coverURL`；`ArtistCoverServing` 端口由 App 组合根（`AppContainer.artistCover = ArtistCoverLookup(search:)`）装配，经 `RootShellView` 透传。
+  - **G25 闸教训**：`JZFeatures/Player/**` 不许直接出现 `SearchServing`（心动第二源闸 R2）；不要加 `// gate-g25-ok` 逃逸，正确做法是定义 Domain 端口（`ArtistCoverServing`）+ 唯一实现（`ArtistCoverLookup`）+ 组合根装配，视图只依赖端口。
+- **与旧版差异**：v3 无 `fetchArtistCoverURL(artistID:)` 这一步（档案缺图时直接走搜歌封面）；单歌手静默路径不弹选择卡，歌手详情页头图仍只显示档案头像（不在本次范围）。
+- **防再犯**：单测 `ArtistCoverFallbackTests`（solo 优先 / 合唱兜底 / 不挂名 nil / 繁简 fold / 无效封面跳过 / `recordHistory=false` / 空名不发请求 / `displayCoverURLs` 回填）；UI 回归 `SystemSurfaceUITests` 多歌手 chooser 用例（未收录行文案不变）；老板口径：头像是「该歌手的专辑封面」，不能空/字母。
+
 ## 检索提示（下次遇到什么先看这张）
 
 - 「再点正在播的歌又重头加载 / 同曲重启 / 播放列表先显示顶部再跳 / 队列不居中 / 多歌手选择弹层难看 / 旧版是什么样 / 歌手弹层露底 / 选择卡不透明度」→ 先看这张 + 上面的 T35 追加；模式同 KB-0018。

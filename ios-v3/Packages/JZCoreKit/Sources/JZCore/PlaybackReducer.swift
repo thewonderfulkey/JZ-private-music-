@@ -76,7 +76,9 @@ public enum PlaybackReducer {
         case .seekSettled(let generation, let token, let position):
             guard generation == state.generation, state.pendingSeekToken == token else { return [] }
             state.settleSeek(position: position)
-            return []
+            // T122：落点确认后把锁屏/控制中心 Now Playing 进度同步到新位置（系统按 elapsed + rate 外推，
+            // 不重写就会永远按 seek 前的旧位置走）。
+            return [.updateNowPlaying]
 
         case .interruption(let began):
             return interruption(began, &state)

@@ -15,6 +15,8 @@ struct PlayerScreen: View {
     private let genre: GenreModel
     private let shareModel: ShareModel
     private let discoverRepository: (any DiscoverRepositoryProtocol)?
+    /// T120：未收录/无头像歌手的头像兜底（Domain 端口；按歌手名搜歌取挂名歌曲专辑封面）。
+    private let artistCover: (any ArtistCoverServing)?
     private let sheetColorScheme: ColorScheme
     private let onOpenArtist: (String) -> Void
 
@@ -36,6 +38,7 @@ struct PlayerScreen: View {
     init(model: PlayerModel, favorites: FavoriteModel, downloads: DownloadModel,
          genre: GenreModel,
          discoverRepository: (any DiscoverRepositoryProtocol)? = nil,
+         artistCover: (any ArtistCoverServing)? = nil,
          sheetColorScheme: ColorScheme = .light,
          onOpenArtist: @escaping (String) -> Void = { _ in },
          shareModel: ShareModel) {
@@ -45,6 +48,7 @@ struct PlayerScreen: View {
         self.genre = genre
         self.shareModel = shareModel
         self.discoverRepository = discoverRepository
+        self.artistCover = artistCover
         self.sheetColorScheme = sheetColorScheme
         self.onOpenArtist = onOpenArtist
     }
@@ -82,6 +86,8 @@ struct PlayerScreen: View {
                 if let discoverRepository {
                     PlayerArtistSheet(names: prompt.names,
                                       repository: discoverRepository,
+                                      artistCover: artistCover,
+                                      songCoverURL: model.current?.coverURL,
                                       onFound: { artist in pendingArtistDetail = artist },
                                       onFallbackSearch: { name in pendingArtistSearch = name })
                         .presentationDetents([.large])

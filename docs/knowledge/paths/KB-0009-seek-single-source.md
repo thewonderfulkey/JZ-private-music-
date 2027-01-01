@@ -37,6 +37,14 @@
 - Core 新增落点断言（M8-8 时 1690/0，新增 2 条）；
 - UI `PlayerUITests`：`testLyricsLineSeekAndBackToCurrent`、`testProgressSeekResetsManualLyricBrowsing` 等。
 
+## 追加（2027-01-02 · T122：锁屏/控制中心 Now Playing 进度也要吃到 seek 落点）
+
+- **现象**：老板 2027-01-02 报：App 内歌曲/进度条/歌词三者时间已统一，但推动播放页进度条后，**锁屏（悬浮播放栏/控制中心）上的歌曲进度不变**。
+- **根因**：`MPNowPlayingInfoCenter` 只在 `PlaybackEngine.pushNowPlaying()` 被 `.updateNowPlaying` effect 触发时写入 `MPNowPlayingInfoPropertyElapsedPlaybackTime`；iOS 按 elapsed + `PlaybackRate` 外推进度。`PlaybackReducer` 的 `.seekSettled` 只调 `state.settleSeek(position:)` 后 `return []`（seek 在途期间 tick 也被忽略），于是 `state.position` 变了但锁屏还拿 seek 前的旧 elapsed 外推 → 永远不变/错位。`.command(.seek)` 不推锁屏是对的（此时确认位置还没变）。
+- **有效解法**：`.seekSettled` 在代次/令牌有效、`settleSeek` 之后返回 `[.updateNowPlaying]`（单一 reducer 出口），经既有 `pushNowPlaying` 把音频确认的实际落点写进锁屏；暂停时 seek 同样写入（rate 0 + 新 elapsed）。
+- **防再犯**：`PlaybackReducerTests.testSeekSettledClearsInFlightAndThenTicksApply` 断言 seek 落地 effects == `[.updateNowPlaying]`；`PlaybackEngineTests.testSeekSettledPushesLockScreenProgress` 断言 Now Playing 收到一次更新且 position = 音频实际落点（118.5）；所有“状态跳变”的新事件都要同时考虑锁屏/系统面副作用（同 `.itemReady`/`.pause`/`.adoptQueue` 口径）。
+- **检索提示**：「锁屏进度不变 / 控制中心进度条不动 / 拖动进度条后锁屏没变 / ElapsedPlaybackTime / 锁屏 seek / 悬浮播放栏进度」。
+
 ## 检索提示（下次遇到什么先看这张）
 
 - “拖动进度条回跳”“seek 后时间不对”“歌词/进度条/音频三者不同步”“连续点进度条/歌词乱”“锁屏 seek 不一样”“拖动后‘回到当前’状态错”。

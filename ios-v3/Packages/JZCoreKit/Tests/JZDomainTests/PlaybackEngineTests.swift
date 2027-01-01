@@ -2033,6 +2033,28 @@ final class PlaybackEngineTests: XCTestCase {
                        "UI/歌词位置必须回到音频确认的实际落点")
     }
 
+    func testSeekSettledPushesLockScreenProgress() async {
+        let audio = FakeAudio()
+        let nowPlaying = FakeNowPlaying()
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())),
+                                nowPlaying: nowPlaying)
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+        let before = await nowPlaying.updated.count
+
+        await audio.setSeekLanding(118.5)
+        await engine.send(.command(.seek(120)))
+        await waitFor { await engine.snapshot().pendingSeekToken == nil }
+        await waitFor { await nowPlaying.updated.count > before }
+
+        let pushed = await nowPlaying.updated
+        XCTAssertEqual(pushed.count, before + 1, "T122：seek 落地后要推一次锁屏进度")
+        XCTAssertEqual(pushed.last?.position ?? -1, 118.5, accuracy: 0.001,
+                       "锁屏/控制中心进度必须是音频确认的实际落点")
+        XCTAssertEqual(pushed.last?.isPlaying, true, "播放中锁屏仍按播放速率外推")
+    }
+
     // MARK: - 切歌先停旧歌（问题 10）
 
     func testNextWhilePlayingPausesOldAudioBeforeLoad() async {
