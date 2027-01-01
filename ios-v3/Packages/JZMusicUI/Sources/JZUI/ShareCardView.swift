@@ -78,7 +78,7 @@ public struct ShareCardView: View {
                     + ShareCardMetrics.vinylGrooveStep * CGFloat(index)
                 let side = ShareCardMetrics.vinylSide * fraction
                 Circle()
-                    .strokeBorder(Color.white.opacity(0.055), lineWidth: 0.6)
+                    .strokeBorder(Color.white.opacity(0.05), lineWidth: 0.5)
                     .frame(width: side, height: side)
             }
             Circle()
@@ -267,9 +267,9 @@ private enum ShareCardMetrics {
     static let vinylLabelSide: CGFloat = 71.3
     static let vinylHoleSide: CGFloat = 5
     static let vinylLabelText = "JZ"
-    static let vinylGrooveCount = 10
+    static let vinylGrooveCount = 24
     static let vinylGrooveStart: CGFloat = 0.34
-    static let vinylGrooveStep: CGFloat = 0.068
+    static let vinylGrooveStep: CGFloat = 0.028
     static let vinylOffsetX: CGFloat = 174.7
     static let vinylOffsetY: CGFloat = 4
 
@@ -286,9 +286,9 @@ private enum ShareCardMetrics {
     static let placeholderRingWidth: CGFloat = 0.7
 
     // 信息块（区域：上 249.3 / 下 40.7）
-    static let infoWidth: CGFloat = 300
+    static let infoWidth: CGFloat = 306.7
     static let infoHeight: CGFloat = 190
-    static let infoOffsetX: CGFloat = 30
+    static let infoOffsetX: CGFloat = 26.7
     static let infoOffsetY: CGFloat = 249.3
     static let badgeHorizontal: CGFloat = 6.7
     static let badgeVertical: CGFloat = 2.7
