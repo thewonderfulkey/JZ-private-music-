@@ -1,60 +1,56 @@
-# HANDOFF · v3-M8-25（2026-12-31 23:1x，HEAD b953a984 + 未提交 T112/T113）
+# HANDOFF · v3-M8-25（2027-01-02 00:1x，HEAD d1186b79）
 
 ## 0 一句话状态
-原目标 T105–T110 进行中；老板 22:4x–23:0x 追加 T111–T114。已提交并 push `b953a984`（verify-fast 52985458784 绿、fast-ipa 52985453080 绿）：T109/T110 后台小卡 Intent 改 `postAndWaitForHandling` 等处理完再返回（修「后台重试起一轮后被挂起」）、实时活动 `relevanceScore`、KB-0057。**未提交**：T112（灵动岛倒计时改系统计时、只在阶段变化 update）、T113（App 图标长按「听歌识曲」改 SceneDelegate 冷/热启动）、UI targeted 三条慢 runner 时序失败的测试放宽。本地 core 测试与 gates 正在跑。**尚未交付**。
+本轮承接：完成 T105–T110、T114、T115、T116–T118。**代码已全部落码并推送 fix/m811（head d1186b79）；候选包 r70 = 2.5.26 (33) 已出（审核 17/17）；verify-fast 53160881922 success（2012/0）；ui-targeted 53160886655 跑中（scope 4 条）；等老板 r70 手动录屏验证（T114/T116/T117/T118），然后证据/双裁判/Release。** 手机离线（老板 2027-01-01 18:28 起）：Agent 出包+测试单，老板手动装包、一条连续录屏发交付群，Agent 拉取逐帧核对。
 
 ## 1 本轮目标与非目标
-- T105 更多菜单只留分享（心动留不感兴趣）；T106/T108 纸色分享卡片 + 一键自动歌曲分享；T107/T109/T110 识曲单轮/进行中离开不停/小卡（仅切 App）/手动重试（小卡重试按钮）/后台识别开关/结果收藏+继续识别；T111 分享页「闪」；T112 小卡每秒 update 导致灵动岛闪；T113 长按快捷入口直接到识曲 tab 并开始；T114 卡片重设计（老板：太丑，待分享跑通后）。
-- 不做：自动续轮、跨 App 悬浮窗/内录、绕过 iOS 实时活动权限（App 不能踢掉别的 App 的实时活动，只能 relevanceScore 排序）。
+- 要做什么：T105 播放页更多菜单收口；T106/T108 分享卡片与一键自动歌曲分享；T107/T109/T110 识曲灵动岛/单轮/手动重试/后台开关/结果动作；**T114 分享卡片重设计（老板三轮：太丑 → 仿「最新单曲/我的歌单」→ 选 D2a 黑胶：封面缩小居中、黑胶唱片右侧滑出、信息放大居中、霞鹜文楷内置字体、朱砂短线、底部居中）**；T115 识别自动弹灵动岛；T116 小卡改灵动岛文案；T117 结果/灵动岛「播放」暂停恢复；T118 仅 Wi-Fi 下载+蜂窝分享已缓存不拦；UI targeted 五红修复；出新包；证据包/双裁判/push/Release。
+- 明确不做：听歌识曲「小卡」（老板：不做了，用灵动岛代替）；T102/T104（老板取消）；自动续轮；跨 App 悬浮窗/内录；分享链接/二维码/签名；新字体仅用于分享卡片（不替换全局字体）。
 
-## 2 任务台账（逐项，不得省略）
-- [未开始] **T102** 接口失效容灾方案落地 — 仍待老板拍板 A/B/C。
-- [未开始] **T104** 酷我官方匿名取流受控验证 — 仍待老板授权 + 请求预算。
-- [进行中] **T105** 更多菜单收口 — r56/r59 真机已验（t105-more-menu.png / t105-heartbeat-menu.png）；UI targeted bb3689b8（52976273660）**failure 3 条**（见 §3）。
-- [进行中] **T106** 分享卡片/歌曲 — 卡片 r56 已验；歌曲按 T108 新口径待复验；**T114 要重新设计卡片**。
-- [进行中] **T107** 识曲离开不停 + 实时活动 + 快捷入口 — r63 真机验：单轮进行中 home 后继续（22:24:40 start / 22:24:40.068 home / 22:24:52 fail:tooQuiet，无自动续轮，`r63-diag-t109-fixed.txt`）；小卡在老板点「始终允许」后进入灵动岛（`r63-island-expanded.png`：识别失败 + 重试/查看结果）；快捷入口由 T113 修。
-- [进行中] **T108** 分享歌曲一键自动 — r63 真机可打开分享面板（歌曲模式，已下载《别离开》FLAC 显示徽标，`r63-share-new-1.png`）；**缓存命中分享（原 out-of-root 修复）与未缓存自动取流尚未在 r63/新包复验**。
-- [进行中] **T109** 识曲取消自动续轮 + 手动重试 — b953a984 修后台重试被挂起（r63：22:33:27 start 后到回前台 22:34:06 才继续；`r63-diag-after-retry2.txt`）；装新包验后台重试。
-- [进行中] **T110** 华为录屏补功能 — r63 真机：识曲页 Toggle「开启后台识别小卡」默认开 + 常显说明（`r63-03-recognize.png`）；小卡 noMatch/failed 重试+查看结果在灵动岛展开可见；取消/结果卡动作待验。
-- [进行中] **T111** 分享页「闪」 — r63 真机 8 帧（0.3s，正在播放）逐帧像素差只在灵动岛 Now Playing 波形区 (776..839,60..118)，分享面板本体稳定；暂停时 4 帧全同。待老板确认是否指灵动岛波形/或另修。
-- [进行中] **T112** 识曲小卡闪 — 代码已写未提交：快照加 `listeningEndsAt`，Widget 用 `Text(timerInterval:)/ProgressView(timerInterval:)`，模型 `hasSamePublishedContent` 去重（不再每秒 update）；单测已补。
-- [进行中] **T113** 长按快捷入口 — 代码已写未提交：AppDelegate `configurationForConnecting` 返回 `JZSceneDelegate`（冷启动 `connectionOptions.shortcutItem`、热启动 `windowScene performActionFor` 投 `.startRecognition`）；单测/闸待跑。
-- [未开始] **T114** 分享卡片重新设计（老板：太丑；等分享跑通后做）。
+## 2 任务台账（现行，未完成 10 项）
+- T105 [doing] 更多菜单只留分享 — r47 手动录屏已验（`device/r47-manual-more-menu-t328.png`）；UI 五红已修（见 §3）；待最终 UI 全绿 + Release。
+- T106 [doing] 分享形态 — 歌曲一键自动（T108）沿用 r47 验证；卡片按 T114 重做；待 r70 真机截图 + Release。
+- T107 [doing] 识曲离开不停+灵动岛+快捷入口 — r63/r65/r67/r47 已验证；T116 文案已落码；待 r70 验证 + Release。
+- T108 [doing] 分享歌曲一键自动 — r47 验证（关 Wi-Fi-only 后成功 36.4MB/2.7MB）；T118 已修分享拦截顺序；待 r70 验证仅 Wi-Fi 下载开+5G 分享正在播的歌。
+- T109 [doing] 识曲不自动续轮 + 手动重试 — r63/r65/r67 验证；待 Release。
+- T110 [doing] 华为细节 — r47 手动录屏大部分通过；T117 修「灵动岛播放暂停」；待 r70 验证 + Release。
+- T114 [doing] 分享卡片重设计 — 已选 D2a 黑胶并落码（`ShareCardView` 重写、霞鹜文楷 Medium OFL 子集 4,849,808 B 内置、DesignTokens 新令牌、Info.plist UIAppFonts、pbxproj Resources 登记）；样张 `evidence/v3-M8-25/t114-samples/round3/`；待 r70 真机录屏（卡片预览/发送/缺封面占位）。
+- T116 [doing] 小卡取消→灵动岛文案 — 已落码（开关「开启后台识别」+ 说明）；待 r70 真机看文案。
+- T117 [doing] 结果/灵动岛「播放」暂停恢复 — 已落码（`QueueStarting.playAndStart`，T32 列表点行不变，+3 单测）；待 r70 真机验证。
+- T118 [doing] 仅 Wi-Fi+蜂窝分享已缓存不拦 — 已落码（`StreamServing.resolveLocalOrCached`，先本地/缓存再拦，+5 单测）；待 r70 真机验证。
 
-## 3 未完成 / 阻塞 / 下一步
-1. 等 `.tmp-m825/core-t112.log`（WSL `verify.sh --core-only`）与 `.tmp-m825/gates-t112.log`（`run_all.py`）结果 → 修 → **commit + push** T112/T113/UI 测试 → dispatch `ios-v3-verify-fast.yml` + `ios-v3-fast-ipa.yml`（ci.py）。
-2. 拉新 fast-ipa artifact → qn_sign pipeline 安装 → 真机复验：
-   - T112：识曲开始→home→小卡倒计时原生走秒不闪（录屏/多帧 hash）；阶段变化才 update。
-   - T113：App 图标长按「听歌识曲」冷启动（开屏结束后跳识曲并自动开始）、热启动。
-   - T109：小卡「重试」在后台（home/桌面）真开新一轮（诊断 `recognize.start` 后 1s 内 `recognize.capture.early`），不切回 App；取消识别后台生效。
-   - T110：结果卡 播放/收藏/继续识别、取消识别、查看结果。
-   - T108：已下载直发、缓存命中分享（无 out-of-root、临时副本清理、缓存不删）、未缓存自动取流、缺封面提示、Downloads.json 不变。
-3. UI targeted：bb3689b8 的 3 条失败已按慢 runner 改测试（RecognizeUITests tick 400→1000 + settle 13.5、BackgroundToggle tick 500→800 + waitForResultCard 25s；SystemSurface `search.entry` 改 5s 收敛断言）；重跑 scope "PlayerUITests SystemSurfaceUITests RecognizeUITests"。
-4. 收尾（全部通过才交付）：版本 2.5.25 (32)、CHANGELOG/展示文档/plan；KB 补卡（T108/T109/T110/T111/T112/T113）；最终 verify-fast + ipa（audit）+ 装最终包 smoke；证据包/manifest；双裁判 PASS；push main；Release v2.5.25（不默认发群）。
+## 3 未完成 / 阻塞 / 半成品（新会话先做）
+1. 看 ui-targeted 53160886655（head d1186b79，scope `PlayerUITests/testLyricsLineSeekAndBackToCurrent`、`testShareCardPreviewGeneratesAndSends`、`testShareSongFreshAutoResolvesAndSends`、`SystemSurfaceUITests/testMoreMenuShareOpensShareSheet`）结果；若红拉日志修。历史：53143515270（0bc679d2，6 条 scope）只剩歌词 1 条红（4s 自动回位窗口 < 慢 runner 查询）→ 已加 `JZ_LYRIC_AUTO_RETURN_SECONDS=30`（AppContainer.makeTuning，仅 DEBUG+demo，正式默认 4s 不变）+ setUp 注入；本 head 应绿。
+2. 等老板按 `evidence/v3-M8-25/manual-test-r48.md` 用 **r70**（2.5.26 (33)）录一条连续视频发交付群；拉取（`python tools/notify/lark_fetch.py --limit 12 --out .tmp-m826/lark/r48`，chat_id oc_7415e1f3f566578d75b858996e5b39e8）逐帧核对：T114 卡片新样式（黑胶+居中+霞鹜文楷）/缺封面占位；T116 开关新文案；T117 灵动岛/结果页「播放」暂停恢复；T118 仅 Wi-Fi 下载开+5G 分享正在播的直接成功、未缓存仍拦；更多菜单/已下载分享回归。
+3. 未通过则修码/重出包（fast-ipa）；通过则：证据包（`evidence/v3-M8-25/README.md` 更新、manifest（照 M8-24 scripts/build_manifest.py））→ 双裁判（证据对账 + 功能，`tools/dev/judge-v3.md`）→ 文档（CHANGELOG 占位更新、plan 状态、HANDOFF）→ commit+push main+fix/m811 → GitHub Release v2.5.26（仅 r70 IPA）→ T105–T110/T114/T116–T118 标 done。
 
-## 4 当前分支 / worktree / 版本 / 真机
-- fix/m811，HEAD `b953a984` 已 push；未提交：`App/AppDelegate.swift`、`JZWidgets.swift`、`RecognizeModel.swift`、`RecognizeActivity.swift`、`RecognizeActivityPolicy.swift`、`RecognizeCopy.swift`、`RecognizeActivityTests.swift`、`UITests/RecognizeUITests.swift`、`UITests/SystemSurfaceUITests.swift`、本 HANDOFF（不要 `git add -A`，`.tmp-*`/历史 untracked 勿提交）。
-- 版本仍 2.5.24 (31)；无最终包。
-- 手机 iPhone 15 / iOS 27.2.1，已装 **r63 = bb3689b8**；实时活动权限：老板已点 JZ「始终允许」、全能签「不允许」。USB 已连、同 Wi-Fi（全能签 192.168.2.241:8080）。**注意**：真机测试时误点了《别离开》的收藏心形（已收藏→收藏），收尾前要还原为已收藏（或说明）。
+## 4 当前分支 / worktree / 版本
+- 分支 fix/m811，HEAD d1186b79（已 push）。未提交：`evidence/v3-M8-25/README.md`（更新）、`evidence/v3-M8-25/manual-test-r48.md`（新）、`docs/dev/HANDOFF.md`（本文件）——docs-only 提交（`[skip ci]`）。
+- 版本 2.5.26 (33)（Version.xcconfig）；候选包 **r70**：`evidence/v3-M8-25/ipa/final-d1186b79/JZ-Music-v2.5.26-d1186b7-r70-ios-unsigned.ipa`（10,748,246 B，sha256 `6476a71ba98f665e41476a79ae8cb43dd8d8c3a184a5d501a497888743a5576e`，audit 17/17；包内含 `LXGWWenKai-Medium.ttf` 4,849,808 B + Info.plist UIAppFonts）。上一版 r47（2.5.25 (32)）在手机上，已被 r70 取代。
+- 手机：离线（老板手里，可手动测试/录屏）；电脑默认输出音量在 T115 验证后已还原 0/静音（手动识曲测试前老板需把电脑音量开 100% 不静音）。
 
-## 5 证据 / 工具
-- `evidence/v3-M8-25/device/r63-*.png|txt`：`r63-03-recognize.png`（后台开关默认开）、`r63-diag-t109-fixed.txt`（22:24:40 start→home→51 capture→52 tooQuiet 无续轮）、`r63-island-expanded.png`（灵动岛展开：识别失败 重试/查看结果）、`r63-lock-now.png`（锁屏首次实时活动授权提示）、`r63-diag-after-retry2.txt`（22:33:27 后台 Intent 起一轮→22:34:06 前台才继续，b953a984 修）、`r63-flick-00..07.png`（分享面板逐帧差只在灵动岛）、`r63-share-new-1.png`（分享面板）、`r63-menu2.png`（菜单）。
-- 工具：`.tmp-m825/fast_actions.py`（**同连接** tap/hold/swipe/home/lock/shot/sleep + 时间戳，时间敏感操作必须用它，见 KB-0057）；`.tmp-m825/dev.py`（tap/shot/launch/kill）；`.tmp-m825/pull_tmp.py`（HouseArrest 拉文件）；`tools/dev/phone_tool.py`（clipboard-get/key home）。
-- CI：bb3689b8 verify-fast 52974722811 绿、fast-ipa 52974730230 绿；**ui-targeted 52976273660 failure**（RecognizeUITests testNoMatchStopsAndManualRetryStartsNextRound L150「手动重试应重新出现聆听倒计时」、testBackgroundToggleAndResultActions L248「取消后应回 idle，实际：听出来了」、SystemSurfaceUITests testRecognizeIntentStartsListening L69「识曲 Intent 不应停在发现页」）；b953a984 verify-fast 52985458784 绿、fast-ipa 52985453080 绿（artifact 未下载安装）。
+## 5 已验证据 / 判据
+- 本地（T114 落码后）：gates 66/66（`.tmp-m826/gates-t114.log`，599.9s）；`kb.py check` 61 张；`check_pbxproj_v3.py` 通过；G06/G12 通过。
+- CI（d1186b79）：verify-fast 53160881922 success（attempt2；attempt1 logic 偶发 `GenrePrefetchEngineTests.testLibraryPrefetchIsSerialAndPersists` 1 失败，与改动无关；重跑 2012/0）；fast-ipa 53160891681 success → r70；gates/adapters success；ui-targeted 53160886655 跑中。
+- 前次 UI targeted 52993537166（6847db86，29 tests/5 failures）→ 五红修复（tick 2000、等待 30s、歌词 demo 时长缝、隐藏 Tab AX→底栏选中态、分享/歌词重试）；53143515270（0bc679d2，6 tests）只剩歌词 1 条（已修）；53143505622（0bc679d2）logic 因测试参数顺序（`network` 须在 `local` 前）红 → 已修（StreamEngineTests）。
+- 真机：r47 手动录屏（`device/r47-manual-*.png`）；r63/r65/r67 证据；T114/T116/T117/T118 待 r70 录屏。
+- KB：KB-0057（追加慢 runner 五红复盘）、KB-0058（追加 T118）、KB-0059（追加 T116）、KB-0060（T117 新增）、KB-0061（T114 新增）；61 张。
 
-## 5b 本轮 KB
-- 已新增 **KB-0057**（时间敏感操作/真机测试纪律：慢工具命令不能插在动作之间；批处理+时间戳+诊断时间线；回前台别用 launch），index 57 张，`kb.py check` 通过。
-- 待补：T108 分享同口径/缓存副本坑、T109/T110 后台 Intent 保活（postAndWaitForHandling）、T111/T112 实时活动每秒 update 闪与 relevanceScore、T113 scene 生命周期快捷入口——真机验完同轮补卡。
+## 5b 本轮 KB（知识库本体）
+- 开工前查重：`kb.py search playAndStart/分享 缓存/UI 测试 tick` 无命中 → 新建；读了 KB-0057/0058/0059。
+- 已更新：KB-0060 新增、KB-0058/0059/0057 追加（提交 0bc679d2）；KB-0061 新增（提交 eed1dc28）；`kb.py check` 61 张通过。
+- `KB 本轮：已更新 KB-0057/0058/0059/0060/0061`。
 
-## 6 允许改 / 未动 / 风险
-- 允许改：识曲/实时活动（JZCore RecognizeActivity*/RecognizeCopy/RecognizeEngine/IntentInbox、JZMusicUI RecognizeModel/AppIntentRouter、App JZIntents/AppDelegate/RecognizeActivityPublisherLive、Widget JZWidgets）、分享（ShareSheet/ShareModel/ShareCardView，T114 重设计另开）、UI 测试、G28 闸/考试/README、需求与计划文档、KB。
-- 未动：下载主流程、旧线 ios/、App Group、播放/助眠/搜索。
-- 必须处理（已入台账）：T111 分享闪待确认、T112/T113 待装新包验、T114 卡片重设计（老板点名）、UI targeted 3 条失败。
+## 6 允许改 / 未动文件 / 风险
+- 允许改：识曲文案/播放入口/分享拦截顺序/分享卡片（ShareCardView/DesignTokens/字体资源/Info.plist/pbxproj）/版本/CHANGELOG/需求/计划/KB/证据/UI 测试时序。
+- 未动：下载主流程/记录/目录、旧线 ios/、App Group、CarPlay、搜索、全局字体（只新增分享卡片专用令牌与字体资源）。
+- 必须处理的风险（都已入台账编号）：T114/T116/T117/T118 待 r70 真机验证（T114/116/117/118 doing）；ui-targeted 待绿；最终证据/双裁判/Release 未做。T102/T104 已取消。
+- 注意：字体子集行：`LXGWWenKai-Medium.ttf`（4.85MB）已进仓库 + IPA（IPA 7.74MB → 10.75MB）；极少数非 GB2312/Big5 常用字由系统字体兜底。
 
 ## 7 新会话第一件事（≤3 条）
-1. 看 `.tmp-m825/core-t112.log` 与 `.tmp-m825/gates-t112.log` 结果；红就修；绿就 `git add` 本轮文件 → commit → push → dispatch verify-fast + fast-ipa（`.tmp-m825/ci.py dispatch ... --ref fix/m811`）。
-2. 下载 fast-ipa artifact → `Expand-Archive` → `python tools/dev/qn_sign.py pipeline <ipa> --out evidence/v3-M8-25/device/signed-<sha>` 装真机 → 按 §3.2 真机复验（时间敏感用 `.tmp-m825/fast_actions.py` 批处理；回前台用 App Library 图标不要 launch）。
-3. 跑 UI targeted（scope "PlayerUITests SystemSurfaceUITests RecognizeUITests"），然后走 §3.4 收尾。
+1. 读本文 §3；查 ui-targeted 53160886655 结果（`python .tmp-m825/ci.py info 53160886655`；红则 `logs` 拉日志修）。
+2. 等老板 r70 录屏并逐帧核对（T114/T116/T117/T118）；通过后更新 `evidence/v3-M8-25/README.md` + manifest + 双裁判 + CHANGELOG/plan/README + Release。
+3. 若老板反馈卡片/字体还要改：只改 `ShareCardView`/`DesignTokens`（G12 令牌）与样张，重出包复测。
 
 ## 8 旧会话 goal 状态
-- 旧会话 goal（session-ad1c68d7…）已暂停。本会话 goal goal-20cdd210-fcd3-4636-9f05-83b8112ec628（revision 1，active，maxGoalRounds=10）由 auto-handoff 暂停；承接会话以同一目标 create_goal 继续。
+- 本会话 goal `goal-643503f3-9a24-4a4b-a159-80793c3faf0c`（目标同 §1）active；若交接则按规矩 pause 旧 goal，新会话在 Private_music 工作区承接同一目标。
