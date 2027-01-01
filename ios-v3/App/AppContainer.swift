@@ -410,11 +410,8 @@ final class AppContainer {
 
         self.playlistImportModel = Self.makePlaylistImportModel(service: playlistImportService, discoverModel: discoverModel, factory: factory) // 导入/删除/清空后回调 → 发现页 myPlaylists 重读（不轮询）
 
-        // UI 对齐片：调参存储（文件端口只在 App 层；测试包编译才读写，正式包恒默认）。
-        let tuningPersistence = UITuningFilePersistence()
-        self.tuning = UITuningStore(persistence: tuningPersistence,
-                                    appVersion: tuningPersistence.appVersion,
-                                    build: tuningPersistence.build)
+        // UI 对齐片：调参存储（测试包才读写 ui-tuning.json；正式包恒默认；demo 时序缝见 makeTuning）。
+        self.tuning = Self.makeTuning(demo: demo)
     }
 
     // M6-S1/S2 发现页装配（discoverLoaderIDs / makeDiscoverSource / makeDiscoverLoaders /
@@ -553,5 +550,23 @@ private static func makeLyricsServing(demo: Bool,
     if demo { return DemoLyrics() }
     #endif
     return fallback
+}
+
+private static func makeTuning(demo: Bool) -> UITuningStore {
+    // 文件端口只在 App 层；测试包编译才读写 ui-tuning.json，正式包恒默认。
+    let persistence = UITuningFilePersistence()
+    let tuning = UITuningStore(persistence: persistence,
+                               appVersion: persistence.appVersion,
+                               build: persistence.build)
+    #if DEBUG
+    // UI 测试时序缝（同 JZ_RECOGNIZE_TICK_MS，仅 demo）：歌词手动浏览默认 4s 自动回位，
+    // 慢 runner 上 XCUITest 一次查询就可能超过 4s（KB-0057）；测试用环境变量延长窗口，
+    // 仍走同一个 UITuningStore 值，不改正式包默认行为（正式包无此读取）。
+    if demo, let raw = ProcessInfo.processInfo.environment["JZ_LYRIC_AUTO_RETURN_SECONDS"],
+       let seconds = Double(raw), seconds > 0 {
+        tuning.values.lyrics.autoReturnSeconds = seconds
+    }
+    #endif
+    return tuning
 }
 }

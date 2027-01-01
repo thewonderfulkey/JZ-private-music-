@@ -129,8 +129,8 @@ final class StreamEngineTests: XCTestCase {
         let local = FakeLocal()
         let target = Fixture.target()
         await local.set(file, for: target.trackID)
-        let engine = makeEngine(adapters: [], transport: FakeTransport(), local: local,
-                                network: FakeNetwork(offline: true))
+        let engine = makeEngine(adapters: [], transport: FakeTransport(),
+                                network: FakeNetwork(offline: true), local: local)
         let hit = await engine.resolveLocalOrCached(target)
         XCTAssertEqual(hit?.audio?.origin, .localFile)
     }

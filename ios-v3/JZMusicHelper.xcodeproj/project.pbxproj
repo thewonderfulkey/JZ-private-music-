@@ -56,6 +56,7 @@
 		AA00000000000000000000B8 /* afp_wasm_b64.js in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B5 /* afp_wasm_b64.js */; };
 		AA00000000000000000000B9 /* recognizer.html in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B6 /* recognizer.html */; };
 		AA00000000000000000000BA /* sandbox.bundle.js in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B7 /* sandbox.bundle.js */; };
+		AA000000000000000000F002 /* LXGWWenKai-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000F001 /* LXGWWenKai-Medium.ttf */; };
 		AA00000000000000000000CC /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CD /* LaunchScreen.storyboard */; };
 		AA00000000000000000000CE /* UITuningFilePersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CF /* UITuningFilePersistence.swift */; };
 		AA00000000000000000000E6 /* RecognizeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E4 /* RecognizeActivityAttributes.swift */; };
@@ -140,6 +141,7 @@
 		AA00000000000000000000B5 /* afp_wasm_b64.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = afp_wasm_b64.js; sourceTree = "<group>"; };
 		AA00000000000000000000B6 /* recognizer.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = recognizer.html; sourceTree = "<group>"; };
 		AA00000000000000000000B7 /* sandbox.bundle.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = sandbox.bundle.js; sourceTree = "<group>"; };
+		AA000000000000000000F001 /* LXGWWenKai-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = LXGWWenKai-Medium.ttf; sourceTree = "<group>"; };
 		AA00000000000000000000CD /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		AA00000000000000000000CF /* UITuningFilePersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITuningFilePersistence.swift; sourceTree = "<group>"; };
 		AA00000000000000000000D1 /* SplashUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashUITests.swift; sourceTree = "<group>"; };
@@ -228,6 +230,7 @@
 				AA0000000000000000000018 /* Assets.xcassets */,
 				AA00000000000000000000CD /* LaunchScreen.storyboard */,
 				AA00000000000000000000BB /* Recognizer */,
+				AA000000000000000000F003 /* Fonts */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -270,6 +273,14 @@
 				AA0000000000000000000012 /* JZMusicHelperUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AA000000000000000000F003 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000F001 /* LXGWWenKai-Medium.ttf */,
+			);
+			path = Fonts;
 			sourceTree = "<group>";
 		};
 		AA00000000000000000000BB /* Recognizer */ = {
@@ -411,6 +422,7 @@
 				AA00000000000000000000B8 /* afp_wasm_b64.js in Resources */,
 				AA00000000000000000000B9 /* recognizer.html in Resources */,
 				AA00000000000000000000BA /* sandbox.bundle.js in Resources */,
+				AA000000000000000000F002 /* LXGWWenKai-Medium.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

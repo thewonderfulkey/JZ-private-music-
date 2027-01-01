@@ -23,7 +23,7 @@
 | T108 | 分享歌曲改为一键自动：取消三档手选/低档确认；取流跟播放同口径、缓存命中不重取 | 进行中 | 已下载任意档直发；未下载走 `StreamServing.resolve(intent:)`（8s 预算）；播放缓存复制到临时目录后内嵌信息并清理副本；缓存/用户文件不删不改写 |
 | T109 | 识曲口径纠正：取消自动续轮；手动重试（识曲页+小卡重试按钮） | 进行中 | 删 `RecognizeSessionPolicy`/`startSession`/`recognize.session.retry`；小卡 noMatch/failed 保留并显示「重试」；`RetryRecognitionIntent`（LiveActivityIntent+AudioRecordingIntent，openAppWhenRun=false）后台开新一轮；识曲页结果外不再隐藏重试 |
 | T110 | 按华为识曲录屏补功能：后台小卡开关 + 小卡动作（取消/查看/播放/收藏/继续）+ 结果收藏/继续 | 进行中 | 新 SettingKey.recognizeBackground 默认开；`RecognizeActivitySnapshot.isFavorite`（兼容旧 JSON）；`CancelRecognitionIntent`（LiveActivityIntent 后台）；`PlayRecognizedIntent`/`ToggleRecognizedFavoriteIntent`（回 App 唯一播放/收藏入口）；Widget 动作行；结果卡 FavoriteButton + continue；识曲页 Toggle + 常显说明（不做定时 toast，G24）；真机验证小卡交互（T116：小卡取消改灵动岛） |
-| T114 | 分享卡片重设计（老板：太丑） | 待老板选型 | 三版样张已出：`evidence/v3-M8-25/t114-samples/`（A 封套 / B 衬纸 / C 拍立得，1080×1440，愿你+爱情转移+缺封面）；老板选后再改 `ShareCardView`/`ShareCardTests`（先样张后落码） |
+| T114 | 分享卡片重设计（老板：太丑） | 已落码待验 | 三轮回合：A/B/C 纸色版 → 老板「仿最新单曲/我的歌单」→ D/E/F → 老板选 D 并要「封面缩小、字放大居中、换有主题感字体、装饰填空白」→ D2a/b/c（黑胶/声波/朱印）→ 老板 2027-01-01 23:1x 选 **D2a 黑胶**。已落码：`ShareCardView` 重写（360×480pt：封面 200pt 居中、黑胶唱片右侧滑出、模糊封面底+黑 0.60+暗角、来源徽标、歌名 29.3pt 霞鹜文楷居中/两行自动缩、歌手 14、专辑 10、朱砂短线、底部「来自… · JZ 音乐」居中；无封面深墨底+占位）；`DesignTokens` 新令牌 + `Palette.shareCardBackdrop`；字体 `ios-v3/App/Resources/Fonts/LXGWWenKai-Medium.ttf`（OFL 子集 4.85MB）+ OFL.txt + Info.plist UIAppFonts + pbxproj Resources 登记；样张 `evidence/v3-M8-25/t114-samples/round3/`；待编译/CI/新包真机截图 |
 | T116 | 识曲小卡取消改灵动岛：开关文案/需求/计划/测试收口 | 已落码待验 | `RecognizeCopy.backgroundToggleTitle`「开启后台识别」+ detail「离开 App 也能继续听环境声，识曲状态显示在灵动岛；…」；`RecognizeActivityTests` 锚点、`RecognizeUITests` 文案同步；需求/计划已改；锁屏随系统实时活动自动呈现、不作交付目标 |
 | T117 | 显式「播放」动作（结果卡/灵动岛）同曲暂停不恢复 | 已落码待验 | `Playback.swift` QueueStarting 新增 `playAndStart`；`QueueStarter` = play 成功后若 snapshot.phase == .paused 发 `.command(.play)`；`RecognizeModel.playMain` 改走它；列表点行仍 `play`（T32）；`QueueStarterShuffleTests` +3；KB-0060 |
 | T118 | 仅 Wi-Fi 下载 + 蜂窝误拦已缓存（正在播放）分享 | 已落码待验 | `StreamServing` 新增 `resolveLocalOrCached`（StreamEngine 扩展实现，不触网）；`DownloadEngine+Share.beginShareDownload` 删前置 `blockedByNetwork`，`runShareResolve` 先本地/缓存命中 → `acceptShareResolved`，未命中才拦；`StreamEngineTests` +3、`ShareDownloadTests` +2；KB-0058 追加 |
@@ -50,7 +50,7 @@
 
 ## 5 KB 本轮（计划）
 
-- 已更新（2027-01-01）：KB-0060 新增（T117 显式播放同曲暂停不恢复 → playAndStart）；KB-0058 追加 T118（Wi-Fi-only+蜂窝先看本地/缓存再拦联网）；KB-0059 追加 T116（小卡改灵动岛、开关文案）；KB-0057 追加慢 runner UI 测试五红复盘（tick 窗口、分享等待、隐藏 Tab isHittable、seek 后滑动被吞）；index 60 张，`kb.py check` 通过。
+- 已更新（2027-01-01）：KB-0061 新增（T114 分享卡片重设计：仿 App 卡语言 + 内置霞鹜文楷子集 + 黑胶装饰 + 字体登记 4 处）；KB-0060 新增（T117 显式播放同曲暂停不恢复 → playAndStart）；KB-0058 追加 T118（Wi-Fi-only+蜂窝先看本地/缓存再拦联网）；KB-0059 追加 T116（小卡改灵动岛、开关文案）；KB-0057 追加慢 runner UI 测试五红复盘（tick 窗口、分享等待、隐藏 Tab isHittable、seek 后滑动被吞）；index 61 张，`kb.py check` 通过。
 - 之前已入库：识曲单轮不自动续轮 + 灵动岛动作（KB-0059）、分享取流跟播放同口径/临时目录隔离（KB-0058）、T112/T113/T115（KB-0059）；更多菜单收口属 UI 收口，无独立卡。
 
 ## 6 待处理细节（实现中确认）

@@ -65,6 +65,19 @@ public enum Typography {
     // 注意：播放页当前走 `PlayerVisualTuning`（歌名 28 / 歌手 20）；这两个常量当前无调用点，数值按旧版实际保留（20 不是 18）。
     public static let playerTitle = Font.system(size: 28, weight: .bold)
     public static let playerArtist = Font.system(size: 20, weight: .medium)
+
+    // T114 分享卡片（霞鹜文楷 Medium，随 App 内置：App/Resources/Fonts/LXGWWenKai-Medium.ttf + UIAppFonts；
+    // 字体缺失时系统自动兜底。卡片按 360×480pt 逻辑画布设计，3x 渲染 1080×1440。）
+    public static let shareCardTitle = Font.custom("LXGWWenKai-Medium", size: 29.3)
+    public static let shareCardArtist = Font.custom("LXGWWenKai-Medium", size: 14)
+    public static let shareCardAlbum = Font.custom("LXGWWenKai-Medium", size: 10)
+    public static let shareCardSource = Font.custom("LXGWWenKai-Medium", size: 8)
+    public static let shareCardMark = Font.custom("LXGWWenKai-Medium", size: 9.7)
+    public static let shareCardVinylLabel = Font.custom("LXGWWenKai-Medium", size: 8.7)
+    /// 卡片来源徽标（系统字，对应 App 内「最新单曲 / 我的歌单」卡的小胶囊）。
+    public static let shareCardBadge = Font.system(size: 8.3, weight: .semibold)
+    /// 卡片无封面占位的音符符号。
+    public static let shareCardNoteSymbol = Font.system(size: 44, weight: .light)
 }
 
 /// 播放页歌词字号三档（FR-LYR-011：跟随系统 / 大 / 特大，不覆盖系统动态字体）。
@@ -108,6 +121,8 @@ public enum Palette {
     public static let splashSurface = fixedColor(AppearanceTheme.light.surface)
     public static let splashAccent = fixedColor(AppearanceTheme.light.accent)
     public static let splashSecondaryText = fixedColor(AppearanceTheme.light.secondaryText)
+    /// T114 分享卡片：黑胶/无封面占位的固定深墨底（不随系统外观变化；ImageRenderer 渲染稳定）。
+    public static let shareCardBackdrop = Color(red: 0.078, green: 0.071, blue: 0.059)
 }
 
 public extension AppearanceMode {

@@ -10,6 +10,9 @@ final class PlayerUITests: XCTestCase {
         app = XCUIApplication()
         app.launchEnvironment["JZ_DEMO"] = "1"
         app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
+        // 歌词手动浏览默认 4s 自动回位；慢 runner 上 XCUITest 一次查询就可能超过 4s（KB-0057），
+        // 「回到当前」按钮会被自动回位收走 → demo 时序缝延长窗口（同 JZ_RECOGNIZE_TICK_MS 先例）。
+        app.launchEnvironment["JZ_LYRIC_AUTO_RETURN_SECONDS"] = "30"
         app.launch()
     }
 
@@ -104,7 +107,8 @@ final class PlayerUITests: XCTestCase {
         let send = element("share.card.send")
         XCTAssertTrue(send.waitForExistence(timeout: 5), "卡片模式缺分享按钮")
         send.tap()
-        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 10),
+        // 同分享歌曲两条：慢 runner 上 AX 查询 1–2s/次，渲染+分享+回调完成 10s 会紧（KB-0057）。
+        XCTAssertTrue(waitForLabel(element("share.status"), equalTo: "已分享", timeout: 30),
                       "卡片分享完成后应显示已分享，实际：\(element("share.status").label)")
         attachScreen("分享卡片-已发送")
     }
@@ -225,10 +229,11 @@ final class PlayerUITests: XCTestCase {
         XCTAssertTrue(waitForLabelChange(position, from: before, timeout: 10),
                       "连续两次点第 3 行后位置文本没变化")
 
-        // seek 后播放页会动画滚回当前行（onChange(seekRevision) → scrollToCurrent(animated: true)）。
+        // seek 后播放页会动画滚回当前行（onChange(seekRevision) → scrollToCurrent(animated: true)）；
         // 慢 runner 上紧跟着的 swipe 可能在这次滚动动画/重排期间被吞（2027-01-01 ui-targeted
-        // 52993537166 红在此，同文件 testProgressSeekResetsManualLyricBrowsing 先滑再 seek 就过）。
-        // 先等动画落定再滑；一次没出现再滑一次（仍必须真出现「回到当前」——不是放过）。
+        // 52993537166 红在此）。先等动画落定再滑；一次没出现再滑一次（仍必须真出现「回到当前」）。
+        // 手动浏览的 4s 自动回位在慢 runner 上比一次查询还短 → setUp 已用
+        // JZ_LYRIC_AUTO_RETURN_SECONDS=30 延长窗口（demo 时序缝，KB-0057）。
         settle()
         app.swipeUp()
         if !element("player.lyrics.back").waitForExistence(timeout: 5) {

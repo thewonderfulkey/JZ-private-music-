@@ -3303,6 +3303,62 @@
      "note": "新增：T117 根因（adoptQueue 不恢复暂停）、playAndStart 修法、3 条事件序列单测"
     }
    ]
+  },
+  {
+   "id": "KB-0061",
+   "title": "分享卡片 T114 重设计：仿 App 内「最新单曲/我的歌单」卡语言 + 内置 OFL 字体子集（霞鹜文楷）+ 黑胶装饰",
+   "type": "rule",
+   "areas": [
+    "分享",
+    "卡片设计",
+    "字体与资源",
+    "设计令牌"
+   ],
+   "keywords": [
+    "分享卡片",
+    "T114",
+    "卡片太丑",
+    "最新单曲",
+    "我的歌单",
+    "黑胶唱片",
+    "霞鹜文楷",
+    "LXGW WenKai",
+    "字体",
+    "OFL",
+    "字体子集",
+    "fontTools",
+    "UIAppFonts",
+    "Songti SC",
+    "Kaiti SC",
+    "ShareCardView",
+    "深色模糊底",
+    "白字居中"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0061-share-card-redesign-bundled-wenkai-font.md",
+   "created": "2027-01-01",
+   "updated": "2027-01-01",
+   "links": [
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZUI/ShareCardView.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZUI/DesignTokens.swift",
+    "file:ios-v3/App/Resources/Fonts/LXGWWenKai-Medium.ttf",
+    "file:ios-v3/App/Resources/Fonts/OFL.txt",
+    "file:ios-v3/App/Resources/Info.plist",
+    "file:ios-v3/JZMusicHelper.xcodeproj/project.pbxproj",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Home/DiscoverCards.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/MyPlaylists/PlaylistImportCard.swift",
+    "file:evidence/v3-M8-25/t114-samples/round3/T114-D2样张对比.png",
+    "kb:KB-0058",
+    "task:T114"
+   ],
+   "source": "2027-01-01 老板三次反馈（太丑 → 仿最新单曲/我的歌单 → D 版要封面缩小/字放大居中/换有主题感字体/装饰填空白 → 选 D2a 黑胶）+ 样张与落码",
+   "summary": "T114 分享卡片重设计：仿 App 发现页「最新单曲/我的歌单」卡（封面 + 模糊封面底 + 深色压暗 + 白字 + 胶囊）；封面缩到 200pt 居中、黑胶唱片右侧滑出填空白、信息放大居中；主题字体不能依赖 iOS 可下载的宋/楷，须内置 OFL 字库子集（霞鹜文楷 Medium 4.85MB，UIAppFonts + pbxproj 四处登记）。",
+   "changes": [
+    {
+     "date": "2027-01-01",
+     "note": "新增：T114 三轮选型、D2a 黑胶落码规格、霞鹜文楷子集/入包/许可步骤、G12 令牌与防再犯"
+    }
+   ]
   }
  ]
 }
