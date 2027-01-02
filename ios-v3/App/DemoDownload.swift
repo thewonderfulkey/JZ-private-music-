@@ -22,7 +22,7 @@ actor DemoDownloadServing: DownloadServing {
     /// 默认 `seed()`（7 条）保持不变，不影响既有下载页用例。
     static func seed(count: Int) -> [DownloadItem] {
         guard count > 0 else { return seed() }
-        let base = Date(timeIntervalSince1970: 1_800_000_000)
+        let base = Date(timeIntervalSince1970: 1_800_000_000) // gate-g01-ok 演示数据
         var items: [DownloadItem] = []
         items.reserveCapacity(count)
         for index in 1...count {

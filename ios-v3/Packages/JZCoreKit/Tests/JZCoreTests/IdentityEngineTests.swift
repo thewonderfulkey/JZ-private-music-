@@ -102,6 +102,25 @@ final class IdentityEngineTests: XCTestCase {
         XCTAssertFalse(IdentityEngine.singerMatches(["周杰伦"], ["张学友"]))
     }
 
+    /// T124（M8-26）：同名不同演唱者的两首歌不能因为共享作曲/企划名（SawanoHiroyuki[nZk]）被判成同一录音。
+    func testDifferentVocalistsUnderSharedProjectAreDifferentRecordings() {
+        let mizuki = RecordingRef(title: "Avid",
+                                  artists: ["SawanoHiroyuki[nZk]", "瑞葵"],
+                                  album: "Avid / Hands Up to the Sky", duration: 250)
+        let honoka = RecordingRef(title: "Avid",
+                                  artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                                  album: "Avid / Hands Up to the Sky", duration: 251)
+        XCTAssertEqual(IdentityEngine.verdict(mizuki, honoka), .different,
+                       "共享企划名不等于同一演唱者：不同演唱者的同名歌必须判不同录音")
+        XCTAssertEqual(IdentityEngine.verdict(honoka, mizuki), .different)
+    }
+
+    /// 合法的多歌手署名仍要匹配：一方是另一方的子集（合唱署名 vs 单人署名）算同一演唱者。
+    func testSingerMatchesSubsetStillMatches() {
+        XCTAssertTrue(IdentityEngine.singerMatches(["周杰伦", "费玉清"], ["费玉清"]))
+        XCTAssertTrue(IdentityEngine.singerMatches(["SawanoHiroyuki[nZk]"], ["SawanoHiroyuki[nZk]", "瑞葵"]))
+    }
+
     func testClassifyVersionDefaultsToStudio() {
         XCTAssertEqual(IdentityEngine.classifyVersion("晴天"), .studio)
         XCTAssertEqual(IdentityEngine.classifyVersion("Hello"), .studio)

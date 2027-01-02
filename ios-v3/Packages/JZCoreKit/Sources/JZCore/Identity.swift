@@ -128,7 +128,12 @@ public enum IdentityEngine {
         let ta = singerTokens(a)
         let tb = singerTokens(b)
         if ta.isEmpty || tb.isEmpty { return true }
-        if !ta.isDisjoint(with: tb) { return true }
+        // T124（M8-26）：同一演唱者 = 两边歌手集合相等或一方包含另一方（合唱署名 vs 单人署名、
+        // 企划名 vs 企划名+演唱者）。**不能只凭任意一个共享 token 就判同一演唱者**：两首同名歌
+        // 共享作曲/企划名（如 "SawanoHiroyuki[nZk]"）但各自演唱者不同（瑞葵 vs たかはしほのか）时，
+        // 是两首不同的录音；旧规则会让跨平台补源/缓存/下载换用另一歌手的音频（同名不同歌手串音 bug）。
+        if ta == tb { return true }
+        if ta.isSubset(of: tb) || tb.isSubset(of: ta) { return true }
         let sa = ta.sorted().joined()
         let sb = tb.sorted().joined()
         return sa.contains(sb) || sb.contains(sa)
