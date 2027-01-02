@@ -455,19 +455,19 @@ final class DownloadsUITests: XCTestCase {
 
     // MARK: - M8-26 T123：681 首大库首屏窗口 + 触底继续加载
 
+    /// T123（可证伪）：
+    /// 1) 关掉「footer 露脸自动加载」（仅 demo 夹具 `JZ_DEMO_DOWNLOAD_PAGING_NO_AUTO=1`）——
+    ///    footer 留在屏上可读：首屏自动补行后「已显示 80 / 681 首」；点「继续加载」每次 +24（80→104→128）；
+    ///    104 后第 102 行（演示歌曲 580）出现。
+    /// 2) 默认用户路径（自动加载开）——滚到底自动出下一拍，第 102 行（演示歌曲 580）出现。
+    /// 3) 搜索把窗口重置到首屏：最远行 演示歌曲 001 仍能筛出并渲染。
     func testLargeLibraryPagingFirstFrameAndLoadMore() {
-        let big = XCUIApplication()
-        big.launchEnvironment["JZ_DEMO"] = "1"
-        big.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
-        big.launchEnvironment["JZ_DEMO_DOWNLOAD_COUNT"] = "681"
-        big.launch()
-
-        func any(_ id: String) -> XCUIElement {
-            big.descendants(matching: .any).matching(identifier: id).firstMatch
+        func any(_ target: XCUIApplication, _ id: String) -> XCUIElement {
+            target.descendants(matching: .any).matching(identifier: id).firstMatch
         }
-        func row(_ text: String) -> XCUIElement {
-            big.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
-                                             "downloads.row", text)).firstMatch
+        func row(_ target: XCUIApplication, _ text: String) -> XCUIElement {
+            target.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                                "downloads.row", text)).firstMatch
         }
         func shown(from label: String) -> Int? {
             guard let range = label.range(of: "已显示 "),
@@ -482,109 +482,101 @@ final class DownloadsUITests: XCTestCase {
             }
             return condition()
         }
-
-        let tab = big.buttons["tab.downloads"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 20), "没有下载 Tab")
-        let t0 = Date()
-        tab.tap()
-        XCTAssertTrue(big.buttons["downloads.row"].firstMatch.waitForExistence(timeout: 10),
-                      "切到下载 Tab 后 10s 内没有出现第一行")
-        let elapsed = Date().timeIntervalSince(t0)
-        // 只打印、不当阈值：#117 实测 13.416s 里 XCUITest 自己的 tap 开销≈6.2s（find/interrupt/synthesize）
-        // + wait-for-idle≈4.1s，测的是测试框架而不是 App；T126 的可证伪时间阈值由
-        // evidence/v3-M8-26/t126/tab-switch-framediff.py 在真机录屏上量（叠加帧 ≤0.10s）。
-        print("T123_TAB_SWITCH_SECONDS=\(String(format: "%.3f", elapsed))")
-
-        // 头部首数仍是完整筛选结果 681（窗口只影响渲染行数，不影响统计/全选/播放范围）
-        let count = any("downloads.count")
-        XCTAssertTrue(count.waitForExistence(timeout: 10), "下载页没有首数")
-        XCTAssertTrue(count.label.contains("681"), "首数应仍为完整库 681 首：\(count.label)")
-
-        // 滚到底：footer（已显示 X / 681 首）与继续加载行；断言「自动补到 80」「每次 +24」。
-        // 注意：app.swipeUp() 从屏幕中心起手会落在固定头部（U55 教训），必须从列表可见带内拖动。
-        let searchField = big.textFields["downloads.search"]
-        let bandTop = searchField.exists ? searchField.frame.maxY + 8 : big.frame.height * 0.55
-        let bandBottom = max(bandTop + 80, big.frame.height - 170)
-        func dragList(up: Bool, distance: CGFloat = 350) {
-            let x = big.frame.midX
+        func makeApp(noAuto: Bool) -> XCUIApplication {
+            let target = XCUIApplication()
+            target.launchEnvironment["JZ_DEMO"] = "1"
+            target.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
+            target.launchEnvironment["JZ_DEMO_DOWNLOAD_COUNT"] = "681"
+            if noAuto { target.launchEnvironment["JZ_DEMO_DOWNLOAD_PAGING_NO_AUTO"] = "1" }
+            target.launch()
+            return target
+        }
+        func dragList(_ target: XCUIApplication, up: Bool, distance: CGFloat = 350) {
+            let searchField = target.textFields["downloads.search"]
+            let bandTop = searchField.exists ? searchField.frame.maxY + 8 : target.frame.height * 0.55
+            let bandBottom = max(bandTop + 80, target.frame.height - 170)
+            let x = target.frame.midX
             let startY = up ? min(bandBottom - 12, bandTop + distance + 12)
                             : max(bandTop + 12, bandBottom - distance - 12)
             let endY = up ? max(bandTop + 12, startY - distance)
                           : min(bandBottom - 12, startY + distance)
-            let origin = big.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+            let origin = target.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
             origin.withOffset(CGVector(dx: x, dy: startY))
                 .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: endY)))
         }
-        // footer 两种入口都记：Text `downloads.paging`（已显示 X / 681 首）与按钮
-        // `downloads.loadMore`（继续加载 N 首（还有 H 首没显示）→ shown = 681 - H）。
-        // ui #118 教训：不能在看到第 102 行时就 break —— 底部行会触发自动 +24 把 footer 推走，
-        // 先滚到 footer 再继续滚，才能依次记录 80 → 104 → 128…（仍断言 farRow 最终出现）。
-        let paging = any("downloads.paging")
-        let loadMore = big.buttons["downloads.loadMore"]
-        let farRow = row("演示歌曲 580")
-        var footerShown: [Int] = []
-        var footerTotal: Int?
-        func recordFooter() {
-            if paging.exists {
-                let label = paging.label
-                if let value = shown(from: label) {
-                    if footerTotal == nil, let range = label.range(of: " / ") {
-                        footerTotal = Int(label[range.upperBound...].prefix { $0.isNumber })
-                    }
-                    if footerShown.last != value { footerShown.append(value) }
-                    return
+        func openDownloads(_ target: XCUIApplication) {
+            let tab = target.buttons["tab.downloads"]
+            XCTAssertTrue(tab.waitForExistence(timeout: 20), "没有下载 Tab")
+            let t0 = Date()
+            tab.tap()
+            XCTAssertTrue(target.buttons["downloads.row"].firstMatch.waitForExistence(timeout: 10),
+                          "切到下载 Tab 后 10s 内没有出现第一行")
+            let elapsed = Date().timeIntervalSince(t0)
+            // 只打印、不当阈值（XCUITest 自己的 tap/idle 开销；真机帧差见 evidence/v3-M8-26/t126）。
+            print("T123_TAB_SWITCH_SECONDS=\(String(format: "%.3f", elapsed))")
+            let count = any(target, "downloads.count")
+            XCTAssertTrue(count.waitForExistence(timeout: 10), "下载页没有首数")
+            XCTAssertTrue(count.label.contains("681"), "首数应仍为完整库 681 首：\(count.label)")
+        }
+        func scrollToFooter(_ target: XCUIApplication, expected: Int) -> Int? {
+            let paging = any(target, "downloads.paging")
+            let button = target.buttons["downloads.loadMore"]
+            var last: Int?
+            for _ in 0..<80 {
+                if paging.exists, let value = shown(from: paging.label) {
+                    last = value
+                    if value == expected, button.exists, button.isHittable { return value }
                 }
+                dragList(target, up: true)
+                _ = RunLoop.current.run(until: Date().addingTimeInterval(0.1))
             }
-            if loadMore.exists {
-                let label = loadMore.label
-                if let range = label.range(of: "还有 "),
-                   let value = Int(label[range.upperBound...].prefix { $0.isNumber }) {
-                    // 按钮只说「还有 H 首没显示」；681 是本次 demo 夹具总数（同 downloads.count 断言）。
-                    let shown = 681 - value
-                    footerTotal = 681
-                    if footerShown.last != shown { footerShown.append(shown) }
-                }
-            }
-        }
-        var sawFarRow = false
-        for _ in 0..<48 {
-            recordFooter()
-            if farRow.exists && farRow.isHittable { sawFarRow = true }
-            if sawFarRow && footerShown.count >= 3 { break }
-            dragList(up: true)
-            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-        }
-        print("T123_FOOTER_SHOWN=\(footerShown) far=\(sawFarRow)")
-        XCTAssertFalse(footerShown.isEmpty, "滚到底没有分页 footer（downloads.paging/loadMore）")
-        if let first = footerShown.first {
-            print("T123_FOOTER_FIRST=\(first)")
-            // 首屏 8 → 每拍 +4 自动补到 80 之后才可能滚到底看到 footer；停在 8/32 之类会在这里被抓到。
-            XCTAssertGreaterThanOrEqual(first, 80, "首屏应自动补到 80 行后才触底（footer 首见=\(first)）：T123 补行回退")
-            XCTAssertEqual((first - 80) % 24, 0, "footer 已显示数应为 80 + 24k：\(first)")
-        }
-        XCTAssertEqual(footerTotal, 681, "footer 总数应为 681")
-        XCTAssertTrue(sawFarRow, "触底继续加载后第 102 行（演示歌曲 580）仍未出现：分页继续加载未生效")
-        // 继续滚到底再观察 footer：每次触底自动/手动加载应再 +24（旧版口径 pageStep=24）。
-        XCTAssertGreaterThanOrEqual(footerShown.count, 2,
-                                    "只观察到一次 footer 计数，无法验证每次 +24：\(footerShown)")
-        if footerShown.count >= 2 {
-            var sawStep24 = false
-            for i in 1..<footerShown.count {
-                let delta = footerShown[i] - footerShown[i - 1]
-                XCTAssertGreaterThan(delta, 0, "footer 计数应递增：\(footerShown)")
-                XCTAssertEqual(delta % 24, 0, "分页每次应按 +24 步进：\(footerShown)")
-                if delta == 24 { sawStep24 = true }
-            }
-            XCTAssertTrue(sawStep24, "没有观察到一次 +24 步进：\(footerShown)")
+            print("T123_FOOTER_LAST=\(String(describing: last)) expected=\(expected)")
+            return last
         }
 
-        // 搜索：窗口重置到首屏，远行（第 681 首附近的 001）也能被筛出来并渲染
+        // ── 1) 手动 footer（关掉自动加载，仅 demo 夹具）：80 → 104 → 128，每次 +24。
+        let big = makeApp(noAuto: true)
+        openDownloads(big)
+        let searchField = big.textFields["downloads.search"]
+        XCTAssertTrue(searchField.waitForExistence(timeout: 10), "下载页没有搜索框")
+        XCTAssertEqual(scrollToFooter(big, expected: 80), 80,
+                       "首屏自动补行后 footer 应为「已显示 80 / 681 首」")
+        let paging = any(big, "downloads.paging")
+        XCTAssertTrue(paging.label.contains("681"), "footer 总数应为 681：\(paging.label)")
+        let loadMore = big.buttons["downloads.loadMore"]
+        XCTAssertTrue(loadMore.exists, "footer 没有「继续加载」按钮")
+        let farRow = row(big, "演示歌曲 580")
+        XCTAssertFalse(farRow.exists && farRow.isHittable,
+                       "窗口 80 时第 102 行（演示歌曲 580）不应已加载/可见")
+        loadMore.tap()
+        XCTAssertEqual(scrollToFooter(big, expected: 104), 104, "点一次「继续加载」应 +24 到 104")
+        XCTAssertTrue(farRow.waitForExistence(timeout: 8),
+                      "104 加载后第 102 行（演示歌曲 580）应出现")
+        let loadMore104 = big.buttons["downloads.loadMore"]
+        XCTAssertTrue(loadMore104.exists, "104 footer 没有继续加载按钮")
+        loadMore104.tap()
+        XCTAssertEqual(scrollToFooter(big, expected: 128), 128, "再点一次「继续加载」应 +24 到 128")
+        print("T123_FOOTER_SHOWN=[80, 104, 128]")
+
+        // 搜索：窗口重置到首屏，远行（最末的 001）也能被筛出来并渲染
         let search = big.textFields["downloads.search"]
-        XCTAssertTrue(search.waitForExistence(timeout: 10), "下载页没有搜索框")
         search.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         search.typeText("演示歌曲 001")
         big.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
-        XCTAssertTrue(wait(10) { row("演示歌曲 001").exists }, "搜索后第 681 行没有渲染（窗口未重置）")
+        XCTAssertTrue(wait(10) { row(big, "演示歌曲 001").exists }, "搜索后第 681 行没有渲染（窗口未重置）")
+
+        // ── 2) 默认用户路径（自动加载开）：footer 露脸自动出下一拍，第 102 行（580）出现。
+        big.terminate()
+        let auto = makeApp(noAuto: false)
+        openDownloads(auto)
+        let autoFar = row(auto, "演示歌曲 580")
+        var autoSawFar = false
+        for _ in 0..<40 {
+            if autoFar.exists { autoSawFar = true; break }
+            dragList(auto, up: true)
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        XCTAssertTrue(autoSawFar, "默认自动加载：滚到底应自动加载下一拍（第 102 行 演示歌曲 580 出现）")
     }
 
     /// 等系统文件选择器（UIDocumentPicker）出现：以系统「取消/Cancel」键为可见信号，**不点它**。

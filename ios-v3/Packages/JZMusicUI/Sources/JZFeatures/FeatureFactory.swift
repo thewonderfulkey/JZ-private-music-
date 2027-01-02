@@ -64,8 +64,10 @@ public struct FeatureFactory {
     }
 
     public func makeDownloadModel(serving: any DownloadServing,
-                                  losslessUpgrade: (any LosslessUpgradeServing)? = nil) -> DownloadModel {
-        DownloadModel(service: serving, losslessUpgrade: losslessUpgrade)
+                                  losslessUpgrade: (any LosslessUpgradeServing)? = nil,
+                                  autoLoadsNextPage: Bool = true) -> DownloadModel {
+        DownloadModel(service: serving, losslessUpgrade: losslessUpgrade,
+                      autoLoadsNextPage: autoLoadsNextPage)
     }
 
     /// T81/T90 曲风视图模型：唯一真值源 `GenreStore` 与后台预取队列由 App 组合根构造后注入。

@@ -22,9 +22,7 @@ final class DownloadDuplicateUITests: XCTestCase {
 
     /// 打开播放页 → 下载面板 → 选「高品」：库里已有同录音 → 出现已存在词条 + 三个动作。
     private func openDuplicatePrompt() {
-        let mini = app.buttons["player.mini"]
-        XCTAssertTrue(mini.waitForExistence(timeout: 20), "演示迷你播放条没出现")
-        mini.tap()
+        openPlayer()
         let download = app.buttons["player.download"]
         XCTAssertTrue(download.waitForExistence(timeout: 10), "播放页没有下载按钮")
         download.tap()
@@ -32,6 +30,21 @@ final class DownloadDuplicateUITests: XCTestCase {
         let tier = app.buttons["sheet.download.tier.high"]
         XCTAssertTrue(tier.waitForExistence(timeout: 5), "下载面板没有高品档位")
         tier.tap()
+    }
+
+    /// 与 PlayerUITests.openPlayer 同款兜底：冷启后第一次点迷你条可能落在转场里（#123 首测实测
+    /// 播放页 10s 内没出下载按钮）→ 播放页没开再点一次，等播放页稳定后再查按钮。
+    private func openPlayer() {
+        let mini = app.buttons["player.mini"]
+        XCTAssertTrue(mini.waitForExistence(timeout: 20), "演示迷你播放条没出现")
+        mini.tap()
+        if !playerIsOpen(timeout: 6) { mini.tap() }
+        XCTAssertTrue(playerIsOpen(timeout: 8), "播放页没打开")
+    }
+
+    private func playerIsOpen(timeout: TimeInterval = 0) -> Bool {
+        if app.buttons["player.close"].waitForExistence(timeout: timeout) { return true }
+        return element("player.title").exists
     }
 
     func testExistingDownloadShowsFullEntryAndCancel() {

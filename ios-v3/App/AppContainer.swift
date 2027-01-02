@@ -325,7 +325,15 @@ final class AppContainer {
             offsets: offsets,
             settings: settings, heartbeat: heartbeat.engine
         )
-        self.downloads = factory.makeDownloadModel(serving: downloadService, losslessUpgrade: losslessUpgradeService)
+        let autoLoadsNextPage: Bool
+        #if DEBUG
+        autoLoadsNextPage = !(demo && ProcessInfo.processInfo.environment["JZ_DEMO_DOWNLOAD_PAGING_NO_AUTO"] == "1")
+        #else
+        autoLoadsNextPage = true
+        #endif
+        self.downloads = factory.makeDownloadModel(serving: downloadService,
+                                                  losslessUpgrade: losslessUpgradeService,
+                                                  autoLoadsNextPage: autoLoadsNextPage)
         self.genre = Self.makeGenreServices(
             files: files, local: localAudio, diagnostics: diagnostics, factory: factory,
             network: network, externalLookups: !demo, playback: playback,

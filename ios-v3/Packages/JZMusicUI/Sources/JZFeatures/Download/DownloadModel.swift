@@ -97,15 +97,21 @@ public final class DownloadModel {
     private let service: any DownloadServing
     /// T76 无损升级服务（可选：demo/旧接线不注入时不显示入口，不影响下载本身）。
     public let losslessUpgrade: (any LosslessUpgradeServing)?
+    /// T123：下载页列表底部的继续加载行露脸时，是否自动加载下一页（旧版口径，默认 true）。
+    /// 仅 DEBUG UI 夹具可用 `JZ_DEMO_DOWNLOAD_PAGING_NO_AUTO=1` 关掉，以便确定性断言
+    /// footer「已显示 X / 681 首」与手动「继续加载」每次 +24；真实用户路径保持自动加载。
+    public let autoLoadsNextPage: Bool
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var listener: Task<Void, Never>?
     @ObservationIgnored private var autoDismissTask: Task<Void, Never>?
 
     public init(service: any DownloadServing,
-                losslessUpgrade: (any LosslessUpgradeServing)? = nil) {
+                losslessUpgrade: (any LosslessUpgradeServing)? = nil,
+                autoLoadsNextPage: Bool = true) {
         self.service = service
         self.losslessUpgrade = losslessUpgrade
+        self.autoLoadsNextPage = autoLoadsNextPage
     }
 
     /// 默认档：跟设置里的音质口径一致（`SettingsPolicies.defaultQuality`）。

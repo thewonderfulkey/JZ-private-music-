@@ -342,6 +342,7 @@ extension DownloadsScreen {
 
     /// 底部「继续加载」行露脸：同一窗口只自动加载一次（避免 onAppear 反复触发/加载中被重复触发）。
     private func autoLoadMoreIfNeeded() {
+        guard model.autoLoadsNextPage else { return }
         guard autoLoadArmedLimit != visibleLimit else { return }
         guard DownloadListPaging.hasMore(sortedVisibleItems, limit: visibleLimit) else { return }
         autoLoadArmedLimit = visibleLimit
