@@ -28,7 +28,8 @@ public enum JapaneseReading {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed.contains(where: { isJapaneseScript($0) }) else { return nil }
         let cf = trimmed as CFString
-        guard let locale = CFLocaleCreate(kCFAllocatorDefault, "ja_JP" as CFString) else { return nil }
+        let localeIdentifier: CFLocaleIdentifier = "ja_JP"
+        guard let locale = CFLocaleCreate(kCFAllocatorDefault, localeIdentifier) else { return nil }
         let length = CFStringGetLength(cf)
         guard let tokenizer = CFStringTokenizerCreate(
             kCFAllocatorDefault, cf, CFRange(location: 0, length: length),
