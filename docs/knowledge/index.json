@@ -3422,7 +3422,9 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadHeaderContainer.swift",
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadSupportViews.swift",
     "kb:KB-0018",
-    "task:T123"
+    "task:T123",
+    "kb:KB-0065",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/FavoriteIdentityIndex.swift"
    ],
    "source": "2027-01-02 老板反馈下载 tab 延迟 681 首 + 旧版 v2.4.53 真机 perf 证据（41b90e20）+ v3 代码核查",
    "summary": "v3 下载页丢失旧版首屏分页（681 行一次进 List 首帧，每行 contextMenu/swipeActions/行级 .id）；修法=JZCore DownloadListPaging（首屏 8 → 每拍 +4 补到 80 → 触底 +24）+ DownloadListQuery.displayOrdered + 底部继续加载行 + 懒挂载 + 去 .id，G36 R16 锚点/红例守住。",
@@ -3430,6 +3432,10 @@
     {
      "date": "2027-01-02",
      "note": "新增：T123 根因（旧版 v2.4.53 真机 perf 同型证据）、分页策略与展示顺序、窗口渲染/懒挂载/定位扩窗、UI 681 夹具与 G36 锚点"
+    },
+    {
+     "date": "2027-01-02",
+     "note": "追加 T126：首屏补行 18 拍会放大 body 重算；listContent 只算一次 displayOrdered，心形改走 FavoriteIdentityIndex（见 KB-0065）"
     }
    ]
   },
@@ -3534,6 +3540,57 @@
     {
      "date": "2027-01-02",
      "note": "新增：老板在 T124 修复中追加的修复前范围判断规则；同步 AGENTS §0-H 与 skill；T124 两类身份问题作正反例"
+    }
+   ]
+  },
+  {
+   "id": "KB-0065",
+   "title": "列表心形热路径不得逐行做完整身份判定（切 Tab 卡顿）：FavoriteIdentityIndex 先歌名分桶 + 记忆",
+   "type": "rule",
+   "areas": [
+    "列表性能",
+    "收藏心形",
+    "身份判定",
+    "下载 Tab"
+   ],
+   "keywords": [
+    "切 tab 卡顿",
+    "下载 tab 更卡",
+    "首屏补行",
+    "心形慢",
+    "isFavorite",
+    "FavoriteIdentityIndex",
+    "recordingRef",
+    "classifyVersion",
+    "逐行身份",
+    "热路径",
+    "r73",
+    "T126",
+    "T124"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0065-list-hot-path-identity-favorite-lookup.md",
+   "created": "2027-01-02",
+   "updated": "2027-01-02",
+   "links": [
+    "kb:KB-0062",
+    "kb:KB-0063",
+    "kb:KB-0064",
+    "kb:KB-0008",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/FavoriteIdentityIndex.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoriteModel.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+    "file:tools/gates/g38_identity_two_classes.py",
+    "file:tools/gates/g36_m8_10_contracts.py",
+    "file:evidence/v3-M8-26/t126/perf-before-after.log",
+    "task:T126"
+   ],
+   "source": "2027-01-02 15:0x 老板 r73 录屏：最新包切 Tab 更卡；r73 录屏逐帧冻结 0.27s + WSL 微基准 + G36/G38 锚点",
+   "summary": "列表每行/view 每次 body 求值都调 FavoriteModel.isFavorite(track) 时，若逐行构造 RecordingRef（classifyVersion 扫标题+专辑）会在 681 首补行（18 拍、~790 行）和任意长列表/切 Tab 时冻结主线程；修法=FavoriteIdentityIndex 先按歌名核心 identityKey 分桶、桶命中才构造 RecordingRef 并走唯一 sameRecordingExactTitle，按 TrackID+元数据指纹记忆；DownloadsScreen 每 body 只算一次 displayOrdered/sections（不再 5–6 次）。G38/G36 锚点与 FavoriteIdentityIndexTests 守住。",
+   "changes": [
+    {
+     "date": "2027-01-02",
+     "note": "新增：T126 r73 切 Tab 更卡根因（T124 逐行身份 + T123 补行重算）与 FavoriteIdentityIndex 修法、G38/G36 锚点、微基准证据"
     }
    ]
   }

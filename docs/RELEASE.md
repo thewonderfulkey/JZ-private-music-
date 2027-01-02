@@ -17,8 +17,8 @@
 只改 `ios-v3/App/Version.xcconfig`：
 
 ```text
-MARKETING_VERSION = 2.5.27
-CURRENT_PROJECT_VERSION = 34
+MARKETING_VERSION = 2.5.28
+CURRENT_PROJECT_VERSION = 35
 ```
 
 App、Widget、包名和审计脚本都读这一处。不要在其他地方重复写版本号。
@@ -45,7 +45,7 @@ bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITest
 bash tools/dev/run_ui_tests.sh "DiscoverUITests/testChartHeaderCollapsesWithScroll" 1
 ```
 
-当前基线（2027-01-02，v2.5.27）：33 道闸 + 33 场考试 = 66 项；Core/Domain 2,019 条；适配器 53 条；UI 80 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线判红。
+当前基线（2027-01-02，v2.5.28）：34 道闸 + 34 场考试 = 68 项；Core/Domain 2,045 条；适配器 53 条；UI 81 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线判红。
 
 ## 4. CI 五条线
 
@@ -76,7 +76,7 @@ python3 tools/dev/audit_ipa_v3.py --ipa <ipa> --out build/ipa-audit.json
 
 1. 工作区干净，提交确实改了 `ios-v3/` 产品代码，不是只改 docs 或版本号。
 2. 包内 App 与 Widget 版本等于 `Version.xcconfig`；Widget 已嵌入；URL scheme 为 `jzmusic`；无 entitlements 与 App Group。
-3. 包审计 16/16；主二进制与历史包不同，避免出现版本号变了但代码没进包。
+3. 包审计 17/17；主二进制与历史包不同，避免出现版本号变了但代码没进包。
 4. 逻辑断言、适配器、相关 UI 与真机风险项的证据齐全。
 
 ## 6. 发布
@@ -86,15 +86,15 @@ python3 tools/dev/audit_ipa_v3.py --ipa <ipa> --out build/ipa-audit.json
 - 对外交付使用 `python tools/notify/lark.py --title … --file <ipa> --note`，一次只发最终包；发送后用 `lark_fetch.py` 复核文件名与大小。
 - 一个候选只出一个最终包。Android 与 Windows 不发布。
 
-## 7. 当前版本（v2.5.27 / 34）
+## 7. 当前版本（v2.5.28 / 35）
 
 | 项 | 值 |
 |---|---|
-| 产品提交 | `1df36063` |
-| 构建 | fast-ipa #71（CI run 53171584569） |
-| IPA | `JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa` |
-| 大小 | 10754376 B |
-| SHA-256 | `3bdeb0572f7fe86c5d3f1edc9fa85d61fa35c08d0c79fabb248e789f77e4bfbf` |
+| 产品提交 | `f3d2e756` |
+| 构建 | fast-ipa #74（CI run 53267422731） |
+| IPA | `JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa` |
+| 大小 | 10798985 B |
+| SHA-256 | `feb4952482b614c2b2726bcdd1c4a0b1e3b9023beb9e5c7981e952c6719933a5` |
 | 审计 | 17/17 |
-| 证据 | `evidence/v3-M8-25/` |
-| 说明 | 更多菜单只留分享；分享卡片重做（黑胶+霞鹜文楷）与一键自动分享；识曲灵动岛/单轮手动重试/快捷入口；多歌手弹层未收录歌手头像显示专辑封面；锁屏/控制中心进度随拖动同步 |
+| 证据 | `evidence/v3-M8-26/` |
+| 说明 | 下载 Tab 首屏分页（8→80→+24）；同名歌曲身份两类问题（歌手别名同录音合并；不同歌手/不同版本/现场专辑区分，不再互相串音）；r73 切 Tab 更卡修复（T126：收藏心形热路径 FavoriteIdentityIndex + 下载页单次排序）；KB-0064 修复前范围判断规则 + KB-0065 列表热路径 |

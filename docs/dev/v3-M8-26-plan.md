@@ -1,6 +1,6 @@
-# v3-M8-26 计划（2027-01-02：T123 下载 Tab 打开延迟 + T124 同名歌曲身份两类问题）
+# v3-M8-26 计划（2027-01-02：T123 下载 Tab 打开延迟 + T124 同名歌曲身份两类问题 + T126 r73 切 Tab 更卡）
 
-> 状态：进行中（T123 已落码 + UI 用例待最终绿；T124 已按老板 13:25 两类问题重做，待最终 CI/证据）。需求来源：老板 2027-01-02 原话（T123 下载延迟；T124 同名两行 LilaS 串音 + 13:25 两类问题补充）。历史对照：T123 旧线 `ios/JZMusicHelper/Models/DownloadItem.swift` 的 `DownloadListPaging` + `Views/DownloadsTabView.swift`（commit `41b90e20`，v2.4.53）；T124 旧身份语义 KB-0063、KB-0051、KB-0028。
+> 状态：进行中（T123/T124 已落码待最终 CI/证据；**T126 已按老板 15:0x 录屏修复落码**；老板 15:0x 要求先不出过程包，全部台账问题做完后只出一个最终包）。需求来源：老板 2027-01-02 原话（T123 下载延迟；T124 同名两行 LilaS 串音 + 13:25 两类问题补充；14:5x r73 录屏「最新包2.5.28切换到tab页更卡了」+ 「先不用给我出过程包了，所有的问题台账全部做完之后给我出一个最终包即可」）。历史对照：T123 旧线 `ios/JZMusicHelper/Models/DownloadItem.swift` 的 `DownloadListPaging` + `Views/DownloadsTabView.swift`（commit `41b90e20`，v2.4.53）；T124 旧身份语义 KB-0063、KB-0051、KB-0028。
 
 ## 0 历史查重（0-B / 0-C）
 
@@ -12,6 +12,7 @@
 
 - **T123 = 一类问题**：不是某一首歌慢，而是 v3 下载页根本没有任何首屏窗口/分页能力；任何大下载库都会在首屏把全部行描述交给 List。**底层修**：JZCore 唯一分页策略 + 窗口渲染 + 懒挂载 + 定位扩窗 + G36 锚点/红例。
 - **T124 = 一类问题**：不是给 LilaS 加特判；身份引擎缺少「同一歌手跨语言/括号别名 = 同一首」与「相似歌手/同名不同版本 = 不同录音」两类输入。凡搜索、收藏、补源、缓存、下载、封面都要按同一引擎处理；写正反例测试 + G38 锚点/红例。**禁止**硬编码 LilaS/Avid、只放宽阈值、清缓存、延迟报错或只在单个调用点加 if。
+- **T126 = 一类问题**（2027-01-02 15:0x 老板 r73 录屏）：不是某一屏偶发；T124 把收藏心形判定改成逐行做完整身份（`RecordingRef` + `classifyVersion` + `identityKey` + 同录音），T123 的首屏补行（8→80，18 拍）让 `DownloadsScreen` body 连算 18 次，`listContent` 每 body 又重复 5–6 次 `displayOrdered(683)` —— 任意长列表/任意切 Tab/任意补行都会放大。**底层修**：`FavoriteIdentityIndex`（歌名核心先分桶、桶命中才做完整身份、记忆）+ listContent 每 body 只算一次排序/分组/窗口 + G38/G36 锚点。**禁止**：只放缓补行频率、按页面特判跳过心形、延迟/节流掩盖。
 
 ## 1 T123 根因（只读调查 + 旧版实测证据）
 
@@ -73,22 +74,57 @@
 4. 测试：IdentityEngine（别名同录音、Live 专辑不同、括号别名、专辑版本）；SearchEngine（别名合并、Live 分开）；SearchRescue（别名接受、Live 双向拒绝）；StreamEngine（别名缓存、Live 双向拒绝）；LibraryFavorites（别名去重/Live 保留/读盘折叠）；IdentityPolicies（SearchDedupePolicy 两类）。
 5. 闸：G38（身份两类契约）+ 考试；更新测试基线。
 
+## 4.5 T126（2027-01-02 15:0x 老板 r73 录屏：切 Tab 更卡）
+
+### 4.5.1 现象与证据
+
+- 老板 14:5x 在交付群发 r73（2.5.28 (35)，产品提交 0c2c60e2）录屏 `om_x100b7cbda619c8a0b06041feb90e594`（65.43s，540×1168，sha256 `c570ae80…62c2`）：「最新包2.5.28切换到tab页更卡了」；随后：「先不用给我出过程包了，所有的问题台账全部做完之后给我出一个最终包即可」。
+- 逐帧：00:03.50–00:03.77「发现 → 下载」交叉淡变**冻结在叠加帧 0.27s**（连续 8 帧帧差 ≈0.01），3.77s 直接跳到完成态；下载列表滚动期间掉帧。核对：`evidence/v3-M8-26/device/r73-manual-verification.md`、`evidence/v3-M8-26/t126/`。
+- r73 同时验证了 T124 的别名合并（收藏只剩一条 LilaS 04:05、搜 `lilas` 原版一条 + 其它版本/歌手保留、播放 QQ 原版 たかはしほのか）；r73 是候选包，**不再交付**。
+
+### 4.5.2 归类（KB-0064）
+
+- **T126 = 一类问题**：不是某一屏偶发。T124 把 `FavoriteModel.isFavorite(_ track:)` 从 `state.contains(id)`（O(1)）改成逐行构造 `RecordingRef`（`classifyVersion` 扫标题+专辑 → `identityKey` → `sameRecordingExactTitle`）；T123 首屏补行 8→80（每拍 +4，18 拍）让 `DownloadsScreen` body 连算 18 次，`listContent` 每个 body 又读 5–6 次 `sortedVisibleItems`（每次 `displayOrdered` 重排 683 首 + 分组）。任何长列表/切 Tab/补行都会放大。
+- 微基准（WSL release，683 首 + 21 条收藏）：逐行 `isFavorite` 补行 8→80 共 792 次 = **46.79 ms**（改前便宜路径 ≈0.03ms）；一个 body 6 次 `displayOrdered(683)` = 6.91 ms。修复后 `FavoriteIdentityIndex` 同名场景 = **0.43 ms**；单次 `displayOrdered` = 1.25 ms。证据 `evidence/v3-M8-26/t126/perf-before-after.log`。
+
+### 4.5.3 判据（用户可观察）
+
+- R1：切到下载 Tab 的首屏过渡（发现→下载）不再冻结/掉帧；首屏仍先出 8 行并自动补到 80（T123 口径不变）。
+- R2：补行/滚动期间不出现「合成帧卡住 0.27s + 突然跳完」的观感；原有分页/触底 +24/搜索/全选/定位/删除/左滑长按全部不回归。
+- R3：收藏心形与 T124 口径完全不变：同歌手别名同录音亮心、studio/live 不同版本不亮、不同歌手不亮（正反例测试 + 真机 r73 录屏）。
+- R4：其它列表（搜索/发现/收藏/最近播放）切 Tab 与滚动同样受益，不得只修下载页。
+- R5：禁止 symptom 掩盖与临时方案（只放缓补行频率、按页面特判跳过心形、延迟/节流、把问题推给用户）。
+
+### 4.5.4 修法（产品提交）
+
+- 新增 `JZCore/FavoriteIdentityIndex.swift`：按 `IdentityEngine.identityKey(title:)` 先分桶；桶命中才构造 `RecordingRef` 并走唯一 `IdentityEngine.sameRecordingExactTitle`；TrackID + 元数据指纹记忆（收藏变化重建索引）。
+- `FavoriteModel.isFavorite(_ track:)`：`state.contains(id)` 快路径 → `favoriteIndex.matches(track)`；不在 FavoriteModel 逐行构造 `RecordingRef` / 算 identityKey。
+- `DownloadsScreen.listContent`：每 body 只算一次 `ordered = sortedVisibleItems` / `paged` / `sections` / `hasMore`；`scheduleFill` 只用常量做前置闸；`fillStep` 按完整筛选结果算一次目标。
+- 闸/测试：`FavoriteIdentityIndexTests` 7 条；G38 增锚点/红例；G36 R16 增锚点/红例。
+
+### 4.5.5 T126 允许改 / 未动 / 影响面
+
+- 允许改：`JZCore/FavoriteIdentityIndex.swift`（新增）、`JZFeatures/Library/FavoriteModel.swift`、`JZFeatures/Download/DownloadsScreen.swift`、`JZCoreTests/FavoriteIdentityIndexTests.swift`、G36/G38/考试、测试基线、需求/计划/KB/证据。
+- 未动：T124 身份判定规则（IdentityEngine/sameRecording*/别名/版本类）、收藏存储格式、下载状态机/记录/文件语义、播放队列、分页口径（8/80/+4/+24）、旧线 `ios/`。
+- 影响面：所有用 `FavoriteModel.isFavorite(track)` 的列表/心形（下载、收藏、搜索、发现、最近播放、迷你条、播放页动作、识曲结果）——只改查询热路径，结果口径由 `FavoriteIdentityIndexTests` 与既有 G38/收藏测试钉住；下载页 body 计算次数。
+
 ## 5 验证与交付计划
 
-- 本地：WSL `swift test --package-path ios-v3/Packages/JZCoreKit` → **2038 tests / 0 failures**（通过后回填最终值）；`python tools/gates/run_all.py`（**34 道闸 + 34 场考试 = 68 项**，含 G36 T123 + G38 T124）；`python tools/dev/kb.py check` **64 张**。
-- CI：最终产品提交后 verify-fast（logic 2038/0）、ui-targeted（T123 单用例 UI + 受影响的 Favorites/Downloads/Player 类）、fast-ipa（r73 = 2.5.28 (35)）——先前 15786916/r72 的 T124 代码已被更正，r72 作废不出交付。
-- 证据：`evidence/v3-M8-26/`（README、manifest 脚本、CI run/jobs、local 日志、身份只读元数据 `identity/`、device、delivery、judge）；双裁判（证据对账 + 功能）PASS。
-- 真机：r73 发给老板验证（T123：681 首切下载 Tab 无延迟/滑到底加载；T124：两行 LilaS 各自取流/下载不再互相串用，T124 的两类规则随包验证）。
-- Release：最终通过后 GitHub Release v2.5.28（唯一 r73 IPA）、push main、飞书交付群、台账 T123/T124 done。
+- 本地：WSL `swift test --package-path ios-v3/Packages/JZCoreKit` → **2045 tests / 0 failures**（T126 后；T123/T124 时 2038）；`gates` 34 道 + 34 场考试 = 68 项全绿（629.1s，`evidence/v3-M8-26/local/gates-t126.log`）；`python tools/gates/run_all.py`（**34 道闸 + 34 场考试 = 68 项**，含 G36 T123/T126 + G38 T124/T126）；`python tools/dev/kb.py check` **65 张**。
+- CI（head `f3d2e756`）：verify-fast **#127 success**（run 53267417699，logic **2045/0**）；fast-ipa **#74 success**（run 53267422731）→ **最终包 r74**（10,798,985 B，sha256 `feb49524…33a5`，audit 17/17）；ui-targeted **#115**（run 53267427441，scope DownloadsUITests FavoritesUITests）**success**（第 1 次 19/1 为 `downloads.edit` 上 `kAXErrorCannotComplete` 环境失败，自动重试；第 2 次 20/0、TEST SUCCEEDED；DownloadsUITests 16/16 含 681 首分页用例 445.7s，FavoritesUITests 4/4）。
+- 证据：`evidence/v3-M8-26/`（README、manifest 脚本、CI run/jobs、local 日志、t126 基准、identity 只读元数据、device、delivery、judge）；双裁判（证据对账 + 功能）PASS。
+- 交付方式（老板 15:0x）：**不出过程包**；所有台账问题完成并验证后只发一个最终包。
+- Release：最终通过后 GitHub Release v2.5.28（唯一最终 IPA）、push main、飞书交付群、台账 T123/T124/T126 done。
 
 ## 6 KB 本轮
 
-- **KB-0062**（T123 下载 Tab 首屏分页）+ **KB-0063**（2027-01-02 更正：歌手身份两类问题，上一版把别名当不同录音的无效尝试已记入）+ **KB-0064**（新增：修复前先定范围——小范围实例问题 vs 一类问题；老板 2027-01-02 13:46 指示，同步 AGENTS §0-H 与 skill）。
-- `docs/knowledge/index.json` **64 张**，`kb.py check` 通过。
+- **KB-0062**（T123 下载 Tab 首屏分页；追加 T126 补行放大说明）+ **KB-0063**（2027-01-02 更正：歌手身份两类问题；上一版把别名当不同录音的无效尝试已记入）+ **KB-0064**（新增：修复前先定范围——小范围实例问题 vs 一类问题；老板 2027-01-02 13:46 指示，同步 AGENTS §0-H 与 skill）+ **KB-0065**（新增：列表心形热路径不得逐行做完整身份判定；T126 r73 切 Tab 更卡 → FavoriteIdentityIndex + body 单次排序 + 闸）。
+- `docs/knowledge/index.json` **65 张**，`kb.py check` 通过。
 
 ## 7 待确认 / 风险
 
-- T123 UI 单用例（681 首）在旧 code 的 run 因 runner 启动极慢；需要最终 head 上确认 16 条 DownloadsUITests 有 PASS；若红按测试滚动/断言竞态修（footer 一露脸自动 +24 移走，不能断言 footer 存在）。
-- T124 的 Live 2023 版本在不同平台的标题/歌手写法可能不同；当前规则用「歌手别名归一 + 版本类（标题+专辑）+ 严格同名核心」处理，宁可不合并/不补源也不串音；真机需验证两行 LilaS 各自独立、以及同歌手别名同录音只出现一条。
+- T123 UI 单用例（681 首）在旧 code 的 run 因 runner 启动极慢（#114 仍在跑）；需要最终 head 上确认 DownloadsUITests + FavoritesUITests PASS；若红按测试滚动/断言竞态修（footer 一露脸自动 +24 移走，不能断言 footer 存在）。
+- T124 的 Live 2023 版本在不同平台的标题/歌手写法可能不同；当前规则用「歌手别名归一 + 版本类（标题+专辑）+ 严格同名核心」处理，宁可不合并/不补源也不串音；r73 录屏已验证收藏/搜索/播放的别名合并，Live 版播放/下载未复测。
 - 真实平台搜索只读元数据只取到原版与 Live 相关收录；未对 Live 版做下载/播放请求（遵守低频红线）。
-- T123 性能在真机上需老板装 r73 实测；UI 用例会打印 `T123_TAB_SWITCH_SECONDS` 作参考，不能替代真机。
+- T123/T126 性能：WSL 微基准 + r73 录屏帧差已量化；最终包真机复测需老板装最终包（老板要求只出最终包）。
+- 最终包产品提交在与 T123/T124 同一版本 `2.5.28 (35)` 上重建（版本未发布过）；旧 r72（15786916，T124 第一轮错误方向）与 r73（0c2c60e2，T126 前候选）均不作交付。
