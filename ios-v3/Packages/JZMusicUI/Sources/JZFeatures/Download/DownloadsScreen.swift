@@ -253,7 +253,10 @@ extension DownloadsScreen {
     /// 再清搜索词并延后一帧定位；目标行还没进窗口时先扩窗（旧版 `revealRowForCurrentSong` 口径），
     /// 下一拍再滚动；否则交给 `locator` 给出「不在列表」Toast。
     private func locate(proxy: ScrollViewProxy) {
-        let allItems = DownloadListQuery.sortedAll(model.visibleItems)
+        // T123/T126：定位的完整顺序、索引与 `pagedItems` 必须是同一个展示顺序 displayOrdered
+        // （active → completed → failed）；`sortedAll` 把 failed 排在 completed 前面，索引错位会让
+        // 已完成目标过度扩窗、失败目标扩到不含自己的窗口（随后报「不在列表」）。
+        let allItems = DownloadListQuery.displayOrdered(model.visibleItems)
         let allTracks = allItems.map(\.track)
         let rows = pagedItems
         let tracks = rows.map(\.track)
@@ -294,7 +297,8 @@ extension DownloadsScreen {
     }
 
     private var pagingRestCount: Int {
-        DownloadListPaging.restCount(sortedVisibleItems)
+        // T126：补行每拍都要拿这个数；不排序（`restCount(visible:)` 与 `displayOrdered` 后的 restCount 同口径）。
+        DownloadListPaging.restCount(visible: model.visibleItems)
     }
 
     /// 搜索/筛选变化：窗口回到首屏并重新分块补行（旧版 `.onChange(of: appliedQueryKey)` 同款）。

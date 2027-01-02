@@ -447,6 +447,7 @@ struct DownloadsScreen: View {
         let paged = DownloadListPaging.page(ordered, limit: visibleLimit)
         let sections = DownloadListQuery.groups(paged)
         let hasMore = DownloadListPaging.hasMore(ordered, limit: visibleLimit)
+        let rest = DownloadListPaging.restCount(visible: items)
         return emptyList
     }
     private var editButton: some View {
@@ -1496,6 +1497,13 @@ def main() -> int:
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "let ordered = sortedVisibleItems",
         "let ordered = sortedVisibleItems\n        let again = sortedVisibleItems"))
+    _case("T126 restCount 回退为每拍重排 sorted", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "DownloadListPaging.restCount(visible: items)",
+        "DownloadListPaging.restCount(ordered)"))
+    _case("T126 下载页定位回退 sortedAll（顺序错位）", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\nfunc locateRegression() { _ = DownloadListQuery.sortedAll(items) }\n"))
     _case("T123 分页策略删掉首屏 8 常量", lambda r: _replace(
         r, f"{CORE}/DownloadPaging.swift",
         "static let firstFrame = 8", "static let firstFrame = 80"))

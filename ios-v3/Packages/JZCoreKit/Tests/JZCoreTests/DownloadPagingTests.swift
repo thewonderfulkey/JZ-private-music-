@@ -106,6 +106,32 @@ final class DownloadPagingTests: XCTestCase {
         XCTAssertFalse(DownloadListPaging.page(sorted, limit: 9).contains { $0.id == target.id })
     }
 
+    /// T126：轻量 restCount（不排序）必须与按展示顺序算的 restCount 同口径；
+    /// 定位扩窗索引必须用展示顺序 displayOrdered（有失败行时 sortedAll 的顺序不同，会错位）。
+    func testRestCountWithoutSortingAndLocateUsesDisplayOrder() {
+        let items = [item("下载中", status: .downloading), item("排队", status: .queued),
+                     item("取消", status: .cancelled)]
+            + (1...30).map { item("完成\($0)") }
+            + (1...5).map { item("失败\($0)", status: .failed) }
+        let ordered = DownloadListQuery.displayOrdered(items)
+        XCTAssertEqual(DownloadListPaging.restCount(visible: items),
+                       DownloadListPaging.restCount(ordered),
+                       "补行上限的轻量计数必须与展示顺序口径一致（排队/取消不展示、不计数）")
+        XCTAssertEqual(DownloadListPaging.restCount(visible: items), 35)
+
+        let sortedAll = DownloadListQuery.sortedAll(items)
+        let failedOrdered = ordered.firstIndex { $0.track.title == "失败1" }!
+        let failedSorted = sortedAll.firstIndex { $0.track.title == "失败1" }!
+        XCTAssertNotEqual(failedSorted, failedOrdered, "有失败行时两套顺序不同 → 定位必须用 displayOrdered")
+        let need = DownloadListPaging.limitRevealing(index: failedOrdered, in: ordered)
+        XCTAssertTrue(DownloadListPaging.page(ordered, limit: need).contains { $0.track.title == "失败1" },
+                      "按展示顺序扩窗后窗口必须包含失败目标")
+        let doneOrdered = ordered.firstIndex { $0.track.title == "完成5" }!
+        let doneNeed = DownloadListPaging.limitRevealing(index: doneOrdered, in: ordered)
+        XCTAssertEqual(doneNeed, 5, "已完成目标按展示顺序只扩到它所在的位置")
+        XCTAssertTrue(DownloadListPaging.page(ordered, limit: doneNeed).contains { $0.track.title == "完成5" })
+    }
+
     func testPagingDoesNotChangeFullFilteredScope() {
         let items = (1...50).map { item("演示歌曲 \($0)") }
         let full = DownloadListQuery.displayOrdered(DownloadListQuery.visible(items, keyword: "", artist: nil))

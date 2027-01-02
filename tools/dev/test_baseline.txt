@@ -151,7 +151,7 @@ min_adapter_tests=52
 # GenrePrefetchEngineTests +6（逐首串行/403·429 停批并唤醒等待者/当前曲插队/解析空闲等待/同曲去重）、
 # PlaybackEngineTests +3（autoNext 瞬态自动重试同曲/429 不重试/解析空闲闸）、
 # DownloadEngineTests +1（并发 start/items 等加载完成返回真实记录，KB-0049）；适配器 53/0（+403/429 rateLimited 断言）；0 skip）。
-min_tests=2045
+min_tests=2046
 # M8-26 T124 两类身份问题（老板 2027-01-02 13:25）：Core 2029 → 2038（+9：别名同录音/现场专辑不同录音/括号别名/专辑版本/搜索合并与分开/补源接受与拒绝/缓存接受与拒绝/收藏去重与读盘折叠）；WSL 实测 2038 / 0 failures；0 skip。
 # M8-26 T126（2027-01-02 15:0x 老板录屏：r73 切 Tab 更卡）：Core 2038 → 2045（+7：FavoriteIdentityIndexTests 7——跨语言别名命中/现场专辑不命中/不同歌手不命中/伴奏版本不命中/空索引/记忆按元数据指纹失效/与身份引擎逐条一致）；WSL 实测 2045 / 0 failures；0 skip。
 # M8-24 T96（2026-12-31）收藏页底部抖动：滚动收缩偏移夹回可滚动行程（忽略回弹）：Core 1962 → 1964（+2：DownloadHeaderScrollPolicyTests 回弹夹紧/装得下恒 0）；0 skip。
@@ -160,3 +160,5 @@ min_tests=2045
 # T94 追加（2026-12-31 真机发现）：平台把「纯音乐，请欣赏」+制作名单当歌词返回 → 短文档识别为纯音乐声明：Core 1960 → 1962（+2：LyricsPolicyTests 1、LyricsEngineTests 1）；0 skip。
 # M8-25（2027-01-01/02）识曲灵动岛/单轮/分享一键自动/T114 卡片/T120 头像兜底/T122 锁屏进度：Core 1964 → 2019（verify-fast #121 实测 2019 / 0 failures：RecognizeActivity/Recognize/UIShare 相关、ShareDownload/StreamEngine/QueueStarter、ArtistCoverFallback 6、T122 1 等）；适配器 53/0；0 skip。
 # M8-26 T123（2027-01-02）下载 Tab 首屏分页（DownloadListPaging + displayOrdered）：Core 2019 → 2025（+9：DownloadPagingTests 6 条 + IdentityEngineTests 2 条（T124 同名不同演唱者）+ SearchRescueTests 1 条（T124 候选拒绝）+ StreamEngineTests 1 条（T124 缓存身份拒绝）；DownloadPagingTests：首屏 8/分页单调不丢不重/补行 4→80/进行中全留与组序/筛选总数与重置/定位扩窗/完整范围不变）；0 skip。
+
+# M8-26 T126 补充（2027-01-02 17:3x 双裁判 must_fix）：T123 定位扩窗顺序/不排序 restCount：Core 2045 → 2046（+1：DownloadPagingTests.testRestCountWithoutSortingAndLocateUsesDisplayOrder——有 failed 行时 displayOrdered vs sortedAll 顺序不同、轻量 restCount(visible:) 与排序后同口径）；WSL 实测 2046 / 0 failures；0 skip。

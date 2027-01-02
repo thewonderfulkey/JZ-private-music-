@@ -542,6 +542,10 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(DOWNLOADS_SCREEN, (r"let ordered = sortedVisibleItems",
                               r"DownloadListQuery\.groups\(paged\)"),
            "T126：下载页每个 body 只算一次完整排序/分组/分页窗口")
+    c.need(DOWNLOADS_SCREEN, (r"DownloadListPaging\.restCount\(visible:",),
+           "T126：补行/继续加载的 restCount 不得每拍重排 683 首（用不排序的 restCount(visible:)）")
+    c.forbid(DOWNLOADS_SCREEN, (r"DownloadListQuery\.sortedAll\(",),
+             "T123/T126：下载页定位必须用展示顺序 displayOrdered（sortedAll 的 failed 顺序会让扩窗错位）")
     screen_text = read_text(root / DOWNLOADS_SCREEN) or ""
     start = screen_text.find("private func listContent(")
     if start >= 0:

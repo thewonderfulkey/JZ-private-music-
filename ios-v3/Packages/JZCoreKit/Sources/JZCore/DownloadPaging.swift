@@ -44,6 +44,16 @@ public enum DownloadListPaging {
         sorted.filter { $0.group != .active }.count
     }
 
+    /// 不排序的「非进行中可展示」条数（与 `restCount(displayOrdered(items))` 同口径）：
+    /// `listed` 之外的状态（排队/解析/待确认/取消）不展示、不计数。T126：首屏补行 18 拍都要拿这个上限，
+    /// 不能为了一个数每拍重排 683 首下载记录。
+    public static func restCount(visible items: [DownloadItem]) -> Int {
+        items.reduce(0) { count, item in
+            guard let group = DownloadGroup.group(for: item.status) else { return count }
+            return count + (group == .active ? 0 : 1)
+        }
+    }
+
     /// 当前窗口已渲染的行数（含进行中）。
     public static func shownCount(_ sorted: [DownloadItem], limit: Int) -> Int {
         page(sorted, limit: limit).count
