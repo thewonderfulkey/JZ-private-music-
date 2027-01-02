@@ -86,9 +86,10 @@
 - **ui-targeted 53171590617（21 条）：19 passed / 2 failed（慢 runner 分享面板等待超时）** → `fd456d6b` 加宽等待+重试（KB-0057 追加）→ 定向重跑 **53177096257 success（2/0）**；两条都通过，卡片预览截图已取回。21 条在当前依赖上全部有 PASS（19 条在全跑、2 条在重跑）。
 - **r71 真机录屏 + 锁屏截屏已由老板 2027-01-02 09:48–09:49 发交付群并逐帧核对通过**（`device/r71-manual-verification.md`、`device/r71-manual/`）→ T105–T110/T114/T116–T118/T120/T122 的 r71 真机项全部收口。
 - **2027-01-02 09:16 r71 候选包已发飞书交付群**（老板要求）：文件消息 `om_x100b7cb0b173b8a0b13add6cdc5e71e`（群内显示名 `JZ-Music-v2.5.27-34-r71-ios-unsigned.ipa`，10,754,376 B，md5 `FCE8C46582A765020094FC4C5357DC54`）+ 说明卡片 `om_x100b7cb0b10844a0b4a6512cb3ff542`；已用 `lark_fetch.py` 复核文件名/大小。记录见 `delivery/group-send-r71.md`。
-- 待做：证据 manifest 重建（判据 1 轮已过、双裁判）→ CHANGELOG/README/plan/HANDOFF 定稿 → Release v2.5.27 + main → 台账全部 done。
+- 已交付：双裁判 round1 证据裁判 FAIL 的 5 条 must_fix 已修（manifest 重建、ui-targeted #108 head 改 1df36063、创建 Release v2.5.27、manifest 脚本动态读 HEAD、README 残留引用清理）；功能裁判 round1 PASS；round2 双裁判复核后见 `judge/verdict-evidence.json`、`judge/verdict-functional.json`；Release v2.5.27 + main 已更新；台账 T105–T110/T114/T116–T118/T120/T122 标 done。
 
 ## 8 发布
 
-- 当前候选包：**r71**（2.5.27 (34)，1df36063，见 §3）；上一版 r70（2.5.26 (33)）未真机录屏、被 r71 取代；r47（2.5.25 (32)）为已验证手动包。
-- Release/push main 待最终验证后更新（待填）。
+- **GitHub Release `v2.5.27`**（id `507147777`，2027-01-02）：只挂 r71 一个资产 `JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa`（10,754,376 B，sha256 `3bdeb0572f7fe86c5d3f1edc9fa85d61fa35c08d0c79fabb248e789f77e4bfbf`，target 产品提交 `1df36063`）；记录 `delivery/github-release.json`、说明 `delivery/release-notes.md`。
+- 分支 `fix/m811` → `main` 更新（产品提交 `1df36063` + 文档/证据提交）。上一版 r70（2.5.26 (33)）未真机录屏、被 r71 取代；r47（2.5.25 (32)）为已验证手动包。
+- 飞书交付群：r71 候选包 2027-01-02 09:16 发出（`delivery/group-send-r71.md`）；老板 09:48–09:49 录屏核对通过。
