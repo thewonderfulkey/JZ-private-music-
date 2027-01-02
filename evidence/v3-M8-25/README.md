@@ -79,6 +79,7 @@
 - 代码：1df36063（T120 + T122 + 版本 2.5.27 (34)）+ 7d007fbb（T122 测试去竞态）；verify-fast 53171831836 success（logic 2019/0）、fast-ipa 53171584569 success（r71，audit 17/17）；本地 gates 66/66、kb 61 张。
 - **ui-targeted 53171590617（21 条）：19 passed / 2 failed（慢 runner 分享面板等待超时）** → `fd456d6b` 加宽等待+重试（KB-0057 追加）→ 定向重跑 **53177096257 success（2/0）**；两条都通过，卡片预览截图已取回。21 条在当前依赖上全部有 PASS（19 条在全跑、2 条在重跑）。
 - **剩余外部依赖：老板装 r71 按 `manual-test-r49.md` 连续录一条视频发交付群** → 逐帧核对 T120/T122/T114/T116/T117/T118 → 证据包/manifest → 双裁判 → CHANGELOG/README/plan/HANDOFF 定稿 → Release v2.5.27 + main。
+- **2027-01-02 09:16 r71 候选包已发飞书交付群**（老板要求）：文件消息 `om_x100b7cb0b173b8a0b13add6cdc5e71e`（群内显示名 `JZ-Music-v2.5.27-34-r71-ios-unsigned.ipa`，10,754,376 B，md5 `FCE8C46582A765020094FC4C5357DC54`）+ 说明卡片 `om_x100b7cb0b10844a0b4a6512cb3ff542`；已用 `lark_fetch.py` 复核文件名/大小。记录见 `delivery/group-send-r71.md`。
 - T105–T110/T114/T116/T117/T118 的收口随 r71 真机录屏一并完成（r47 已验证的部分沿用）。
 
 ## 8 发布
