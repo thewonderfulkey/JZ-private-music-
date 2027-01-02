@@ -19,6 +19,9 @@
   - 复核路径（老板：可查群录屏；T124 与该录屏相关）：先在单测里用 "SawanoHiroyuki[nZk]/瑞葵" vs "SawanoHiroyuki[nZk]/たかはしほのか"（同标题不同歌手）跑 `IdentityEngine.verdict` 看是否 .same；再查 SearchRescue 候选过滤与 StreamEngine rescue 是否过同一闸。修复方向（待定根因后）：身份判定必须区分「实际演唱者/主歌手」而不是任一共享作曲前缀；跨平台候选必须用平台候选元数据（标题+歌手+时长）过闸，不能只信请求 seed；无法确认身份就拒绝（不换源/不缓存/不下载错歌），并补结构化闸/单测（含多歌手/feat/合唱/罗马音/简体-繁体既有正当匹配不能误伤）+ KB。真机需新包（与 T123 一起出 r72 更省）。注意：**不许用特判/放宽时长/重试/缓存清空掩盖**；T119/T121「不是去重 bug」的结论仍成立（搜索两行都要保留），但播放/下载必须各播各的录音。
 
 ## 3 当前分支 / worktree / 状态
+- **2027-01-02 11:3x 最新**：HEAD `55c186c8`（fix/m811，已 push；main 仍在 74b4d21e = M8-25 交付）。T123 WIP 已提交（23a44e54/5068d14a）：JZCore `DownloadPaging.swift`/`DownloadQueries.displayOrdered`、DownloadsScreen 窗口渲染+`DownloadLoadMoreRow`（downloads.paging/loadMore）+懒挂载+去 `.id`、DownloadRow `showsSwipeActions`、DownloadHeaderContainer 拆文件、DemoDownload `JZ_DEMO_DOWNLOAD_COUNT`、`DownloadPagingTests`(6/0)、`DownloadsUITests.testLargeLibraryPagingFirstFrameAndLoadMore`、G36 锚点+红例（本地 G36 考试通过、全 gate 绿除已修的 G01/G13）。**T123 首次 UI CI 编译失败（UUID/String key）已修（55c186c8）**，已重派 ui-targeted（scope DownloadsUITests）；verify-fast 已派（head d6c3d91e，含 IdentityEngineTests 2 条 T124 测试 + SearchRescueTests 1 条 + 基线 2028；WSL 全量 JZCoreKit 2027/0 + SearchRescueTests 5/0 通过）。**T123 剩余**：CI 绿 → 版本 2.5.28 (35) + CHANGELOG/README stats/Release 文档/evidence/v3-M8-26/双裁判/Release v2.5.28/飞书群（r72）/真机测量（界面真实耗时需老板或模拟器坐标记录，UI 用例已打印 `T123_TAB_SWITCH_SECONDS`）。
+- **T124 已证实的身份缺陷（Identity.swift）**：`singerMatches` 改「集合相等/子集/单 token 包含」后，不同演唱者同名歌（共享企划名）判 `.different`；`SearchRescue` 已补测试拒绝不同演唱者候选；**但 `bridgedByTitleAndAlbum`（同标题+同专辑 → 不同演唱者也桥接）仍是已知缺口**：新测试 `testDifferentVocalistsUnderSharedProjectAreDifferentRecordings` 现用不同专辑（已过）；若两首不同演唱者同名歌同专辑，仍会被判同。需决定 bridge 规则（建议：歌手集合冲突时不桥接 + 保留现有合法用例；或加时长/专辑非泛化约束）；再查 `searchesByMetadata` 腿（酷我/妖狐）是否都走唯一 IdentityEngine；与真实平台元数据核对（老板录屏里两行 LilaS 都显示 たかはしほのか/Honoka Takahashi，需老板的搜索页截图或平台元数据确认“本该瑞葵”的那一行）；KB 新增/更新（身份判定卡，关联 KB-0009/KB-0051/KB-0028）；出包 r72 真机验证。
+
 - 分支 `fix/m811`，HEAD `74b4d21e`（已 push 到 fix/m811 与 main）。**未提交改动（T123 WIP，未编译 ICU）**：`ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadPaging.swift`(新)、`DownloadQueries.swift`、`ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/DownloadPagingTests.swift`(新)、`ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/{DownloadsScreen,DownloadRow,DownloadSupportViews,DownloadHeaderContainer(新)}.swift`、`ios-v3/App/{DemoDownload,AppContainer+Download}.swift`、`docs/dev/v3-M8-26-plan.md`(新)、`docs/dev/HANDOFF.md`。`ios-v3/JZMusicHelper.xcodeproj/project.pbxproj` 无需登记新文件？——**检查**：新文件 `DownloadHeaderContainer.swift` / `DownloadPaging.swift` 是 SwiftPM 包内源文件（JZCoreKit/JZMusicUI），包用目录自动收集，不需改 pbxproj；`DownloadPagingTests.swift` 同理。
 - 版本 2.5.27 (34)（未 bump）；r71 已发群、老板已录屏核对；Release v2.5.27 已建；未做 r72。
 - 手机离线在老板手里。
@@ -34,8 +37,8 @@
 - 备注：T122 暂停态 seek/锁屏拖动未真机复测（单测覆盖）；`ShareCopy.cardHint`「纸色卡片」遗留（下轮）；T78/T76/T90 历史缺口。
 
 ## 6 新会话第一件事（≤3 条）
-1. `handoff_tasks update` 逐项把 **T106、T107、T108、T109、T110、T114、T116、T117、T118、T120、T122** 标 done（note：r71 录屏+Release v2.5.27+round3 双裁判 PASS+evidence/v3-M8-25/；别改 state.json，无效）。
-2. T124 优先（老板新报严重 bug）：按 §2 的假设先做单测/夹具复现（IdentityEngine 断言 + StreamEngine rescue 用 fake 适配器复现同题不同歌手换源），确认根因后修 + 闸 + 证据；需要真机与新包时与 T123 合并 r72。
+1. **先标台账**：`handoff_tasks update` 逐项把 **T106、T107、T108、T109、T110、T114、T116、T117、T118、T120、T122** 标 done（note：r71 录屏+Release v2.5.27+round3 双裁判 PASS+evidence/v3-M8-25/；别改 state.json，无效——本会话试过，插件内存态覆盖）。
+2. T124：bridge 规则决定 + `searchesByMetadata` 腿身份闸核查 + 真实元数据核对（老板搜索页截图/平台数据）→ 修/测试/闸/KB；与 T123 合并 r72 真机验证。
 3. T123 收尾：先派 CI 编译（verify-fast/ui-targeted）看 SwiftUI 编译错 → 补 UI 用例/G36/KB/版本 2.5.28 (35)/证据 v3-M8-26/双裁判/Release；上下文 >65% 自动交接。
 
 ## 7 旧会话 goal 状态
