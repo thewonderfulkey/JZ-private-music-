@@ -1,0 +1,6 @@
+{
+ "role": "evidence",
+ "verdict": "PASS",
+ "must_fix": [],
+ "notes": "证据对账裁判 round3（只读盲审，2027-01-02 10:5x）：PASS。manifest 470 files 逐条存在/bytes/sha256 一致/无重复（430 个 evidence 文件 100% 列入），15 条 criteria 全 True，head_at_build=78152d06，generated_at 晚于所有列出文件，工作区 tracked 干净；round1 五条与 round2 五条 must_fix 逐条实测均已关闭（锁屏 sha256 64 位、HANDOFF 重写/不再声称一致、device 判据只写 T118 已验分支并标注未缓存未复测、README 不再提前称台账 done、QUICKSTART v2.5.27）；IPA 10,754,376 B / sha256 3bdeb057…77e4bfbf、audit 17/17、主二进制 25,495,064 B sha256 39276f62…；GitHub Release v2.5.27 id=507147777 唯一资产与本地一致；verify-fast 121 success（logic 2019/0）、fast-ipa 71 success、ui-targeted 108 failure 19/21 + 109 success 2/0，manifest.ci 与 JSON 一致；ci/log-excerpts.md 20 行逐字命中 .tmp 真实日志；gates 66/66、kb 61 张、min_tests=2019；录屏原件 sha256 bbdc2c8d…、锁屏原件/归档 jpg 字节相同 sha256 efa00653…（64 位）；未复测分支（T118 未缓存、T122 暂停/锁屏拖动、T107 聆听中切后台、T109/T110 其它识曲动作等）均如实标注沿用旧证据/单测，未把失败写成 PASS、无漏列编造、时间链无倒序。"
+}
