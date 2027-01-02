@@ -115,6 +115,21 @@ final class IdentityEngineTests: XCTestCase {
         XCTAssertEqual(IdentityEngine.verdict(honoka, mizuki), .different)
     }
 
+    /// T124（M8-26，老板 2027-01-02 13:08 确认）：收藏里两行 LilaS = QQ「たかはしほのか」与
+    /// 网易「Honoka Takahashi」。两行署名不同、被老板确认是两首不同录音，身份闸必须判不同；
+    /// 不能因为共享企划名 SawanoHiroyuki[nZk] 或时长只差 1s 就互相补源/复用缓存。
+    func testLilaSQQAndNeteaseRowsWithDifferentVocalistAliasesAreDifferentRecordings() {
+        let qq = RecordingRef(title: "LilaS",
+                              artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                              album: "Avid / Hands Up to the Sky", duration: 245)
+        let netease = RecordingRef(title: "LilaS",
+                                   artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+                                   album: "Avid / Hands Up to the Sky", duration: 246)
+        XCTAssertEqual(IdentityEngine.verdict(qq, netease), .different,
+                       "两行 LilaS（QQ たかはしほのか / 网易 Honoka Takahashi）必须各自独立")
+        XCTAssertEqual(IdentityEngine.verdict(netease, qq), .different)
+    }
+
     /// 合法的多歌手署名仍要匹配：一方是另一方的子集（合唱署名 vs 单人署名）算同一演唱者。
     func testSingerMatchesSubsetStillMatches() {
         XCTAssertTrue(IdentityEngine.singerMatches(["周杰伦", "费玉清"], ["费玉清"]))

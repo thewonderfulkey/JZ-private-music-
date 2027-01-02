@@ -109,6 +109,26 @@ final class SearchRescueTests: XCTestCase {
                        "同名共享企划名但演唱者不同的候选必须被身份闸拒绝（T124）")
     }
 
+    /// T124（M8-26，老板 2027-01-02 13:08 确认）：收藏两行 LilaS（QQ たかはしほのか / 网易 Honoka Takahashi）
+    /// 不能互相补源；共享企划名 + 同名 + 时长只差 1s 也必须按不同录音拒绝。
+    func testRescueRejectsLilaSAliasRowsFromDifferentPlatforms() async {
+        let seed = TrackSeed(platform: .netease, platformID: "ne-lilas", title: "LilaS",
+                             artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+                             album: "Avid / Hands Up to the Sky", duration: 246, coverURL: nil)
+        let qqAlias = rescueTrack("qq-lilas", platform: .qq, title: "LilaS",
+                                  artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                                  album: "Avid / Hands Up to the Sky", duration: 245)
+        let qqSame = rescueTrack("qq-same", platform: .qq, title: "LilaS",
+                                 artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+                                 album: "Avid / Hands Up to the Sky", duration: 246)
+        let request = SearchRequest(text: "LilaS SawanoHiroyuki[nZk]", recordHistory: false)
+        let outcome = rescueOutcome(request: request, songs: [qqAlias, qqSame], alternates: [:])
+        let rescue = SearchRescue(search: RescueSearchFake(outcome: outcome))
+        let targets = await rescue.rescueTargets(for: seed, before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(targets.map(\.display.id.key), ["qq_qq-same"],
+                       "QQ たかはしほのか 行不得被网易 Honoka Takahashi 行当补源（T124）")
+    }
+
     func testRescuePrefersDurationClosestCandidateOverAccompanimentVariant() async {
         // T47：星晴 259.4s 的补源候选里同时出现 255.36s（伴奏/错版）与 259.4s（原曲）；
         // 两者都能过 12s 补源闸，必须优先时长最接近的 0s 差候选，而不是搜索顺序第一个。

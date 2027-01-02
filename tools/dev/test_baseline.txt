@@ -151,7 +151,8 @@ min_adapter_tests=52
 # GenrePrefetchEngineTests +6（逐首串行/403·429 停批并唤醒等待者/当前曲插队/解析空闲等待/同曲去重）、
 # PlaybackEngineTests +3（autoNext 瞬态自动重试同曲/429 不重试/解析空闲闸）、
 # DownloadEngineTests +1（并发 start/items 等加载完成返回真实记录，KB-0049）；适配器 53/0（+403/429 rateLimited 断言）；0 skip）。
-min_tests=2029
+min_tests=2031
+# M8-26 T124 真实两行 LilaS（老板 2027-01-02 13:08 确认 QQ たかはしほのか / 网易 Honoka Takahashi）：Core 2029 → 2031（+2：IdentityEngineTests 1 条真实两行不同录音 + SearchRescueTests 1 条真实两行不得互相补源）；WSL 实测 2031 / 0 failures；0 skip。
 # M8-24 T96（2026-12-31）收藏页底部抖动：滚动收缩偏移夹回可滚动行程（忽略回弹）：Core 1962 → 1964（+2：DownloadHeaderScrollPolicyTests 回弹夹紧/装得下恒 0）；0 skip。
 # M8-23 T93–T95（2026-12-31）列表随机不改模式 + 纯音乐歌词空态 + 搜索去重保留最完整代表：
 # Core 1953 → 1960（+7：QueueStarterShuffleTests 1、LyricsPolicyTests 2、LyricsEngineTests 3、SearchEngineTests 1）；0 skip。
