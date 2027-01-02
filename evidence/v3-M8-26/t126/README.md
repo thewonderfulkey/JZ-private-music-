@@ -47,3 +47,9 @@
 
 - r73 是候选包且不再交付；最终包（新构建）需要重新在真机确认切 Tab 流畅（老板已要求只出最终包）。
 - 微基准是 WSL；iOS 真机数值需最终包录屏或 Instruments 才能给出。
+
+## round2 补充（双裁判 round1 must_fix）
+
+- T123 定位扩窗：原来用 `DownloadListQuery.sortedAll`（failed 排在 completed 前）取索引，与渲染顺序 `displayOrdered`（active → completed → failed）错位 → 已完成目标过度扩窗、失败目标扩不到不含自己的窗口；改为 `DownloadListQuery.displayOrdered`，`DownloadPagingTests` 增 `testRestCountWithoutSortingAndLocateUsesDisplayOrder`。
+- 补行/继续加载的 `pagingRestCount` 原来每拍重排 683 首（`restCount(sortedVisibleItems)`）→ 改不排序的 `DownloadListPaging.restCount(visible: model.visibleItems)`（与展示顺序口径一致）；G36 R16 增锚点/红例（`restCount(visible:`、禁 `DownloadListQuery.sortedAll(`）。
+- T124 范围（老板 17:5x 确认）：名字规则只覆盖「写法不同」；完全不同名字本轮保守保留两行，下轮做 T127（音频指纹/别名库）。

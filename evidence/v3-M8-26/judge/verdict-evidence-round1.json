@@ -1,0 +1,16 @@
+{
+ "role": "evidence",
+ "round": 1,
+ "verdict": "FAIL",
+ "must_fix": [
+  "README.md:47 最新发布表「大小」写 10790229 B（作废 r73），应为 r74 的 10798985 B",
+  "docs/QUICKSTART.md:14 同样写 10790229 B，应为 10798985 B",
+  "README.md:21 tests 徽章 src 仍为 tests-2%2C038，应为 tests-2%2C045",
+  "manifest criteria[docs-consistency].ok=true 与证据不符（上述数字未改），修好并重建 manifest 后才可为 true",
+  "manifest criteria[ui-targeted-t123-t126].detail 称 ci/logs-ui-115 含 T123_TAB_SWITCH_SECONDS，实际没有；需改 detail/脚本或补归档",
+  "plan:115 / CHANGELOG:9 提前写双裁判 PASS 并指向不存在的 judge/；实际 judge_evidence=null/judge_functional=null/judge_history=[]，不得提前写 PASS",
+  "CHANGELOG:9 称 main 推送与飞书发群记录已在 delivery/；group-send-r74.md 不存在、origin/main 仍为 74b4d21e（HEAD 4b11950e 未在 main）。需补齐或改未推送/待发",
+  "plan:3 状态行仍「进行中…待最终 CI/证据」、:126 仍列 T123 UI 待确认；HANDOFF 仍是 r73 交接版（未更新）"
+ ],
+ "notes": "证据对账裁判 round1（只读盲审）：FAIL。已核实为真：manifest 105 文件哈希/字节/无重复全一致；f3d2e756 祖先链正确；CI verify-fast #127（53267417699，logic 2045/0）、fast-ipa #74（53267422731）、ui-targeted #115（53267427441，第1次19/1环境失败自动重试、第2次20/0 TEST SUCCEEDED）与 ci JSON/日志一致；r74 IPA 10798985 B sha256 feb4952482b614c2b2726bcdd1c4a0b1e3b9023beb9e5c7981e952c6719933a5、audit 17/17、主二进制 b394a768…（≠r73 27e67ce9…）；Release v2.5.28 id 507437333 唯一 r74 资产一致；kb.py check 65 张、KB-0062/0063/0064/0065 一致；录屏 sha256 c570ae80…62c2；时间链无倒序；r74 未真机复测/Live 未验/r73 作废均如实写明。"
+}

@@ -18,7 +18,7 @@
   <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-1C1916?style=flat-square&labelColor=FAF8F3">
   <img alt="SwiftPM" src="https://img.shields.io/badge/PM-SwiftPM-1C1916?style=flat-square&labelColor=FAF8F3">
   <img alt="v2.5.28 (35)" src="https://img.shields.io/badge/version-2.5.28%20(35)-2E7D32?style=flat-square&labelColor=FAF8F3">
-  <img alt="2,045 tests" src="https://img.shields.io/badge/tests-2%2C038-B03A2E?style=flat-square&labelColor=FAF8F3">
+  <img alt="2,045 tests" src="https://img.shields.io/badge/tests-2%2C045-B03A2E?style=flat-square&labelColor=FAF8F3">
   <img alt="34 gates" src="https://img.shields.io/badge/gates-34-1C1916?style=flat-square&labelColor=FAF8F3">
 </p>
 
@@ -44,7 +44,7 @@
 | 项 | 值 |
 |---|---|
 | 安装包 | [`JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa`](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.28) |
-| 大小 | 10790229 B |
+| 大小 | 10798985 B |
 | SHA-256 | `feb4952482b614c2b2726bcdd1c4a0b1e3b9023beb9e5c7981e952c6719933a5` |
 | 产品提交 | `f3d2e756` |
 | 构建 | fast-ipa #74（CI run 53267422731）· 包内核验 17/17 |
@@ -53,7 +53,7 @@
 
 > Release 中只有这一个 IPA 资产。安装、续签、权限与首次使用说明见 [docs/QUICKSTART.md](docs/QUICKSTART.md)。
 >
-> 本版在 M8-25 的基础上：下载 Tab 首屏分页（681 首不再首帧全量渲染；首屏 8 → 每拍 +4 补到 80 → 滑到底 +24）；同名歌曲身份两类问题（同一歌手跨语言/括号别名 + 同一录音合并为同一首；歌手类似但不同歌手、或 studio/现场等不同版本必须分开，不再互相串音频）；同时把「修复前先定范围：小实例 vs 一类问题」写入知识库 KB-0064。逐条说明见 [CHANGELOG.md](CHANGELOG.md)。
+> 本版在 M8-25 的基础上：下载 Tab 首屏分页（681 首不再首帧全量渲染；首屏 8 → 每拍 +4 补到 80 → 滑到底 +24）；同名歌曲身份两类问题（同一歌手跨语言/括号别名 + 同一录音合并为同一首；歌手类似但不同歌手、或 studio/现场等不同版本必须分开，不再互相串音频）；**r73 切 Tab 更卡修复（T126：收藏心形热路径 FavoriteIdentityIndex + 下载页每 body 单次排序，WSL 微基准逐行心形 46.79ms→0.43ms；定位扩窗改按展示顺序）**；同时把「修复前先定范围：小实例 vs 一类问题」写入知识库 KB-0064。逐条说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

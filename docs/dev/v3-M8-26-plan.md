@@ -1,6 +1,6 @@
 # v3-M8-26 计划（2027-01-02：T123 下载 Tab 打开延迟 + T124 同名歌曲身份两类问题 + T126 r73 切 Tab 更卡）
 
-> 状态：进行中（T123/T124 已落码待最终 CI/证据；**T126 已按老板 15:0x 录屏修复落码**；老板 15:0x 要求先不出过程包，全部台账问题做完后只出一个最终包）。需求来源：老板 2027-01-02 原话（T123 下载延迟；T124 同名两行 LilaS 串音 + 13:25 两类问题补充；14:5x r73 录屏「最新包2.5.28切换到tab页更卡了」+ 「先不用给我出过程包了，所有的问题台账全部做完之后给我出一个最终包即可」）。历史对照：T123 旧线 `ios/JZMusicHelper/Models/DownloadItem.swift` 的 `DownloadListPaging` + `Views/DownloadsTabView.swift`（commit `41b90e20`，v2.4.53）；T124 旧身份语义 KB-0063、KB-0051、KB-0028。
+> 状态：进行中（T123/T124/T126 已落码；round1 双裁判 FAIL 的 must_fix 已修：定位扩窗顺序、补行剩余重算、文档数字/声明；**老板 17:5x 确认：名字规则只覆盖「写法不同」，完全不同名字（日文汉字名↔英文、译名）本轮保守保留两行，下轮做（T127，音频指纹或别名库哪个简单用哪个）**；老板 17:3x 答应录最终包真机视频；老板 15:0x 要求不出过程包，只出一个最终包）。需求来源：老板 2027-01-02 原话（T123 下载延迟；T124 同名两行 LilaS 串音 + 13:25 两类问题补充；14:5x r73 录屏「最新包2.5.28切换到tab页更卡了」+ 「先不用给我出过程包了，所有的问题台账全部做完之后给我出一个最终包即可」）。历史对照：T123 旧线 `ios/JZMusicHelper/Models/DownloadItem.swift` 的 `DownloadListPaging` + `Views/DownloadsTabView.swift`（commit `41b90e20`，v2.4.53）；T124 旧身份语义 KB-0063、KB-0051、KB-0028。
 
 ## 0 历史查重（0-B / 0-C）
 
@@ -110,9 +110,9 @@
 
 ## 5 验证与交付计划
 
-- 本地：WSL `swift test --package-path ios-v3/Packages/JZCoreKit` → **2045 tests / 0 failures**（T126 后；T123/T124 时 2038）；`gates` 34 道 + 34 场考试 = 68 项全绿（629.1s，`evidence/v3-M8-26/local/gates-t126.log`）；`python tools/gates/run_all.py`（**34 道闸 + 34 场考试 = 68 项**，含 G36 T123/T126 + G38 T124/T126）；`python tools/dev/kb.py check` **65 张**。
+- 本地：WSL `swift test --package-path ios-v3/Packages/JZCoreKit` → **2046 tests / 0 failures**（T126 + 补充 1；T123/T124 时 2038、T126 首版 2045）；`gates` 34 道 + 34 场考试 = 68 项全绿（含 G36 T123/T126 + G38 T124/T126 + round1 must_fix 新锚点）；`python tools/dev/kb.py check` **65 张**。日志见 `evidence/v3-M8-26/local/`。
 - CI（head `f3d2e756`）：verify-fast **#127 success**（run 53267417699，logic **2045/0**）；fast-ipa **#74 success**（run 53267422731）→ **最终包 r74**（10,798,985 B，sha256 `feb49524…33a5`，audit 17/17）；ui-targeted **#115**（run 53267427441，scope DownloadsUITests FavoritesUITests）**success**（第 1 次 19/1 为 `downloads.edit` 上 `kAXErrorCannotComplete` 环境失败，自动重试；第 2 次 20/0、TEST SUCCEEDED；DownloadsUITests 16/16 含 681 首分页用例 445.7s，FavoritesUITests 4/4）。
-- 证据：`evidence/v3-M8-26/`（README、manifest 脚本、CI run/jobs、local 日志、t126 基准、identity 只读元数据、device、delivery、judge）；双裁判（证据对账 + 功能）PASS。
+- 证据：`evidence/v3-M8-26/`（README、manifest 脚本、CI run/jobs、local 日志、t126 基准、identity 只读元数据、device、delivery、judge）；round1 双裁判 FAIL 的 must_fix 已修，待 round2 双裁判 PASS。
 - 交付方式（老板 15:0x）：**不出过程包**；所有台账问题完成并验证后只发一个最终包。
 - Release：最终通过后 GitHub Release v2.5.28（唯一最终 IPA）、push main、飞书交付群、台账 T123/T124/T126 done。
 
@@ -123,8 +123,10 @@
 
 ## 7 待确认 / 风险
 
-- T123 UI 单用例（681 首）在旧 code 的 run 因 runner 启动极慢（#114 仍在跑）；需要最终 head 上确认 DownloadsUITests + FavoritesUITests PASS；若红按测试滚动/断言竞态修（footer 一露脸自动 +24 移走，不能断言 footer 存在）。
+- T123 UI：head f3d2e756 上 ui-targeted #115 success（20/0；第 1 次 19/1 为环境失败自动重试；含 681 首分页用例 445.7s）；round2 新 head 需重跑确认。
 - T124 的 Live 2023 版本在不同平台的标题/歌手写法可能不同；当前规则用「歌手别名归一 + 版本类（标题+专辑）+ 严格同名核心」处理，宁可不合并/不补源也不串音；r73 录屏已验证收藏/搜索/播放的别名合并，Live 版播放/下载未复测。
 - 真实平台搜索只读元数据只取到原版与 Live 相关收录；未对 Live 版做下载/播放请求（遵守低频红线）。
-- T123/T126 性能：WSL 微基准 + r73 录屏帧差已量化；最终包真机复测需老板装最终包（老板要求只出最终包）。
+- T123/T126 性能：WSL 微基准 + r73 录屏帧差已量化；功能裁判 round1 要求最终包真机同路径证据（老板 17:3x 已答应录最终包视频）。
+- T126 round2（裁判 must_fix）：定位扩窗改用 `displayOrdered`（原来 `sortedAll` 的 failed 顺序会错位）+ 补行上限改不排序 `restCount(visible:)`；`DownloadPagingTests` 新增 1 条（共 7）。
+- T124 范围（老板 17:5x 确认）：名字规则只覆盖「写法不同」（假名↔罗马音、括号别名、繁简/标点/空格）；完全不同的名字（日文汉字名↔英文罗马音、中文译名）本轮保守保留两行、不串音，下轮做音频指纹或别名库（T127；MusicBrainz 探测 1 次 HTTP 503，按红线未重试）。
 - 最终包产品提交在与 T123/T124 同一版本 `2.5.28 (35)` 上重建（版本未发布过）；旧 r72（15786916，T124 第一轮错误方向）与 r73（0c2c60e2，T126 前候选）均不作交付。

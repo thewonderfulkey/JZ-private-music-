@@ -11,7 +11,7 @@
 
 ```text
 JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa
-10790229 B
+10798985 B
 sha256 feb4952482b614c2b2726bcdd1c4a0b1e3b9023beb9e5c7981e952c6719933a5
 ```
 

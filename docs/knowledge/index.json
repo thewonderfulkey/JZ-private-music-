@@ -3485,7 +3485,8 @@
     "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoriteModel.swift",
     "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LibraryFavoritesTests.swift",
     "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchEngineTests.swift",
-    "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift"
+    "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
+    "task:T127"
    ],
    "source": "2027-01-02 老板新报同名/看似一样的歌转音（录屏 01-02_104524）；2027-01-02 13:25 老板纠正：这是两类问题——歌手别名同录音要同一首、相似歌手/不同版本要不同；IdentityEngine/搜索/收藏/补源/缓存/下载红绿证据",
    "summary": "IdentityEngine 身份判定分两类：同一歌手的跨语言/括号别名（たかはしほのか ↔ Honoka Takahashi、瑞葵(mizuki)）同录音必须判同一首；共享企划/同名但不同演唱者或 studio/live 不同版本必须判不同录音。修法=singerMatches 用转写与别名集合覆盖、移除专辑桥接、版本类看标题+专辑、sameRecording 双向严格、搜索/收藏按同一身份去重、补源/缓存/下载用对称闸；正反例测试与 G36 锚点守住。",
@@ -3497,6 +3498,10 @@
     {
      "date": "2027-01-02",
      "note": "更正（13:25）：上一版把两行 LilaS 的别名当不同录音，是把实例当全集；改为两类规则：歌手跨语言/括号别名同录音判同一首；共享企划不同演唱者或 studio/live 不同版本判不同录音；同标题同专辑不再桥接；搜索/收藏按身份去重；补源/缓存/下载双向严格。"
+    },
+    {
+     "date": "2027-01-02",
+     "note": "追加范围边界（17:5x 老板确认）：名字规则只覆盖写法不同（假名/括号/换序/繁简标点）；日文汉字名↔英文、译名本轮保守保留两行，下轮 T127（音频指纹或别名库，哪个简单用哪个）"
     }
    ]
   },

@@ -1,0 +1,13 @@
+{
+ "role": "functional",
+ "round": 1,
+ "verdict": "FAIL",
+ "must_fix": [
+  "最终包 r74（f3d2e756）没有任何真机证据：用户路径（冷启→切下载 Tab）只在修复前 r73 复现问题；必须用 r74（或同提交构建）真机录同一条路径，归档帧差/截图证明 0.27s 冻结与滚动掉帧消失，同时复走 T123 8→80→+24",
+  "T123/T126 用户可观察验收没有可证伪判据：ui-targeted #115 只有功能 20/0，T123_TAB_SWITCH_SECONDS 未归档（step 日志 0 次），UI 用例 waitForExistence(timeout:30) 无时间阈值；WSL 微基准只复刻 isFavorite 循环与 displayOrdered，未解释 SwiftUI List 行构建等成本，无真机 Instruments；另 fillStep 每拍仍 pagingRestCount 重排 683 首一次 + listContent 再排一次",
+  "T124「同一歌手日语换英文」一类只覆盖假名/括号：addNameKeys 依赖 Foundation .toLatin，米津玄師→拼音、宇多田ヒカル/澤野弘之含汉语拼音，与 Kenshi Yonezu/Hikaru Utada/Hiroyuki Sawano 不相交；需底层补日文汉字读音转写/别名来源+测试，或与老板确认范围并登记缺口",
+  "T123 R6 定位扩窗与分页顺序不一致：DownloadsScreen:256 用 sortedAll（failed 排在 completed 前），分页渲染顺序是 displayOrdered；有 failed 行时已完成目标过度扩窗、failed 目标窗口不含目标 → 报「不在这个列表里」；需改 displayOrdered 并补含 failed 的定位扩窗用例",
+  "T124「不同版本/同名同封面=两首」核心类真机未验：r73 录屏只点播 QQ 原版；Billboard Live 2023 只有公开来源/只读元数据，未点播/收藏/下载；需最终包真机复走同名不同版本（保留两行、心形不亮、播放/下载/补源/缓存/封面不跨版本）或老板明确接受未验"
+ ],
+ "notes": "功能裁判 round1（只读找反例）：FAIL。已核实为真（摘要）：T123 常量 8/80/+4/+24、窗口/触底继续加载/继续加载行/懒挂载/去行级 .id/搜索重置/定位扩窗/全选用完整筛选结果；DownloadPagingTests 6 与 681 UI 用例 445.748s、DownloadsUITests 16/16、FavoritesUITests 4/4、本地 2045/0；T124 两类在搜索/收藏/补源/缓存/封面/本地去重一致走 IdentityEngine，r73 真机帧 02/03/04 核对收藏一条 LilaS、搜索原版一条其它保留、播放 QQ 原版；T126 修法非症状掩盖（FavoriteIdentityIndex 歌名分桶+记忆、仍走唯一 sameRecordingExactTitle；9 处心形调用同走 FavoriteModel；FavoriteIdentityIndexTests 7；G36/G38 炉）；另指出 README §8 声称 delivery/group-send-r74.md 但不存在。"
+}

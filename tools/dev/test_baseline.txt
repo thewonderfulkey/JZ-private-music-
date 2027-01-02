@@ -159,6 +159,6 @@ min_tests=2046
 # Core 1953 → 1960（+7：QueueStarterShuffleTests 1、LyricsPolicyTests 2、LyricsEngineTests 3、SearchEngineTests 1）；0 skip。
 # T94 追加（2026-12-31 真机发现）：平台把「纯音乐，请欣赏」+制作名单当歌词返回 → 短文档识别为纯音乐声明：Core 1960 → 1962（+2：LyricsPolicyTests 1、LyricsEngineTests 1）；0 skip。
 # M8-25（2027-01-01/02）识曲灵动岛/单轮/分享一键自动/T114 卡片/T120 头像兜底/T122 锁屏进度：Core 1964 → 2019（verify-fast #121 实测 2019 / 0 failures：RecognizeActivity/Recognize/UIShare 相关、ShareDownload/StreamEngine/QueueStarter、ArtistCoverFallback 6、T122 1 等）；适配器 53/0；0 skip。
-# M8-26 T123（2027-01-02）下载 Tab 首屏分页（DownloadListPaging + displayOrdered）：Core 2019 → 2025（+9：DownloadPagingTests 6 条 + IdentityEngineTests 2 条（T124 同名不同演唱者）+ SearchRescueTests 1 条（T124 候选拒绝）+ StreamEngineTests 1 条（T124 缓存身份拒绝）；DownloadPagingTests：首屏 8/分页单调不丢不重/补行 4→80/进行中全留与组序/筛选总数与重置/定位扩窗/完整范围不变）；0 skip。
+# M8-26 T123（2027-01-02）下载 Tab 首屏分页（DownloadListPaging + displayOrdered）：Core 2019 → 2029（+10：DownloadPagingTests 6 条 + IdentityEngineTests 2 条（T124 同名不同演唱者）+ SearchRescueTests 1 条（T124 候选拒绝）+ StreamEngineTests 1 条（T124 缓存身份拒绝）；DownloadPagingTests：首屏 8/分页单调不丢不重/补行 4→80/进行中全留与组序/筛选总数与重置/定位扩窗/完整范围不变）；随后 T124 第二批 +9 → 2038；T126 +7 → 2045；T126 补充 +1 → 2046；0 skip。
 
 # M8-26 T126 补充（2027-01-02 17:3x 双裁判 must_fix）：T123 定位扩窗顺序/不排序 restCount：Core 2045 → 2046（+1：DownloadPagingTests.testRestCountWithoutSortingAndLocateUsesDisplayOrder——有 failed 行时 displayOrdered vs sortedAll 顺序不同、轻量 restCount(visible:) 与排序后同口径）；WSL 实测 2046 / 0 failures；0 skip。
