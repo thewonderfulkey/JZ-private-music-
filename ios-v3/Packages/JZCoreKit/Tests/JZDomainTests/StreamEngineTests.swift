@@ -88,6 +88,25 @@ final class StreamEngineTests: XCTestCase {
         XCTAssertEqual(result, .failed(.offline))
     }
 
+    /// T124（M8-26）：同标题 + 同专辑但不同演唱者，播放缓存身份必须拒绝（旧版按专辑桥接会复用错歌）。
+    func testCacheRejectedWhenSameTitleSameAlbumButDifferentVocalist() async throws {
+        let file = try makeFile("cached-wrong-vocal.mp3")
+        let cache = FakeCache()
+        let target = Fixture.target()
+        await cache.set(url: file,
+                        identity: RecordingRef(title: target.display.title,
+                                               artists: ["外星人"],
+                                               album: target.display.album,
+                                               duration: target.display.duration),
+                        for: target.trackID)
+        let engine = makeEngine(adapters: [], transport: FakeTransport(), cache: cache,
+                                network: FakeNetwork(offline: true))
+        let result = await engine.resolve(target, intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result, .failed(.offline),
+                       "同标题同专辑但不同演唱者：缓存身份必须拒绝（T124），不得复用错歌")
+    }
+
     func testCacheIsUsedWhenIdentityMatches() async throws {
         let file = try makeFile("cached-ok.mp3")
         let cache = FakeCache()
