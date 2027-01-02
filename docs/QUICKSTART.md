@@ -1,24 +1,24 @@
 # 安装与首次使用（iOS v3）
 
-> 最新包：[v2.5.24 Release](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.24)
-> · 版本 `2.5.24 / 31` · 未签名 IPA · iPhone / iOS 17+
+> 最新包：[v2.5.24 Release](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.27)
+> · 版本 `2.5.27 / 34` · 未签名 IPA · iPhone / iOS 17+
 >
 > 当前主端是 `ios-v3/`；Android / Windows 旧端保留为历史存档，不再发布。
 
 ## 1. 下载
 
-到 [v2.5.24 Release](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.24) 下载唯一资产：
+到 [v2.5.24 Release](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.27) 下载唯一资产：
 
 ```text
-JZ-Music-v2.5.24-7201877-r44-ios-unsigned.ipa
-7446775 B
-sha256 ff82c2e4bd33b2e78dac3bf1473c91870edc3db3146a6ebdc38c896d80bc3a89
+JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa
+10754376 B
+sha256 3bdeb0572f7fe86c5d3f1edc9fa85d61fa35c08d0c79fabb248e789f77e4bfbf
 ```
 
 Release 里只有这一个 IPA。下载后可以用 PowerShell 核对哈希：
 
 ```powershell
-Get-FileHash .\JZ-Music-v2.5.24-7201877-r44-ios-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa -Algorithm SHA256
 ```
 
 ## 2. 自签安装
@@ -41,7 +41,7 @@ Apple 不会替第三方签名，所以发布的是**未签名 IPA**，需要用
 - **播放页曲风标签**：播放页封面下方显示曲风、年代、语种等标签，全部自动维护，不能手动编辑。
 - **数据与备份**：全部在本机，iCloud 备份默认关闭。设置里可以清理缓存、运行存储自检、导出诊断。
 
-## 4. 已知限制（v2.5.24）
+## 4. 已知限制（v2.5.27）
 
 - **iPad 自适应**尚未实现（M8 片 2，路线中）；当前主要按 iPhone 竖屏设计。
 - **iOS 17**：列表头部滚动收缩使用 iOS 18+ 的 `onScrollGeometryChange`；iOS 17 上头部保持展开（不崩溃）。

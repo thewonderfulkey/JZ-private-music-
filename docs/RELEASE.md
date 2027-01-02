@@ -17,8 +17,8 @@
 只改 `ios-v3/App/Version.xcconfig`：
 
 ```text
-MARKETING_VERSION = 2.5.24
-CURRENT_PROJECT_VERSION = 31
+MARKETING_VERSION = 2.5.27
+CURRENT_PROJECT_VERSION = 34
 ```
 
 App、Widget、包名和审计脚本都读这一处。不要在其他地方重复写版本号。
@@ -45,7 +45,7 @@ bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITest
 bash tools/dev/run_ui_tests.sh "DiscoverUITests/testChartHeaderCollapsesWithScroll" 1
 ```
 
-当前基线（2026-12-31，v2.5.24）：33 道闸 + 33 场考试 = 66 项；Core/Domain 1,964 条；适配器 53 条；UI 67 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线判红。
+当前基线（2027-01-02，v2.5.27）：33 道闸 + 33 场考试 = 66 项；Core/Domain 2,019 条；适配器 53 条；UI 80 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线判红。
 
 ## 4. CI 五条线
 
@@ -86,15 +86,15 @@ python3 tools/dev/audit_ipa_v3.py --ipa <ipa> --out build/ipa-audit.json
 - 对外交付使用 `python tools/notify/lark.py --title … --file <ipa> --note`，一次只发最终包；发送后用 `lark_fetch.py` 复核文件名与大小。
 - 一个候选只出一个最终包。Android 与 Windows 不发布。
 
-## 7. 当前版本（v2.5.24 / 31）
+## 7. 当前版本（v2.5.27 / 34）
 
 | 项 | 值 |
 |---|---|
-| 产品提交 | `7201877f` |
-| 构建 | ipa #44（CI run 52888089923） |
-| IPA | `JZ-Music-v2.5.24-7201877-r44-ios-unsigned.ipa` |
-| 大小 | 7446775 B |
-| SHA-256 | `ff82c2e4bd33b2e78dac3bf1473c91870edc3db3146a6ebdc38c896d80bc3a89` |
-| 审计 | 16/16 |
-| 证据 | `evidence/v3-M8-24/` |
-| 说明 | 修复收藏页底部回弹抖动；纯音乐歌词空态去掉留言框图标，只保留「该歌曲为纯音乐，没有歌词」 |
+| 产品提交 | `1df36063` |
+| 构建 | fast-ipa #71（CI run 53171584569） |
+| IPA | `JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa` |
+| 大小 | 10754376 B |
+| SHA-256 | `3bdeb0572f7fe86c5d3f1edc9fa85d61fa35c08d0c79fabb248e789f77e4bfbf` |
+| 审计 | 17/17 |
+| 证据 | `evidence/v3-M8-25/` |
+| 说明 | 更多菜单只留分享；分享卡片重做（黑胶+霞鹜文楷）与一键自动分享；识曲灵动岛/单轮手动重试/快捷入口；多歌手弹层未收录歌手头像显示专辑封面；锁屏/控制中心进度随拖动同步 |

@@ -17,13 +17,13 @@
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-B03A2E?style=flat-square&labelColor=FAF8F3">
   <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-1C1916?style=flat-square&labelColor=FAF8F3">
   <img alt="SwiftPM" src="https://img.shields.io/badge/PM-SwiftPM-1C1916?style=flat-square&labelColor=FAF8F3">
-  <img alt="v2.5.24 (31)" src="https://img.shields.io/badge/version-2.5.24%20(31)-2E7D32?style=flat-square&labelColor=FAF8F3">
-  <img alt="1,964 tests" src="https://img.shields.io/badge/tests-1%2C964-B03A2E?style=flat-square&labelColor=FAF8F3">
+  <img alt="v2.5.27 (34)" src="https://img.shields.io/badge/version-2.5.27%20(34)-2E7D32?style=flat-square&labelColor=FAF8F3">
+  <img alt="2,019 tests" src="https://img.shields.io/badge/tests-2%2C019-B03A2E?style=flat-square&labelColor=FAF8F3">
   <img alt="33 gates" src="https://img.shields.io/badge/gates-33-1C1916?style=flat-square&labelColor=FAF8F3">
 </p>
 
 <p align="center">
-  <a href="https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.24"><b>↓ 下载最新 iOS IPA</b></a> ·
+  <a href="https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.27"><b>↓ 下载最新 iOS IPA</b></a> ·
   <a href="#架构">架构</a> ·
   <a href="#功能模块">功能</a> ·
   <a href="#质量">质量</a> ·
@@ -39,21 +39,21 @@
 
 ## 最新发布
 
-**v2.5.24（build 31）· iOS 重构版 · 2026-12-31**
+**v2.5.27（build 34）· iOS 重构版 · 2027-01-02**
 
 | 项 | 值 |
 |---|---|
-| 安装包 | [`JZ-Music-v2.5.24-7201877-r44-ios-unsigned.ipa`](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.24) |
-| 大小 | 7446775 B |
-| SHA-256 | `ff82c2e4bd33b2e78dac3bf1473c91870edc3db3146a6ebdc38c896d80bc3a89` |
-| 产品提交 | `7201877f` |
-| 构建 | ipa #44（CI run 52888089923）· 包内核验 16/16 |
+| 安装包 | [`JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa`](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.27) |
+| 大小 | 10754376 B |
+| SHA-256 | `3bdeb0572f7fe86c5d3f1edc9fa85d61fa35c08d0c79fabb248e789f77e4bfbf` |
+| 产品提交 | `1df36063` |
+| 构建 | fast-ipa #71（CI run 53171584569）· 包内核验 17/17 |
 | 平台 | iPhone / iOS 17+（iPad 自适应仍在路线中） |
 | 分发 | 未签名 IPA，需要自签（见 [QUICKSTART](docs/QUICKSTART.md)） |
 
 > Release 中只有这一个 IPA 资产。安装、续签、权限与首次使用说明见 [docs/QUICKSTART.md](docs/QUICKSTART.md)。
 >
-> 本版在 M8-23 的基础上修复收藏页底部回弹抖动，并去掉纯音乐歌词空态文字上方的留言框图标（只保留「该歌曲为纯音乐，没有歌词」）。逐条说明见 [CHANGELOG.md](CHANGELOG.md)。
+> 本版在 M8-24 的基础上：播放页更多菜单收口（只留分享）；分享卡片按老板选型重做成黑胶 + 霞鹜文楷版；分享歌曲改为一键自动（已下载/缓存直发，未下载跟播放同口径）；听歌识曲改灵动岛显示、单轮不自动续轮、手动重试、App 图标长按快捷入口；多歌手弹层未收录歌手头像显示专辑封面；锁屏/控制中心进度随拖动同步。逐条说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -77,7 +77,7 @@
 
 | Swift 文件 | Swift 行数 | 功能模块 | 唯一引擎 | Core/Domain 断言 | 静态闸 |
 |---|---:|---:|---:|---:|---:|---:|
-| 647（产品 493） | 135,980（产品 77,456） | 17 | 17 | 1,964 | 33 道（+33 场考试） |
+| 667（产品 509） | 141,096（产品 80,809） | 17 | 17 | 2,019 | 33 道（+33 场考试） |
 
 > 没有账号、没有广告、没有自建服务器。收藏、历史、设置、缓存与下载都保存在本机；旧版数据只读迁移，装回旧版仍然能打开。
 
@@ -115,7 +115,7 @@
 
 - **依赖只能向下**：`App → {Features, UI, Network, Platform, Audio} → Domain → Core`。`JZFeatures` 与 `JZUI` 只依赖协议，不 import Network、Platform、Audio 或 AVFoundation。这条由 G19 与 G02 检查，因为 Xcode 打包构建本身不拦 import。
 - **App 是唯一的组合根**：所有实现只在 `AppContainer` 组装一次，G05 检查是否出现第二个可写单例。
-- **Domain 有 17 个唯一引擎**，每个能力只有一个入口。Core 不碰设备，1,964 条逻辑断言可以在 Linux 或 macOS 直接运行。
+- **Domain 有 17 个唯一引擎**，每个能力只有一个入口。Core 不碰设备，2,019 条逻辑断言可以在 Linux 或 macOS 直接运行。
 - **右侧六个结构约束与底部三层防线**是 v3 与旧版的主要区别。
 
 ### 包与 target
@@ -262,11 +262,11 @@ Documents/JZ 音乐/
 
 | 层 | 规模 | 跑在哪 | 证明什么 |
 |---|---:|---|---|
-| Core / Domain 断言 | **1,964** | `swift test`（Linux / WSL 与 macOS CI） | 身份、队列、取流规则、歌词、识曲、心动、助眠、迁移、设置等 |
+| Core / Domain 断言 | **2,019** | `swift test`（Linux / WSL 与 macOS CI） | 身份、队列、取流规则、歌词、识曲、心动、助眠、迁移、设置等 |
 | 适配器测试 | **53**（协议、验真、假绿自检） | ubuntu CI | 四家协议解析、验真规则、失败路径；低于基线必红 |
-| UI 用例 | **67**（13 个测试类） | iOS 模拟器 CI 与真机走查 | 搜索焦点、列表收缩、下载、收藏、导入、播放页、设置、系统面 |
+| UI 用例 | **80**（13 个测试类） | iOS 模拟器 CI 与真机走查 | 搜索焦点、列表收缩、下载、收藏、导入、播放页、设置、系统面 |
 | 静态闸与红/绿考试 | **33 + 33 = 66** | ubuntu CI / 本地 Python | 唯一引擎、依赖方向、禁止吞错、尺寸上限、设计令牌、需求追溯、知识库等 |
-| 出包闸 | **16/16 审计** | ipa CI | 版本单一源、Widget 嵌入、URL scheme、无 entitlements、二进制是新代码 |
+| 出包闸 | **17/17 审计** | ipa CI | 版本单一源、Widget 嵌入、URL scheme、无 entitlements、二进制是新代码 |
 | 真机矩阵 | iPhone 15 | 真机证据包 | 安装、启动、搜索、播放、后台与锁屏、下载、导入、识曲、助眠 |
 
 **关键机制：**
@@ -319,7 +319,7 @@ Private_music/
 │  │  ├─ JZMusicUI/              ← JZUI / JZFeatures（画面、视图模型、设计系统）
 │  │  └─ JZMusicAdapters/        ← JZNetwork / JZPlatform / JZAudio（实现端口）
 │  ├─ Widget/                    ← 主屏小部件
-│  ├─ UITests/                   ← XCUITest（67 条）
+│  ├─ UITests/                   ← XCUITest（80 条）
 │  └─ JZMusicHelper.xcodeproj    ← 薄工程：App / Widget / UITests 3 个 target
 ├─ docs/
 │  ├─ design/                    ← 架构设计（含逐模块方案与 ADR）
@@ -373,8 +373,8 @@ bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITest
 
 ## 路线与状态
 
-- **当前版本**：2.5.24（build 31）。最新证据见 [evidence/v3-M8-24](evidence/v3-M8-24/README.md)。
-- **已完成**：M0–M7 的功能与架构切片（骨架与数据、身份与搜索、取流与播放、歌词与播放页、收藏下载与导入、发现、识曲心动与助眠）已实现并按片验收。M8 已完成系统面收尾与多轮真机修复，M8-23 带来了下载库无损升级、自动标签写回、歌词质量与时长校验、本地 FLAC 精确 seek、助眠钢琴曲、曲风标签体系与后台预取、播放模式记忆、解析失败自动重试；M8-24 修复收藏页底部回弹抖动与纯音乐歌词空态图标。
+- **当前版本**：2.5.27（build 34）。最新证据见 [evidence/v3-M8-25](evidence/v3-M8-25/README.md)。
+- **已完成**：M0–M7 的功能与架构切片（骨架与数据、身份与搜索、取流与播放、歌词与播放页、收藏下载与导入、发现、识曲心动与助眠）已实现并按片验收。M8 已完成系统面收尾与多轮真机修复，M8-23 带来了下载库无损升级、自动标签写回、歌词质量与时长校验、本地 FLAC 精确 seek、助眠钢琴曲、曲风标签体系与后台预取、播放模式记忆、解析失败自动重试；M8-24 修复收藏页底部回弹抖动与纯音乐歌词空态图标；M8-25 收口播放页更多菜单、分享卡片（黑胶+霞鹜文楷）与一键自动分享、识曲灵动岛/单轮手动重试/快捷入口、多歌手弹层未收录歌手头像显示专辑封面、锁屏进度随拖动同步。
 - **尚未开始**：M8 片 2 的 iPad 自适应（`PadShell`、侧栏两栏、键盘快捷键）；M9 的真机矩阵、旧数据迁移实跑与 V1 最终验收。这些不在 README 中写成已支持。
 
 ---
@@ -417,4 +417,4 @@ bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITest
 
 The v3 codebase is a rewrite built around one rule: the correct path should be the only path the code can express. Three SwiftPM packages, seven library targets and 17 feature modules keep dependencies pointing downward. A single engine owns each capability. Playback, downloads and migration are pure reducers, and storage is local-first versioned JSON with atomic writes and a read-only legacy migration.
 
-The current release is **v2.5.24 (build 31)**, distributed as an unsigned IPA for iOS 17+ (self-signing required). Android and Windows clients are legacy and are not part of this release. Architecture, requirements and evidence live in [`docs/`](docs/) and [`evidence/`](evidence/); Chinese documentation is canonical.
+The current release is **v2.5.27 (build 34)**, distributed as an unsigned IPA for iOS 17+ (self-signing required). Android and Windows clients are legacy and are not part of this release. Architecture, requirements and evidence live in [`docs/`](docs/) and [`evidence/`](evidence/); Chinese documentation is canonical.

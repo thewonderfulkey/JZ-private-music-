@@ -164,10 +164,10 @@ Documents/JZ 音乐/
 
 ## 质量闸
 
-- **纯逻辑**：`swift test --package-path ios-v3/Packages/JZCoreKit`（当前 1,964 条，0 失败；执行数有基线，少于基线判红）。
+- **纯逻辑**：`swift test --package-path ios-v3/Packages/JZCoreKit`（当前 2,019 条，0 失败；执行数有基线，少于基线判红）。
 - **静态闸**：`python3 tools/gates/run_all.py`（33 道闸 + 33 场红/绿考试）；每道闸带考试，违规样本必须红、合规样本必须绿。
 - **适配器**：53 条协议/验真用例 + 假绿自检。
-- **UI**：67 条 XCUITest（13 个类），支持 `ui-targeted` 按改动映射子集。
+- **UI**：80 条 XCUITest（13 个类），支持 `ui-targeted` 按改动映射子集。
 - **出包**：版本单一源（`ios-v3/App/Version.xcconfig`）、Widget 嵌入、URL scheme、无 entitlements、包内核验（`tools/dev/audit_ipa_v3.py`）。
 - **证据与裁判**：每片证据包在 `evidence/v3-M*/`；交付前由证据对账裁判 + 功能裁判双 PASS。
 

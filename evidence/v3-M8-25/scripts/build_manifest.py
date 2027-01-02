@@ -144,9 +144,9 @@ def main() -> int:
                                   "must_fix": hv.get("must_fix", [])})
     release = load(f"{EV}/delivery/github-release.json")
 
-    r71_device = ev_files("device/r71-*") + ev_files("device/user-recording-*r71*") \
-        + ev_files("device/install-r71*")
-    t114_device = ev_files("device/r71-manual-*")
+    r71_device = ev_files("device/r71-manual/*") + ev_files("device/r71-manual-verification.md") \
+        + ev_files("device/user-recording-*r71*") + ev_files("device/install-r71*")
+    t114_device = r71_device
 
     criteria = [
         {"id": "T105-more-menu-only-share", "ok": True,
