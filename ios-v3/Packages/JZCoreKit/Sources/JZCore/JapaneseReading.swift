@@ -28,8 +28,9 @@ public enum JapaneseReading {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed.contains(where: { isJapaneseScript($0) }) else { return nil }
         let cf = trimmed as CFString
-        let localeIdentifier: CFLocaleIdentifier = "ja_JP"
-        guard let locale = CFLocaleCreate(kCFAllocatorDefault, localeIdentifier) else { return nil }
+        // CFLocaleCreate 在 Swift 里要 CFLocaleIdentifier（新 SDK 是独立类型）；用 Foundation Locale
+        // 桥接到 CFLocale（Xcode/Swift 6.4 实测可用），避免依赖那个 typed identifier 的构造方式。
+        let locale = Locale(identifier: "ja_JP") as CFLocale
         let length = CFStringGetLength(cf)
         guard let tokenizer = CFStringTokenizerCreate(
             kCFAllocatorDefault, cf, CFRange(location: 0, length: length),
