@@ -487,18 +487,19 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(tab.waitForExistence(timeout: 20), "没有下载 Tab")
         let t0 = Date()
         tab.tap()
-        XCTAssertTrue(big.buttons["downloads.row"].firstMatch.waitForExistence(timeout: 30),
-                      "681 首下载页没有行")
+        XCTAssertTrue(big.buttons["downloads.row"].firstMatch.waitForExistence(timeout: 10),
+                      "切到下载 Tab 后 10s 内没有出现第一行")
         let elapsed = Date().timeIntervalSince(t0)
         print("T123_TAB_SWITCH_SECONDS=\(String(format: "%.3f", elapsed))")
+        // T123/T126 可证伪阈值：681 首库切下载 Tab，首行必须在 5s 内出现（回退成「一次加载全部」会回到秒级/更久）。
+        XCTAssertLessThan(elapsed, 5.0, "切到下载 Tab 后首行出现超过 5s（T123/T126 回归阈值）")
 
         // 头部首数仍是完整筛选结果 681（窗口只影响渲染行数，不影响统计/全选/播放范围）
         let count = any("downloads.count")
         XCTAssertTrue(count.waitForExistence(timeout: 10), "下载页没有首数")
         XCTAssertTrue(count.label.contains("681"), "首数应仍为完整库 681 首：\(count.label)")
 
-        // 滚到底：只有触底继续加载把窗口从 80 推到 104 后，第 102 行（演示歌曲 580）才会进入 List；
-        // 分页窗口如果没生效（回退全量/停在 80 不继续加载），这一行永远不会在滚动中出现。
+        // 滚到底：footer（已显示 X / 681 首）与继续加载行；断言「自动补到 80」「每次 +24」。
         // 注意：app.swipeUp() 从屏幕中心起手会落在固定头部（U55 教训），必须从列表可见带内拖动。
         let searchField = big.textFields["downloads.search"]
         let bandTop = searchField.exists ? searchField.frame.maxY + 8 : big.frame.height * 0.55
@@ -514,18 +515,53 @@ final class DownloadsUITests: XCTestCase {
                 .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: endY)))
         }
         let paging = any("downloads.paging")
-        let loadMore = big.buttons["downloads.loadMore"]
         let farRow = row("演示歌曲 580")
-        var sawFooter = false
+        var footerShown: [Int] = []
+        var footerTotal: Int?
+        func recordFooter() {
+            guard paging.exists else { return }
+            let label = paging.label
+            guard let value = shown(from: label) else { return }
+            if footerTotal == nil, let range = label.range(of: " / ") {
+                footerTotal = Int(label[range.upperBound...].prefix { $0.isNumber })
+            }
+            if footerShown.last != value { footerShown.append(value) }
+        }
         var sawFarRow = false
-        for _ in 0..<32 {
-            if paging.exists || loadMore.exists { sawFooter = true }
+        for _ in 0..<40 {
+            recordFooter()
             if farRow.exists && farRow.isHittable { sawFarRow = true; break }
             dragList(up: true)
             _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
-        XCTAssertTrue(sawFooter || sawFarRow, "触底没有继续加载行（downloads.paging/loadMore）")
+        XCTAssertFalse(footerShown.isEmpty, "滚到底没有分页 footer（downloads.paging：已显示 X / 681 首）")
+        if let first = footerShown.first {
+            print("T123_FOOTER_FIRST=\(first)")
+            // 首屏 8 → 每拍 +4 自动补到 80 之后才可能滚到底看到 footer；停在 8/32 之类会在这里被抓到。
+            XCTAssertGreaterThanOrEqual(first, 80, "首屏应自动补到 80 行后才触底（footer 首见=\(first)）：T123 补行回退")
+            XCTAssertEqual((first - 80) % 24, 0, "footer 已显示数应为 80 + 24k：\(first)")
+        }
+        XCTAssertEqual(footerTotal, 681, "footer 总数应为 681")
         XCTAssertTrue(sawFarRow, "触底继续加载后第 102 行（演示歌曲 580）仍未出现：分页继续加载未生效")
+
+        // 继续滚到底再观察 footer：每次触底自动/手动加载应再 +24（旧版口径 pageStep=24）。
+        var extraDrags = 0
+        while footerShown.count < 3 && extraDrags < 14 {
+            recordFooter()
+            if footerShown.count >= 3 { break }
+            dragList(up: true)
+            extraDrags += 1
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        print("T123_FOOTER_SHOWN=\(footerShown)")
+        XCTAssertGreaterThanOrEqual(footerShown.count, 2,
+                                    "只观察到一次 footer 计数，无法验证每次 +24：\(footerShown)")
+        if footerShown.count >= 2 {
+            for i in 1..<footerShown.count {
+                XCTAssertEqual(footerShown[i] - footerShown[i - 1], 24,
+                               "分页每次应 +24 首：\(footerShown)")
+            }
+        }
 
         // 搜索：窗口重置到首屏，远行（第 681 首附近的 001）也能被筛出来并渲染
         let search = big.textFields["downloads.search"]
