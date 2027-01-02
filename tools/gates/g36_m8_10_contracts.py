@@ -537,6 +537,20 @@ def scan(root: Path, _opts) -> ScanResult:
                "T123：继续加载行必须有 accessibility 标识 downloads.paging / downloads.loadMore")
     c.forbid(DOWNLOADS_SCREEN, (r"ForEach\(model\.sections\)",),
              "T123：下载页不得回退成一次渲染全部 model.sections（681 行首屏卡顿）")
+    # T126（M8-26）：r73 切下载 Tab 过渡冻结 0.27s——每次 body 求值只允许算一次完整排序/分组/窗口
+    # （首屏补行 8→80 会让 body 连算 18 拍；listContent 里反复读 sortedVisibleItems 会重排 683 首 5~6 次）。
+    c.need(DOWNLOADS_SCREEN, (r"let ordered = sortedVisibleItems",
+                              r"DownloadListQuery\.groups\(paged\)"),
+           "T126：下载页每个 body 只算一次完整排序/分组/分页窗口")
+    screen_text = read_text(root / DOWNLOADS_SCREEN) or ""
+    start = screen_text.find("private func listContent(")
+    if start >= 0:
+        end = screen_text.find("\n    private func ", start + 1)
+        body = screen_text[start:end if end > 0 else len(screen_text)]
+        if body.count("sortedVisibleItems") > 1:
+            c.v.append(Violation(path=DOWNLOADS_SCREEN, line=line_of(screen_text, start),
+                                 rule=GATE_ID,
+                                 message="T126：listContent 不得多次调用 sortedVisibleItems（body 每拍重复排序 683 首 → 卡顿）"))
 
     # R13 M8-12 真机反馈契约（2026-12-26）
     # T13 点击下载行立即打开播放页（不再等引擎/落盘副作用，否则亮带结束后用户会再点一次）

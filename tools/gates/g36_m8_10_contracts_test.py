@@ -442,6 +442,13 @@ struct DownloadsScreen: View {
             .accessibilityIdentifier("downloads.loadMore")
         proxy.scrollTo(rows[index].id, anchor: .center)
     }
+    private func listContent(proxy: ScrollViewProxy) -> some View {
+        let ordered = sortedVisibleItems
+        let paged = DownloadListPaging.page(ordered, limit: visibleLimit)
+        let sections = DownloadListQuery.groups(paged)
+        let hasMore = DownloadListPaging.hasMore(ordered, limit: visibleLimit)
+        return emptyList
+    }
     private var editButton: some View {
         Button {}.accessibilityIdentifier("downloads.edit")
     }
@@ -1485,6 +1492,10 @@ def main() -> int:
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadListPaging.page(sorted, limit: visibleLimit)",
         "ForEach(model.sections)"))
+    _case("T126 listContent 多次重算 sortedVisibleItems", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "let ordered = sortedVisibleItems",
+        "let ordered = sortedVisibleItems\n        let again = sortedVisibleItems"))
     _case("T123 分页策略删掉首屏 8 常量", lambda r: _replace(
         r, f"{CORE}/DownloadPaging.swift",
         "static let firstFrame = 8", "static let firstFrame = 80"))

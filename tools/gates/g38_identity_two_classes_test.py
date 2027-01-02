@@ -42,11 +42,18 @@ enum LibraryRules {
     static func favoriteTitleProbe(_ x: String) -> String { x }
 }
 """,
+    f"{CORE}/FavoriteIdentityIndex.swift": """
+public final class FavoriteIdentityIndex {
+    public func matches(_ track: DisplayedTrack) -> Bool {
+        let key = IdentityEngine.identityKey(title: track.title)
+        return IdentityEngine.sameRecordingExactTitle(a, b) && key.isEmpty
+    }
+}
+""",
     f"{UI}/Library/FavoriteModel.swift": """
 final class FavoriteModel {
     func isFavorite(_ track: DisplayedTrack) -> Bool {
-        _ = IdentityEngine.sameRecordingExactTitle(a, b)
-        return false
+        favoriteIndex.matches(track)
     }
 }
 """,
@@ -80,6 +87,13 @@ final class StreamEngineTests: XCTestCase {
 final class LibraryFavoritesTests: XCTestCase {
     func testFavoritesDedupeSameRecordingAcrossArtistAliasesButKeepLiveVersion() {}
     func testStoredFavoriteDuplicatesAreSanitizedByIdentityOnLoad() {}
+}
+""",
+    f"{TESTS}/JZCoreTests/FavoriteIdentityIndexTests.swift": """
+final class FavoriteIdentityIndexTests: XCTestCase {
+    func testMatchesSameRecordingAcrossArtistAliases() {}
+    func testRejectsLiveAlbumVersionOfSameTitle() {}
+    func testMatchesAgreesWithIdentityEngine() {}
 }
 """,
 }
@@ -152,12 +166,21 @@ def main() -> int:
     _case("收藏心形回退只按 TrackID", lambda r: _replace(
         r, f"{UI}/Library/FavoriteModel.swift",
         "func isFavorite(_ track: DisplayedTrack) -> Bool", "func isFavorite(_ id: TrackID) -> Bool"))
+    _case("收藏心形热路径去掉歌名核心分桶", lambda r: _replace(
+        r, f"{CORE}/FavoriteIdentityIndex.swift",
+        "IdentityEngine.identityKey(title: track.title)", "String(describing: track.title.count)"))
+    _case("FavoriteModel 心形逐行构造 RecordingRef", lambda r: _append(
+        r, f"{UI}/Library/FavoriteModel.swift",
+        "\nfunc hotPathRegression(_ track: DisplayedTrack) { _ = track.recordingRef }\n"))
+    _case("删掉收藏心形热路径正反例测试", lambda r: _replace(
+        r, f"{TESTS}/JZCoreTests/FavoriteIdentityIndexTests.swift",
+        "func testMatchesSameRecordingAcrossArtistAliases() {}", ""))
     _case("删掉 Live 专辑不同录音测试", lambda r: _replace(
         r, f"{TESTS}/JZCoreTests/IdentityEngineTests.swift",
         "func testLilaSLiveAlbumIsDifferentRecordingFromStudio() {}", ""))
     _case("缺文件", lambda r: (r / f"{CORE}/Identity.swift").unlink())
 
-    print("✅ G38 考试全过（别名转写/专辑版本/双向同录音/搜索收藏锚点/禁止桥接与原始 key/正反例测试缺失 都红；齐全 绿）")
+    print("✅ G38 考试全过（别名转写/专辑版本/双向同录音/搜索收藏锚点/禁止桥接与原始 key/收藏心形热路径回退/正反例测试缺失 都红；齐全 绿）")
     return 0
 
 

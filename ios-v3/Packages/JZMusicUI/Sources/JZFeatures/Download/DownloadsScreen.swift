@@ -293,13 +293,6 @@ extension DownloadsScreen {
         DownloadListPaging.page(sortedVisibleItems, limit: visibleLimit)
     }
 
-    /// 窗口内三组（组序与展示口径仍唯一来自 `DownloadListQuery.groups`）。
-    private var pagedSections: [DownloadListSection] {
-        DownloadListQuery.groups(pagedItems).map {
-            DownloadListSection(group: $0.group, items: $0.items)
-        }
-    }
-
     private var pagingRestCount: Int {
         DownloadListPaging.restCount(sortedVisibleItems)
     }
@@ -317,10 +310,11 @@ extension DownloadsScreen {
 
     /// 首屏分块补行：每拍 +fillChunk，补到 fillTarget（`DispatchQueue.main.async` 让出一帧给 List 渲染，
     /// 不是业务定时器；旧版 `scheduleFill/fillStep` 同款）。
+    /// T126：这里只用常量做是否排拍的前置闸（不重算 683 首排序）；真正的目标上限在 `fillStep` 里按
+    /// 完整筛选结果算一次。
     private func scheduleFill() {
         guard !fillScheduled else { return }
-        let target = min(DownloadListPaging.fillTarget, pagingRestCount)
-        guard visibleLimit < target else { return }
+        guard visibleLimit < DownloadListPaging.fillTarget else { return }
         fillScheduled = true
         DispatchQueue.main.async {
             fillScheduled = false
@@ -393,8 +387,16 @@ extension DownloadsScreen {
     }
 
     /// List：失败横幅 + 三组；筛选无结果时结果区显示空态（头图/按钮/搜索框在固定头部）。
+    /// T126：每次 body 求值只算一次完整排序/分组/窗口（首屏补行会让 body 连算 18 拍；原来一个 body
+    /// 里多次读 `sortedVisibleItems` 会把 683 首的排序与分组重复算 5~6 次）。
     private func listContent(proxy: ScrollViewProxy) -> some View {
-        List {
+        let ordered = sortedVisibleItems
+        let paged = DownloadListPaging.page(ordered, limit: visibleLimit)
+        let sections = DownloadListQuery.groups(paged).map {
+            DownloadListSection(group: $0.group, items: $0.items)
+        }
+        let hasMore = DownloadListPaging.hasMore(ordered, limit: visibleLimit)
+        return List {
             if let alert = model.alert {
                 DownloadAlertBanner(alert: alert) {
                     model.dismissAlert()
@@ -411,13 +413,13 @@ extension DownloadsScreen {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-            } else if sortedVisibleItems.isEmpty {
+            } else if ordered.isEmpty {
                 noMatchState
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else {
-                ForEach(pagedSections) { section in
+                ForEach(sections) { section in
                     Section {
                         ForEach(section.items) { item in
                             // 分页窗口：只渲染窗口内的行（T123）；长按/左滑对露过脸的行懒挂载。
@@ -435,11 +437,11 @@ extension DownloadsScreen {
                             .accessibilityIdentifier(groupIdentifier(section.group))
                     }
                 }
-                if DownloadListPaging.hasMore(sortedVisibleItems, limit: visibleLimit) {
+                if hasMore {
                     DownloadLoadMoreRow(
-                        shown: pagedItems.count,
-                        total: sortedVisibleItems.count,
-                        hidden: sortedVisibleItems.count - pagedItems.count,
+                        shown: paged.count,
+                        total: ordered.count,
+                        hidden: ordered.count - paged.count,
                         onLoadMore: { loadMore() }
                     )
                     .onAppear { autoLoadMoreIfNeeded() }

@@ -34,6 +34,7 @@ UI = "ios-v3/Packages/JZMusicUI/Sources/JZFeatures"
 TESTS = "ios-v3/Packages/JZCoreKit/Tests"
 
 IDENTITY = f"{CORE}/Identity.swift"
+FAVORITE_INDEX = f"{CORE}/FavoriteIdentityIndex.swift"
 SEARCH_ENGINE = f"{DOMAIN}/Search/SearchEngine.swift"
 SEARCH_RESCUE = f"{DOMAIN}/Stream/SearchRescue.swift"
 STREAM_ENGINE = f"{DOMAIN}/Stream/StreamEngine.swift"
@@ -54,13 +55,19 @@ CHECKS: tuple[tuple[str, str, str, bool], ...] = (
     (LIBRARY_MODELS, r"IdentityEngine\.sameRecordingExactTitle\(", "收藏去重必须用严格同录音身份"),
     (LIBRARY_MODELS, r"favoriteTitleProbe\(", "收藏去重必须有轻量标题预筛（性能）并保留身份判定"),
     (FAVORITE_MODEL, r"func\s+isFavorite\(_ track: DisplayedTrack\)", "收藏心形必须支持按曲目身份（而不是只按 TrackID）"),
-    (FAVORITE_MODEL, r"sameRecordingExactTitle", "收藏心形必须走严格同录音身份"),
+    (FAVORITE_MODEL, r"favoriteIndex\.matches\(", "收藏心形必须走 FavoriteIdentityIndex 热路径（T126）"),
+    (FAVORITE_INDEX, r"IdentityEngine\.identityKey\(title: track\.title\)",
+     "收藏心形热路径必须先按歌名核心分桶（T126：不得逐行做完整身份计算）"),
+    (FAVORITE_INDEX, r"IdentityEngine\.sameRecordingExactTitle\(",
+     "收藏心形热路径的最终判定必须仍走唯一身份引擎的严格同录音"),
 )
 
 FORBID: tuple[tuple[str, str, str], ...] = (
     (IDENTITY, r"func\s+bridgedByTitleAndAlbum", "不得恢复同标题+同专辑的跨歌手桥接"),
     (SEARCH_ENGINE, r"SearchDedupePolicy\.key\(", "搜索合并不得回退为原始歌手串 key"),
     (SEARCH_ENGINE, r"keyToGroup", "搜索合并不得回退为原始 title|artist|version 分组"),
+    (FAVORITE_MODEL, r"track\.recordingRef|IdentityEngine\.identityKey",
+     "收藏心形不得在 FavoriteModel 逐行构造 RecordingRef/自算身份（T126 热路径回归）"),
 )
 
 TEST_NAMES: tuple[tuple[str, str], ...] = (
@@ -76,6 +83,9 @@ TEST_NAMES: tuple[tuple[str, str], ...] = (
     ("JZDomainTests/StreamEngineTests.swift", "testCacheIsRejectedForLiveAlbumVersionInBothDirections"),
     ("JZDomainTests/LibraryFavoritesTests.swift", "testFavoritesDedupeSameRecordingAcrossArtistAliasesButKeepLiveVersion"),
     ("JZDomainTests/LibraryFavoritesTests.swift", "testStoredFavoriteDuplicatesAreSanitizedByIdentityOnLoad"),
+    ("JZCoreTests/FavoriteIdentityIndexTests.swift", "testMatchesSameRecordingAcrossArtistAliases"),
+    ("JZCoreTests/FavoriteIdentityIndexTests.swift", "testRejectsLiveAlbumVersionOfSameTitle"),
+    ("JZCoreTests/FavoriteIdentityIndexTests.swift", "testMatchesAgreesWithIdentityEngine"),
 )
 
 

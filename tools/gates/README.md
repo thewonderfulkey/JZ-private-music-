@@ -677,6 +677,7 @@ python tools/gates/g29_diagnostics_export_test.py
 - **口径**：G36 是“会回退的行为契约”总闸：每条规则都有 `need`/`forbid` + 红/绿考试（`g36_m8_10_contracts_test.py`）；`TEST_NAMES` 必含关键回归测试名（Core 与 UITests，含 `testTapFlashTimelineExpandsThenFades`、`testOnlyManualLyricBrowsingShowsFixedCenterPlate`、`testDragOutsideKeyboardDismissesKeyboard`、`testLocateButtonIsAvailableAndFindsCurrentDownload` 等）。
 - **考试**：新增加 4 条亮带时间线红样本（亮带退回隐式动画 / 行壳自己用隐式动画 / 亮带不按时间线采样 / 亮带不随触发标记重播）与歌词白底 4 条红样本（行内白底回归 / 自动跟随也显示中央白底 / 中央固定白底丢失 / 策略改成非手动也显示白底）；R4 新增 2 条红样本（单歌手又走透明解析弹层 `PlayerArtistResolver.resolve` 消失 / 解析分裂成第二份实现 `enum PlayerArtistResolver` 改名），`TEST_NAMES` 加 `testMultiArtistChooserPicksFoundArtistAndOpensDetail`（多歌手已收录→详情；KB-0022）。
 - **真实仓库**：`g36_m8_10_contracts.py --root .` 通过；`g36_m8_10_contracts_test.py` 全部通过。
+- **R16 T123/T126（2027-01-02）**：下载页分页窗口只能走 `DownloadListPaging`（首屏 8 / 补行 4 到 80 / 触底 +24）+ `DownloadLoadMoreRow`，不得回退 `ForEach(model.sections)`；**T126 追加**：`listContent` 每次 body 只算一次 `sortedVisibleItems`（出现 >1 次即红；首屏补行 18 拍会放大成卡顿，KB-0065）。
 - **为什么编译器管不了**：`withAnimation` 写法合法、List 行内仍能编译，但真机只闪一下（KB-0001）；歌词白底放在行内/自动态也是合法 Swift，但不符合口径（KB-0002）——只能靠结构（时间线/策略单源）+ 逐帧真机证据 + 闸。
 
 ## G37 知识库本体契约（2026-12-25，老板 23:31：发现问题就记“路径”，跨模型长期记忆）
@@ -687,9 +688,9 @@ python tools/gates/g29_diagnostics_export_test.py
 - **真实仓库**：`python tools/dev/kb.py check` → 55 张路径卡；`g37_knowledge_base.py --root .` 通过；`g37_knowledge_base_test.py` 全部通过。
 - **为什么编译器管不了**：“知识库有没有记、卡片结构是否完整、索引与卡片是否一致、规则有没有挂到会话开场”都是文档/流程约束；用 G37 + `kb_lib` 唯一校验 + 裁判 MUST_FIX 兜住。
 
-## G38 身份两类问题契约（2027-01-02，T124 / KB-0063 / KB-0064）
+## G38 身份两类问题契约（2027-01-02，T124 / T126 / KB-0063 / KB-0064 / KB-0065）
 
 - **抓什么**：把「同一歌手跨语言/括号别名、同一录音」与「相似歌手/同名、不同版本或不同录音」两类问题分开；搜索/收藏/补源/缓存/下载都必须走唯一 `IdentityEngine` 的对称同录音/严格同名口径。
-- **锚点**：`Identity.swift` 必须有拉丁转写别名、`classifyVersion(_ title:album:)`（专辑 live 标记）、对称 `sameRecording`、严格 `sameRecordingExactTitle`，不得恢复 `bridgedByTitleAndAlbum`；`SearchMerge` 用 `SearchDedupePolicy.sameRecording` 不得回退原始歌手串 `key`；`SearchRescue` 反向 verdict；`StreamEngine` 缓存 `sameRecording`；收藏去重与 `FavoriteModel.isFavorite(track)` 走身份；正反例回归测试必须存在。
-- **考试**：`g38_identity_two_classes_test.py`（红：删别名转写/只看标题/删 sameRecording/恢复桥接/搜索回退原始 key/补源去单向/缓存回退 verdict/收藏回退/心形只按 TrackID/删 Live 专辑测试/缺文件；绿：齐全）。
+- **锚点**：`Identity.swift` 必须有拉丁转写别名、`classifyVersion(_ title:album:)`（专辑 live 标记）、对称 `sameRecording`、严格 `sameRecordingExactTitle`，不得恢复 `bridgedByTitleAndAlbum`；`SearchMerge` 用 `SearchDedupePolicy.sameRecording` 不得回退原始歌手串 `key`；`SearchRescue` 反向 verdict；`StreamEngine` 缓存 `sameRecording`；收藏去重与 `FavoriteModel.isFavorite(track)` 走身份；**T126 追加**：心形热路径必须走 `FavoriteIdentityIndex`（先 `identityKey(title:)` 分桶、桶命中才构造 RecordingRef、最终仍 `sameRecordingExactTitle`），`FavoriteModel` 出现 `track.recordingRef` / `IdentityEngine.identityKey` 即红；正反例回归测试必须存在（含 `FavoriteIdentityIndexTests`）。
+- **考试**：`g38_identity_two_classes_test.py`（红：删别名转写/只看标题/删 sameRecording/恢复桥接/搜索回退原始 key/补源去单向/缓存回退 verdict/收藏回退/心形只按 TrackID/心形热路径去分桶/FavoriteModel 逐行 RecordingRef/删 Live 专辑测试/缺文件；绿：齐全）。
 - **真实仓库**：`python tools/gates/g38_identity_two_classes.py --root .` 通过；`g38_identity_two_classes_test.py` 全过。
