@@ -180,3 +180,33 @@ struct DownloadDeleteConfirm: View {
         }
     }
 }
+
+/// T123（M8-26）：下载页分页底部「继续加载」行（旧版 v2.4.53 同款文案/交互，唯一窗口口径在 JZCore `DownloadListPaging`）。
+/// 行露脸由调用点触发自动加载；按钮始终可点（同一窗口自动加载一次后手动继续）。
+struct DownloadLoadMoreRow: View {
+    let shown: Int
+    let total: Int
+    let hidden: Int
+    let onLoadMore: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.xs) {
+            Text("已显示 \(shown) / \(total) 首")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("downloads.paging")
+            Button(action: onLoadMore) {
+                Label("继续加载 \(min(DownloadListPaging.pageStep, hidden)) 首（还有 \(hidden) 首没显示）",
+                      systemImage: "arrow.down.circle")
+                    .font(Typography.subtitle)
+                    .padding(.horizontal, Spacing.m)
+                    .frame(minHeight: 44)
+                    .background(Capsule().fill(Palette.surface))
+            }
+            .buttonStyle(.jzPress)
+            .accessibilityIdentifier("downloads.loadMore")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.m)
+    }
+}

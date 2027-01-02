@@ -453,6 +453,74 @@ final class DownloadsUITests: XCTestCase {
 
     // MARK: - 帮助方法
 
+    // MARK: - M8-26 T123：681 首大库首屏窗口 + 触底继续加载
+
+    func testLargeLibraryPagingFirstFrameAndLoadMore() {
+        let big = XCUIApplication()
+        big.launchEnvironment["JZ_DEMO"] = "1"
+        big.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
+        big.launchEnvironment["JZ_DEMO_DOWNLOAD_COUNT"] = "681"
+        big.launch()
+
+        func any(_ id: String) -> XCUIElement {
+            big.descendants(matching: .any).matching(identifier: id).firstMatch
+        }
+        func row(_ text: String) -> XCUIElement {
+            big.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                             "downloads.row", text)).firstMatch
+        }
+        func shown(from label: String) -> Int? {
+            guard let range = label.range(of: "已显示 "),
+                  let slash = label[range.upperBound...].range(of: " /") else { return nil }
+            return Int(label[range.upperBound..<slash.lowerBound])
+        }
+        func wait(_ timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+            let deadline = Date().addingTimeInterval(timeout)
+            while Date() < deadline {
+                if condition() { return true }
+                _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            }
+            return condition()
+        }
+
+        let tab = big.buttons["tab.downloads"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20), "没有下载 Tab")
+        let t0 = Date()
+        tab.tap()
+        XCTAssertTrue(big.buttons["downloads.row"].firstMatch.waitForExistence(timeout: 30),
+                      "681 首下载页没有行")
+        let elapsed = Date().timeIntervalSince(t0)
+        print("T123_TAB_SWITCH_SECONDS=\(String(format: "%.3f", elapsed))")
+
+        // 头部首数仍是完整筛选结果 681（窗口只影响渲染行数，不影响统计/全选/播放范围）
+        let count = any("downloads.count")
+        XCTAssertTrue(count.waitForExistence(timeout: 10), "下载页没有首数")
+        XCTAssertTrue(count.label.contains("681"), "首数应仍为完整库 681 首：\(count.label)")
+
+        // 滚到底：分页行出现「已显示 N / 681 首」；触底自动加载会让 N 按 24 递增，但绝不能一次全量
+        let paging = any("downloads.paging")
+        var seen: [Int] = []
+        for _ in 0..<60 {
+            if paging.exists, let n = shown(from: paging.label) {
+                if seen.last != n { seen.append(n) }
+                if n >= 128 { break }
+            }
+            big.swipeUp()
+        }
+        XCTAssertFalse(seen.isEmpty, "滚到底没有出现「继续加载」行（downloads.paging）")
+        XCTAssertTrue(seen.allSatisfy { $0 >= 8 && $0 <= 681 }, "分页计数超出范围：\(seen)")
+        XCTAssertTrue(seen.contains { $0 <= 104 }, "首屏窗口不应一次全量：\(seen)")
+        XCTAssertTrue(seen.contains { $0 > 80 }, "触底后应继续加载：\(seen)")
+
+        // 搜索：窗口重置到首屏，远行（第 681 首附近的 001）也能被筛出来并渲染
+        let search = big.textFields["downloads.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "下载页没有搜索框")
+        search.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        search.typeText("演示歌曲 001")
+        big.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        XCTAssertTrue(wait(10) { row("演示歌曲 001").exists }, "搜索后第 681 行没有渲染（窗口未重置）")
+    }
+
     /// 等系统文件选择器（UIDocumentPicker）出现：以系统「取消/Cancel」键为可见信号，**不点它**。
     /// 模拟器首次冷启动 Files 服务较慢（实测 ~47s），给 90s；中/英系统语言都兼容。
     private func systemFilePickerAppears(in target: XCUIApplication,

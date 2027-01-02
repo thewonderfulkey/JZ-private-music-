@@ -24,6 +24,8 @@ struct DownloadRow: View {
     private let onDelete: () -> Void
     private let onEdit: (() -> Void)?
     private let onRetry: () -> Void
+    /// T123：长按菜单/左滑动作只给露过脸的行挂（旧版 v2.4.53 懒挂载口径）；默认 true 保持既有调用方。
+    private let showsSwipeActions: Bool
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -32,6 +34,7 @@ struct DownloadRow: View {
          isEditing: Bool,
          isSelected: Bool,
          isFavorite: Bool = false,
+         showsSwipeActions: Bool = true,
          onToggleFavorite: (() -> Void)? = nil,
          onTap: @escaping () -> Void,
          onCancel: @escaping () -> Void,
@@ -42,6 +45,7 @@ struct DownloadRow: View {
         self.isEditing = isEditing
         self.isSelected = isSelected
         self.isFavorite = isFavorite
+        self.showsSwipeActions = showsSwipeActions
         self.onToggleFavorite = onToggleFavorite
         self.onTap = onTap
         self.onCancel = onCancel
@@ -57,25 +61,30 @@ struct DownloadRow: View {
         return tuning?.values.chrome ?? VisualTuningValues.default.chrome
     }
 
+    @ViewBuilder
     var body: some View {
-        SongRow(track: item.track,
-                identifier: "downloads.row",
-                isFavorite: showsHeart && isFavorite,
-                favoriteIdentifier: showsHeart ? "downloads.row.favorite" : nil,
-                onToggleFavorite: onToggleFavorite,
-                onTap: onTap,
-                artworkURL: artworkFallbackURL,
-                accessibilityLabel: rowAccessibilityLabel,
-                footer: showsFooter ? AnyView(statusLine) : nil,
-                footerTriggersAction: footerTriggersAction,
-                delaysAction: delaysAction,
-                selection: isEditing ? isSelected : nil,
-                accessibilityValue: rowAccessibilityValue)
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+        let row = SongRow(track: item.track,
+                          identifier: "downloads.row",
+                          isFavorite: showsHeart && isFavorite,
+                          favoriteIdentifier: showsHeart ? "downloads.row.favorite" : nil,
+                          onToggleFavorite: onToggleFavorite,
+                          onTap: onTap,
+                          artworkURL: artworkFallbackURL,
+                          accessibilityLabel: rowAccessibilityLabel,
+                          footer: showsFooter ? AnyView(statusLine) : nil,
+                          footerTriggersAction: footerTriggersAction,
+                          delaysAction: delaysAction,
+                          selection: isEditing ? isSelected : nil,
+                          accessibilityValue: rowAccessibilityValue)
+        if showsSwipeActions {
+            row.swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 if !isEditing {
                     swipeActions
                 }
             }
+        } else {
+            row
+        }
     }
 
     // MARK: - 状态映射

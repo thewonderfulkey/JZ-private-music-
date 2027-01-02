@@ -99,6 +99,13 @@ public enum DownloadListQuery {
         }
     }
 
+    /// 下载页列表的展示顺序（唯一口径）：组序固定 active → completed → failed，组内保持 `sortedAll` 顺序。
+    /// 分页窗口（T123）与「定位」都按这个顺序取前缀，不再直接用 `sortedAll`（它是按状态 bucket 排，
+    /// failed 排在 completed 前面，和分组后的可见顺序不一致）。
+    public static func displayOrdered(_ items: [DownloadItem]) -> [DownloadItem] {
+        groups(items).flatMap(\.items)
+    }
+
     /// 下载页可展示记录（唯一口径来自 `DownloadGroup.group(for:)`）：
     /// 未真正开始下载的 `queued/resolving/awaitingConfirmation` 与 `cancelled` 不展示。
     public static func listed(_ items: [DownloadItem]) -> [DownloadItem] {

@@ -35,6 +35,17 @@ public struct DownloadsScreen: View {
     /// 列表滚动驱动的收缩状态（T52：`collapse` 0 展开 / 1 单行摘要条；只被头部容器读取，
     /// 每帧滚动不会让 `DownloadsScreen` 的 body 与 680 行 List 跟着重算）。
     @State private var headerScroll = HeaderScrollCollapseState()
+    /// T123（M8-26）：列表窗口。只决定渲染哪些行（首屏 8 → 每拍 +4 补到 80 → 触底/按钮 +24）；
+    /// 完整筛选结果、组序、播放/全选/定位/统计一律不随窗口缩水（唯一策略在 JZCore `DownloadListPaging`）。
+    @State private var visibleLimit = DownloadListPaging.firstFrame
+    /// 首屏分块补行是否已排下一拍（旧版 `fillScheduled` 同款：每拍只补一块）。
+    @State private var fillScheduled = false
+    /// 触底自动加载去重：记录已经为哪个窗口排过自动加载（同一窗口只自动加一次，之后等用户再滑/再点）。
+    @State private var autoLoadArmedLimit: Int?
+    /// 懒挂载长按菜单/左滑动作的行（旧版 v2.4.53：只给「露过脸」的行挂，避免首屏/补行时给所有行挂修饰器）。
+    @State private var armedRows: Set<String> = []
+    @State private var pendingArm: Set<String> = []
+    @State private var armFlushScheduled = false
     /// 搜索框焦点（只用于键盘/焦点管理：`.focused`、提交收键盘、定位/离开页清焦点）。
     /// T60（2026-12-28 老板口径，对齐收藏页）：聚焦**不得**隐藏或卸载大标题/头图卡/操作行——
     /// 搜索时头图与图标保持可见、直接搜；旧 M8-7「聚焦折叠页头」口径作废。
@@ -122,7 +133,11 @@ public struct DownloadsScreen: View {
                 )
             }
         }
-        .onChange(of: model.query) { _, _ in model.pruneSelectionToVisible() }
+        .onChange(of: model.query) { _, _ in
+            model.pruneSelectionToVisible()
+            resetPaging()
+        }
+        .onAppear { scheduleFill() }
         .overlay {
             if asksDelete {
                 DownloadDeleteConfirm {
@@ -235,11 +250,13 @@ extension DownloadsScreen {
     }
 
     /// 定位（U53 同一 `JZListLocator`）：当前曲被搜索词挡住时，先在下载库里确认它存在，
-    /// 再清搜索词并延后一帧定位；否则交给 `locator` 给出「不在列表」Toast。
+    /// 再清搜索词并延后一帧定位；目标行还没进窗口时先扩窗（旧版 `revealRowForCurrentSong` 口径），
+    /// 下一拍再滚动；否则交给 `locator` 给出「不在列表」Toast。
     private func locate(proxy: ScrollViewProxy) {
-        let rows = model.sections.flatMap(\.items)
+        let allItems = DownloadListQuery.sortedAll(model.visibleItems)
+        let allTracks = allItems.map(\.track)
+        let rows = pagedItems
         let tracks = rows.map(\.track)
-        let allTracks = DownloadListQuery.sortedAll(model.items).map(\.track)
         if let current = currentTrack,
            ListLocate.index(of: current, in: allTracks) != nil,
            ListLocate.index(of: current, in: tracks) == nil,
@@ -248,9 +265,130 @@ extension DownloadsScreen {
             DispatchQueue.main.async { locate(proxy: proxy) }
             return
         }
+        if let current = currentTrack,
+           let index = ListLocate.index(of: current, in: allTracks),
+           ListLocate.index(of: current, in: tracks) == nil {
+            let needed = DownloadListPaging.limitRevealing(index: index, in: allItems)
+            if needed > visibleLimit {
+                visibleLimit = needed
+                DispatchQueue.main.async { locate(proxy: proxy) }
+                return
+            }
+        }
         locator.locate(all: allTracks, visible: tracks, current: currentTrack) { index in
             guard rows.indices.contains(index) else { return }
-            proxy.scrollTo(rows[index].id.rawValue, anchor: .center)
+            proxy.scrollTo(rows[index].id, anchor: .center)
+        }
+    }
+
+    // MARK: - T123 分页窗口（只决定渲染哪些行）
+
+    /// 完整筛选结果（排序唯一口径在 `DownloadListQuery`；播放/全选/定位/统计都用它）。
+    private var sortedVisibleItems: [DownloadItem] {
+        DownloadListQuery.displayOrdered(model.visibleItems)
+    }
+
+    /// 窗口内要渲染的行。
+    private var pagedItems: [DownloadItem] {
+        DownloadListPaging.page(sortedVisibleItems, limit: visibleLimit)
+    }
+
+    /// 窗口内三组（组序与展示口径仍唯一来自 `DownloadListQuery.groups`）。
+    private var pagedSections: [DownloadListSection] {
+        DownloadListQuery.groups(pagedItems).map {
+            DownloadListSection(group: $0.group, items: $0.items)
+        }
+    }
+
+    private var pagingRestCount: Int {
+        DownloadListPaging.restCount(sortedVisibleItems)
+    }
+
+    /// 搜索/筛选变化：窗口回到首屏并重新分块补行（旧版 `.onChange(of: appliedQueryKey)` 同款）。
+    private func resetPaging() {
+        visibleLimit = DownloadListPaging.firstFrame
+        autoLoadArmedLimit = nil
+        fillScheduled = true
+        DispatchQueue.main.async {
+            fillScheduled = false
+            fillStep()
+        }
+    }
+
+    /// 首屏分块补行：每拍 +fillChunk，补到 fillTarget（`DispatchQueue.main.async` 让出一帧给 List 渲染，
+    /// 不是业务定时器；旧版 `scheduleFill/fillStep` 同款）。
+    private func scheduleFill() {
+        guard !fillScheduled else { return }
+        let target = min(DownloadListPaging.fillTarget, pagingRestCount)
+        guard visibleLimit < target else { return }
+        fillScheduled = true
+        DispatchQueue.main.async {
+            fillScheduled = false
+            fillStep()
+        }
+    }
+
+    private func fillStep() {
+        let target = min(DownloadListPaging.fillTarget, pagingRestCount)
+        guard visibleLimit < target else { return }
+        visibleLimit = DownloadListPaging.nextFillLimit(visibleLimit, target: target)
+        scheduleFill()
+    }
+
+    /// 触底 / 点「继续加载」：窗口 +pageStep（不超过可加载总数）。
+    private func loadMore() {
+        let next = DownloadListPaging.nextLimit(visibleLimit, restCount: pagingRestCount)
+        guard next != visibleLimit else { return }
+        visibleLimit = next
+    }
+
+    /// 底部「继续加载」行露脸：同一窗口只自动加载一次（避免 onAppear 反复触发/加载中被重复触发）。
+    private func autoLoadMoreIfNeeded() {
+        guard autoLoadArmedLimit != visibleLimit else { return }
+        guard DownloadListPaging.hasMore(sortedVisibleItems, limit: visibleLimit) else { return }
+        autoLoadArmedLimit = visibleLimit
+        DispatchQueue.main.async { loadMore() }
+    }
+
+    /// 懒挂载：行第一次露脸时把长按菜单/左滑动作挂上（同一拍内合并，避免每行各触发一次整页重算）。
+    private func armOnAppear(_ item: DownloadItem) {
+        let key = item.id.rawValue
+        guard !armedRows.contains(key) else { return }
+        pendingArm.insert(key)
+        guard !armFlushScheduled else { return }
+        armFlushScheduled = true
+        DispatchQueue.main.async {
+            armFlushScheduled = false
+            let batch = pendingArm
+            pendingArm.removeAll()
+            guard !batch.isEmpty else { return }
+            armedRows.formUnion(batch)
+        }
+    }
+
+    /// 行本体：已露过脸的行挂长按菜单与左滑动作；没露过脸的只有行本身（旧版 v2.4.53 口径）。
+    @ViewBuilder
+    private func pagedRow(_ item: DownloadItem) -> some View {
+        let key = item.id.rawValue
+        let row = DownloadRow(
+            item: item,
+            isEditing: model.isEditing,
+            isSelected: model.isSelected(item.id),
+            isFavorite: favorites?.isFavorite(item.track.id) ?? false,
+            showsSwipeActions: armedRows.contains(key),
+            onToggleFavorite: favoriteToggleAction(for: item),
+            onTap: { tap(item) },
+            onCancel: { Task { await model.cancel(item.id) } },
+            onDelete: { Task { await model.delete(item.id) } },
+            onEdit: editAction(for: item),
+            onRetry: { Task { _ = await model.retry(item.id) } }
+        )
+        .jzLocatedFlash(active: locator.isHighlighted(item.track.id))
+        .onAppear { armOnAppear(item) }
+        if armedRows.contains(key) {
+            row.contextMenu { rowMenu(item) }
+        } else {
+            row
         }
     }
 
@@ -273,37 +411,22 @@ extension DownloadsScreen {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-            } else if model.sections.isEmpty {
+            } else if sortedVisibleItems.isEmpty {
                 noMatchState
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else {
-                ForEach(model.sections) { section in
+                ForEach(pagedSections) { section in
                     Section {
                         ForEach(section.items) { item in
-                            DownloadRow(
-                                item: item,
-                                isEditing: model.isEditing,
-                                isSelected: model.isSelected(item.id),
-                                isFavorite: favorites?.isFavorite(item.track.id) ?? false,
-                                onToggleFavorite: favoriteToggleAction(for: item),
-                                onTap: { tap(item) },
-                                onCancel: { Task { await model.cancel(item.id) } },
-                                onDelete: { Task { await model.delete(item.id) } },
-                                onEdit: editAction(for: item),
-                                onRetry: { Task { _ = await model.retry(item.id) } }
-                            )
-                            .jzLocatedFlash(active: locator.isHighlighted(item.track.id))
-                            .contextMenu {
-                                rowMenu(item)
-                            }
-                            // 行契约：外层 `.contextMenu` 包一层后仍由调用点清零 List 默认 inset、
-                            // 隐藏分隔线并透明背景（SongRow 内部也设了一次；这里保证 List 真生效）。
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
-                            .id(item.id.rawValue)
+                            // 分页窗口：只渲染窗口内的行（T123）；长按/左滑对露过脸的行懒挂载。
+                            pagedRow(item)
+                                // 行契约：外层 `.contextMenu` 包一层后仍由调用点清零 List 默认 inset、
+                                // 隐藏分隔线并透明背景（SongRow 内部也设了一次；这里保证 List 真生效）。
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
                         }
                     } header: {
                         Text(section.group.title)
@@ -311,6 +434,18 @@ extension DownloadsScreen {
                             .foregroundStyle(Palette.secondaryText)
                             .accessibilityIdentifier(groupIdentifier(section.group))
                     }
+                }
+                if DownloadListPaging.hasMore(sortedVisibleItems, limit: visibleLimit) {
+                    DownloadLoadMoreRow(
+                        shown: pagedItems.count,
+                        total: sortedVisibleItems.count,
+                        hidden: sortedVisibleItems.count - pagedItems.count,
+                        onLoadMore: { loadMore() }
+                    )
+                    .onAppear { autoLoadMoreIfNeeded() }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
             }
         }
@@ -440,88 +575,3 @@ extension DownloadsScreen {
 /// → 搜索框；搜索聚焦时**不**隐藏头图/操作行（T60 对齐收藏页，G07 焦点不丢）；空库同样保留头图。
 /// T50：`collapse`（0...1 连续进度）逐帧驱动大标题与头图卡片缩小/淡出，末段并入紧凑摘要条；
 /// 胶囊操作行与搜索框保持原大小可用（只随头部收缩上移）。
-@MainActor
-private struct DownloadHeaderContainer: View {
-    private let model: DownloadModel
-    private let state: HeaderScrollCollapseState
-    private let focus: FocusState<Bool>.Binding
-    private let onPlayAll: () -> Void
-    private let onShuffle: () -> Void
-    private let onLocate: () -> Void
-    /// 大标题「下载」的自然行高（随动态字体缩放；用于随进度连续压缩其布局高度）。
-    @ScaledMetric(relativeTo: .largeTitle) private var pageTitleHeight: CGFloat = 41
-
-    init(model: DownloadModel,
-         state: HeaderScrollCollapseState,
-         focus: FocusState<Bool>.Binding,
-         onPlayAll: @escaping () -> Void,
-         onShuffle: @escaping () -> Void,
-         onLocate: @escaping () -> Void) {
-        self.model = model
-        self.state = state
-        self.focus = focus
-        self.onPlayAll = onPlayAll
-        self.onShuffle = onShuffle
-        self.onLocate = onLocate
-    }
-
-    private var headerCollapse: CGFloat {
-        state.collapse
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if headerCollapse < 1 {
-                collapsingPageTitle
-            }
-            // T60：头部始终渲染（与 `FavoritesHeaderContainer` 同构）。
-            // 旧 M8-7 的 `if !focus.wrappedValue` 会在点搜索框时整块卸载头图/操作行：
-            // 图标消失且上方布局高度突变导致点击瞬间卡顿（老板 2026-12-28 群录屏）。
-            DownloadHeader(model: model, collapse: headerCollapse)
-                .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
-            DownloadActionBar(
-                onPlayAll: onPlayAll,
-                onShuffle: onShuffle,
-                onLocate: onLocate
-            )
-            .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
-            DownloadSearchRow(model: model, focus: focus)
-        }
-        .padding(.top, collapseSpacing(expanded: Spacing.xs, compact: Spacing.s))
-        .padding(.bottom, Spacing.s)
-        .background(Palette.background)
-    }
-
-    /// 大标题随进度逐帧变小（高度按自然行高连续压缩、字号做等比缩小、末段淡出）；到 1 时由外层移除。
-    private var collapsingPageTitle: some View {
-        Text("下载")
-            .font(Typography.pageTitle)
-            .foregroundStyle(Palette.primaryText)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .fixedSize(horizontal: true, vertical: true)
-            .scaleEffect(titleScale, anchor: .bottomLeading)
-            .opacity(titleOpacity)
-            .frame(height: pageTitleHeight * (1 - headerCollapse), alignment: .bottomLeading)
-            .clipped()
-            .padding(.horizontal, Spacing.l)
-            .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: 0))
-            .accessibilityIdentifier("downloads.title")
-    }
-
-    /// 与布局压缩同比例缩放（缩放后高度 = 剩余布局高度），避免被裁切；到 1 时正好缩没。
-    private var titleScale: CGFloat {
-        1 - headerCollapse
-    }
-
-    /// 标题先随滚动缩小，末段（0.7→1）再淡出：观感是“越滑越小，小到一定程度才变没”。
-    private var titleOpacity: CGFloat {
-        1 - CGFloat(DownloadHeaderScrollPolicy.smoothstep(Double(headerCollapse), from: 0.7, to: 1.0))
-    }
-
-    /// 头部各段间距随进度连续插值（展开 Spacing.m → 紧凑 Spacing.s，避免阈值切换跳一下）。
-    private func collapseSpacing(expanded: CGFloat, compact: CGFloat) -> CGFloat {
-        CGFloat(DownloadHeaderScrollPolicy.lerp(Double(expanded), Double(compact), Double(headerCollapse)))
-    }
-}
-

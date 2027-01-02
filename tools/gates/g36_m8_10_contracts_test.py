@@ -436,12 +436,19 @@ struct DownloadsScreen: View {
         func feed(_ offset: CGFloat) { headerScroll.update(offset: offset) }
         list.modifier(HeaderScrollCollapseObserver { offset in headerScroll.update(offset: offset) })
         DownloadHeaderContainer(model: model)
+        let rows = DownloadListPaging.page(sorted, limit: visibleLimit)
+        DownloadLoadMoreRow(shown: 0, total: 0, hidden: 0, onLoadMore: {})
+            .accessibilityIdentifier("downloads.paging")
+            .accessibilityIdentifier("downloads.loadMore")
+        proxy.scrollTo(rows[index].id, anchor: .center)
     }
     private var editButton: some View {
         Button {}.accessibilityIdentifier("downloads.edit")
     }
 }
-private struct DownloadHeaderContainer: View {
+""",
+    f"{FEATURES}/Download/DownloadHeaderContainer.swift": """
+struct DownloadHeaderContainer: View {
     private let state: HeaderScrollCollapseState
     private var headerCollapse: CGFloat {
         state.collapse
@@ -462,6 +469,16 @@ struct DownloadMoreMenu: View {
 }
 """,
     f"{FEATURES}/Download/DownloadSupportViews.swift": """
+struct DownloadLoadMoreRow: View {
+    let shown: Int
+    let total: Int
+    let hidden: Int
+    let onLoadMore: () -> Void
+    var body: some View {
+        Text("已显示 \(shown) / \(total) 首").accessibilityIdentifier("downloads.paging")
+        Button {} label: { Text("继续加载") }.accessibilityIdentifier("downloads.loadMore")
+    }
+}
 struct DownloadDeleteBar: View {
     var body: some View {
         Button {} label: {
@@ -664,6 +681,19 @@ enum DownloadListQuery {
     public static func activeCount(_ items: [DownloadItem]) -> Int {
         items.filter { $0.group == .active }.count
     }
+    public static func displayOrdered(_ items: [DownloadItem]) -> [DownloadItem] {
+        items
+    }
+}
+""",
+    f"{CORE}/DownloadPaging.swift": """
+enum DownloadListPaging {
+    static let firstFrame = 8
+    static let fillTarget = 80
+    static let fillChunk = 4
+    static let pageStep = 24
+    static func page(_ ordered: [DownloadItem], limit: Int) -> [DownloadItem] { ordered }
+    static func limitRevealing(index: Int, in ordered: [DownloadItem]) -> Int { 0 }
 }
 """,
     f"{CORE}/Download.swift": """
@@ -1451,6 +1481,19 @@ def _case(name: str, mutate, expect_red: bool = True) -> None:
 
 
 def main() -> int:
+    _case("T123 下载页回退全量 ForEach(model.sections)", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "DownloadListPaging.page(sorted, limit: visibleLimit)",
+        "ForEach(model.sections)"))
+    _case("T123 分页策略删掉首屏 8 常量", lambda r: _replace(
+        r, f"{CORE}/DownloadPaging.swift",
+        "static let firstFrame = 8", "static let firstFrame = 80"))
+    _case("T123 分页策略删掉 limitRevealing（定位扩窗）", lambda r: _replace(
+        r, f"{CORE}/DownloadPaging.swift",
+        "static func limitRevealing(index: Int, in ordered: [DownloadItem]) -> Int { 0 }", ""))
+    _case("T123 展示顺序删掉 displayOrdered", lambda r: _replace(
+        r, f"{CORE}/DownloadQueries.swift",
+        "public static func displayOrdered(_ items: [DownloadItem]) -> [DownloadItem] {\n        items\n    }", ""))
     _case("齐全（M8-10 交互契约全部满足）", lambda r: None, expect_red=False)
     _case("无 ios-v3 跳过", _remove_ios, expect_red=False)
 
@@ -1644,8 +1687,8 @@ def main() -> int:
     _case("R15/T49 下载页导入入口不走 showsImport", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "showsImport = true", "showsImport = false"))
-    _case("R15/T49 头部搜索框不在固定头部", lambda r: _replace_all(
-        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+    _case("R15/T49 头部搜索框不在固定头部", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadHeaderContainer.swift",
         "DownloadSearchRow(model: model, focus: focus)", ""))
     _case("R15/T51 胶囊行丢定位标识", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadHeader.swift",
@@ -1660,10 +1703,10 @@ def main() -> int:
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "ToolbarItemGroup(placement: .topBarTrailing)", "ToolbarItemGroup(placement: .topBarLeading)"))
     _case("R15/T51 丢掉操作行容器", lambda r: _replace_all(
-        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        r, f"{FEATURES}/Download/DownloadHeaderContainer.swift",
         "DownloadActionBar(", "DownloadButtons("))
     _case("R15/T60 下载页搜索聚焦又条件隐藏头部", lambda r: _replace(
-        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        r, f"{FEATURES}/Download/DownloadHeaderContainer.swift",
         "DownloadSearchRow(model: model, focus: focus)",
         "if !focus.wrappedValue { DownloadSearchRow(model: model, focus: focus) }"))
     _case("R15/T60 下载页搜索框丢掉焦点绑定", lambda r: _replace(
@@ -1672,8 +1715,8 @@ def main() -> int:
     _case("R15/T50 头部不再随滚动驱动", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "HeaderScrollCollapseObserver", "LegacyObserver"))
-    _case("R15/T50 头部收缩写死（不随滚动）", lambda r: _replace_all(
-        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+    _case("R15/T50 头部收缩写死（不随滚动）", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadHeaderContainer.swift",
         "DownloadHeader(model: model, collapse: headerCollapse)", "DownloadHeader(model: model, collapse: 1)"))
     _case("R15/T50 头部退回阈值布尔开关", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",

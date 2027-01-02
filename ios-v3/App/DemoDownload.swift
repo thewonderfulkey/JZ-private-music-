@@ -18,6 +18,22 @@ actor DemoDownloadServing: DownloadServing {
         }
     }
 
+    /// M8-26 T123：UI 用例的大库夹具（仅 DEBUG + demo 环境变量 `JZ_DEMO_DOWNLOAD_COUNT`）。
+    /// 默认 `seed()`（7 条）保持不变，不影响既有下载页用例。
+    static func seed(count: Int) -> [DownloadItem] {
+        guard count > 0 else { return seed() }
+        let base = Date(timeIntervalSince1970: 1_800_000_000)
+        var items: [DownloadItem] = []
+        items.reserveCapacity(count)
+        for index in 1...count {
+            let id = String(format: "30000000-0000-0000-0000-%012d", index)
+            let title = String(format: "演示歌曲 %03d", index)
+            items.append(item(title, artist: "演示歌手", status: .completed, megabytes: 3.0,
+                              createdAt: base + Double(index), id: id))
+        }
+        return items
+    }
+
     static func seed() -> [DownloadItem] {
         let base = Date(timeIntervalSince1970: 1_800_000_000) // gate-g01-ok 演示数据
         return [

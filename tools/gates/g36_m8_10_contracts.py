@@ -59,6 +59,7 @@ SORT_CONTROL = f"{FEATURES}/Discover/Shared/DiscoverListControls.swift"
 DIRECTORY_MODEL = f"{FEATURES}/Discover/Detail/ArtistDirectoryModel.swift"
 DIRECTORY_SCREEN = f"{FEATURES}/Discover/Detail/ArtistDirectoryScreen.swift"
 DOWNLOAD_HEADER = f"{FEATURES}/Download/DownloadHeader.swift"
+DOWNLOAD_HEADER_CONTAINER = f"{FEATURES}/Download/DownloadHeaderContainer.swift"
 DOWNLOAD_PICKER = f"{FEATURES}/Download/DownloadArtistPickerSheet.swift"
 DOWNLOADS_SCREEN = f"{FEATURES}/Download/DownloadsScreen.swift"
 PLAYER = f"{FEATURES}/Player/PlayerScreen.swift"
@@ -518,6 +519,25 @@ def scan(root: Path, _opts) -> ScanResult:
         c.v.append(Violation(path=DOWNLOAD_PICKER, line=1, rule=GATE_ID,
                              message="DownloadArtistPickerSheet 已删除，不得恢复"))
 
+    # R16 T123（M8-26）：下载 Tab 首屏分页（旧版 DownloadListPaging 旧能力迁移）。
+    # 681 首一次进 List 首帧会卡数秒（旧版 v2.4.53 真机 perf 实测 80 行 0.5–0.8s）；分页策略只能有一套，
+    # 常量只在 JZCore DownloadPaging；下载页必须走窗口 + 继续加载行，不得回退全量 ForEach(model.sections)。
+    paging = f"{CORE}/DownloadPaging.swift"
+    c.need(paging, (r"enum DownloadListPaging", r"firstFrame = 8\b", r"fillTarget = 80",
+                    r"fillChunk = 4", r"pageStep = 24", r"limitRevealing\("),
+           "T123：分页策略必须在 JZCore DownloadPaging（首屏 8 / 补行 4 到 80 / 继续加载 24 的唯一常量）")
+    c.need(DOWNLOAD_QUERIES, (r"func displayOrdered\(",),
+           "T123：下载页展示顺序唯一口径 displayOrdered（active → completed → failed）")
+    c.need(DOWNLOADS_SCREEN, (r"DownloadListPaging\.page\(", r"DownloadLoadMoreRow",
+                              r"scrollTo\(rows\[index\]\.id, anchor: \.center\)"),
+           "T123：下载页必须走分页窗口 + 继续加载行 + ForEach identity 定位（去行级 .id）")
+    c.need(DOWNLOAD_SUPPORT, (r"struct DownloadLoadMoreRow",),
+           "T123：继续加载行必须是 DownloadSupportViews 的 DownloadLoadMoreRow（单一实现）")
+    c.need_raw(DOWNLOAD_SUPPORT, (r"downloads\.paging", r"downloads\.loadMore"),
+               "T123：继续加载行必须有 accessibility 标识 downloads.paging / downloads.loadMore")
+    c.forbid(DOWNLOADS_SCREEN, (r"ForEach\(model\.sections\)",),
+             "T123：下载页不得回退成一次渲染全部 model.sections（681 行首屏卡顿）")
+
     # R13 M8-12 真机反馈契约（2026-12-26）
     # T13 点击下载行立即打开播放页（不再等引擎/落盘副作用，否则亮带结束后用户会再点一次）
     c.need(PLAYER_MODEL, (r"openPlayer\(\)\s*_ = await starter\.play\(",
@@ -706,9 +726,11 @@ def scan(root: Path, _opts) -> ScanResult:
     # T49/T51 头部排版（参考收藏页固定头部）：大标题 → 头图卡片 → 收藏页同款胶囊操作行
     # （播放全部/随机靠左、定位靠右）→ 搜索框 → 列表；三点在导航栏左上、多选（多选/完成）在导航栏右上同一行。
     # 不得回退为四等宽统一操作条，也不得把多选塞回头图下方。
-    c.need(DOWNLOADS_SCREEN, (r"header\(proxy: proxy\)", r"DownloadHeader\(",
-                              r"DownloadActionBar\(", r"DownloadSearchRow\("),
-           "下载页固定头部必须保留 标题→DownloadHeader→DownloadActionBar→DownloadSearchRow（T49）")
+    c.need(DOWNLOADS_SCREEN, (r"header\(proxy: proxy\)", r"DownloadHeaderContainer\("),
+           "下载页固定头部必须保留 header(proxy:) 与头部容器（T49）")
+    c.need(DOWNLOAD_HEADER_CONTAINER, (r"DownloadHeader\(", r"DownloadActionBar\(",
+                                       r"DownloadSearchRow\("),
+           "下载页固定头部必须保留 标题→DownloadHeader→DownloadActionBar→DownloadSearchRow（T49；M8-26 拆到 DownloadHeaderContainer.swift）")
     c.need(DOWNLOAD_HEADER, (r"struct DownloadActionBar", r"Capsule\(\)", r"Typography\.caption",
                              r"Spacer\(minLength: Spacing\.s\)"),
            "DownloadActionBar 必须是收藏页同款胶囊行：播放全部/随机靠左、定位靠右（T51）")
@@ -728,20 +750,26 @@ def scan(root: Path, _opts) -> ScanResult:
     c.forbid(DOWNLOADS_SCREEN, (r"focus\.wrappedValue", r"if\s+!?\s*focus\b",
                                 r"if\s+!?\s*focus\?"),
              "下载页搜索聚焦不得条件隐藏/卸载头图与操作行（T60：与收藏页一致，保持图标/头图/按钮行）")
-    c.need(DOWNLOADS_SCREEN, (r"DownloadHeader\(model: model, collapse: headerCollapse\)",
-                              r"DownloadActionBar\(",
-                              r"DownloadSearchRow\(model: model, focus: focus\)"),
-           "下载页头部必须始终渲染 头图卡片→操作行→搜索框（T60：不按焦点条件移除）")
+    c.forbid(DOWNLOAD_HEADER_CONTAINER, (r"focus\.wrappedValue", r"if\s+!?\s*focus\b",
+                                         r"if\s+!?\s*focus\?"),
+             "下载页头部容器同样不得按搜索焦点条件隐藏/卸载内容（T60；M8-26 拆文件）")
+    c.need(DOWNLOAD_HEADER_CONTAINER, (r"DownloadHeader\(model: model, collapse: headerCollapse\)",
+                                       r"DownloadActionBar\(",
+                                       r"DownloadSearchRow\(model: model, focus: focus\)"),
+           "下载页头部必须始终渲染 头图卡片→操作行→搜索框（T60：不按焦点条件移除；M8-26 拆到 DownloadHeaderContainer.swift）")
     c.need(DOWNLOAD_HEADER, (r"TextField\([^)]*text: \$model\.query\)",
                              r"\.focused\(focus\)"),
            "下载页搜索框必须保留焦点绑定（T60：焦点只控制键盘/提交，不控制头部显隐）")
     # T54：滚动观察/状态收敛到共享文件（原在 DownloadsScreen 的 onScrollGeometryChange/progress 锚点
     # 移到 HEADER_COLLAPSE）；下载页只保留 collapse → DownloadHeader 的消费链。
-    c.need(DOWNLOADS_SCREEN, (r"headerCollapse",
-                              r"DownloadHeader\(model: model, collapse: headerCollapse\)"),
-           "下载页头部必须由滚动进度逐帧连续驱动（T50：progress → headerCollapse → collapse）")
+    c.need(DOWNLOAD_HEADER_CONTAINER, (r"headerCollapse",
+                                       r"DownloadHeader\(model: model, collapse: headerCollapse\)"),
+           "下载页头部必须由滚动进度逐帧连续驱动（T50：progress → headerCollapse → collapse；M8-26 拆到 DownloadHeaderContainer.swift）")
     c.forbid(DOWNLOADS_SCREEN, (r"headerCollapsed", r"collapseAt", r"expandAt",
                                 r"withAnimation[\s\S]{0,120}headerCollapse"),
+             "头部收缩不得再用阈值布尔开关/withAnimation 跳变（T50）")
+    c.forbid(DOWNLOAD_HEADER_CONTAINER, (r"headerCollapsed", r"collapseAt", r"expandAt",
+                                         r"withAnimation[\s\S]{0,120}headerCollapse"),
              "头部收缩不得再用阈值布尔开关/withAnimation 跳变（T50）")
     # T52（2026-12-28 晚）：滚动手感 —— 240pt 行程 + ease-out + 每帧只重算头部子视图（不是“补帧”，
     # 也不让整页 body / 680 行列表随每帧滚动重算）。
@@ -758,15 +786,21 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(DOWNLOADS_SCREEN, (r"@State private var headerScroll = HeaderScrollCollapseState\(\)",
                               r"headerScroll\.update\(offset: offset\)",
                               r"HeaderScrollCollapseObserver",
-                              r"DownloadHeaderContainer\(",
-                              r"private var headerCollapse: CGFloat\s*\{\s*state\.collapse\s*\}",
-                              r"DownloadHeader\(model: model, collapse: headerCollapse\)"),
+                              r"DownloadHeaderContainer\("),
            "下载页滚动收缩必须经共享可观察 HeaderScrollCollapseState 只驱动头部容器重算（T52/T54：禁止 @State headerCollapse 整页每帧重算）")
+    c.need(DOWNLOAD_HEADER_CONTAINER, (r"private var headerCollapse: CGFloat\s*\{\s*state\.collapse\s*\}",
+                                       r"DownloadHeader\(model: model, collapse: headerCollapse\)"),
+           "头部容器必须是唯一读 collapse 并驱动 DownloadHeader 的子视图（T52/T54；M8-26 拆文件）")
     c.forbid(DOWNLOADS_SCREEN, (r"@State private var headerCollapse",
                                 r"func updateHeaderCollapse\(",
                                 r"final class DownloadHeaderScrollState",
                                 r"struct DownloadsScrollCollapseObserver"),
              "下载页不得回退 @State headerCollapse / 自带第二套状态/观察器（T52/T54）")
+    c.forbid(DOWNLOAD_HEADER_CONTAINER, (r"@State private var headerCollapse",
+                                         r"func updateHeaderCollapse\(",
+                                         r"final class DownloadHeaderScrollState",
+                                         r"struct DownloadsScrollCollapseObserver"),
+             "头部容器不得自带第二套收缩状态/观察器（T52/T54）")
     c.need(DOWNLOAD_POLICY, (r"public static let collapseDistance: Double = 240",
                              r"public static func easeOut\(",
                              r"return t \* \(2 - t\)"),

@@ -40,7 +40,11 @@ extension AppContainer {
         if demo {
             // G-3 空态 CTA 的 UI 判据：`JZ_DEMO_EMPTY_DOWNLOADS=1` 时用空下载列表（仅 DEBUG，不影响其它 demo 用例）。
             let empty = ProcessInfo.processInfo.environment["JZ_DEMO_EMPTY_DOWNLOADS"] == "1"
-            let demoService = DemoDownloadServing(items: empty ? [] : DemoDownloadServing.seed())
+            // M8-26 T123：大库夹具（681 首）用 `JZ_DEMO_DOWNLOAD_COUNT`；默认仍 7 条 seed。
+            let demoCount = Int(ProcessInfo.processInfo.environment["JZ_DEMO_DOWNLOAD_COUNT"] ?? "") ?? 0
+            let seedItems = empty ? [] : (demoCount > 0 ? DemoDownloadServing.seed(count: demoCount)
+                                                        : DemoDownloadServing.seed())
+            let demoService = DemoDownloadServing(items: seedItems)
             return (demoService, demoService, nil, DemoShareServing())
         }
         #endif
