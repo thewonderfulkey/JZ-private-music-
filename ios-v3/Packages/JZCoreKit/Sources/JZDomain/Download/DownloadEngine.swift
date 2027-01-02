@@ -114,17 +114,7 @@ public actor DownloadEngine: DownloadServing {
         if await blockedByNetwork() {
             return .rejected(.cellularBlocked)
         }
-        let machine = DownloadMachine()
-        var mutable = machine
-        let effects = mutable.reduce(.enqueued(DownloadRequest(track: track, quality: quality)))
-        guard let created = mutable.item else { return .rejected(.unknown("download-create")) }
-        machines[created.id] = mutable
-        order.append(created.id)
-        // 通知权限只在设置页开关打开时由 `DownloadNotificationCenter` 请求；入队不碰权限。
-        await execute(effects, for: created.id)
-        await pump()
-        broadcast()
-        return .queued(created.id)
+        return await enqueueNew(track, quality: quality)
     }
 
     public func confirm(_ id: DownloadID) async {
@@ -205,7 +195,7 @@ public actor DownloadEngine: DownloadServing {
         return effects
     }
 
-    private func execute(_ effects: [DownloadEffect], for id: DownloadID) async {
+    func execute(_ effects: [DownloadEffect], for id: DownloadID) async {
         var needsBroadcast = false
         for effect in effects {
             switch effect {
@@ -238,7 +228,7 @@ public actor DownloadEngine: DownloadServing {
     }
 
     /// 队列推进：解析 + 传输最多 `maxConcurrentTransfers` 条同时跑。
-    private func pump() async {
+    func pump() async {
         var active = itemsInternal().filter {
             $0.status == .resolving || $0.status == .downloading || $0.status == .verifying
         }.count
@@ -305,9 +295,10 @@ public actor DownloadEngine: DownloadServing {
             return
         }
         let container = item.container ?? .unknown
-        let fileName = DownloadFileNaming.fileName(for: item.track, container: container)
-        let path = await files.destinationPath(for: fileName)
+        let fileName = uniqueTransferFileName(for: item, id: id, container: container)
         item.fileName = fileName
+        machines[id]?.item = item
+        let path = await files.destinationPath(for: fileName)
         item.localPath = path
         machines[id]?.item = item
         lastProgress[id] = 0
@@ -389,7 +380,7 @@ public actor DownloadEngine: DownloadServing {
         continuations[id] = nil
     }
 
-    private func removeRecord(_ id: DownloadID) {
+    func removeRecord(_ id: DownloadID) {
         machines[id] = nil
         order.removeAll { $0 == id }
         lastProgress[id] = nil

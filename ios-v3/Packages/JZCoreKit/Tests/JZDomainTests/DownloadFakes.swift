@@ -86,9 +86,15 @@ actor FakeDownloadTransport: DownloadTransporting {
 
 actor FakeDownloadFiles: DownloadFilePort {
     private var contents: [String: Data] = [:]
+    private var refusedRemoval: Set<String> = []
     private var location = DownloadSaveLocation(displayName: "下载",
                                                 path: "Download/Music", isDefault: true)
     private(set) var locationChanges = 0
+
+    /// T130：模拟删除失败（文件仍在）。
+    func refuseRemoval(at path: String) {
+        refusedRemoval.insert(path)
+    }
 
     func destinationPath(for fileName: String) async -> String {
         "\(location.path)/\(fileName)"
@@ -124,6 +130,7 @@ actor FakeDownloadFiles: DownloadFilePort {
     }
 
     func remove(at path: String) async {
+        guard !refusedRemoval.contains(path) else { return }
         contents[path] = nil
     }
 

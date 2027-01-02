@@ -36,9 +36,15 @@ actor DemoDownloadServing: DownloadServing {
 
     static func seed() -> [DownloadItem] {
         let base = Date(timeIntervalSince1970: 1_800_000_000) // gate-g01-ok 演示数据
+        // M8-27 T130：UI 用例需要「已存在同一录音」的夹具——播放页演示首曲是 晴天/周杰伦/叶惠美/269s，
+        // 默认 seed 的 晴天是 演示专辑/240s（不同录音，不触发提示）。仅 `JZ_DEMO_DOWNLOAD_DUPLICATE=1` 时
+        // 把第一条换成与演示首曲同录音的元数据（仅 DEBUG + demo，不影响既有 UI 用例）。
+        let matchPlayerSong = ProcessInfo.processInfo.environment["JZ_DEMO_DOWNLOAD_DUPLICATE"] == "1"
         return [
             item("晴天", artist: "周杰伦", status: .completed, megabytes: 3.2,
-                 createdAt: base, id: "10000000-0000-0000-0000-000000000001"),
+                 createdAt: base, id: "10000000-0000-0000-0000-000000000001",
+                 album: matchPlayerSong ? "叶惠美" : "演示专辑", // gate-g01-ok 演示数据
+                 duration: matchPlayerSong ? 269 : 240), // gate-g01-ok 演示数据
             item("Yesterday", artist: "The Beatles", status: .completed, megabytes: 2.0,
                  createdAt: base + 5, id: "10000000-0000-0000-0000-000000000007"),
             item("稻香", artist: "周杰伦", status: .completed, megabytes: 2.8,
@@ -60,12 +66,14 @@ actor DemoDownloadServing: DownloadServing {
     private static func item(_ title: String, artist: String, status: DownloadStatus,
                              megabytes: Double, createdAt: Date,
                              progress: Double = 1, fileMissing: Bool = false,
-                             failure: AppFailure? = nil, id: String) -> DownloadItem {
+                             failure: AppFailure? = nil, id: String,
+                             album: String = "演示专辑",
+                             duration: TimeInterval = 240) -> DownloadItem { // gate-g01-ok 演示数据
         let bytes = Int64(megabytes * Double(DownloadPolicies.bytesPerMegabyte))
         return DownloadItem(
             id: DownloadID(string: id) ?? DownloadID(),
             track: DisplayedTrack(id: TrackID(platform: "qq", raw: id), title: title,
-                                  artists: [artist], album: "演示专辑", duration: 240, // gate-g01-ok 演示数据
+                                  artists: [artist], album: album, duration: duration,
                                   coverURL: nil, platform: .qq),
             requestedQuality: .high,
             actualQuality: status == .failed ? nil : .high,

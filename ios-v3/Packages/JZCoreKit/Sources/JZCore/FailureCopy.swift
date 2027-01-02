@@ -29,6 +29,10 @@ public enum FailureCopy {
     public static let downloadSaveLocationNewFolder = "新建文件夹"
     public static let downloadSaveLocationFailed = "这个目录不能写，已回到默认目录"
     public static let downloadAlready = "已下载过，在下载页里"
+    /// T130：覆盖旧条目删除失败的内部码（引擎返回；用户文案见 `downloadDuplicateDeleteFailed`）。
+    public static let downloadDuplicateDeleteFailedCode = "download-delete-failed"
+    /// T130：覆盖本地时旧条目没删掉（不静默、不继续下载）。
+    public static let downloadDuplicateDeleteFailed = "旧的那份没删掉，先没下载；检查存储后再试"
     public static let downloadWifiOnly = "仅 Wi-Fi 下载已开启"
     public static let downloadDeleteConfirm = "删除后文件一起删掉，确定吗？"
     public static let downloadBatchDelete = "删除所选"
@@ -94,6 +98,7 @@ public enum FailureCopy {
             return "服务器暂时没响应，稍后重试"
         case .unknown(let code):
             if code == BiliSeedFailure.unresolved { return "没搜到这首歌的原曲，稍后再试" }
+            if code == downloadDuplicateDeleteFailedCode { return downloadDuplicateDeleteFailed }
             if let importMessage = playlistImportMessage(for: code) { return importMessage }
             return "出了点问题，重试一次"
         }

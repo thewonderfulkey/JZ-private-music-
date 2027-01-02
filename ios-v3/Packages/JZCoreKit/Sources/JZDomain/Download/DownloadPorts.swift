@@ -112,6 +112,13 @@ public enum DownloadEnqueueResult: Equatable, Sendable {
 public protocol DownloadServing: Sendable {
     func start() async
     func enqueue(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult
+    /// T130：库里已有同一录音的已完成且文件在的条目（同一 TrackID 也算；同录音只委托 IdentityEngine）。
+    func duplicateEntries(for track: DisplayedTrack) async -> [DownloadItem]
+    /// T130：用户确认「仍然下载（两份并存）」：强制新建一份，不复用既有同 TrackID 记录。
+    func enqueueKeepingBoth(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult
+    /// T130：用户确认「覆盖本地（删旧再下）」：先删提示里列出的同录音已完成条目，再新建下载。
+    func enqueueReplacingDuplicates(_ track: DisplayedTrack, quality: QualityTier,
+                                    deleteIDs: [DownloadID]) async -> DownloadEnqueueResult
     func confirm(_ id: DownloadID) async
     func decline(_ id: DownloadID) async
     func cancel(_ id: DownloadID) async
@@ -126,4 +133,21 @@ public protocol DownloadServing: Sendable {
     func saveLocation() async -> DownloadSaveLocation
     func setSaveLocation(url: URL) async throws(AppFailure) -> DownloadSaveLocation
     func resetSaveLocation() async
+}
+
+/// T130 默认实现：给 demo/测试假件用（真实 App 走 `DownloadEngine` 的覆盖实现）。
+public extension DownloadServing {
+    func duplicateEntries(for track: DisplayedTrack) async -> [DownloadItem] {
+        DownloadDuplicateRules.matches(items: await items(), track: track)
+    }
+
+    func enqueueKeepingBoth(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult {
+        await enqueue(track, quality: quality)
+    }
+
+    func enqueueReplacingDuplicates(_ track: DisplayedTrack, quality: QualityTier,
+                                    deleteIDs: [DownloadID]) async -> DownloadEnqueueResult {
+        for id in deleteIDs { await delete(id) }
+        return await enqueue(track, quality: quality)
+    }
 }

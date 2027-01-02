@@ -10,6 +10,10 @@
      拿 `receivedBytes`、`expectedBytes` 自己做除法；
   ④ JZFeatures 的 `DownloadRecord(status: "completed")`、JZCore 的
      `DownloadStatus(persisted: "downloading")`、App 的 `["status": "completed"]`。
+  ⑤ T130：JZFeatures 自己调 `IdentityEngine.sameRecording(...)` / `titleSimilarity(...)` /
+     按 `.title == "晴天"`、`track.title.contains("Live")`、`track.artists.contains("周杰伦")` 判重 → 红；
+  ⑥ T130 锚点（真实仓库骨架）：缺 `DownloadDuplicateRules` / 删 `DownloadDuplicateRules.prompt` /
+     删面板标识 / 规则文件改用相似度 → 红。
 绿样本：
   JZDomain/Download 的记录实现（路径常量 + `status: item.status.persistedValue`）；
   `DownloadPolicies` 声明文件（记录路径常量唯一定义处）；
@@ -171,6 +175,253 @@ RED_ESCAPE_PREV_LINE = """import Foundation
 struct DownloadPaths {
     // gate-g18-ok 写在上一行不算逃逸
     let path = "Data/Downloads.json"
+}
+"""
+
+# ---------------------------------------------------------------------------
+# T130（重复下载确认）红/绿样本
+# ---------------------------------------------------------------------------
+
+T130_ENGINE_REL = f"{SOURCES}/JZDomain/Download/DownloadEngine.swift"
+T130_ENGINE_DUPLICATE_REL = f"{SOURCES}/JZDomain/Download/DownloadEngine+Duplicate.swift"
+T130_MODEL_REL = f"{FEATURES}/Download/DownloadModel.swift"
+T130_PANEL_REL = f"{FEATURES}/Download/DownloadPanel.swift"
+T130_VIEW_REL = f"{FEATURES}/Download/DownloadDuplicateView.swift"
+T130_RULES_REL = f"{SOURCES}/JZDomain/Download/DownloadDuplicate.swift"
+
+RED_DUPLICATE_VIEW_IDENTITY = """import SwiftUI
+import JZCore
+
+struct DownloadDuplicateBadge: View {
+    let a: RecordingRef
+    let b: RecordingRef
+    var body: some View {
+        Text(IdentityEngine.sameRecording(a, b) ? "同" : "异")
+    }
+}
+"""
+
+RED_DUPLICATE_VIEW_SIMILARITY = """import SwiftUI
+import JZCore
+
+struct DownloadDuplicateBadge: View {
+    let track: DisplayedTrack
+    var body: some View {
+        if IdentityEngine.titleSimilarity("a", track.title) > 0.9 { Text("同") }
+    }
+}
+"""
+
+RED_DUPLICATE_VIEW_TITLE_CONTAINS = """import SwiftUI
+
+struct DownloadDuplicateBadge: View {
+    let track: DisplayedTrack
+    var body: some View {
+        if track.title.contains("Live") { Text("换一首") }
+    }
+}
+"""
+
+RED_DUPLICATE_VIEW_HARDCODED_TITLE = """import SwiftUI
+
+struct DownloadDuplicateBadge: View {
+    let track: DisplayedTrack
+    var body: some View {
+        if track.title == "晴天" { Text("已存在") }
+    }
+}
+"""
+
+RED_DUPLICATE_VIEW_ARTIST = """import SwiftUI
+
+struct DownloadDuplicateBadge: View {
+    let track: DisplayedTrack
+    var body: some View {
+        if track.artists.contains("周杰伦") { Text("同歌手") }
+    }
+}
+"""
+
+T130_ENGINE_GREEN = """import Foundation
+import JZCore
+
+public actor DownloadEngine {
+    public func enqueue(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult {
+        return await enqueueNew(track, quality: quality)
+    }
+
+    private func startTransfer(_ id: DownloadID) async {
+        let fileName = uniqueTransferFileName(for: item, id: id, container: container)
+        _ = fileName
+    }
+}
+"""
+
+T130_ENGINE_DUPLICATE_GREEN = """import Foundation
+import JZCore
+
+extension DownloadEngine {
+    func enqueueNew(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult {
+        .queued(DownloadID())
+    }
+
+    public func duplicateEntries(for track: DisplayedTrack) async -> [DownloadItem] {
+        await start()
+        return DownloadDuplicateRules.matches(items: itemsInternal(), track: track)
+    }
+
+    public func enqueueKeepingBoth(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult {
+        if await blockedByNetwork() { return .rejected(.cellularBlocked) }
+        return await enqueueNew(track, quality: quality)
+    }
+
+    public func enqueueReplacingDuplicates(_ track: DisplayedTrack, quality: QualityTier,
+                                           deleteIDs: [DownloadID]) async -> DownloadEnqueueResult {
+        if await blockedByNetwork() { return .rejected(.cellularBlocked) }
+        for id in deleteIDs {
+            guard await delete(id) else {
+                return .rejected(.unknown(FailureCopy.downloadDuplicateDeleteFailedCode))
+            }
+        }
+        return await enqueueNew(track, quality: quality)
+    }
+
+    func uniqueTransferFileName(for item: DownloadItem, id: DownloadID,
+                                container: AudioContainer) -> String {
+        DownloadFileNaming.uniqueFileName("a.mp3", taken: [])
+    }
+}
+"""
+
+T130_MODEL_GREEN = """import Observation
+import JZCore
+import JZDomain
+
+public enum DownloadPanelPhase: Equatable {
+    case choosingTier
+    case duplicate(DownloadDuplicatePrompt)
+}
+
+@MainActor
+final class DownloadModel {
+    private let service: any DownloadServing
+    private(set) var duplicatePrompt: DownloadDuplicatePrompt?
+
+    init(service: any DownloadServing) { self.service = service }
+
+    func request(track: DisplayedTrack, quality: QualityTier) async {
+        await start()
+        let existing = await service.duplicateEntries(for: track)
+        if let prompt = DownloadDuplicateRules.prompt(items: existing, track: track, quality: quality) {
+            duplicatePrompt = prompt
+            return
+        }
+        _ = await service.enqueue(track, quality: quality)
+    }
+
+    func resolveDuplicate(_ choice: DownloadDuplicateChoice) async {
+        guard let prompt = duplicatePrompt else { return }
+        duplicatePrompt = nil
+        guard let plan = prompt.plan(for: choice) else { return }
+        switch choice {
+        case .cancel:
+            return
+        case .keepBoth:
+            _ = await service.enqueueKeepingBoth(plan.track, quality: plan.quality)
+        case .replace:
+            _ = await service.enqueueReplacingDuplicates(plan.track, quality: plan.quality,
+                                                         deleteIDs: plan.deleteIDs)
+        }
+    }
+}
+"""
+
+T130_PANEL_GREEN = """import SwiftUI
+import JZCore
+import JZDomain
+import JZUI
+
+struct DownloadPanel: View {
+    let model: DownloadModel
+
+    var body: some View {
+        switch model.panelPhase {
+        case .choosingTier:
+            Text("选择音质")
+        case .duplicate(let prompt):
+            DownloadDuplicatePromptView(prompt: prompt, model: model)
+        default:
+            EmptyView()
+        }
+    }
+}
+"""
+
+T130_VIEW_GREEN = """import SwiftUI
+import JZCore
+import JZDomain
+import JZUI
+
+@MainActor
+struct DownloadDuplicatePromptView: View {
+    let prompt: DownloadDuplicatePrompt
+    let model: DownloadModel
+
+    var body: some View {
+        VStack {
+            TrackArtwork(track: prompt.existing.track, side: 64, cornerRadius: 8)
+            Text(prompt.details.title)
+            Text(prompt.details.artistLine)
+            if let album = prompt.details.album { Text(album) }
+            Text(prompt.details.duration ?? "")
+            Text(prompt.details.quality ?? "")
+            Text(prompt.details.size ?? "")
+            Button("仍然下载（两份并存）") { Task { await model.resolveDuplicate(.keepBoth) } }
+                .accessibilityIdentifier("sheet.download.duplicate.keepBoth")
+            Button("覆盖本地（删旧再下）") { Task { await model.resolveDuplicate(.replace) } }
+                .accessibilityIdentifier("sheet.download.duplicate.replace")
+            Button("取消") { Task { await model.resolveDuplicate(.cancel) } }
+                .accessibilityIdentifier("sheet.download.duplicate.cancel")
+        }
+    }
+}
+"""
+
+GREEN_DUPLICATE_VIEW = """import SwiftUI
+import JZCore
+import JZDomain
+
+struct DownloadDuplicateBadge: View {
+    let prompt: DownloadDuplicatePrompt
+    var body: some View {
+        Text(prompt.details.title)
+        Text(prompt.details.artistLine)
+    }
+}
+"""
+
+T130_RULES_GREEN = """import Foundation
+import JZCore
+
+public enum DownloadDuplicateChoice { case keepBoth, replace, cancel }
+
+public struct DownloadDuplicatePrompt {
+    let requested: DisplayedTrack
+    let quality: QualityTier
+    let matches: [DownloadItem]
+}
+
+extension DownloadDuplicatePrompt {
+    func plan(for choice: DownloadDuplicateChoice) -> Int? { nil }
+}
+
+public enum DownloadDuplicateRules {
+    public static func matches(items: [DownloadItem], track: DisplayedTrack) -> [DownloadItem] {
+        items.filter { IdentityEngine.sameRecordingExactTitle($0.track.recordingRef, track.recordingRef) }
+    }
+
+    public static func prompt(items: [DownloadItem], track: DisplayedTrack,
+                              quality: QualityTier) -> DownloadDuplicatePrompt? { nil }
 }
 """
 
@@ -356,6 +607,34 @@ def _check_green(failures: list[str], name: str, rel: str, sample: str) -> None:
             failures.append(f"{name} 误报：exit={code}\n{out[:600]}")
 
 
+def _check_t130_contracts(failures: list[str], name: str,
+                          overrides: dict[str, str | None],
+                          expect_red: bool, needle: str = "") -> None:
+    with tempfile.TemporaryDirectory() as raw_root:
+        root = Path(raw_root)
+        files: dict[str, str | None] = {
+            T130_ENGINE_REL: T130_ENGINE_GREEN,
+            T130_ENGINE_DUPLICATE_REL: T130_ENGINE_DUPLICATE_GREEN,
+            T130_MODEL_REL: T130_MODEL_GREEN,
+            T130_PANEL_REL: T130_PANEL_GREEN,
+            T130_VIEW_REL: T130_VIEW_GREEN,
+            T130_RULES_REL: T130_RULES_GREEN,
+        }
+        files.update(overrides)
+        for rel, text in files.items():
+            if text is None:
+                continue
+            _write(root, rel, text)
+        code, out = _run(root)
+        if expect_red:
+            if code != 1:
+                failures.append(f"{name} 没红：exit={code}\n{out[:600]}")
+            elif needle and needle not in out:
+                failures.append(f"{name} 抓错位置，缺 {needle}\n{out[:600]}")
+        elif code != 0:
+            failures.append(f"{name} 误报：exit={code}\n{out[:600]}")
+
+
 def main() -> int:
     _force_utf8()
     failures: list[str] = []
@@ -424,6 +703,55 @@ def main() -> int:
     _check_green(failures, "EscapeOnSameLine", f"{FEATURES}/Download/DownloadPaths.swift",
                  GREEN_ESCAPE)
 
+    # ⑤ T130：视图自己判同一录音 / 硬编码歌名歌手 → 红；只读规则投影 → 绿
+    for name, sample in (
+        ("DuplicateViewIdentity", RED_DUPLICATE_VIEW_IDENTITY),
+        ("DuplicateViewSimilarity", RED_DUPLICATE_VIEW_SIMILARITY),
+        ("DuplicateViewTitleContains", RED_DUPLICATE_VIEW_TITLE_CONTAINS),
+        ("DuplicateViewHardcodedTitle", RED_DUPLICATE_VIEW_HARDCODED_TITLE),
+        ("DuplicateViewArtistContains", RED_DUPLICATE_VIEW_ARTIST),
+    ):
+        _check_red(failures, name, f"{FEATURES}/Download/DownloadDuplicateBadge.swift",
+                   sample, "DownloadDuplicateRules")
+    _check_green(failures, "DuplicateViewReadsProjection",
+                 f"{FEATURES}/Download/DownloadDuplicateBadge.swift", GREEN_DUPLICATE_VIEW)
+
+    # ⑥ T130 锚点：完整骨架绿；删规则 / 删提示调用 / 删标识 / 规则改用相似度 → 红
+    _check_t130_contracts(failures, "T130ContractsGreen", {}, expect_red=False)
+    _check_t130_contracts(failures, "T130RulesMissing", {T130_RULES_REL: None},
+                          expect_red=True, needle="DownloadDuplicate")
+    _check_t130_contracts(
+        failures, "T130PromptRemoved",
+        {T130_MODEL_REL: T130_MODEL_GREEN.replace("DownloadDuplicateRules.prompt(",
+                                                  "DownloadModel.makePrompt(")},
+        expect_red=True, needle="DownloadDuplicateRules")
+    _check_t130_contracts(
+        failures, "T130PanelIdentifierRemoved",
+        {T130_VIEW_REL: T130_VIEW_GREEN.replace("sheet.download.duplicate.replace",
+                                                "sheet.download.duplicate.other")},
+        expect_red=True, needle="sheet.download.duplicate.replace")
+    _check_t130_contracts(
+        failures, "T130ViewFieldRemoved",
+        {T130_VIEW_REL: T130_VIEW_GREEN.replace(
+            "if let album = prompt.details.album { Text(album) }",
+            "if let album = prompt.details.artistLine { Text(album) }")},
+        expect_red=True, needle="details")
+    _check_t130_contracts(
+        failures, "T130EngineDuplicateFileMissing",
+        {T130_ENGINE_DUPLICATE_REL: None},
+        expect_red=True, needle="DownloadEngine+Duplicate")
+    _check_t130_contracts(
+        failures, "T130RulesSimilarity",
+        {T130_RULES_REL: T130_RULES_GREEN.replace(
+            "IdentityEngine.sameRecordingExactTitle($0.track.recordingRef, track.recordingRef)",
+            "IdentityEngine.titleSimilarity($0.track.title, track.title) > 0.9")},
+        expect_red=True, needle="相似度")
+    _check_t130_contracts(
+        failures, "T130EngineKeepBothRemoved",
+        {T130_ENGINE_DUPLICATE_REL: T130_ENGINE_DUPLICATE_GREEN.replace(
+            "func enqueueKeepingBoth(", "func enqueueSecondCopy(")},
+        expect_red=True, needle="enqueueKeepingBoth")
+
     # 空仓库 / 目录不存在：与既有闸一致（没有文件 = 没有违规；根不存在 = 无法执行）
     with tempfile.TemporaryDirectory() as raw_root:
         code, out = _run(Path(raw_root))
@@ -451,8 +779,9 @@ def main() -> int:
         return 1
 
     print("✅ G18 考试全过（记录路径字面量/引用/同名遮蔽、Views 自造引擎、Views 自造·手改·自算进度、"
-          "状态字面量落盘 红；Download 实现·策略表·迁移目录·注入 DownloadServing·Domain 状态映射·"
-          "旧记录只读·组合根·注释·Tests·枚举状态 绿；同行逃逸绿、上一行仍红；"
+          "状态字面量落盘、T130 视图自己判同/硬编码歌名歌手/删重复确认锚点/规则改相似度 红；"
+          "Download 实现·策略表·迁移目录·注入 DownloadServing·Domain 状态映射·"
+          "旧记录只读·组合根·注释·Tests·枚举状态·T130 只读投影与完整锚点 绿；同行逃逸绿、上一行仍红；"
           "空仓库/缺目录/根不存在与既有闸一致）")
     return 0
 

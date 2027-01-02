@@ -128,6 +128,8 @@ public struct DownloadPanel: View {
             status(FailureCopy.downloadPreparing)
         case .confirming(let item):
             confirming(item)
+        case .duplicate(let prompt):
+            DownloadDuplicatePromptView(prompt: prompt, model: model)
         case .downloading(let item):
             downloading(item)
         case .verifying:

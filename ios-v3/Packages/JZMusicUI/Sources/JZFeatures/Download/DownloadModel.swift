@@ -8,6 +8,8 @@ public enum DownloadPanelPhase: Equatable {
     case choosingTier
     case preparing
     case confirming(DownloadItem)
+    /// T130：库里已有同一录音的已完成条目，等用户选（两份并存 / 覆盖本地 / 取消）。
+    case duplicate(DownloadDuplicatePrompt)
     case downloading(DownloadItem)
     case verifying(DownloadItem)
     case completed(DownloadItem)
@@ -58,6 +60,13 @@ public struct DownloadDeleteProgress: Equatable, Sendable {
     }
 }
 
+/// 发给 `DownloadServing` 的一次入队方式（T130：确认结果路由）。
+private enum DuplicateEnqueueMode {
+    case normal
+    case keepBoth
+    case replace([DownloadID])
+}
+
 /// 下载功能唯一状态入口（FR-DL-001）：播放页 / 结果行 / 收藏页 / 下载页都读这一份。
 @MainActor
 @Observable
@@ -77,6 +86,8 @@ public final class DownloadModel {
 
     public private(set) var selectedTrack: DisplayedTrack?
     public private(set) var pendingID: DownloadID?
+    /// T130：已存在词条的确认态（唯一来源是 `DownloadDuplicateRules.prompt`；非 nil 时面板不自动收起）。
+    public private(set) var duplicatePrompt: DownloadDuplicatePrompt?
     public private(set) var saveLocation: DownloadSaveLocation?
     public private(set) var unresolvedText = ""
 
@@ -140,6 +151,7 @@ public final class DownloadModel {
 
     public var panelPhase: DownloadPanelPhase {
         if let requestFailure { return .failed(requestFailure) }
+        if let duplicatePrompt { return .duplicate(duplicatePrompt) }
         if isRequesting { return .preparing }
         guard let item = panelItem else { return .choosingTier }
         switch item.status {
@@ -164,25 +176,45 @@ public final class DownloadModel {
     public func open(track: DisplayedTrack) {
         selectedTrack = track
         pendingID = nil
+        duplicatePrompt = nil
         requestFailure = nil
         isRequesting = false
     }
 
     /// 发下载：档位留空 = 用设置里的默认档；面板跟这一次的 `pendingID` 走，不影响队列里别的下载。
+    /// T130：真正入队前先查库中已有同一录音的已完成条目，有则停在确认态（不触网、不改库）。
     public func request(track: DisplayedTrack, quality: QualityTier = DownloadModel.defaultQuality) async {
         await start()
         selectedTrack = track
         pendingID = nil
         requestFailure = nil
-        isRequesting = true
-        let result = await service.enqueue(track, quality: quality)
+        duplicatePrompt = nil
         isRequesting = false
-        switch result {
-        case .queued(let id), .alreadyDownloaded(let id):
-            pendingID = id
-            await refresh()
-        case .rejected(let failure):
-            requestFailure = failure
+        let existing = await service.duplicateEntries(for: track)
+        guard selectedTrack == track else { return }
+        if let prompt = DownloadDuplicateRules.prompt(items: existing, track: track, quality: quality) {
+            duplicatePrompt = prompt
+            return
+        }
+        await enqueue(track: track, quality: quality, mode: .normal)
+    }
+
+    /// T130：处理已存在提示的三选一（取消 = 收起提示，不下载、不删文件）。
+    public func resolveDuplicate(_ choice: DownloadDuplicateChoice) async {
+        guard let prompt = duplicatePrompt else { return }
+        duplicatePrompt = nil
+        guard let plan = prompt.plan(for: choice) else {
+            closePanel()
+            return
+        }
+        switch choice {
+        case .cancel:
+            closePanel()
+        case .keepBoth:
+            await enqueue(track: plan.track, quality: plan.quality, mode: .keepBoth)
+        case .replace:
+            await enqueue(track: plan.track, quality: plan.quality,
+                          mode: .replace(plan.deleteIDs))
         }
     }
 
@@ -213,6 +245,7 @@ public final class DownloadModel {
         autoDismissTask = nil
         selectedTrack = nil
         pendingID = nil
+        duplicatePrompt = nil
         requestFailure = nil
         isRequesting = false
     }
@@ -357,6 +390,30 @@ public final class DownloadModel {
     }
 
     // MARK: - 内部
+
+    /// T130：入队统一走这里（普通 / 确认后强制并存 / 确认后删旧再下）。
+    private func enqueue(track: DisplayedTrack, quality: QualityTier,
+                         mode: DuplicateEnqueueMode) async {
+        isRequesting = true
+        let result: DownloadEnqueueResult
+        switch mode {
+        case .normal:
+            result = await service.enqueue(track, quality: quality)
+        case .keepBoth:
+            result = await service.enqueueKeepingBoth(track, quality: quality)
+        case .replace(let deleteIDs):
+            result = await service.enqueueReplacingDuplicates(track, quality: quality,
+                                                              deleteIDs: deleteIDs)
+        }
+        isRequesting = false
+        switch result {
+        case .queued(let id), .alreadyDownloaded(let id):
+            pendingID = id
+            await refresh()
+        case .rejected(let failure):
+            requestFailure = failure
+        }
+    }
 
     private func apply(_ next: [DownloadItem]) {
         items = next

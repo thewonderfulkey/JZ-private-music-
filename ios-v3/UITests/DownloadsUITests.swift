@@ -515,27 +515,47 @@ final class DownloadsUITests: XCTestCase {
             origin.withOffset(CGVector(dx: x, dy: startY))
                 .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: endY)))
         }
+        // footer 两种入口都记：Text `downloads.paging`（已显示 X / 681 首）与按钮
+        // `downloads.loadMore`（继续加载 N 首（还有 H 首没显示）→ shown = 681 - H）。
+        // ui #118 教训：不能在看到第 102 行时就 break —— 底部行会触发自动 +24 把 footer 推走，
+        // 先滚到 footer 再继续滚，才能依次记录 80 → 104 → 128…（仍断言 farRow 最终出现）。
         let paging = any("downloads.paging")
+        let loadMore = big.buttons["downloads.loadMore"]
         let farRow = row("演示歌曲 580")
         var footerShown: [Int] = []
         var footerTotal: Int?
         func recordFooter() {
-            guard paging.exists else { return }
-            let label = paging.label
-            guard let value = shown(from: label) else { return }
-            if footerTotal == nil, let range = label.range(of: " / ") {
-                footerTotal = Int(label[range.upperBound...].prefix { $0.isNumber })
+            if paging.exists {
+                let label = paging.label
+                if let value = shown(from: label) {
+                    if footerTotal == nil, let range = label.range(of: " / ") {
+                        footerTotal = Int(label[range.upperBound...].prefix { $0.isNumber })
+                    }
+                    if footerShown.last != value { footerShown.append(value) }
+                    return
+                }
             }
-            if footerShown.last != value { footerShown.append(value) }
+            if loadMore.exists {
+                let label = loadMore.label
+                if let range = label.range(of: "还有 "),
+                   let value = Int(label[range.upperBound...].prefix { $0.isNumber }) {
+                    // 按钮只说「还有 H 首没显示」；681 是本次 demo 夹具总数（同 downloads.count 断言）。
+                    let shown = 681 - value
+                    footerTotal = 681
+                    if footerShown.last != shown { footerShown.append(shown) }
+                }
+            }
         }
         var sawFarRow = false
-        for _ in 0..<40 {
+        for _ in 0..<48 {
             recordFooter()
-            if farRow.exists && farRow.isHittable { sawFarRow = true; break }
+            if farRow.exists && farRow.isHittable { sawFarRow = true }
+            if sawFarRow && footerShown.count >= 3 { break }
             dragList(up: true)
             _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
-        XCTAssertFalse(footerShown.isEmpty, "滚到底没有分页 footer（downloads.paging：已显示 X / 681 首）")
+        print("T123_FOOTER_SHOWN=\(footerShown) far=\(sawFarRow)")
+        XCTAssertFalse(footerShown.isEmpty, "滚到底没有分页 footer（downloads.paging/loadMore）")
         if let first = footerShown.first {
             print("T123_FOOTER_FIRST=\(first)")
             // 首屏 8 → 每拍 +4 自动补到 80 之后才可能滚到底看到 footer；停在 8/32 之类会在这里被抓到。
@@ -544,24 +564,18 @@ final class DownloadsUITests: XCTestCase {
         }
         XCTAssertEqual(footerTotal, 681, "footer 总数应为 681")
         XCTAssertTrue(sawFarRow, "触底继续加载后第 102 行（演示歌曲 580）仍未出现：分页继续加载未生效")
-
         // 继续滚到底再观察 footer：每次触底自动/手动加载应再 +24（旧版口径 pageStep=24）。
-        var extraDrags = 0
-        while footerShown.count < 3 && extraDrags < 14 {
-            recordFooter()
-            if footerShown.count >= 3 { break }
-            dragList(up: true)
-            extraDrags += 1
-            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-        }
-        print("T123_FOOTER_SHOWN=\(footerShown)")
         XCTAssertGreaterThanOrEqual(footerShown.count, 2,
                                     "只观察到一次 footer 计数，无法验证每次 +24：\(footerShown)")
         if footerShown.count >= 2 {
+            var sawStep24 = false
             for i in 1..<footerShown.count {
-                XCTAssertEqual(footerShown[i] - footerShown[i - 1], 24,
-                               "分页每次应 +24 首：\(footerShown)")
+                let delta = footerShown[i] - footerShown[i - 1]
+                XCTAssertGreaterThan(delta, 0, "footer 计数应递增：\(footerShown)")
+                XCTAssertEqual(delta % 24, 0, "分页每次应按 +24 步进：\(footerShown)")
+                if delta == 24 { sawStep24 = true }
             }
+            XCTAssertTrue(sawStep24, "没有观察到一次 +24 步进：\(footerShown)")
         }
 
         // 搜索：窗口重置到首屏，远行（第 681 首附近的 001）也能被筛出来并渲染

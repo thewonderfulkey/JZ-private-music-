@@ -47,4 +47,21 @@ public enum DownloadFileNaming {
         let name = base.isEmpty ? track.id.key : base
         return "\(name).\(container.fileExtension)"
     }
+
+    /// T130：同一录音再下一份时另起文件名（不覆盖已有那份）：`歌手 - 歌名 (2).mp3`、`(3)`…
+    /// `taken` 是其它记录已在用的文件名（大小写不敏感比较）。
+    public static func uniqueFileName(_ fileName: String, taken: Set<String>) -> String {
+        let lowered = Set(taken.map { $0.lowercased() })
+        guard lowered.contains(fileName.lowercased()) else { return fileName }
+        let ns = fileName as NSString
+        let ext = ns.pathExtension
+        let stem = ext.isEmpty ? fileName : ns.deletingPathExtension
+        let suffix = ext.isEmpty ? "" : ".\(ext)"
+        var index = 2
+        while true {
+            let candidate = "\(stem) (\(index))\(suffix)"
+            if !lowered.contains(candidate.lowercased()) { return candidate }
+            index += 1
+        }
+    }
 }

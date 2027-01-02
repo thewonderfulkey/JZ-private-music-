@@ -24,6 +24,23 @@
      `Sources/JZDomain/**` 是唯一允许处（状态编解码与迁移都在 Domain 内）。
      旧版记录的 `pending` 不在本闸关键词里：它由 `DownloadStatus(persisted:)` 统一映射。
      只读比较（`record.status == "completed"`）不算持久化入口，不抓（见 README 已知限制）。
+  ⑤ T130 重复下载确认（只扫 `JZFeatures/**`）：视图/模型不得自己判「同一录音」或按歌名/歌手
+     比较（`IdentityEngine.*`、`sameRecording*`、`identityKey(`、`titleSimilarity(`、
+     `singerMatches(`、`.title == / != / .contains(`、`.artists == / != / .contains(`、
+     `.artistLine == / != / .contains(`）→ 红；重复确认只走 `DownloadDuplicateRules`（唯一
+     IdentityEngine 口径；旧版约定不得在 View 另写一套，也不得硬编码歌名）。
+  ⑥ T130 重复下载确认锚点（真实仓库：`DownloadEngine.swift` 与 `DownloadModel.swift` 都存在时）：
+     `DownloadDuplicate.swift` 必须存在且有 `enum DownloadDuplicateRules` / `IdentityEngine.sameRecordingExactTitle(` /
+     `func prompt(` / `func plan(for choice:`，且不得出现 `titleSimilarity(` 或 `.contains(`（不得另写
+     相似度/包含）；`DownloadEngine` 必须有查重/并存/覆盖入口（`DownloadEngine+Duplicate.swift` 的
+     duplicateEntries / enqueueKeepingBoth / enqueueReplacingDuplicates + `DownloadDuplicateRules.matches(` +
+     `FailureCopy.downloadDuplicateDeleteFailedCode` + `DownloadFileNaming.uniqueFileName(`；主文件走
+     `enqueueNew(` 与 `uniqueTransferFileName(`）；`DownloadModel` 必须查重（`service.duplicateEntries(for:`）、
+     用 `DownloadDuplicateRules.prompt(`、有 `case duplicate(DownloadDuplicatePrompt)` 与
+     `resolveDuplicate(_ choice:)`，并路由到 `enqueueKeepingBoth` / `enqueueReplacingDuplicates`；
+     `DownloadPanel` 必须有 `.duplicate(let prompt)` 分支并交给 `DownloadDuplicatePromptView(`；
+     `DownloadDuplicateView.swift` 必须有 `TrackArtwork(`、词条各字段（title/artist/album/duration/quality/size）、
+     三个 `resolveDuplicate(.keepBoth/.replace/.cancel)` 与 `sheet.download.duplicate.keepBoth/.replace/.cancel` 标识。
 
 逃逸：违规同一行写 `// gate-g18-ok`（必须同一行；写上一行不算）。
 用法：python tools/gates/g18_download_second_source.py --root <repo>
@@ -57,6 +74,16 @@ DOWNLOAD_DIR_MARK = "/Sources/JZDomain/Download/"
 JZDOMAIN_DIR_MARK = "/Sources/JZDomain/"
 CORE_DIR_MARK = "/Sources/JZCore/"
 
+# T130：重复下载确认锚点（真实仓库才强制；单文件考题不触发）。
+DOWNLOAD_MODEL_REL = "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadModel.swift"
+DOWNLOAD_PANEL_REL = "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadPanel.swift"
+DOWNLOAD_ENGINE_REL = "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift"
+DOWNLOAD_ENGINE_DUPLICATE_REL = ("ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/"
+                                 "DownloadEngine+Duplicate.swift")
+DOWNLOAD_DUPLICATE_REL = "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadDuplicate.swift"
+DOWNLOAD_DUPLICATE_VIEW_REL = ("ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/"
+                               "DownloadDuplicateView.swift")
+
 # ① 记录路径：字面量 + DownloadPolicies.recordsPath 都只许 Download/ 里出现；
 #    迁移类别目录（MigrationPaths 声明文件）可以写历史路径。
 RECORD_PATH_LITERAL = "Data/Downloads.json"
@@ -77,6 +104,20 @@ _BYTE_DIVISION = re.compile(
 #    （`status:` / `persisted:`）；只读比较（`record.status == "completed"`）不抓。
 STATUS_LITERALS = ("completed", "downloading")
 _STATUS_CONTEXT = re.compile(r'(?i)\bstatus\b["\s]*:|\bpersisted\b["\s]*:')
+
+# ⑤ T130：视图/模型自己判同一录音或按歌名/歌手比较（重复确认只走 DownloadDuplicateRules）。
+_VIEW_IDENTITY = re.compile(
+    r"\bIdentityEngine\s*\.|\b(?:sameRecordingExactTitle|sameRecording|identityKey|"
+    r"titleSimilarity|singerMatches|verdict)\s*\(")
+_VIEW_TITLE_HEURISTIC = re.compile(
+    r"\.title\s*(?:==|!=|\.contains\s*\(|\.hasPrefix\s*\(|\.hasSuffix\s*\(|"
+    r"\.localizedCaseInsensitiveContains\s*\()"
+    r"|\.artists\s*(?:==|!=|\.contains\s*\()"
+    r"|\.artistLine\s*(?:==|!=|\.contains\s*\()")
+
+_T130_DUPLICATE_MESSAGE = (
+    "JZFeatures 不得自己判同一录音或按歌名/歌手比较 —— 下载重复确认只走 "
+    "DownloadDuplicateRules（唯一 IdentityEngine 口径；T130）")
 
 
 def _report(violations: list[Violation], raw_lines: list[str], rel: str, code: str,
@@ -221,6 +262,106 @@ def _scan_status_literals(violations: list[Violation], raw_lines: list[str], rel
                     "别处不许第二套状态映射（S2 / FR-DL-008）"))
 
 
+def _scan_duplicate_view_bypass(violations: list[Violation], raw_lines: list[str], rel: str,
+                               code: str) -> None:
+    """规则 ⑤：T130 重复下载确认不得在视图层另写判断/硬编码歌名歌手。"""
+    for match in _VIEW_IDENTITY.finditer(code):
+        _report(violations, raw_lines, rel, code, match.start(), _T130_DUPLICATE_MESSAGE)
+    for match in _VIEW_TITLE_HEURISTIC.finditer(code):
+        _report(violations, raw_lines, rel, code, match.start(), _T130_DUPLICATE_MESSAGE)
+
+
+def _t130_contracts(root: Path, violations: list[Violation]) -> None:
+    """规则 ⑥：T130 下载重复确认锚点（只对真实仓库目录树强制，单文件考题不触发）。"""
+    if not ((root / DOWNLOAD_MODEL_REL).is_file() and (root / DOWNLOAD_ENGINE_REL).is_file()):
+        return
+
+    def read(rel: str) -> str:
+        path = root / rel
+        return read_text(path) if path.is_file() else ""
+
+    def need(rel: str, patterns: tuple[str, ...], message: str) -> None:
+        raw = read(rel)
+        if not raw:
+            violations.append(Violation(path=rel, line=1, rule=GATE_ID,
+                                        message=f"T130：缺少契约文件（{message}）"))
+            return
+        code = strip_comments_and_strings(raw)
+        for pattern in patterns:
+            if re.search(pattern, code, re.S) is None:
+                violations.append(Violation(path=rel, line=1, rule=GATE_ID,
+                                            message=f"T130：缺少契约 `{pattern}`（{message}）"))
+
+    rules = DOWNLOAD_DUPLICATE_REL
+    if not (root / rules).is_file():
+        violations.append(Violation(
+            path=rules, line=1, rule=GATE_ID,
+            message="T130：缺少下载重复确认唯一规则 DownloadDuplicate.swift（同录音只走 IdentityEngine）"))
+    else:
+        need(rules, (
+            r"\benum\s+DownloadDuplicateRules\b",
+            r"IdentityEngine\s*\.\s*sameRecordingExactTitle\s*\(",
+            r"func\s+prompt\s*\(",
+            r"func\s+plan\s*\(\s*for\s+choice\s*:",
+        ), "重复确认只走唯一 IdentityEngine 口径")
+        code = strip_comments_and_strings(read(rules))
+        for pattern in (r"titleSimilarity\s*\(", r"\.contains\s*\("):
+            match = re.search(pattern, code, re.S)
+            if match is not None:
+                violations.append(Violation(
+                    path=rules, line=line_of(code, match.start()), rule=GATE_ID,
+                    message="T130：重复下载匹配不得另写相似度/包含判断，只许委托 "
+                            "IdentityEngine.sameRecordingExactTitle"))
+
+    need(DOWNLOAD_ENGINE_REL, (
+        r"func\s+enqueue\s*\(\s*_\s+track\s*:\s*DisplayedTrack",
+        r"enqueueNew\s*\(",
+        r"uniqueTransferFileName\s*\(",
+    ), "下载引擎主文件必须走唯一建项路径与并存文件名去重")
+    need(DOWNLOAD_ENGINE_DUPLICATE_REL, (
+        r"func\s+duplicateEntries\s*\(\s*for\s+track\s*:",
+        r"func\s+enqueueKeepingBoth\s*\(",
+        r"func\s+enqueueReplacingDuplicates\s*\(",
+        r"DownloadDuplicateRules\s*\.\s*matches\s*\(",
+        r"FailureCopy\s*\.\s*downloadDuplicateDeleteFailedCode",
+        r"DownloadFileNaming\s*\.\s*uniqueFileName\s*\(",
+    ), "下载引擎必须提供查重/强制并存/覆盖删旧再下的唯一入口")
+
+    need(DOWNLOAD_MODEL_REL, (
+        r"case\s+duplicate\s*\(\s*DownloadDuplicatePrompt\s*\)",
+        r"service\s*\.\s*duplicateEntries\s*\(\s*for\s*:",
+        r"DownloadDuplicateRules\s*\.\s*prompt\s*\(",
+        r"func\s+resolveDuplicate\s*\(\s*_\s+choice\s*:\s*DownloadDuplicateChoice\s*\)",
+        r"service\s*\.\s*enqueueKeepingBoth\s*\(",
+        r"service\s*\.\s*enqueueReplacingDuplicates\s*\(",
+    ), "下载模型必须先查重再请求，并把三选一路由到引擎（规则不得写进 View）")
+
+    need(DOWNLOAD_PANEL_REL, (
+        r"case\s+\.\s*duplicate\s*\(\s*let\s+prompt\s*\)",
+        r"DownloadDuplicatePromptView\s*\(",
+    ), "下载面板必须有已存在词条分支（词条视图在 DownloadDuplicateView）")
+    need(DOWNLOAD_DUPLICATE_VIEW_REL, (
+        r"TrackArtwork\s*\(",
+        r"prompt\s*\.\s*details\s*\.\s*title",
+        r"prompt\s*\.\s*details\s*\.\s*artistLine",
+        r"details\s*\.\s*album",
+        r"details\s*\.\s*duration",
+        r"details\s*\.\s*quality",
+        r"details\s*\.\s*size",
+        r"resolveDuplicate\s*\(\s*\.keepBoth\s*\)",
+        r"resolveDuplicate\s*\(\s*\.replace\s*\)",
+        r"resolveDuplicate\s*\(\s*\.cancel\s*\)",
+    ), "已存在词条必须展示完整词条（封面/歌名/歌手/专辑/时长/音质格式/大小）与三动作")
+    view_raw = read(DOWNLOAD_DUPLICATE_VIEW_REL)
+    for identifier in ("sheet.download.duplicate.keepBoth",
+                       "sheet.download.duplicate.replace",
+                       "sheet.download.duplicate.cancel"):
+        if identifier not in view_raw:
+            violations.append(Violation(
+                path=DOWNLOAD_DUPLICATE_VIEW_REL, line=1, rule=GATE_ID,
+                message=f"T130：已存在词条缺可测标识 `{identifier}`（UI 测试与回归用）"))
+
+
 def scan(root: Path, _opts) -> ScanResult:
     files = iter_swift_files(root, SCOPE_GLOBS)
     violations: list[Violation] = []
@@ -250,10 +391,12 @@ def scan(root: Path, _opts) -> ScanResult:
         if in_features:
             _scan_engine_bypass(violations, raw_lines, rel, code)
             _scan_progress_bypass(violations, raw_lines, rel, code)
+            _scan_duplicate_view_bypass(violations, raw_lines, rel, code)
 
         if not in_domain:
             _scan_status_literals(violations, raw_lines, rel, raw)
 
+    _t130_contracts(root, violations)
     violations.sort(key=lambda item: (item.path, item.line))
     return ScanResult(violations, f"扫描 {len(files)} 个 Swift 文件")
 

@@ -174,11 +174,11 @@ public enum IdentityEngine {
                 if shorter.count >= 3, longer.contains(shorter) { return true }
             }
         }
-        return false
+        return matchesRomajiVariant(a, b)
     }
 
     /// 一个歌手条目可比较的别名键：原文（繁→简、去符号）+ 拉丁转写（假名→罗马音、汉字→拼音），
-    /// 以及最多 3 个词的姓名倒序/换序（たかはしほのか → takahashihonoka ↔ Honoka Takahashi）。
+    /// T127 追加系统词典读音键（日文汉字名 → 罗马音），以及最多 3 个词的姓名倒序/换序。
     private static func addNameKeys(_ raw: String, to out: inout Set<String>) {
         let simplified = TextFold.toSimplified(raw)
         let direct = String(simplified.lowercased().filter { $0.isLetter || $0.isNumber })
@@ -186,88 +186,8 @@ public enum IdentityEngine {
         let latin = simplified.applyingTransform(.toLatin, reverse: false) ?? simplified
         let plain = (latin.applyingTransform(.stripDiacritics, reverse: false) ?? latin).lowercased()
         let words = plain.split { !($0.isLetter || $0.isNumber) }.map(String.init).filter { !$0.isEmpty }
-        guard !words.isEmpty else { return }
-        out.insert(words.joined())
-        guard words.count > 1 else { return }
-        if words.count <= 3 {
-            for permutation in permutations(words) { out.insert(permutation.joined()) }
-        } else {
-            out.insert(words.reversed().joined())
-            out.insert(words.sorted().joined())
-        }
-    }
-
-    private static func permutations(_ words: [String]) -> [[String]] {
-        guard !words.isEmpty else { return [] }
-        guard words.count > 1 else { return [words] }
-        var result: [[String]] = []
-        for (index, word) in words.enumerated() {
-            var rest = words
-            rest.remove(at: index)
-            for tail in permutations(rest) { result.append([word] + tail) }
-        }
-        return result
-    }
-
-    /// 按艺术家分隔符拆段（括号里的 `/`、`&` 不拆；保留括号内容供别名提取）。
-    private static func artistSegments(_ raw: String) -> [String] {
-        var out: [String] = []
-        var buffer = ""
-        var depth = 0
-        for character in raw {
-            if openingBrackets.contains(character) {
-                depth += 1
-                buffer.append(character)
-            } else if closingBrackets.contains(character) {
-                if depth > 0 { depth -= 1 }
-                buffer.append(character)
-            } else if depth == 0, artistSeparators.contains(character) {
-                let trimmed = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !trimmed.isEmpty { out.append(trimmed) }
-                buffer.removeAll(keepingCapacity: true)
-            } else {
-                buffer.append(character)
-            }
-        }
-        let last = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !last.isEmpty { out.append(last) }
-        return out
-    }
-
-    /// 圆括号别名（只认 `()` / `（）`；`SawanoHiroyuki[nZk]` 的方括号是艺名本体，不拆成别名）。
-    private static func roundBracketContents(_ raw: String) -> [String] {
-        var out: [String] = []
-        var buffer = ""
-        var depth = 0
-        for character in raw {
-            if character == "(" || character == "（" {
-                if depth > 0 { buffer.append(character) }
-                depth += 1
-            } else if character == ")" || character == "）" {
-                if depth > 0 {
-                    depth -= 1
-                    if depth == 0 {
-                        out.append(buffer)
-                        buffer.removeAll(keepingCapacity: true)
-                    } else {
-                        buffer.append(character)
-                    }
-                }
-            } else if depth > 0 {
-                buffer.append(character)
-            }
-        }
-        return out
-    }
-
-    private static func isRoleOrVersionAlias(_ raw: String) -> Bool {
-        let lower = TextFold.toSimplified(raw).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !lower.isEmpty else { return true }
-        let markers = ["feat", "ft.", "ft ", "featuring", "with ", "prod", "produced",
-                       "live", "现场", "伴奏", "纯音乐", "cover", "翻唱", "remix", "dj",
-                       "inst", "instrumental", "ktv", "karaoke", "合唱", "对唱", "演奏",
-                       "official", "version", "版", "mv"]
-        return markers.contains { lower.hasPrefix($0) }
+        addWordKeys(words, to: &out)
+        addWordKeys(JapaneseReading.latinWords(raw), to: &out)
     }
 
     /// 版本类：歌名优先，歌名没有版本标记时再看专辑（如 `SawanoHiroyuki Billboard Live 2023`）。
@@ -440,5 +360,5 @@ public enum IdentityEngine {
     static let openingBrackets: Set<Character> = ["（", "(", "[", "【", "〔", "{"]
     static let closingBrackets: Set<Character> = ["）", ")", "]", "】", "〕", "}"]
     private static let punctuation = Set("·・-—_.,，、'\"“”‘’!！?？:：/\\&*+|~～^`<>《》")
-    private static let artistSeparators = Set("/&、,，;；|\\")
+    static let artistSeparators = Set("/&、,，;；|\\")
 }

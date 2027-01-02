@@ -25,6 +25,24 @@ public enum IdentityEngine {
     public static func sameRecording(_ a: RecordingRef, _ b: RecordingRef) -> Bool { false }
     public static func sameRecordingExactTitle(_ a: RecordingRef, _ b: RecordingRef) -> Bool { false }
     static func alias() { _ = "x".applyingTransform(.toLatin, reverse: false) }
+    static func readingKeys(_ raw: String) -> [String] { JapaneseReading.latinWords(raw) }
+}
+""",
+    f"{CORE}/JapaneseReading.swift": """
+public enum JapaneseReading {
+    public static func latinWords(_ raw: String) -> [String] { transcribe(raw) }
+    private static func transcribe(_ raw: String) -> [String] {
+        #if os(iOS) || os(macOS)
+        let tokenizer = CFStringTokenizerCreate(kCFAllocatorDefault, raw as CFString,
+                                                CFRange(location: 0, length: 0),
+                                                kCFStringTokenizerUnitWordBoundary, nil)
+        _ = CFStringTokenizerCopyCurrentTokenAttribute(
+            tokenizer, kCFStringTokenizerAttributeLatinTranscription)
+        return [raw]
+        #else
+        return []
+        #endif
+    }
 }
 """,
     f"{DOMAIN}/Search/SearchEngine.swift": """
@@ -94,6 +112,15 @@ final class FavoriteIdentityIndexTests: XCTestCase {
     func testMatchesSameRecordingAcrossArtistAliases() {}
     func testRejectsLiveAlbumVersionOfSameTitle() {}
     func testMatchesAgreesWithIdentityEngine() {}
+}
+""",
+    f"{TESTS}/JZCoreTests/IdentityJapaneseReadingTests.swift": """
+final class IdentityJapaneseReadingTests: XCTestCase {
+    func testSystemDictionaryOrFallbackAvailability() {}
+    func testExistingToLatinBehaviorUnchangedForKanaAndPinyin() {}
+    func testKanjiArtistNameMatchesRomajiAliases() {}
+    func testRomajiVariantMatchesOnlyTightMultiTokenNames() {}
+    func testKanjiAliasDoesNotMergeDifferentArtistOrVersion() {}
 }
 """,
 }
@@ -178,9 +205,34 @@ def main() -> int:
     _case("删掉 Live 专辑不同录音测试", lambda r: _replace(
         r, f"{TESTS}/JZCoreTests/IdentityEngineTests.swift",
         "func testLilaSLiveAlbumIsDifferentRecordingFromStudio() {}", ""))
+    _case("T127 删掉 IdentityEngine 接入系统读音键", lambda r: _replace(
+        r, f"{CORE}/Identity.swift", "JapaneseReading.latinWords(", "JapaneseReadingOld.latinWords("))
+    _case("T127 删掉系统词典拉丁转写", lambda r: _replace(
+        r, f"{CORE}/JapaneseReading.swift",
+        "kCFStringTokenizerAttributeLatinTranscription",
+        "kCFStringTokenizerAttributeLatinTranscriptionOld"))
+    _case("T127 删掉系统词典创建", lambda r: _replace(
+        r, f"{CORE}/JapaneseReading.swift", "CFStringTokenizerCreate(", "CFStringTokenizerCreateOld("))
+    _case("T127 删掉非 Apple 平台回退", lambda r: _replace(
+        r, f"{CORE}/JapaneseReading.swift", "#else", "#elseif false"))
+    _case("T127 IdentityEngine 硬编码歌手罗马音", lambda r: _append(
+        r, f"{CORE}/Identity.swift", "\nlet t127Hardcoded = \"Kenshi Yonezu\"\n"))
+    _case("T127 读音入口硬编码日文汉字名", lambda r: _append(
+        r, f"{CORE}/JapaneseReading.swift", "\nlet t127HardcodedName = \"米津玄師\"\n"))
+    _case("T127 缺 JapaneseReading.swift", lambda r: (r / f"{CORE}/JapaneseReading.swift").unlink())
+    _case("T127 删掉日文汉字↔罗马音正例测试", lambda r: _replace(
+        r, f"{TESTS}/JZCoreTests/IdentityJapaneseReadingTests.swift",
+        "func testKanjiArtistNameMatchesRomajiAliases() {}", ""))
+    _case("T127 删掉 Linux 回退/平台可用性测试", lambda r: _replace(
+        r, f"{TESTS}/JZCoreTests/IdentityJapaneseReadingTests.swift",
+        "func testSystemDictionaryOrFallbackAvailability() {}", ""))
+    _case("T127 绕过 IdentityEngine 直接调用读音入口", lambda r: _append(
+        r, f"{DOMAIN}/Search/SearchEngine.swift",
+        "\nlet t127Bypass = JapaneseReading.latinWords(raw)\n"))
     _case("缺文件", lambda r: (r / f"{CORE}/Identity.swift").unlink())
 
-    print("✅ G38 考试全过（别名转写/专辑版本/双向同录音/搜索收藏锚点/禁止桥接与原始 key/收藏心形热路径回退/正反例测试缺失 都红；齐全 绿）")
+    print("✅ G38 考试全过（别名转写/专辑版本/双向同录音/搜索收藏锚点/禁止桥接与原始 key/收藏心形热路径回退/"
+          "T127 系统词典读音接入与禁止硬编码/绕过 IdentityEngine/正反例测试缺失 都红；齐全 绿）")
     return 0
 
 

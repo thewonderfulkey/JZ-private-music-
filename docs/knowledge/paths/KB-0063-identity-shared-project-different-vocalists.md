@@ -69,6 +69,21 @@
 - 老板 2027-01-02 17:5x 选 **C**：本轮保守（保持两行、不串音），下轮做 T127——音频指纹 / 别名库「哪个简单用哪个」（老板补充：也试试别名库能否跑通；MusicBrainz API 探测 1 次 → HTTP 503 busy，按外部红线未重试、未换方法）。
 - 提醒：音频指纹只能在有音频的路径（下载/缓存/补源/缓存复用）裁决；搜索列表没有音频，只能保留两行、不猜。
 
+## T129 补充（2027-01-02 21:0x，只读调查）
+
+- 老板 19:35 反馈：在 JZ 音乐 App 搜 `LilaS` 找不到 mizuki（瑞葵）版；「之前是网易的那一行……现在修了之后我们看不到两行了，被合并了」；「显示的是たかはしほのか但歌曲并不是她唱的，有点像 mizuki」。
+- 只读取证（`evidence/v3-M8-26/t129/README.md` + 四平台搜索 JSON）：QQ/网易/酷狗/酷我各 1 次搜索 `LilaS`（limit 50）均无 mizuki/瑞葵 版；官方目录（Sony V / bLACKbLUE：`LilaS by SawanoHiroyuki[nZk]:Honoka Takahashi`）与官网 Billboard Live 2023（`LilaS (COVER / Vo. mizuki)`）→ **mizuki 版是 2023 现场翻唱，不在四家平台的搜索目录里**；JZ 的在线搜索/取流只接这四家 → 搜不到 mizuki 现场版不是 T124 合并 bug。
+- T124 合并 QQ（たかはしほのか）/网易（Honoka Takahashi）录音室原版与平台元数据一致（同一录音）→ 保持合并；不能只凭「听着像谁」把同一录音拆回两行。
+- 以后同类反馈的判据：**先查平台目录有没有这首歌/这个版本**（只读元数据留档、遵守请求预算），再查 App 的合并/取流/缓存；平台目录没有的版本不能靠身份规则「找回来」；要新增来源（如 B 站视频）属于新数据源，走需求门。
+
+## T127 补充（2027-01-02 22:0x，日文汉字名 ↔ 罗马音）
+
+- 根因：`IdentityEngine.addNameKeys` 的拉丁键只来自 ICU `.toLatin`——假名→罗马音正确，**日文汉字落成中文拼音**（米津玄師→mi jin xuan shi），与英文罗马音无交集。
+- 修法：新增唯一读音入口 `JZCore/JapaneseReading.swift`（iOS/macOS 用系统词典 `CFStringTokenizer` 的 `kCFStringTokenizerAttributeLatinTranscription`，离线/零打包/无 key；Linux 无 CoreFoundation 词典 → 返回空回退 `.toLatin`）；`addNameKeys` 追加读音键（复用换序/括号别名/繁简归一）；别名规则拆到 `IdentityAliases.swift`（G06 规模上限）。
+- 罗马音非标准读法：系统词典读音与官方罗马音可能只差一个字母（如 げんし=genshi vs 官方 Kenshi）→ `groupMatches` 追加**紧约束** `matchesRomajiVariant`：只对拉丁多词名，同词数、至少一词完全相等、其余词长度≥4 且编辑距离≤1；单 token 名不参与（避免只靠相似度放宽歌手身份）。T124 共享企划/不同演唱者反例不受影响。
+- 边界：歌名不启用读音键（同音异字歌名不合并）；中文译名不猜、保留两行；macOS 实测读音由 `IdentityJapaneseReadingTests` 打印到 CI 日志（`T127 JapaneseReading.latinWords(米津玄師) = ...`）。
+- 闸：G38 增 T127 锚点（Identity 必须调 `JapaneseReading.latinWords`；JapaneseReading 必须用 `CFStringTokenizerCreate` + `kCFStringTokenizerAttributeLatinTranscription` + Apple 限定 + `#else` 回退；禁硬编码示例名；禁其它 Sources 绕过 IdentityEngine）+ 红例考试。
+
 ## 检索提示
 
 两行同名歌听起来一样 / 同名不同版本 / 同封面不同歌手 / たかはしほのか vs Honoka Takahashi / 瑞葵(mizuki) / LilaS 现场 2023 / 歌手别名 / 搜索重复 / 收藏重复 / 补源换歌 / 缓存复用错歌 → 先看这张。
