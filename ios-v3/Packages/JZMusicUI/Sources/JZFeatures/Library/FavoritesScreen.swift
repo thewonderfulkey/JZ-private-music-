@@ -91,7 +91,7 @@ public struct FavoritesScreen: View {
                 ForEach(visible) { track in
                     SongRow(track: track,
                             identifier: "favorites.row",
-                            isFavorite: model.isFavorite(track.id),
+                            isFavorite: model.isFavorite(track),
                             favoriteIdentifier: "favorites.row.favorite",
                             onToggleFavorite: { Task { await model.toggle(track) } },
                             onTap: { onSelect(visible, track.id) })

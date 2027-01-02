@@ -10,16 +10,10 @@ public enum IdentityPolicies {
 }
 
 public enum SearchDedupePolicy {
-    public static func key(title: String, artists: [String], versionClass: VersionClass) -> String {
-        let foldedTitle = TextFold.toSimplified(title)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-            .filter { !$0.isWhitespace }
-        let foldedArtists = artists
-            .map { TextFold.toSimplified($0).lowercased().filter { !$0.isWhitespace } }
-            .sorted()
-            .joined(separator: "&")
-        return "\(foldedTitle)|\(foldedArtists)|\(versionClass.rawValue)"
+    /// 搜索行是否并成一条：只委托唯一身份引擎，不在搜索层另写 title|artist|version 键。
+    /// 同一歌手跨语言写法（日语↔罗马音）会合并；不同版本（studio↔live）或不同歌手不会。
+    public static func sameRecording(_ a: RecordingRef, _ b: RecordingRef) -> Bool {
+        IdentityEngine.sameRecordingExactTitle(a, b)
     }
 }
 

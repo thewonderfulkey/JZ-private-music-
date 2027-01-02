@@ -221,7 +221,7 @@ public final class RecognizeModel {
 
     public var isResultFavorite: Bool {
         guard let main = result?.main, let favoriteModel else { return false }
-        return favoriteModel.isFavorite(main.id)
+        return favoriteModel.isFavorite(main)
     }
 
     public func toggleResultFavorite() async {

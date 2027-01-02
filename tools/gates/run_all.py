@@ -60,6 +60,8 @@ GATES = (
     ("G36", "M8-10 交互整改契约", "g36_m8_10_contracts.py"),
     # 知识库本体契约门（2026-12-25 老板 23:31：发现问题就记“路径”，跨模型长期记忆）。
     ("G37", "知识库本体契约", "g37_knowledge_base.py"),
+    # 身份两类问题契约门（2027-01-02 T124：歌手别名同录音 vs 相似歌手/不同版本；KB-0063/KB-0064）。
+    ("G38", "身份两类问题契约", "g38_identity_two_classes.py"),
 )
 TESTS = (
     ("G01", "G01 考试", "g01_inline_numbers_test.py"),
@@ -95,6 +97,7 @@ TESTS = (
     ("G35", "G35 考试", "g35_local_lyrics_test.py"),
     ("G36", "G36 考试", "g36_m8_10_contracts_test.py"),
     ("G37", "G37 考试", "g37_knowledge_base_test.py"),
+    ("G38", "G38 考试", "g38_identity_two_classes_test.py"),
 )
 
 

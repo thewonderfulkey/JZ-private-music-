@@ -197,7 +197,7 @@ public struct SearchScreen: View {
             Section {
                 ForEach(model.rows) { row in
                     SearchResultRow(row: row,
-                                    isFavorite: favorites.isFavorite(row.id),
+                                    isFavorite: favorites.isFavorite(row),
                                     favoriteIdentifier: "search.result.favorite",
                                     onToggleFavorite: {
                                         Task { await favorites.toggle(row) }

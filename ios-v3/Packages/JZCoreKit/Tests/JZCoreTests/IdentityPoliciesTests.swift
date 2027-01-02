@@ -2,52 +2,27 @@ import XCTest
 @testable import JZCore
 
 final class IdentityPoliciesTests: XCTestCase {
-    func testSearchDedupeKeyBuildsTitleArtistAndVersionString() {
-        XCTAssertEqual(
-            SearchDedupePolicy.key(title: "晴天", artists: ["周杰伦"], versionClass: .studio),
-            "晴天|周杰伦|studio"
-        )
-        XCTAssertEqual(
-            SearchDedupePolicy.key(title: "晴天 (Live)", artists: ["周杰伦"], versionClass: .live),
-            "晴天(live)|周杰伦|live"
-        )
+    func testSearchDedupeDelegatesToIdentityEngineForAliasesAndVersions() {
+        let qq = RecordingRef(title: "LilaS",
+                              artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                              album: "LilaS", duration: 245)
+        let neteaseAlias = RecordingRef(title: "LilaS",
+                                        artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+                                        album: "LilaS", duration: 246.3)
+        XCTAssertTrue(SearchDedupePolicy.sameRecording(qq, neteaseAlias))
+        XCTAssertTrue(SearchDedupePolicy.sameRecording(neteaseAlias, qq))
+
+        let live = RecordingRef(title: "LilaS", artists: ["SawanoHiroyuki[nZk]"],
+                                album: "SawanoHiroyuki Billboard Live 2023", duration: 246)
+        XCTAssertFalse(SearchDedupePolicy.sameRecording(qq, live))
+        XCTAssertFalse(SearchDedupePolicy.sameRecording(live, qq))
     }
 
-    func testSearchDedupeKeyDoesNotStripBrackets() {
-        let plain = SearchDedupePolicy.key(title: "晴天", artists: ["周杰伦"], versionClass: .live)
-        let live = SearchDedupePolicy.key(title: "晴天 (Live)", artists: ["周杰伦"], versionClass: .live)
-        XCTAssertNotEqual(plain, live)
-        XCTAssertEqual(plain, "晴天|周杰伦|live")
-    }
-
-    func testSearchDedupeKeyIgnoresArtistOrder() {
-        let forward = SearchDedupePolicy.key(
-            title: "晴天", artists: ["周杰伦", "费玉清"], versionClass: .studio
-        )
-        let reversed = SearchDedupePolicy.key(
-            title: "晴天", artists: ["费玉清", "周杰伦"], versionClass: .studio
-        )
-        XCTAssertEqual(forward, reversed)
-        XCTAssertEqual(forward, "晴天|周杰伦&费玉清|studio")
-    }
-
-    func testSearchDedupeKeyFoldsTraditionalAndCase() {
-        let mixed = SearchDedupePolicy.key(
-            title: "HELLO", artists: ["周杰倫"], versionClass: .studio
-        )
-        XCTAssertEqual(mixed, "hello|周杰伦|studio")
-        XCTAssertEqual(
-            mixed,
-            SearchDedupePolicy.key(title: "hello", artists: ["周杰伦"], versionClass: .studio)
-        )
-    }
-
-    func testSearchDedupeKeyIncludesVersionClass() {
-        let studio = SearchDedupePolicy.key(title: "晴天", artists: ["周杰伦"], versionClass: .studio)
-        let live = SearchDedupePolicy.key(title: "晴天", artists: ["周杰伦"], versionClass: .live)
-        XCTAssertNotEqual(studio, live)
-        XCTAssertTrue(studio.hasSuffix("|studio"))
-        XCTAssertTrue(live.hasSuffix("|live"))
+    func testSearchDedupeKeepsDifferentSingersApartEvenWithSameTitleAndAlbum() {
+        let a = RecordingRef(title: "晴天", artists: ["周杰伦"], album: "叶惠美", duration: 200)
+        let b = RecordingRef(title: "晴天", artists: ["翻唱歌手"], album: "叶惠美", duration: 200)
+        XCTAssertFalse(SearchDedupePolicy.sameRecording(a, b))
+        XCTAssertFalse(SearchDedupePolicy.sameRecording(b, a))
     }
 
     func testMetadataScoreIsOneForIdenticalMetadata() {

@@ -79,13 +79,59 @@ public protocol SearchHistoryEntryReading: Sendable {
 public enum LibraryRules {
     public static func upsertFavorite(_ entries: [FavoriteEntry], with track: DisplayedTrack,
                                       at date: Date = Date()) -> [FavoriteEntry] {
-        var next = entries.filter { $0.track.id != track.id }
-        next.insert(FavoriteEntry(track: track, addedAt: date), at: 0)
-        return Array(next.prefix(LibraryLimits.favorites))
+        // T124（第二轮）：同 TrackID 或同一录音（含跨语言歌手别名）都算已有；不同版本/不同歌手保留。
+        // 先用轻量标题串做性能前置筛（不是身份判定；最终由唯一身份引擎决定），避免 2000 首收藏时
+        // 对每条都重算版本类/跨语言别名。
+        let ref = track.recordingRef
+        let titleProbe = Self.favoriteTitleProbe(track.title)
+        let next = entries.filter { entry in
+            guard entry.track.id != track.id else { return false }
+            guard Self.favoriteTitleProbe(entry.track.title) == titleProbe else { return true }
+            return !IdentityEngine.sameRecordingExactTitle(entry.track.recordingRef, ref)
+        }
+        var out = next
+        out.insert(FavoriteEntry(track: track, addedAt: date), at: 0)
+        return Array(out.prefix(LibraryLimits.favorites))
+    }
+
+    /// 读盘降级：旧的重复收藏按唯一身份引擎折叠（保留列表顺序第一条=最新），不静默丢不同版本。
+    /// 先按轻量标题串分桶，只在同桶里做歌手别名/版本比较。
+    public static func dedupedFavorites(_ entries: [FavoriteEntry]) -> [FavoriteEntry] {
+        var kept: [FavoriteEntry] = []
+        var seenIDs = Set<TrackID>()
+        var byTitle: [String: [RecordingRef]] = [:]
+        for entry in entries {
+            guard seenIDs.insert(entry.track.id).inserted else { continue }
+            let ref = entry.track.recordingRef
+            let key = Self.favoriteTitleProbe(entry.track.title)
+            if let bucket = byTitle[key],
+               bucket.contains(where: { IdentityEngine.sameRecordingExactTitle($0, ref) }) {
+                continue
+            }
+            kept.append(entry)
+            byTitle[key, default: []].append(ref)
+        }
+        return kept
     }
 
     public static func removingFavorite(_ entries: [FavoriteEntry], id: TrackID) -> [FavoriteEntry] {
         entries.filter { $0.track.id != id }
+    }
+
+    public static func removingFavorite(_ entries: [FavoriteEntry],
+                                        matching track: DisplayedTrack) -> [FavoriteEntry] {
+        let ref = track.recordingRef
+        let titleProbe = Self.favoriteTitleProbe(track.title)
+        return entries.filter { entry in
+            guard entry.track.id != track.id else { return false }
+            guard Self.favoriteTitleProbe(entry.track.title) == titleProbe else { return true }
+            return !IdentityEngine.sameRecordingExactTitle(entry.track.recordingRef, ref)
+        }
+    }
+
+    /// 收藏去重的性能前置筛：只做繁简/大小写/标点空白折叠；真正的同录音判定仍由 IdentityEngine 完成。
+    private static func favoriteTitleProbe(_ title: String) -> String {
+        TextFold.toSimplified(title).lowercased().filter { $0.isLetter || $0.isNumber }
     }
 
     public static func mergedRecent(_ plays: [DisplayedTrack],

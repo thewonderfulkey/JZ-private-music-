@@ -1,40 +1,67 @@
-# KB-0063 · 同名不同演唱者被身份闸判成同一录音（共享企划/作曲名 token；跨平台补源换歌）
+# KB-0063 · 歌手身份两类问题：跨语言别名同录音要同一首；共享企划/不同版本要不同录音
 
 - **类型**：rule
-- **领域**：身份判定 / 搜索补源 / 取流与下载校验
-- **关键词**：同名不同歌手, 身份闸, IdentityEngine, singerMatches, 共享企划, SawanoHiroyuki, Avid, LilaS, 跨平台补源, SearchRescue, 取流校验, T124
+- **领域**：身份判定 / 搜索去重 / 收藏 / 补源 / 取流与下载校验
+- **关键词**：同名不同歌手, 同名不同版本, 歌手别名, 日语英文, 括号别名, 共享企划, IdentityEngine, singerMatches, sameRecording, classifyVersion, 现场专辑, LilaS, Avid, 跨平台补源, SearchRescue, 缓存身份, 收藏去重, T124
 - **状态**：active
 - **首次发现**：2027-01-02（T124，老板真机反馈）
-- **关联**：`ios-v3/Packages/JZCoreKit/Sources/JZCore/Identity.swift`（singerMatches/verdict/bridgedByTitleAndAlbum）、`JZDomain/Stream/SearchRescue.swift`、`StreamEngine.swift`、`evidence/v3-M8-26/`、`docs/requirements/2026-01-02-下载Tab分页与同名歌曲取流身份.md`
+- **更正**：2027-01-02 13:25（老板明确这是两类问题；上一版把两行 LilaS 的歌手别名当不同录音，已推翻）
+- **关联**：`ios-v3/Packages/JZCoreKit/Sources/JZCore/Identity.swift`、`IdentityBaseTitle.swift`、`JZDomain/Search/SearchEngine.swift`、`JZDomain/Library/LibraryModels.swift`、`LibraryStore.swift`、`JZFeatures/Library/FavoriteModel.swift`、`JZDomain/Stream/SearchRescue.swift`、`StreamEngine.swift`、KB-0008、KB-0051、KB-0028、KB-0064、T124
 
 ## 现象（用户可观察）
 
-- 老板 2027-01-02 11:0x：搜索结果两首看起来几乎一样的歌并不是同一首（不同歌手、不同文件；86 系 Avid/LilaS 一带），但有时播放、收藏后播放、下载都听到同一份音频；怀疑「歌曲文件校验」。
+- 老板 2027-01-02 11:0x：搜索结果两首看起来几乎一样的歌并不是同一首（歌手不同、文件不同），但概率性出现播放、收藏后播放、下载都得到同一份音频；怀疑歌曲文件校验。
+- 13:08 老板确认问题对象是收藏里两行 LilaS（QQ / 网易）。
+- 13:25 老板补充：QQ 那行播的是动漫原声（音色偏细）；另一个版本是「LilaS」from SawanoHiroyuki Billboard Live 2023（声音更饱满，非动漫原生）；网易云搜索 Honoka 的是动漫原声、网易云是准的；并强调这是例子而不是单点：**歌手类似但不是一首歌（只是相同封面/同名）** 与 **同一歌手换名（日语/英文）但确实是同一首歌** 是两类非常相似但完全相反的问题。
 
-## 取证（怎么确认为真）
+## 取证
 
-- 录屏 `tools/notify/inbox/01-02_104524_3539022848.mov.mov`（146s，群 01-02 10:45）：收藏页 Avid QQ 04:10、LilaS QQ 04:05（SawanoHiroyuki[nZk]/たかはしほのか）、LilaS 网易 04:06（SawanoHiroyuki[nZk]/Honoka Takahashi）；点两行 LilaS 播放/下载。
-- 单测红（修前）：`IdentityEngineTests.testDifferentVocalistsUnderSharedProjectAreDifferentRecordings`：["SawanoHiroyuki[nZk]","瑞葵"] vs ["SawanoHiroyuki[nZk]","たかはしほのか"]，同标题、时长 250/251 → 修前 `verdict` 返回 `.same(.exactTitle)`（错）。
-- `SearchRescue.rescueTargets` 搜索词只取 `seed.artists.first`（企划名），候选身份闸走同一个 `IdentityEngine.verdict`；`StreamEngine` 播放缓存身份（`cachedIdentity`）与补源同样走它 → 错误会被复用/缓存/下载。
+- 老板原话：2027-01-02 13:25 本会话消息；13:08 选项确认（两行 LilaS，QQ / 网易）。
+- 真实平台只读元数据（2027-01-02，本会话 2 次/平台以内；保存 `.tmp-m826/t124-real/qq-search.json`、`netease-search.json`、`*-live.json`）：
+  - QQ 搜索 `LilaS SawanoHiroyuki`：`0002Jztl3eJKu0` = LilaS / SawanoHiroyuki[nZk] / たかはしほのか / 专辑《LilaS》/ 245s；另有 LilaS (Instrumental) 246s、LilaS 澤野弘之/SennaRin《PIANOUTA》256s。
+  - 网易云搜索：`1924858507` = LilaS / SawanoHiroyuki[nZk] / Honoka Takahashi / 专辑《LilaS》/ 246.294s；`2009677590` = 同艺人《V》245.397s；`2009677604` = instrumental 246.294s。**QQ/网易两行原版是同一录音的两种歌手写法**；Live 2023 则是另一版本。
+  - 公开来源：Sony 官方说明原曲由 SawanoHiroyuki[nZk]:Honoka Takahashi 演唱（https://www.sonymusic.co.jp/artist/sawanohiroyukinzk/info/539185）；官方 Billboard Live 2023 信息含 LilaS (COVER / Vo. mizuki)（https://www.sawanohiroyuki.com/information/page/82）；Shazam 收录 Live 版标注 Hiroyuki Sawano & SennaRin（https://www.shazam.com/song/1840837726/lilas）。Live 版的歌手/录音与 studio 原版不同，标题可能只写 LilaS，需要靠专辑/版本事实区分。
+- 代码证据（修前）：`singerMatches` 曾只凭共享 token（如 SawanoHiroyuki[nZk]）就判同歌手；没有跨语言别名/括号别名；`classifyVersion` 只看标题，Live 专辑里的 LilaS 仍判 studio；`SearchDedupePolicy.key` 用原始歌手串分组；收藏只按 TrackID 去重；`SearchRescue`/播放缓存只做单向 verdict（live 源 → studio 候选会放行）；`bridgedByTitleAndAlbum` 同标题+同专辑可跨歌手桥接。
+- 修后测试（WSL 全量）：2038 tests / 0 failures（含 IdentityEngineTests：别名同录音、Live 专辑不同录音、括号别名、专辑版本；SearchEngineTests：别名合并、Live 专辑分开；SearchRescueTests：别名补源接受、Live 双向拒绝；StreamEngineTests：别名缓存复用、Live 双向拒绝；LibraryFavoritesTests：别名收藏去重、Live 保留、旧数据读盘折叠）。见 `docs/dev/v3-M8-26-plan.md` 与证据包。
 
-## 根因（为什么）
+## 根因
 
-- `IdentityEngine.singerMatches` 原规则：两边歌手 token 只要**有任意交集**就判同一演唱者；`singerTokens` 又会去掉方括号（"SawanoHiroyuki[nZk]" → "sawanohiroyuki"），于是一切共享企划/作曲名的不同演唱者被当成「同歌手」；`verdict` 再用标题精确 + 时长 ≤4s（补源 12s）放行 → `.same(exactTitle)`。
-- 兜底 `bridgedByTitleAndAlbum`（同标题键 + 专辑包含 → 歌手不匹配也判同一录音）是第二个混同入口（同专辑不同演唱者版本）：已移除（T124 第二轮）；两边都有歌手且冲突时直接判 `.different`，同标题+同专辑也不再桥接（`BiliSeedPoliciesTests.testSingerGate` 同步改为拒绝）。
+- **把两个维度混在一起**：歌手是谁（跨语言别名/括号别名/企划名）与录音是哪一版（studio/现场/专辑）必须分别判断；旧代码既用过宽的「共享 token」，后来又用过严的「集合不相等就不同」，都没有把「别名归一」和「版本分开」拆开。
+- **版本只看歌名**：歌名只写 LilaS、专辑明写 `SawanoHiroyuki Billboard Live 2023` 的真实现场版被判成 studio，studio 源和 live 候选因此能过 `versionAllows`；加上单向 verdict，live 源还会接受 studio 候选。
+- **搜索/收藏各用一套键**：搜索用原始标题/原始歌手串 hash，收藏只按 TrackID；同歌手别名同录音不会被判同一首。
+- **专辑桥接**：同标题+同专辑不同演唱者曾可判同一录音，直接制造「同封面/同专辑但不同人」串音。
 
 ## 有效解法（现在怎么做）
 
-1. `singerMatches`：token 集合相等、或一方是另一方子集（合唱署名 vs 单人署名、企划名 vs 企划名+演唱者）才算同一演唱者；保留「单 token 罗马音包含」（"jaychou" vs "jay"）。不再用「任意交集」。
-2. 回归测试：`testDifferentVocalistsUnderSharedProjectAreDifferentRecordings`（不同专辑、同标题、共享企划名 → `.different`）、`testSingerMatchesSubsetStillMatches`（子集仍匹配）；`SearchRescueTests.testRescueRejectsSameTitleDifferentVocalistSharedProject`（不同演唱者候选被补源拒绝，同演唱者候选保留）。
-3. 已移除 `bridgedByTitleAndAlbum`：`verdict` 两边都有歌手且不匹配 → 直接 `.different`（同标题同专辑也不桥接）；`BiliSeedPoliciesTests.testSingerGate` 同步改「不同歌手 → 拒绝」；`searchesByMetadata` 腿（`KuwoKugouAdapters.swift:41` 等）与流派补全都走唯一 `IdentityEngine.verdict`，自动受益。
-4. 后续：真实平台元数据核对老板那两行（录屏里两行 LilaS 都显示 たかはしほのか/Honoka Takahashi，需老板确认“本该瑞葵”的那行/搜索页截图）；出包 r72 真机复验。
+1. **歌手身份**（`IdentityEngine.singerMatches`）：
+   - 每个歌手条目生成别名键：繁→简、去标点、拉丁转写（`StringTransform.toLatin` + 去声调）、最多 3 个姓名词的换序（たかはしほのか ↔ Honoka Takahashi）；圆括号里的别名若不含 feat/live/伴奏/翻唱等角色词也参与（瑞葵(mizuki)）；方括号是艺名本体不拆（SawanoHiroyuki[nZk] 只保留 SawanoHiroyuki）。
+   - 比较的是「歌手条目集合覆盖」：一方所有歌手条目都能在另一方找到别名匹配 → 同歌手；共享一个企划 token 但双方各有不同演唱者 → 不同。保留单 token 罗马音包含（jaychou ↔ jay，最短 3 字符）与合法子集（合唱署名 vs 单人）。
+2. **版本类**（`classifyVersion(title:album:)`）：歌名有明确版本词优先；否则看专辑（现场专辑 → live，伴奏专辑 → instrumental）。`RecordingRef` 与 `DisplayedTrack.versionClass` 一起改用歌名+专辑。
+3. **同录音判定**：
+   - `sameRecording` = 双向 verdict 都 same（对称）。用于缓存复用、跨平台补源、下载选档、本地去重；live↔studio 两个方向都拒绝。
+   - 搜索/收藏去重用 `sameRecordingExactTitle`：歌名核心（去括号/标点、繁简）必须完全相等、版本类相同、歌手按别名匹配、时长在容差内；不做包含/相似歌名合并。
+   - 移除 `bridgedByTitleAndAlbum`；两边都有歌手且不匹配 → different。
+4. **受影响的各面统一走同一引擎**：
+   - 搜索 `SearchMerge`：先按歌名核心分桶，再用 `SearchDedupePolicy.sameRecording`（委托 `IdentityEngine.sameRecordingExactTitle`）分组；别名重复进 alternates，Live 版保留两条。
+   - 收藏：`LibraryRules.upsertFavorite`/`dedupedFavorites`/`removingFavorite` 按同一身份去重（先轻量标题串预筛，最终身份仍由引擎判）；`FavoriteModel.isFavorite(track)` 用索引桶查别名收藏态；`LibraryStore.toggleFavorite` 按身份取消。不同版本保留。
+   - 补源 `SearchRescue`、缓存 `StreamEngine`：双向 verdict / `sameRecording`；`CoverMatch` 的版本兼容也改用歌名+专辑。
+5. **测试与证据**：上面的正反测试组；T124 真机随 r73/最终包复验。
 
 ## 防再犯（闸 / 结构约束）
 
-- 身份判定只此一套（`IdentityEngine`）；新模块/适配器必须调用它，不许自写「同名/相似」判断（既有 G09/G16/G23 等第二源闸）。
-- 多歌手署名/企划名场景必须有测试：不同演唱者 + 共享企划 token → `.different`；子集署名 → 仍匹配；跨平台补源拒绝错误候选。
-- 搜索两行保留（T119/T121 老板确认不是去重 bug）与「每行各播各的录音」必须同时成立。
+- 身份原语只此一套（G09 拦第二套函数/第二版本类）；搜索去重、收藏、补源、缓存、下载都不得自写标题/歌手相似判断。
+- 一类问题（见 KB-0064）：必须同时有 **歌手别名同录音** 正例与 **相似歌手/同名不同版本/同封面不同版本** 反例；G38 身份两类问题契约锚点 + 红例守住搜索/收藏/补源/缓存使用 `sameRecording`/别名归一/专辑版本，不允许回归为原始歌手串 key 或单向 verdict。
+- 版本类不得只看标题；任何新来源/新适配器构造 RecordingRef 时自动继承 album 版本类。
+- 搜索/收藏去重必须严格歌名核心；补源/缓存可用完整 verdict 但必须对称。
 
-## 检索提示（下次遇到什么先看这张）
+## 无效/错误尝试
 
-两首同名歌听起来一样 / 播放收藏下载串音 / 歌手不同却同一录音 / SawanoHiroyuki[nZk] / singerMatches / 跨平台补源换源 / 缓存身份复用错歌。
+- **2027-01-02 早先的 T124 修法**：把 たかはしほのか 与 Honoka Takahashi 判成不同录音（当时误以为两行 LilaS 是两首不同版本）——错把歌手别名当版本差异，已被 13:25 老板纠正并推翻；同一歌手别名同录音必须判同一首。
+- **只修 Avid/瑞葵示例**：不是 LilaS 的实际模式，且换歌手/平台即复发（KB-0064）。
+- **把版本类只按标题判**：LilaS 现场专辑被当 studio；live 源单向 verdict 接受 studio 候选。
+- **搜索用原始歌手串 hash、收藏只按 TrackID**：同歌手别名同录音漏合并。
+- **同标题+同专辑桥梁**：同封面/同专辑不同演唱者被并成一条。
+
+## 检索提示
+
+两行同名歌听起来一样 / 同名不同版本 / 同封面不同歌手 / たかはしほのか vs Honoka Takahashi / 瑞葵(mizuki) / LilaS 现场 2023 / 歌手别名 / 搜索重复 / 收藏重复 / 补源换歌 / 缓存复用错歌 → 先看这张。

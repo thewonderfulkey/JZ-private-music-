@@ -3,7 +3,7 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24 / G25 / G26 / G27 / G28 / G29，2026-12-20 UI 对齐片再加 G30 / G31 / G32，G33/G34 对齐与播放契约、G35 本地歌词源，现共 33 道闸（G01–G37；2026-12-25 新增 G37 知识库本体契约）。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24 / G25 / G26 / G27 / G28 / G29，2026-12-20 UI 对齐片再加 G30 / G31 / G32，G33/G34 对齐与播放契约、G35 本地歌词源，现共 34 道闸（G01–G38；2026-12-25 新增 G37 知识库本体契约；2027-01-02 新增 G38 身份两类问题契约）。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 > G22 是 2026-12-15 给 M6 S1 发现页补的：发现缓存/显隐策略/种子兜底/demo 夹具渗进产品层都是合法 Swift，编译器不管。
@@ -686,3 +686,10 @@ python tools/gates/g29_diagnostics_export_test.py
 - **考试**：`g37_knowledge_base_test.py`（绿：齐全；红：缺 docs/knowledge / 缺 index / 坏 JSON / entries 空 / 缺必填字段（含 summary/changes）/ type 非法 / status 非法 / id 非法 / id 重复 / 索引指向缺失卡 / 卡未登记 / 缺根因 / 缺防再犯 / 首行没 id / 文件名不以 id 开头 / README 缺 search 或 check / 缺模板 / AGENTS 未引用 / 缺 AGENTS / summary 空 / changes 空或少 note / changes 坏日期或乱序 / 最新日期≠updated）。
 - **真实仓库**：`python tools/dev/kb.py check` → 55 张路径卡；`g37_knowledge_base.py --root .` 通过；`g37_knowledge_base_test.py` 全部通过。
 - **为什么编译器管不了**：“知识库有没有记、卡片结构是否完整、索引与卡片是否一致、规则有没有挂到会话开场”都是文档/流程约束；用 G37 + `kb_lib` 唯一校验 + 裁判 MUST_FIX 兜住。
+
+## G38 身份两类问题契约（2027-01-02，T124 / KB-0063 / KB-0064）
+
+- **抓什么**：把「同一歌手跨语言/括号别名、同一录音」与「相似歌手/同名、不同版本或不同录音」两类问题分开；搜索/收藏/补源/缓存/下载都必须走唯一 `IdentityEngine` 的对称同录音/严格同名口径。
+- **锚点**：`Identity.swift` 必须有拉丁转写别名、`classifyVersion(_ title:album:)`（专辑 live 标记）、对称 `sameRecording`、严格 `sameRecordingExactTitle`，不得恢复 `bridgedByTitleAndAlbum`；`SearchMerge` 用 `SearchDedupePolicy.sameRecording` 不得回退原始歌手串 `key`；`SearchRescue` 反向 verdict；`StreamEngine` 缓存 `sameRecording`；收藏去重与 `FavoriteModel.isFavorite(track)` 走身份；正反例回归测试必须存在。
+- **考试**：`g38_identity_two_classes_test.py`（红：删别名转写/只看标题/删 sameRecording/恢复桥接/搜索回退原始 key/补源去单向/缓存回退 verdict/收藏回退/心形只按 TrackID/删 Live 专辑测试/缺文件；绿：齐全）。
+- **真实仓库**：`python tools/gates/g38_identity_two_classes.py --root .` 通过；`g38_identity_two_classes_test.py` 全过。

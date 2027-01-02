@@ -149,7 +149,7 @@ struct ChromeTuningPreview: View {
             if let track = model.current {
                 SongRow(track: track,
                         identifier: "tuning.preview.row1",
-                        isFavorite: favorites.isFavorite(track.id),
+                        isFavorite: favorites.isFavorite(track),
                         favoriteIdentifier: "tuning.preview.fav",
                         onToggleFavorite: {},
                         onTap: {})

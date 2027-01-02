@@ -374,7 +374,7 @@ extension DownloadsScreen {
             item: item,
             isEditing: model.isEditing,
             isSelected: model.isSelected(item.id),
-            isFavorite: favorites?.isFavorite(item.track.id) ?? false,
+            isFavorite: favorites?.isFavorite(item.track) ?? false,
             showsSwipeActions: armedRows.contains(key),
             onToggleFavorite: favoriteToggleAction(for: item),
             onTap: { tap(item) },

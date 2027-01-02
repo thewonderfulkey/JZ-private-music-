@@ -23,7 +23,7 @@ public struct RecordingRef: Equatable, Hashable, Sendable {
         self.artists = artists
         self.album = album
         self.duration = duration
-        self.versionClass = versionClass ?? IdentityEngine.classifyVersion(title)
+        self.versionClass = versionClass ?? IdentityEngine.classifyVersion(title, album: album)
     }
 
     public var artistLine: String { artists.joined(separator: "/") }
@@ -132,15 +132,156 @@ public enum IdentityEngine {
         // 企划名 vs 企划名+演唱者）。**不能只凭任意一个共享 token 就判同一演唱者**：两首同名歌
         // 共享作曲/企划名（如 "SawanoHiroyuki[nZk]"）但各自演唱者不同（瑞葵 vs たかはしほのか）时，
         // 是两首不同的录音；旧规则会让跨平台补源/缓存/下载换用另一歌手的音频（同名不同歌手串音 bug）。
+        // T124 第二轮（老板 2027-01-02 13:25）：还要识别同一歌手的跨语言写法（たかはしほのか ↔
+        // Honoka Takahashi）与括号别名（瑞葵(mizuki) → mizuki）；两类问题共用这一套歌手身份。
         if ta == tb { return true }
-        if ta.isSubset(of: tb) || tb.isSubset(of: ta) { return true }
-        let sa = ta.sorted().joined()
-        let sb = tb.sorted().joined()
-        return sa.contains(sb) || sb.contains(sa)
+        let groupsA = singerGroups(a)
+        let groupsB = singerGroups(b)
+        guard !groupsA.isEmpty, !groupsB.isEmpty else { return true }
+        return covers(groupsA, groupsB) || covers(groupsB, groupsA)
     }
 
-    public static func classifyVersion(_ title: String) -> VersionClass {
-        let lowered = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// 一个有歌手的录音被演唱的「身份集合」：每个歌手条目一组别名键。
+    /// 例如 `SawanoHiroyuki[nZk]` 只保留主名；`瑞葵(mizuki)` 同时保留主名与圆括号别名。
+    private static func singerGroups(_ artists: [String]) -> [Set<String>] {
+        var groups: [Set<String>] = []
+        for raw in artists {
+            for segment in artistSegments(raw) {
+                var keys = Set<String>()
+                addNameKeys(stripBracketContents(segment), to: &keys)
+                for content in roundBracketContents(segment) where !isRoleOrVersionAlias(content) {
+                    addNameKeys(stripBracketContents(content), to: &keys)
+                }
+                if !keys.isEmpty { groups.append(keys) }
+            }
+        }
+        return groups
+    }
+
+    private static func covers(_ lhs: [Set<String>], _ rhs: [Set<String>]) -> Bool {
+        lhs.allSatisfy { left in
+            rhs.contains { right in groupMatches(left, right) }
+        }
+    }
+
+    private static func groupMatches(_ a: Set<String>, _ b: Set<String>) -> Bool {
+        if !a.isDisjoint(with: b) { return true }
+        // 保留旧版「单 token 罗马音包含」的正例（jaychou ↔ jay）；太短的名字不靠包含判同。
+        for left in a {
+            for right in b {
+                let shorter = left.count <= right.count ? left : right
+                let longer = left.count <= right.count ? right : left
+                if shorter.count >= 3, longer.contains(shorter) { return true }
+            }
+        }
+        return false
+    }
+
+    /// 一个歌手条目可比较的别名键：原文（繁→简、去符号）+ 拉丁转写（假名→罗马音、汉字→拼音），
+    /// 以及最多 3 个词的姓名倒序/换序（たかはしほのか → takahashihonoka ↔ Honoka Takahashi）。
+    private static func addNameKeys(_ raw: String, to out: inout Set<String>) {
+        let simplified = TextFold.toSimplified(raw)
+        let direct = String(simplified.lowercased().filter { $0.isLetter || $0.isNumber })
+        if !direct.isEmpty { out.insert(direct) }
+        let latin = simplified.applyingTransform(.toLatin, reverse: false) ?? simplified
+        let plain = (latin.applyingTransform(.stripDiacritics, reverse: false) ?? latin).lowercased()
+        let words = plain.split { !($0.isLetter || $0.isNumber) }.map(String.init).filter { !$0.isEmpty }
+        guard !words.isEmpty else { return }
+        out.insert(words.joined())
+        guard words.count > 1 else { return }
+        if words.count <= 3 {
+            for permutation in permutations(words) { out.insert(permutation.joined()) }
+        } else {
+            out.insert(words.reversed().joined())
+            out.insert(words.sorted().joined())
+        }
+    }
+
+    private static func permutations(_ words: [String]) -> [[String]] {
+        guard !words.isEmpty else { return [] }
+        guard words.count > 1 else { return [words] }
+        var result: [[String]] = []
+        for (index, word) in words.enumerated() {
+            var rest = words
+            rest.remove(at: index)
+            for tail in permutations(rest) { result.append([word] + tail) }
+        }
+        return result
+    }
+
+    /// 按艺术家分隔符拆段（括号里的 `/`、`&` 不拆；保留括号内容供别名提取）。
+    private static func artistSegments(_ raw: String) -> [String] {
+        var out: [String] = []
+        var buffer = ""
+        var depth = 0
+        for character in raw {
+            if openingBrackets.contains(character) {
+                depth += 1
+                buffer.append(character)
+            } else if closingBrackets.contains(character) {
+                if depth > 0 { depth -= 1 }
+                buffer.append(character)
+            } else if depth == 0, artistSeparators.contains(character) {
+                let trimmed = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty { out.append(trimmed) }
+                buffer.removeAll(keepingCapacity: true)
+            } else {
+                buffer.append(character)
+            }
+        }
+        let last = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !last.isEmpty { out.append(last) }
+        return out
+    }
+
+    /// 圆括号别名（只认 `()` / `（）`；`SawanoHiroyuki[nZk]` 的方括号是艺名本体，不拆成别名）。
+    private static func roundBracketContents(_ raw: String) -> [String] {
+        var out: [String] = []
+        var buffer = ""
+        var depth = 0
+        for character in raw {
+            if character == "(" || character == "（" {
+                if depth > 0 { buffer.append(character) }
+                depth += 1
+            } else if character == ")" || character == "）" {
+                if depth > 0 {
+                    depth -= 1
+                    if depth == 0 {
+                        out.append(buffer)
+                        buffer.removeAll(keepingCapacity: true)
+                    } else {
+                        buffer.append(character)
+                    }
+                }
+            } else if depth > 0 {
+                buffer.append(character)
+            }
+        }
+        return out
+    }
+
+    private static func isRoleOrVersionAlias(_ raw: String) -> Bool {
+        let lower = TextFold.toSimplified(raw).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !lower.isEmpty else { return true }
+        let markers = ["feat", "ft.", "ft ", "featuring", "with ", "prod", "produced",
+                       "live", "现场", "伴奏", "纯音乐", "cover", "翻唱", "remix", "dj",
+                       "inst", "instrumental", "ktv", "karaoke", "合唱", "对唱", "演奏",
+                       "official", "version", "版", "mv"]
+        return markers.contains { lower.hasPrefix($0) }
+    }
+
+    /// 版本类：歌名优先，歌名没有版本标记时再看专辑（如 `SawanoHiroyuki Billboard Live 2023`）。
+    /// 只按歌名判会把「专辑是现场、歌名只写 LilaS」的现场录音误判成 studio，进而与录音室版串源。
+    public static func classifyVersion(_ title: String, album: String = "") -> VersionClass {
+        let titleClass = classifyVersionText(title)
+        if titleClass != .studio && titleClass != .unknown { return titleClass }
+        let albumClass = classifyVersionText(album)
+        if albumClass != .studio && albumClass != .unknown { return albumClass }
+        return titleClass
+    }
+
+    private static func classifyVersionText(_ raw: String) -> VersionClass {
+        let lowered = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             .precomposedStringWithCanonicalMapping.lowercased()
         guard !lowered.isEmpty else { return .unknown }
         for bucket in versionBuckets where bucket.words.contains(where: { matchWord(lowered, $0) }) {
@@ -169,6 +310,9 @@ public enum IdentityEngine {
                                tolerance: Double = DurationTolerance.sameRecording) -> IdentityVerdict {
         guard versionAllows(candidate: b.versionClass, under: a.versionClass) else { return .different }
 
+        // 先做便宜的歌名证据闸：不同歌名直接拒绝，避免对大量无关歌曲做歌手转写（性能）。
+        guard let evidence = titleEvidence(a, b) else { return .different }
+
         let hasSingers = !singerTokens(a.artists).isEmpty && !singerTokens(b.artists).isEmpty
         if hasSingers, !singerMatches(a.artists, b.artists) {
             // T124（M8-26）：两边都有歌手且判定冲突时，同标题 + 同专辑也不能桥接成同一录音 ——
@@ -176,8 +320,6 @@ public enum IdentityEngine {
             // 跨平台补源/缓存/下载换用另一演唱者的音频。不确定性一律判不同（宁可补源失败不播错歌）。
             return .different
         }
-
-        guard let evidence = titleEvidence(a, b) else { return .different }
 
         if let da = a.duration, let db = b.duration, da > 0, db > 0 {
             let limit = evidence == .albumDuration ? DurationTolerance.albumEvidence : tolerance
@@ -192,6 +334,29 @@ public enum IdentityEngine {
         case .similarTitle:
             return titleSimilarity(a.title, b.title) >= IdentityPolicies.similarityWithoutDuration ? .same(evidence) : .different
         }
+    }
+
+    /// 同一条录音（对称）：两个方向的 verdict 都必须为 same。
+    /// 单向 verdict 在「源是 live、候选是 studio」时故意允许（识曲找原唱候选的口径），
+    /// 但播放缓存、跨平台补源、下载选档、搜索/收藏去重必须用这个对称口径，live 与 studio 不得互相替换。
+    public static func sameRecording(_ a: RecordingRef, _ b: RecordingRef,
+                                     tolerance: Double = DurationTolerance.sameRecording) -> Bool {
+        verdict(a, b, tolerance: tolerance).isSame && verdict(b, a, tolerance: tolerance).isSame
+    }
+
+    /// 搜索/收藏去重用的严格同录音：歌名核心必须完全相等、版本类必须相等、歌手按别名身份匹配、
+    /// 时长在容差内；不做「包含歌名/相似歌名」合并（避免把只是歌名相似的不同歌并掉）。
+    public static func sameRecordingExactTitle(_ a: RecordingRef, _ b: RecordingRef,
+                                               tolerance: Double = DurationTolerance.sameRecording) -> Bool {
+        let keyA = identityKey(a)
+        guard !keyA.isEmpty, keyA == identityKey(b) else { return false }
+        guard a.versionClass == b.versionClass else { return false }
+        let hasSingers = !singerTokens(a.artists).isEmpty && !singerTokens(b.artists).isEmpty
+        if hasSingers, !singerMatches(a.artists, b.artists) { return false }
+        if let da = a.duration, let db = b.duration, da > 0, db > 0 {
+            return abs(da - db) <= tolerance
+        }
+        return true
     }
 
     static func versionAllows(candidate: VersionClass, under source: VersionClass) -> Bool {
@@ -272,160 +437,8 @@ public enum IdentityEngine {
                       words: ["电音", "咚鼓", "混音", "重制", "串烧", "dj版", "remix", "dj"]),
     ]
 
-    private static let openingBrackets: Set<Character> = ["（", "(", "[", "【", "〔", "{"]
-    private static let closingBrackets: Set<Character> = ["）", ")", "]", "】", "〕", "}"]
+    static let openingBrackets: Set<Character> = ["（", "(", "[", "【", "〔", "{"]
+    static let closingBrackets: Set<Character> = ["）", ")", "]", "】", "〕", "}"]
     private static let punctuation = Set("·・-—_.,，、'\"“”‘’!！?？:：/\\&*+|~～^`<>《》")
     private static let artistSeparators = Set("/&、,，;；|\\")
-
-    // MARK: - 识曲同歌分组：baseTitle（剥括号 + 版本后缀；保留正常标点空格）
-
-    /// 基础歌名：去掉括号内容、整句引号、尾部版本后缀（Live/现场/翻唱/cover/伴奏/片段/剪辑/remix/DJ/加速/降速…）。
-    ///
-    /// 与 `normTitle` 的分工：`normTitle` 是身份键的强归一化（去所有标点空格）；
-    /// `baseTitle` 只回答"这首歌叫什么名字"（识曲「同歌」分组 / 兜底 / 其他版本用），
-    /// 保留正常标点与空格（如 `5:20AM`、`夜曲 - A35`）。**不是第二套身份判定**：
-    /// 同录音/版本闸仍走 `identityKey`/`verdict`；本函数只做"基础标题"文本清理。
-    public static func baseTitle(_ raw: String) -> String {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "" }
-        var text = stripBracketContents(trimmed)
-        text = collapseWhitespace(text)
-        text = unwrapWholeQuotes(text)
-        guard !text.isEmpty else { return "" }
-        let stripped = stripVersionSuffix(text)
-        let collapsed = collapseWhitespace(stripped)
-        return collapsed.isEmpty ? text : collapsed
-    }
-
-    /// 括号内容整段丢弃（支持嵌套与全/半角混用；落单的右括号当普通标点保留）。
-    private static func stripBracketContents(_ raw: String) -> String {
-        var out = String()
-        out.reserveCapacity(raw.count)
-        var depth = 0
-        for character in raw {
-            if openingBrackets.contains(character) {
-                depth += 1
-                continue
-            }
-            if closingBrackets.contains(character) {
-                if depth > 0 {
-                    depth -= 1
-                    continue
-                }
-                out.append(character)
-                continue
-            }
-            if depth > 0 { continue }
-            out.append(character)
-        }
-        return out.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    /// 空白折叠为单个空格并去掉首尾空白。
-    private static func collapseWhitespace(_ raw: String) -> String {
-        var out = String()
-        out.reserveCapacity(raw.count)
-        var pendingSpace = false
-        for character in raw {
-            if character.isWhitespace {
-                pendingSpace = !out.isEmpty
-                continue
-            }
-            if pendingSpace {
-                out.append(" ")
-                pendingSpace = false
-            }
-            out.append(character)
-        }
-        return out
-    }
-
-    /// 整句被成对引号包住时取内层（`「晴天」` → `晴天`）；句中引号保留。
-    private static func unwrapWholeQuotes(_ raw: String) -> String {
-        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard text.count >= 2, let first = text.first, let last = text.last,
-              let expectedClose = baseQuotePairs[first], expectedClose == last else { return text }
-        let inner = String(text.dropFirst().dropLast())
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return inner.isEmpty ? text : inner
-    }
-
-    /// 尾部版本后缀截断：`晴天 Live` → `晴天`；`晴天 - Live 2024` → `晴天`；`夜曲 - A35` 不动。
-    private static func stripVersionSuffix(_ raw: String) -> String {
-        let chars = Array(raw)
-        guard let marker = firstVersionMarkerIndex(in: chars), marker > 0 else {
-            return trimTrailingJoiners(raw, trimListSeparators: false)
-        }
-        var cut = marker
-        var cursor = marker - 1
-        while cursor >= 0, chars[cursor].isWhitespace { cursor -= 1 }
-        if cursor >= 0, versionSuffixSeparators.contains(chars[cursor]) { cut = cursor }
-        let kept = String(chars[..<cut])
-        return trimTrailingJoiners(kept, trimListSeparators: true)
-    }
-
-    /// 最早的版本词起点（必须在首字符之后；ASCII 词按词边界匹配，避免 Alive/Delivery/Discover 误伤）。
-    private static func firstVersionMarkerIndex(in chars: [Character]) -> Int? {
-        guard chars.count > 1 else { return nil }
-        for index in 1..<chars.count {
-            for marker in versionSuffixMarkers where matchesVersionMarker(marker, in: chars, at: index) {
-                return index
-            }
-        }
-        return nil
-    }
-
-    private static func matchesVersionMarker(_ marker: [Character], in chars: [Character],
-                                             at index: Int) -> Bool {
-        guard index + marker.count <= chars.count else { return false }
-        for offset in 0..<marker.count where !markerCharEquals(chars[index + offset], marker[offset]) {
-            return false
-        }
-        guard let first = marker.first, first.isASCII, first.isLetter else { return true }
-        if index > 0, isASCIIAlphanumeric(chars[index - 1]) { return false }
-        let after = index + marker.count
-        if after < chars.count, isASCIIAlphanumeric(chars[after]) { return false }
-        return true
-    }
-
-    private static func markerCharEquals(_ raw: Character, _ expected: Character) -> Bool {
-        if expected.isASCII, expected.isLetter { return String(raw).lowercased() == String(expected) }
-        return raw == expected
-    }
-
-    private static func isASCIIAlphanumeric(_ character: Character) -> Bool {
-        character.isASCII && (character.isLetter || character.isNumber)
-    }
-
-    private static func trimTrailingJoiners(_ raw: String, trimListSeparators: Bool) -> String {
-        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        var trimSet: Set<Character> = ["-", "—", "–", "·", "~", "|", "/"]
-        if trimListSeparators { trimSet.formUnion([",", "，", "、", "&"]) }
-        while let last = text.last, trimSet.contains(last) || last.isWhitespace {
-            text.removeLast()
-        }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private static let baseQuotePairs: [Character: Character] = [
-        "“": "”", "‘": "’", "「": "」", "『": "』", "\"": "\"", "'": "'",
-    ]
-
-    /// 版本后缀分隔符：`晴天 - Live` / `晴天 · 现场` 从分隔符处截断。
-    private static let versionSuffixSeparators: Set<Character> = ["-", "—", "–", "·", "~", "|"]
-
-    /// 版本后缀词表（长词在前，避免 `inst` 抢 `instrumental`、`现场` 等被截半）。
-    /// 只用于剥尾；`classifyVersion` 的词表仍是版本归类的唯一口径。
-    private static let versionSuffixMarkers: [[Character]] = {
-        let raw = [
-            "instrumental", "off vocal", "offvocal", "unplugged", "acoustic", "karaoke",
-            "version", "remix", "cover", "live", "inst", "ktv", "dj", "ver",
-            "演唱会", "音乐会", "八音盒", "纯音乐", "现场", "春晚", "晚会", "颁奖", "综艺",
-            "翻唱", "伴奏", "钢琴", "吉他", "古筝", "消音", "学唱", "合唱", "对唱", "说唱",
-            "片段", "剪辑", "加速", "降速", "慢速", "电音", "咚鼓", "混音", "重制", "串烧",
-            "童声", "版本",
-        ]
-        return raw.map { Array($0.lowercased()) }
-            .sorted { $0.count > $1.count }
-    }()
 }

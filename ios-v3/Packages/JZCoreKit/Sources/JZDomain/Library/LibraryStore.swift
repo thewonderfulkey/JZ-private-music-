@@ -126,8 +126,9 @@ public actor LibraryStore: SearchHistoryRecording, SearchHistoryEntryReading, Fa
     @discardableResult
     public func toggleFavorite(_ track: DisplayedTrack) async -> Bool {
         await ensureFavoritesLoaded()
-        if favoriteEntries.contains(where: { $0.track.id == track.id }) {
-            favoriteEntries = LibraryRules.removingFavorite(favoriteEntries, id: track.id)
+        let remaining = LibraryRules.removingFavorite(favoriteEntries, matching: track)
+        if remaining.count != favoriteEntries.count {
+            favoriteEntries = remaining
             await commitFavoriteChange()
             return false
         }
@@ -322,14 +323,9 @@ public actor LibraryStore: SearchHistoryRecording, SearchHistoryEntryReading, Fa
     }
 
     /// 落盘数据可能来自旧版本或被手改：去重 + 截断，保证内存不变量
-    /// （同 TrackID 只留一条、最新在前、不超过 `LibraryLimits.favorites`）。
+    /// （同 TrackID 或同一录音只留一条、最新在前、不超过 `LibraryLimits.favorites`）。
     private func sanitizedFavorites(_ stored: [FavoriteEntry]) -> [FavoriteEntry] {
-        var seen = Set<TrackID>()
-        var unique: [FavoriteEntry] = []
-        for entry in stored where seen.insert(entry.track.id).inserted {
-            unique.append(entry)
-        }
-        return Array(unique.prefix(LibraryLimits.favorites))
+        Array(LibraryRules.dedupedFavorites(stored).prefix(LibraryLimits.favorites))
     }
 
     // MARK: - 落盘（只走 JSONFileStore 原子写；失败只记诊断，不抛不崩）

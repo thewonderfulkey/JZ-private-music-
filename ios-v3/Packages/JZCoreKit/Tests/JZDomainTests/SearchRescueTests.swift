@@ -109,24 +109,49 @@ final class SearchRescueTests: XCTestCase {
                        "同名共享企划名但演唱者不同的候选必须被身份闸拒绝（T124）")
     }
 
-    /// T124（M8-26，老板 2027-01-02 13:08 确认）：收藏两行 LilaS（QQ たかはしほのか / 网易 Honoka Takahashi）
-    /// 不能互相补源；共享企划名 + 同名 + 时长只差 1s 也必须按不同录音拒绝。
-    func testRescueRejectsLilaSAliasRowsFromDifferentPlatforms() async {
-        let seed = TrackSeed(platform: .netease, platformID: "ne-lilas", title: "LilaS",
-                             artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
-                             album: "Avid / Hands Up to the Sky", duration: 246, coverURL: nil)
-        let qqAlias = rescueTrack("qq-lilas", platform: .qq, title: "LilaS",
-                                  artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
-                                  album: "Avid / Hands Up to the Sky", duration: 245)
-        let qqSame = rescueTrack("qq-same", platform: .qq, title: "LilaS",
-                                 artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
-                                 album: "Avid / Hands Up to the Sky", duration: 246)
+    /// T124（第二轮）：同一个歌手的日语/英文写法、同一录音，跨平台补源必须接受。
+    func testRescueAcceptsSameRecordingAcrossArtistAliases() async {
+        let seed = TrackSeed(platform: .qq, platformID: "qq-lilas", title: "LilaS",
+                             artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                             album: "LilaS", duration: 245, coverURL: nil)
+        let neteaseAlias = rescueTrack("ne-lilas", platform: .netease, title: "LilaS",
+                                       artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+                                       album: "LilaS", duration: 246.3)
         let request = SearchRequest(text: "LilaS SawanoHiroyuki[nZk]", recordHistory: false)
-        let outcome = rescueOutcome(request: request, songs: [qqAlias, qqSame], alternates: [:])
+        let outcome = rescueOutcome(request: request, songs: [neteaseAlias], alternates: [:])
         let rescue = SearchRescue(search: RescueSearchFake(outcome: outcome))
         let targets = await rescue.rescueTargets(for: seed, before: Deadline.after(.seconds(8)))
-        XCTAssertEqual(targets.map(\.display.id.key), ["qq_qq-same"],
-                       "QQ たかはしほのか 行不得被网易 Honoka Takahashi 行当补源（T124）")
+        XCTAssertEqual(targets.map(\.display.id.key), ["netease_ne-lilas"],
+                       "同歌手别名 + 同录音要能补源（T124 第二轮）")
+    }
+
+    /// T124（第二轮）：同名但现场专辑（歌名没写 Live）不得被 studio 源补源；反向同理。
+    func testRescueRejectsLiveAlbumVersionInBothDirections() async {
+        let studio = TrackSeed(platform: .qq, platformID: "qq-lilas", title: "LilaS",
+                               artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                               album: "LilaS", duration: 245, coverURL: nil)
+        let live = rescueTrack("ne-live", platform: .netease, title: "LilaS",
+                               artists: ["SawanoHiroyuki[nZk]"],
+                               album: "SawanoHiroyuki Billboard Live 2023", duration: 246)
+        let request = SearchRequest(text: "LilaS SawanoHiroyuki[nZk]", recordHistory: false)
+        let outcome = rescueOutcome(request: request, songs: [live], alternates: [:])
+        let rescue = SearchRescue(search: RescueSearchFake(outcome: outcome))
+        let fromStudio = await rescue.rescueTargets(for: studio, before: Deadline.after(.seconds(8)))
+        XCTAssertTrue(fromStudio.isEmpty, "studio 行不得拿现场专辑当同一条录音")
+
+        let liveSeed = TrackSeed(platform: .netease, platformID: "ne-live", title: "LilaS",
+                                 artists: ["SawanoHiroyuki[nZk]"],
+                                 album: "SawanoHiroyuki Billboard Live 2023",
+                                 duration: 246, coverURL: nil)
+        let studioCandidate = rescueTrack("qq-studio", platform: .qq, title: "LilaS",
+                                          artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                                          album: "LilaS", duration: 245)
+        let reverseOutcome = rescueOutcome(request: request, songs: [studioCandidate],
+                                           alternates: [:])
+        let reverseRescue = SearchRescue(search: RescueSearchFake(outcome: reverseOutcome))
+        let fromLive = await reverseRescue.rescueTargets(for: liveSeed,
+                                                         before: Deadline.after(.seconds(8)))
+        XCTAssertTrue(fromLive.isEmpty, "live 行不得拿 studio 原曲当同一条录音")
     }
 
     func testRescuePrefersDurationClosestCandidateOverAccompanimentVariant() async {

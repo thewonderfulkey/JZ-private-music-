@@ -259,6 +259,48 @@ final class SearchEngineTests: XCTestCase {
         XCTAssertEqual(Set(outcome.songs.map(\.title)), Set(["晴天", "晴天 (Live)"]))
     }
 
+    /// T124（第二轮）：同一个歌手的日语/英文两种写法、同一录音，搜索只保留一条（另一条进 alternates）。
+    func testMergeCollapsesSameRecordingAcrossArtistAliases() async {
+        let adapters: [any SearchAdapting] = [
+            StubAdapter(platform: .qq, candidates: [
+                makeCandidate(.qq, id: "q-lilas", title: "LilaS",
+                              artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                              album: "LilaS", duration: 245),
+            ]),
+            StubAdapter(platform: .netease, candidates: [
+                makeCandidate(.netease, id: "n-lilas", title: "LilaS",
+                              artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+                              album: "LilaS", duration: 246.3),
+            ]),
+        ]
+        let engine = SearchEngine(adapters: adapters)
+        let outcome = await engine.search(SearchRequest(text: "LilaS"))
+        XCTAssertEqual(outcome.songs.count, 1, "同歌手别名 + 同录音只保留一条")
+        XCTAssertEqual(outcome.dedupedCount, 1)
+        XCTAssertEqual(outcome.alternates[outcome.songs[0].id]?.count, 1)
+    }
+
+    /// T124（第二轮）：同名、同歌手但现场专辑（歌名没写 Live）与录音室版必须各保留一条。
+    func testMergeKeepsLiveAlbumVersionSeparateFromStudio() async {
+        let adapters: [any SearchAdapting] = [
+            StubAdapter(platform: .qq, candidates: [
+                makeCandidate(.qq, id: "q-studio", title: "LilaS",
+                              artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                              album: "LilaS", duration: 245),
+            ]),
+            StubAdapter(platform: .netease, candidates: [
+                makeCandidate(.netease, id: "n-live", title: "LilaS",
+                              artists: ["SawanoHiroyuki[nZk]"],
+                              album: "SawanoHiroyuki Billboard Live 2023", duration: 246),
+            ]),
+        ]
+        let engine = SearchEngine(adapters: adapters)
+        let outcome = await engine.search(SearchRequest(text: "LilaS"))
+        XCTAssertEqual(outcome.songs.count, 2, "现场专辑版不能与 studio 合并")
+        XCTAssertEqual(Set(outcome.songs.map(\.album)),
+                       Set(["LilaS", "SawanoHiroyuki Billboard Live 2023"]))
+    }
+
     func testRankingPutsExactTitleBeforeContainedTitle() async {
         let adapters: [any SearchAdapting] = [
             StubAdapter(platform: .qq, candidates: [makeCandidate(.qq, id: "q1", title: "晴天娃娃")]),

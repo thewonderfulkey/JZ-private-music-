@@ -71,7 +71,7 @@ public struct MiniPlayerBar: View {
         return VStack(spacing: 0) {
             HStack(spacing: 0) {
                 openButton(track, metrics: metrics)
-                FavoriteButton(isFavorite: favorites.isFavorite(track.id),
+                FavoriteButton(isFavorite: favorites.isFavorite(track),
                                identifier: "player.mini.favorite",
                                style: .mini) {
                     Task { await favorites.toggle(track) }

@@ -35,7 +35,11 @@ public struct SearchRescue: CrossPlatformRescuing {
             let candidate = song.recordingRef
             let verdict = IdentityEngine.verdict(expected, candidate,
                                                  tolerance: DurationTolerance.crossPlatformRescue)
-            guard case .same(let evidence) = verdict else { continue }
+            // T124（第二轮）：补源要两个方向都确认同一录音。源是 live、候选是 studio 时单向 verdict
+            // 会放行（识曲找原唱候选的口径），但补源/缓存/下载不能拿 studio 顶 live。
+            let reverse = IdentityEngine.verdict(candidate, expected,
+                                                 tolerance: DurationTolerance.crossPlatformRescue)
+            guard case .same(let evidence) = verdict, reverse.isSame else { continue }
             let delta: TimeInterval?
             if let want = expected.duration, let got = candidate.duration, want > 0, got > 0 {
                 delta = abs(want - got)

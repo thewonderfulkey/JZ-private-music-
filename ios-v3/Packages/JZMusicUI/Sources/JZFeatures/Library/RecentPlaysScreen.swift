@@ -133,7 +133,7 @@ public struct RecentPlaysScreen: View {
                 // U29：最近播放行心形常显（旧版 RecentPlaysView：showsFavorite: true），收藏态与全局同一份 FavoriteModel。
                 SongRow(track: track,
                         identifier: "recent.row",
-                        isFavorite: favorites?.isFavorite(track.id) ?? false,
+                        isFavorite: favorites?.isFavorite(track) ?? false,
                         favoriteIdentifier: favorites == nil ? nil : "recent.row.favorite",
                         onToggleFavorite: favorites == nil ? nil : {
                             Task { await favorites?.toggle(track) }

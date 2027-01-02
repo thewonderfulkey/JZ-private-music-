@@ -29,6 +29,6 @@ public struct DisplayedTrack: Identifiable, Codable, Equatable, Hashable, Sendab
     }
 
     public var versionClass: VersionClass {
-        IdentityEngine.classifyVersion(title)
+        IdentityEngine.classifyVersion(title, album: album)
     }
 }

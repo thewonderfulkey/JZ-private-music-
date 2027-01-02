@@ -51,7 +51,7 @@ struct QuickActionsRow: View {
 
     private var favoriteButton: some View {
         let track = model.current
-        let isFavorite = track.map { favorites.isFavorite($0.id) } ?? false
+        let isFavorite = track.map { favorites.isFavorite($0) } ?? false
         return quickButton(icon: isFavorite ? "heart.fill" : "heart",
                            iconSize: p.favoriteSize,
                            label: isFavorite ? "已收藏" : "收藏",

@@ -132,6 +132,62 @@ final class LibraryFavoritesTests: XCTestCase {
         XCTAssertEqual(afterRemove.ids, [])
     }
 
+    /// T124（第二轮）：同一歌手日语/英文写法、同一录音，收藏按唯一身份引擎去重；
+    /// 现场专辑版是另一条录音，必须保留两条。
+    func testFavoritesDedupeSameRecordingAcrossArtistAliasesButKeepLiveVersion() async {
+        let files = LibraryMemoryFiles()
+        let store = makeStore(files)
+        let originalQQ = DisplayedTrack(
+            id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "qq-lilas"),
+            title: "LilaS", artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+            album: "LilaS", duration: 245, coverURL: nil, platform: .qq)
+        let originalNetease = DisplayedTrack(
+            id: TrackID(platform: MusicPlatform.netease.rawValue, raw: "ne-lilas"),
+            title: "LilaS", artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+            album: "LilaS", duration: 246.3, coverURL: nil, platform: .netease)
+        let live = DisplayedTrack(
+            id: TrackID(platform: MusicPlatform.netease.rawValue, raw: "ne-lilas-live"),
+            title: "LilaS", artists: ["SawanoHiroyuki[nZk]"],
+            album: "SawanoHiroyuki Billboard Live 2023", duration: 246,
+            coverURL: nil, platform: .netease)
+
+        await store.addFavorite(originalQQ)
+        await store.addFavorite(originalNetease)
+        let deduped = await store.favorites()
+        XCTAssertEqual(deduped.count, 1, "同歌手别名 + 同录音只留一条")
+        XCTAssertEqual(deduped.first?.track.id, originalNetease.id, "后加入的别名行成为最新一条")
+
+        await store.addFavorite(live)
+        let withLive = await store.favorites()
+        XCTAssertEqual(withLive.count, 2, "现场专辑版必须与 studio 分开保留")
+        XCTAssertEqual(withLive.map(\.track.id), [live.id, originalNetease.id])
+
+        let toggled = await store.toggleFavorite(originalQQ)
+        XCTAssertFalse(toggled, "点同一录音的别名行心形应视为取消收藏")
+        let afterToggle = await store.favorites()
+        XCTAssertEqual(afterToggle.map(\.track.id), [live.id],
+                       "取消别名收藏后 studio 行应消失，现场版保留")
+    }
+
+    func testStoredFavoriteDuplicatesAreSanitizedByIdentityOnLoad() async throws {
+        let files = LibraryMemoryFiles()
+        let originalQQ = DisplayedTrack(
+            id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "qq-lilas"),
+            title: "LilaS", artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+            album: "LilaS", duration: 245, coverURL: nil, platform: .qq)
+        let originalNetease = DisplayedTrack(
+            id: TrackID(platform: MusicPlatform.netease.rawValue, raw: "ne-lilas"),
+            title: "LilaS", artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+            album: "LilaS", duration: 246.3, coverURL: nil, platform: .netease)
+        let json = JSONFileStore(files: files)
+        try await json.save([FavoriteEntry(track: originalQQ, addedAt: Date()),
+                             FavoriteEntry(track: originalNetease, addedAt: Date())],
+                            to: favoritesFilePath)
+        let entries = await makeStore(files).favorites()
+        XCTAssertEqual(entries.map(\.track.id), [originalQQ.id],
+                       "读盘时按同一身份引擎折叠旧重复收藏，保留最新的第一条")
+    }
+
     func testFavoriteStoresFullDisplayedTrackSnapshot() async {
         let files = LibraryMemoryFiles()
         let store = makeStore(files)

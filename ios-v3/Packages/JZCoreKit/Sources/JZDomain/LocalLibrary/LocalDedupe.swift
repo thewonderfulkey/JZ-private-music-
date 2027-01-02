@@ -19,8 +19,7 @@ public struct LocalDedupe: LocalDuplicateJudging {
             let existing = record.track.recordingRef
             // 双向都过才算同一首：`IdentityEngine.versionAllows` 有方向（studio 可顶替 live，
             // 反之不行），只判单向会把 live 文件并到 studio 记录或反过来，版本类必须先对齐。
-            guard IdentityEngine.verdict(existing, candidate).isSame,
-                  IdentityEngine.verdict(candidate, existing).isSame else { continue }
+            guard IdentityEngine.sameRecording(existing, candidate) else { continue }
             return record.id
         }
         return nil

@@ -48,17 +48,25 @@ public enum SearchMerge {
 
         // T95：同一首歌跨平台去重时保留信息最完整的一条（有可用封面 > 有专辑 > 有时长 > 有歌手），
         // 同等完整度保持排序在前者；组的位置仍按该组排名最高的候选决定，不改变整页顺序。
+        // T124（第二轮）：分组不再用自拼的 title|artist|version 字符串，逐对走唯一身份引擎；
+        // 同一歌手日语/英文写法要并成一条，studio/live（含 album 现场标记）与不同歌手必须保留两条。
+        // 先按歌名核心分桶（严格同录音要求歌名核心完全相等），再做身份比较，避免 O(n²) 全量转写。
         var groups: [[SearchCandidate]] = []
-        var keyToGroup: [String: Int] = [:]
+        var groupsByTitle: [String: [Int]] = [:]
         for index in order {
             let candidate = filtered[index]
-            let key = SearchDedupePolicy.key(title: candidate.title, artists: candidate.artists,
-                                             versionClass: IdentityEngine.classifyVersion(candidate.title))
-            if let groupIndex = keyToGroup[key] {
+            let ref = candidate.displayedTrack.recordingRef
+            let titleKey = IdentityEngine.identityKey(ref)
+            let groupIndex = groupsByTitle[titleKey]?.first { candidateGroup in
+                groups[candidateGroup].contains { member in
+                    SearchDedupePolicy.sameRecording(member.displayedTrack.recordingRef, ref)
+                }
+            }
+            if let groupIndex {
                 groups[groupIndex].append(candidate)
             } else {
-                keyToGroup[key] = groups.count
                 groups.append([candidate])
+                groupsByTitle[titleKey, default: []].append(groups.count - 1)
             }
         }
 

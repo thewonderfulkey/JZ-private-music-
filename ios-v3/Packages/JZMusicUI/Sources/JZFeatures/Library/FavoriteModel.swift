@@ -17,6 +17,7 @@ public final class FavoriteModel {
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var listener: Task<Void, Never>?
+    @ObservationIgnored private var favoriteByTitle: [String: [RecordingRef]] = [:]
 
     public init(store: any FavoriteStoring) {
         self.store = store
@@ -30,6 +31,7 @@ public final class FavoriteModel {
         started = true
         state = await store.favoriteState()
         entries = await store.favorites()
+        rebuildFavoriteIndex()
         let changes = await store.favoriteChanges()
         listener = Task { [weak self] in
             for await next in changes {
@@ -41,6 +43,17 @@ public final class FavoriteModel {
 
     public func isFavorite(_ id: TrackID) -> Bool {
         state.contains(id)
+    }
+
+    /// T124（第二轮）：同一录音的跨语言歌手别名（たかはしほのか ↔ Honoka Takahashi）在收藏里
+    /// 视为同一首歌；心形状态与 toggle 都必须按唯一身份引擎判，不靠 TrackID 精确相等。
+    public func isFavorite(_ track: DisplayedTrack) -> Bool {
+        if state.contains(track.id) { return true }
+        let ref = track.recordingRef
+        let key = IdentityEngine.identityKey(ref)
+        return favoriteByTitle[key]?.contains {
+            IdentityEngine.sameRecordingExactTitle($0, ref)
+        } ?? false
     }
 
     public func toggle(_ track: DisplayedTrack) async {
@@ -55,5 +68,16 @@ public final class FavoriteModel {
     private func apply(_ next: FavoriteState) async {
         state = next
         entries = await store.favorites()
+        rebuildFavoriteIndex()
+    }
+
+    /// 每行心形查收藏态不能遍历全部收藏：按歌名核心建一次桶，桶内再做别名/版本身份比较。
+    private func rebuildFavoriteIndex() {
+        var next: [String: [RecordingRef]] = [:]
+        for entry in entries {
+            let ref = entry.track.recordingRef
+            next[IdentityEngine.identityKey(ref), default: []].append(ref)
+        }
+        favoriteByTitle = next
     }
 }

@@ -115,19 +115,44 @@ final class IdentityEngineTests: XCTestCase {
         XCTAssertEqual(IdentityEngine.verdict(honoka, mizuki), .different)
     }
 
-    /// T124（M8-26，老板 2027-01-02 13:08 确认）：收藏里两行 LilaS = QQ「たかはしほのか」与
-    /// 网易「Honoka Takahashi」。两行署名不同、被老板确认是两首不同录音，身份闸必须判不同；
-    /// 不能因为共享企划名 SawanoHiroyuki[nZk] 或时长只差 1s 就互相补源/复用缓存。
-    func testLilaSQQAndNeteaseRowsWithDifferentVocalistAliasesAreDifferentRecordings() {
+    /// T124（第二轮，老板 2027-01-02 13:25）：同一个歌手只是换了语言写法（日语假名 ↔ 英文罗马音），
+    /// 同一首歌必须判同一条录音（たかはしほのか ↔ Honoka Takahashi）。
+    func testLilaSAliasRecordsAcrossLanguagesAreSameRecording() {
         let qq = RecordingRef(title: "LilaS",
                               artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
-                              album: "Avid / Hands Up to the Sky", duration: 245)
+                              album: "LilaS", duration: 245)
         let netease = RecordingRef(title: "LilaS",
                                    artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
-                                   album: "Avid / Hands Up to the Sky", duration: 246)
-        XCTAssertEqual(IdentityEngine.verdict(qq, netease), .different,
-                       "两行 LilaS（QQ たかはしほのか / 网易 Honoka Takahashi）必须各自独立")
-        XCTAssertEqual(IdentityEngine.verdict(netease, qq), .different)
+                                   album: "LilaS", duration: 246.3)
+        XCTAssertTrue(IdentityEngine.sameRecording(qq, netease),
+                      "たかはしほのか 与 Honoka Takahashi 是同一歌手的两种写法")
+        XCTAssertTrue(IdentityEngine.sameRecording(netease, qq))
+    }
+
+    /// T124（第二轮）：同名但不同版本（现场专辑里歌名只写 LilaS）必须判两条录音；
+    /// 特别是源是 live、候选是 studio 时，单向 verdict 允许，但缓存/补源/去重用的 sameRecording 必须拒绝。
+    func testLilaSLiveAlbumIsDifferentRecordingFromStudio() {
+        let studio = RecordingRef(title: "LilaS",
+                                  artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                                  album: "LilaS", duration: 245)
+        let live = RecordingRef(title: "LilaS",
+                                artists: ["SawanoHiroyuki[nZk]"],
+                                album: "SawanoHiroyuki Billboard Live 2023", duration: 246)
+        XCTAssertEqual(live.versionClass, .live, "现场专辑里的同名曲必须按 live 识别")
+        XCTAssertFalse(IdentityEngine.sameRecording(studio, live))
+        XCTAssertFalse(IdentityEngine.sameRecording(live, studio),
+                       "live 源也不能把 studio 原曲当同一条录音")
+        XCTAssertTrue(IdentityEngine.verdict(live, studio).isSame,
+                      "识曲单向 verdict 保留 live→studio 候选口径；对称同录音用 sameRecording")
+    }
+
+    /// T124（第二轮）：括号里的别名也是本人（真实平台名如 瑞葵(mizuki)）；feat/现场/伴奏不能当别名。
+    func testSingerAliasesInParenthesesMatchButRoleTextDoesNot() {
+        XCTAssertTrue(IdentityEngine.singerMatches(["瑞葵(mizuki)"], ["mizuki"]))
+        XCTAssertTrue(IdentityEngine.singerMatches(["SawanoHiroyuki[nZk]", "瑞葵(mizuki)"],
+                                                   ["SawanoHiroyuki[nZk]", "mizuki"]))
+        XCTAssertFalse(IdentityEngine.singerMatches(["周杰伦(feat. 费玉清)"], ["费玉清"]))
+        XCTAssertFalse(IdentityEngine.singerMatches(["晴天(现场)"], ["现场"]))
     }
 
     /// 合法的多歌手署名仍要匹配：一方是另一方的子集（合唱署名 vs 单人署名）算同一演唱者。
@@ -193,6 +218,16 @@ final class IdentityEngineTests: XCTestCase {
         XCTAssertEqual(RecordingRef(title: "晴天 (Live)", artists: []).versionClass, .live)
         XCTAssertEqual(RecordingRef(title: "晴天", artists: []).versionClass, .studio)
         XCTAssertEqual(RecordingRef(title: "晴天", artists: [], versionClass: .live).versionClass, .live)
+    }
+
+    func testClassifyVersionUsesAlbumWhenTitleHasNoVersionMarker() {
+        XCTAssertEqual(IdentityEngine.classifyVersion("LilaS",
+                                                     album: "SawanoHiroyuki Billboard Live 2023"), .live)
+        XCTAssertEqual(IdentityEngine.classifyVersion("LilaS", album: "LilaS"), .studio)
+        XCTAssertEqual(IdentityEngine.classifyVersion("晴天 (Live)", album: "叶惠美"), .live,
+                       "标题版本词优先于专辑")
+        XCTAssertEqual(RecordingRef(title: "LilaS", artists: [],
+                                    album: "SawanoHiroyuki Billboard Live 2023").versionClass, .live)
     }
 
     func testTitleSimilarityIsOneForSameTitleCore() {

@@ -246,7 +246,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
                 let displayRank = usesVisibleOrdinalRanks ? index + 1 : ranks[track.id]
                 SongRow(track: track,
                         identifier: rowIdentifier,
-                        isFavorite: favorites.isFavorite(track.id),
+                        isFavorite: favorites.isFavorite(track),
                         favoriteIdentifier: favoriteIdentifier,
                         onToggleFavorite: {
                             Task { await favorites.toggle(track) }

@@ -107,6 +107,66 @@ final class StreamEngineTests: XCTestCase {
                        "同标题同专辑但不同演唱者：缓存身份必须拒绝（T124），不得复用错歌")
     }
 
+    /// T124（第二轮）：同一歌手的日语/英文写法 + 同一条录音，缓存必须可复用。
+    func testCacheIsUsedAcrossSameSingerLanguageAliases() async throws {
+        let file = try makeFile("cached-lilas-alias.mp3")
+        let cache = FakeCache()
+        let display = DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "lilas"),
+                                     title: "LilaS",
+                                     artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                                     album: "LilaS", duration: 245, coverURL: nil, platform: .qq)
+        let target = PlaybackTarget(display: display)
+        await cache.set(url: file,
+                        identity: RecordingRef(title: "LilaS",
+                                               artists: ["SawanoHiroyuki[nZk]", "Honoka Takahashi"],
+                                               album: "LilaS", duration: 246.3),
+                        for: target.trackID)
+        let engine = makeEngine(adapters: [], transport: FakeTransport(), cache: cache,
+                                network: FakeNetwork(offline: true))
+        let result = await engine.resolve(target, intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.origin, .playbackCache,
+                       "同一歌手的跨语言写法 + 同一录音应复用缓存（T124 第二轮）")
+    }
+
+    /// T124（第二轮）：现场专辑版（歌名没写 Live）与 studio 不能互相复用缓存。
+    func testCacheIsRejectedForLiveAlbumVersionInBothDirections() async throws {
+        let file = try makeFile("cached-lilas-live.mp3")
+        let cache = FakeCache()
+        let studioDisplay = DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "lilas"),
+                                           title: "LilaS",
+                                           artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                                           album: "LilaS", duration: 245, coverURL: nil, platform: .qq)
+        let target = PlaybackTarget(display: studioDisplay)
+        await cache.set(url: file,
+                        identity: RecordingRef(title: "LilaS",
+                                               artists: ["SawanoHiroyuki[nZk]"],
+                                               album: "SawanoHiroyuki Billboard Live 2023",
+                                               duration: 246),
+                        for: target.trackID)
+        let engine = makeEngine(adapters: [], transport: FakeTransport(), cache: cache,
+                                network: FakeNetwork(offline: true))
+        let result = await engine.resolve(target, intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result, .failed(.offline), "studio 行不得复用现场专辑缓存")
+
+        let liveDisplay = DisplayedTrack(id: TrackID(platform: MusicPlatform.netease.rawValue,
+                                                     raw: "lilas-live"),
+                                         title: "LilaS",
+                                         artists: ["SawanoHiroyuki[nZk]"],
+                                         album: "SawanoHiroyuki Billboard Live 2023",
+                                         duration: 246, coverURL: nil, platform: .netease)
+        let liveTarget = PlaybackTarget(display: liveDisplay)
+        await cache.set(url: file,
+                        identity: RecordingRef(title: "LilaS",
+                                               artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                                               album: "LilaS", duration: 245),
+                        for: liveTarget.trackID)
+        let reverse = await engine.resolve(liveTarget, intent: .userTap,
+                                           before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(reverse, .failed(.offline), "现场专辑行不得复用 studio 缓存")
+    }
+
     func testCacheIsUsedWhenIdentityMatches() async throws {
         let file = try makeFile("cached-ok.mp3")
         let cache = FakeCache()

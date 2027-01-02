@@ -19,14 +19,18 @@ public enum CoverMatch {
         return url
     }
 
-    /// 版本类必须一致；`classifyVersion` 的空标题 `.unknown` 不与任何版本互通。
-    static func versionCompatible(sourceTitle: String, candidateTitle: String) -> Bool {
-        IdentityEngine.classifyVersion(sourceTitle) == IdentityEngine.classifyVersion(candidateTitle)
+    /// 版本类必须一致（歌名 + 专辑一起判，现场专辑里歌名没写 Live 也不能配 studio 封面）。
+    static func versionCompatible(sourceTitle: String, sourceAlbum: String = "",
+                                  candidateTitle: String, candidateAlbum: String = "") -> Bool {
+        IdentityEngine.classifyVersion(sourceTitle, album: sourceAlbum)
+            == IdentityEngine.classifyVersion(candidateTitle, album: candidateAlbum)
     }
 
     public static func accepts(source: DisplayedTrack, candidate: DisplayedTrack) -> Bool {
         guard acceptableRemoteURL(candidate.coverURL) != nil else { return false }
-        guard versionCompatible(sourceTitle: source.title, candidateTitle: candidate.title) else {
+        guard versionCompatible(sourceTitle: source.title, sourceAlbum: source.album,
+                                candidateTitle: candidate.title,
+                                candidateAlbum: candidate.album) else {
             return false
         }
         guard !IdentityEngine.singerTokens(source.artists).isEmpty,

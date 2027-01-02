@@ -3435,7 +3435,7 @@
   },
   {
    "id": "KB-0063",
-   "title": "同名不同演唱者被身份闸判成同一录音（共享企划/作曲名 token；跨平台补源换歌）",
+   "title": "歌手身份两类问题：跨语言别名同录音要同一首；共享企划/不同版本要不同录音",
    "type": "rule",
    "areas": [
     "身份判定",
@@ -3452,7 +3452,14 @@
     "LilaS",
     "跨平台补源",
     "SearchRescue",
-    "T124"
+    "T124",
+    "歌手别名",
+    "日语英文",
+    "版本",
+    "现场专辑",
+    "sameRecording",
+    "SearchDedupePolicy",
+    "收藏去重"
    ],
    "status": "active",
    "card": "docs/knowledge/paths/KB-0063-identity-shared-project-different-vocalists.md",
@@ -3463,14 +3470,70 @@
     "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
     "kb:KB-0051",
     "kb:KB-0028",
-    "task:T124"
+    "task:T124",
+    "kb:KB-0064",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/IdentityBaseTitle.swift",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/LibraryModels.swift",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/LibraryStore.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoriteModel.swift",
+    "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LibraryFavoritesTests.swift",
+    "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchEngineTests.swift",
+    "file:ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift"
    ],
-   "source": "2027-01-02 老板新报同名不同歌手概率性播放/收藏/下载成同一份音频（录屏 01-02_104524）+ IdentityEngine 单测红",
-   "summary": "IdentityEngine.singerMatches 只要有任意共享歌手 token 就判同一演唱者；共享企划/作曲名（SawanoHiroyuki[nZk]）但演唱者不同（瑞葵 vs たかはしほのか）时被判同一录音，跨平台补源/缓存/下载因此换用另一歌手的音频；修法=集合相等或子集（保留单 token 罗马音包含）。同标题+同专辑的桥接仍是待定缺口。",
+   "source": "2027-01-02 老板新报同名/看似一样的歌转音（录屏 01-02_104524）；2027-01-02 13:25 老板纠正：这是两类问题——歌手别名同录音要同一首、相似歌手/不同版本要不同；IdentityEngine/搜索/收藏/补源/缓存/下载红绿证据",
+   "summary": "IdentityEngine 身份判定分两类：同一歌手的跨语言/括号别名（たかはしほのか ↔ Honoka Takahashi、瑞葵(mizuki)）同录音必须判同一首；共享企划/同名但不同演唱者或 studio/live 不同版本必须判不同录音。修法=singerMatches 用转写与别名集合覆盖、移除专辑桥接、版本类看标题+专辑、sameRecording 双向严格、搜索/收藏按同一身份去重、补源/缓存/下载用对称闸；正反例测试与 G36 锚点守住。",
    "changes": [
     {
      "date": "2027-01-02",
      "note": "新增：T124 红测、singerMatches 子集规则、SearchRescue 拒绝不同演唱者候选、bridge 待定"
+    },
+    {
+     "date": "2027-01-02",
+     "note": "更正（13:25）：上一版把两行 LilaS 的别名当不同录音，是把实例当全集；改为两类规则：歌手跨语言/括号别名同录音判同一首；共享企划不同演唱者或 studio/live 不同版本判不同录音；同标题同专辑不再桥接；搜索/收藏按身份去重；补源/缓存/下载双向严格。"
+    }
+   ]
+  },
+  {
+   "id": "KB-0064",
+   "title": "修复前先定范围：小范围实例问题 vs 一类问题（一类问题必须从底层修）",
+   "type": "rule",
+   "areas": [
+    "修复流程",
+    "问题分级",
+    "架构",
+    "回归"
+   ],
+   "keywords": [
+    "修复前判断",
+    "小范围问题",
+    "实例问题",
+    "一类问题",
+    "底层修复",
+    "特判",
+    "根因",
+    "同类问题",
+    "通用规则",
+    "T124"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0064-fix-scope-instance-vs-class.md",
+   "created": "2027-01-02",
+   "updated": "2027-01-02",
+   "links": [
+    "file:AGENTS.md",
+    "file:docs/dev/v3-M8-26-plan.md",
+    "kb:KB-0007",
+    "kb:KB-0008",
+    "kb:KB-0063",
+    "task:T124"
+   ],
+   "source": "2027-01-02 老板明确要求：任何修复前先判断小范围实例问题还是一类问题；一类问题从底层修，不得按实例打补丁",
+   "summary": "修复任何问题前先写一句归类：小范围实例问题（某个/极少数情况）还是一类问题（代码直接忽视这种情况，会出现许多类似情况）。实例问题可局部修但须复用引擎与测试；一类问题必须从共享引擎/契约/结构上修，列清受影响面、写正反例测试与闸/知识库，禁止按歌名/歌手特判或症状掩盖。",
+   "changes": [
+    {
+     "date": "2027-01-02",
+     "note": "新增：老板在 T124 修复中追加的修复前范围判断规则；同步 AGENTS §0-H 与 skill；T124 两类身份问题作正反例"
     }
    ]
   }

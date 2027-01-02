@@ -411,7 +411,11 @@ extension StreamEngine {
             let verdict = identity.map {
                 IdentityEngine.verdict(target.seed.recordingRef, $0)
             } ?? .different
-            if verdict.isSame,
+            // T124（第二轮）：缓存复用必须对称判同一条录音（live 源不得拿 studio 缓存，反之亦然）。
+            let same = identity.map {
+                IdentityEngine.sameRecording(target.seed.recordingRef, $0)
+            } ?? false
+            if same, verdict.isSame,
                let cacheAudio = audio(at: url, origin: .playbackCache, backend: "playbackCache",
                                       duration: expected, identity: verdict) {
                 if !upgradeForRequestedQuality || QualityPicker.satisfies(cacheAudio, want: quality) {
