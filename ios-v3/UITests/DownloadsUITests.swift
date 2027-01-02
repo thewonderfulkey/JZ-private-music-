@@ -497,15 +497,30 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(count.waitForExistence(timeout: 10), "下载页没有首数")
         XCTAssertTrue(count.label.contains("681"), "首数应仍为完整库 681 首：\(count.label)")
 
-        // 滚到底：分页行出现「已显示 N / 681 首」；触底自动加载会让 N 按 24 递增，但绝不能一次全量
+        // 滚到底：分页行出现「已显示 N / 681 首」；触底自动加载会让 N 按 24 递增，但绝不能一次全量。
+        // 注意：app.swipeUp() 从屏幕中心起手会落在固定头部（U55 教训），必须从列表可见带内拖动。
+        let searchField = big.textFields["downloads.search"]
+        let bandTop = searchField.exists ? searchField.frame.maxY + 8 : big.frame.height * 0.55
+        let bandBottom = max(bandTop + 80, big.frame.height - 170)
+        func dragList(up: Bool, distance: CGFloat = 400) {
+            let x = big.frame.midX
+            let startY = up ? min(bandBottom - 12, bandTop + distance + 12)
+                            : max(bandTop + 12, bandBottom - distance - 12)
+            let endY = up ? max(bandTop + 12, startY - distance)
+                          : min(bandBottom - 12, startY + distance)
+            let origin = big.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+            origin.withOffset(CGVector(dx: x, dy: startY))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: endY)))
+        }
         let paging = any("downloads.paging")
         var seen: [Int] = []
-        for _ in 0..<60 {
+        for _ in 0..<40 {
             if paging.exists, let n = shown(from: paging.label) {
                 if seen.last != n { seen.append(n) }
                 if n >= 128 { break }
             }
-            big.swipeUp()
+            dragList(up: true)
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
         }
         XCTAssertFalse(seen.isEmpty, "滚到底没有出现「继续加载」行（downloads.paging）")
         XCTAssertTrue(seen.allSatisfy { $0 >= 8 && $0 <= 681 }, "分页计数超出范围：\(seen)")
