@@ -1,8 +1,8 @@
 {
  "round": "v3-M8-25",
- "generated_at": "2027-01-02T02:36:06Z",
+ "generated_at": "2027-01-02T02:48:49Z",
  "branch": "fix/m811",
- "head_at_build": "78152d06",
+ "head_at_build": "a51ce732",
  "version": "2.5.27 (34)",
  "base_commit": "cc029357",
  "product_commit": "1df36063",
@@ -347,8 +347,18 @@
   "evidence": "evidence/v3-M8-25/device/",
   "note": "r71 手动录屏核对记录见 evidence/v3-M8-25/README.md §4 与本目录 r71-manual-*；r63/r65/r67/r47 旧证据保留。"
  },
- "judge_evidence": null,
- "judge_functional": null,
+ "judge_evidence": {
+  "role": "evidence",
+  "verdict": "PASS",
+  "must_fix": [],
+  "notes": "证据对账裁判 round3（只读盲审，2027-01-02 10:5x）：PASS。manifest 470 files 逐条存在/bytes/sha256 一致/无重复（430 个 evidence 文件 100% 列入），15 条 criteria 全 True，head_at_build=78152d06，generated_at 晚于所有列出文件，工作区 tracked 干净；round1 五条与 round2 五条 must_fix 逐条实测均已关闭（锁屏 sha256 64 位、HANDOFF 重写/不再声称一致、device 判据只写 T118 已验分支并标注未缓存未复测、README 不再提前称台账 done、QUICKSTART v2.5.27）；IPA 10,754,376 B / sha256 3bdeb057…77e4bfbf、audit 17/17、主二进制 25,495,064 B sha256 39276f62…；GitHub Release v2.5.27 id=507147777 唯一资产与本地一致；verify-fast 121 success（logic 2019/0）、fast-ipa 71 success、ui-targeted 108 failure 19/21 + 109 success 2/0，manifest.ci 与 JSON 一致；ci/log-excerpts.md 20 行逐字命中 .tmp 真实日志；gates 66/66、kb 61 张、min_tests=2019；录屏原件 sha256 bbdc2c8d…、锁屏原件/归档 jpg 字节相同 sha256 efa00653…（64 位）；未复测分支（T118 未缓存、T122 暂停/锁屏拖动、T107 聆听中切后台、T109/T110 其它识曲动作等）均如实标注沿用旧证据/单测，未把失败写成 PASS、无漏列编造、时间链无倒序。"
+ },
+ "judge_functional": {
+  "role": "functional",
+  "verdict": "PASS",
+  "must_fix": [],
+  "notes": "功能裁判 round3（只读找反例，2027-01-02 10:5x）：PASS，无 must_fix。独立抽帧 31 帧复核录屏：T120 0:22 未收录歌手行=专辑封面；T122 7:46.5 0:33→7:47 3:29→7:49.5 3:59、锁屏截屏 4:02/-0:28；T114 0:45 带封面/1:22 无封面/5:06 シグナル卡片来源=网易云音乐；T116 1:32 文案正确；T117 2:08 暂停 0:09→3:20 灵动岛→3:36 起 0:11→0:15 前进；T118 4:26/4:49.5/4:58/5:08.5 四首已缓存分享成功（状态栏蜂窝）；T105 0:38.5 更多菜单只有分享、6:19.5 心动多不感兴趣；T108 已下载直发 6:55/7:06 成功。1df36063 后产品 Sources 无改动（仅测试/文档），r71 指纹保持。round1/round2 文档建议已落；round3 指出的非阻断勘误（T116 1:32 开关为关、Wi-Fi 实际 5:47 恢复）已在落盘前修。已知遗留：ShareCopy.cardHint「以封面为主视觉，生成一张纸色卡片」与 D2a 深色黑胶卡不符（r71 0:45/1:22/5:06 可见），已在 plan §6 / 证据 README §5 / HANDOFF 登记为下轮改，本轮不阻断。"
+ },
  "judge_history": [
   {
    "role": "evidence",
@@ -375,6 +385,12 @@
    ]
   },
   {
+   "role": "evidence",
+   "file": "evidence/v3-M8-25/judge/verdict-evidence-round3.json",
+   "verdict": "PASS",
+   "must_fix": []
+  },
+  {
    "role": "functional",
    "file": "evidence/v3-M8-25/judge/verdict-functional-round1.json",
    "verdict": "PASS",
@@ -383,6 +399,12 @@
   {
    "role": "functional",
    "file": "evidence/v3-M8-25/judge/verdict-functional-round2.json",
+   "verdict": "PASS",
+   "must_fix": []
+  },
+  {
+   "role": "functional",
+   "file": "evidence/v3-M8-25/judge/verdict-functional-round3.json",
    "verdict": "PASS",
    "must_fix": []
   }
@@ -1790,8 +1812,8 @@
   },
   {
    "path": "evidence/v3-M8-25/device/r71-manual-verification.md",
-   "bytes": 9293,
-   "sha256": "6b0b705ea059e90d9f21b6df4c99b01a7be86fa874072b7642f0e2aa0f3a7ccd"
+   "bytes": 9383,
+   "sha256": "1a7b84f55b3e6e00d7be472a576fddf4ca78c35b4dbb69200dc8ee92c8e47754"
   },
   {
    "path": "evidence/v3-M8-25/device/signed/JZ 音乐_2.5.24_20261231184816.ipa",
@@ -2394,6 +2416,16 @@
    "sha256": "95978f36332c3bb6c1d4e5d38290fb8e061dcb86734db88403ca00e7ed20dc08"
   },
   {
+   "path": "evidence/v3-M8-25/judge/verdict-evidence-round3.json",
+   "bytes": 1377,
+   "sha256": "da27b59d86cd0c880b14fb006ff49e5e04bab1b7bd7c46369e7905ac2613fb6d"
+  },
+  {
+   "path": "evidence/v3-M8-25/judge/verdict-evidence.json",
+   "bytes": 1377,
+   "sha256": "da27b59d86cd0c880b14fb006ff49e5e04bab1b7bd7c46369e7905ac2613fb6d"
+  },
+  {
    "path": "evidence/v3-M8-25/judge/verdict-functional-round1.json",
    "bytes": 1414,
    "sha256": "ebe4185f335723b8004aa810e8840738c6dbe14e779e86cafa604f52898d00a0"
@@ -2402,6 +2434,16 @@
    "path": "evidence/v3-M8-25/judge/verdict-functional-round2.json",
    "bytes": 1388,
    "sha256": "719b9b837bd452a7c8b28a70052993f931e5096252e1617d209f33512d57c372"
+  },
+  {
+   "path": "evidence/v3-M8-25/judge/verdict-functional-round3.json",
+   "bytes": 1136,
+   "sha256": "aed9092b4f38acaf4fe34dc52caea35e9986b7fb623603f8761ea5aa534717d5"
+  },
+  {
+   "path": "evidence/v3-M8-25/judge/verdict-functional.json",
+   "bytes": 1136,
+   "sha256": "aed9092b4f38acaf4fe34dc52caea35e9986b7fb623603f8761ea5aa534717d5"
   },
   {
    "path": "evidence/v3-M8-25/local/gates-t120-t122.log",
@@ -2425,8 +2467,8 @@
   },
   {
    "path": "evidence/v3-M8-25/README.md",
-   "bytes": 19981,
-   "sha256": "270579677040dcd5b501772385cac5a1da9269cc5f3f6b2605b2c20be6adf556"
+   "bytes": 20085,
+   "sha256": "4eb48226c365651f6727ef2a29dc15e08feeac88a94d91cfeec81e2b7ede47c4"
   },
   {
    "path": "evidence/v3-M8-25/scripts/build_manifest.py",
@@ -2605,8 +2647,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 758849,
-   "sha256": "4f0a539f9f507cce45d22d480e49684bc1dbaaf3635cc522570eb2dcbd1a17c6"
+   "bytes": 759002,
+   "sha256": "fdef97a9e197fb9f230d307614d8ed325be96e47199286efada6f686d85f1c02"
   },
   {
    "path": "docs/README.md",
