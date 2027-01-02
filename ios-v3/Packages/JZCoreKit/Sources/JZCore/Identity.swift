@@ -170,10 +170,11 @@ public enum IdentityEngine {
         guard versionAllows(candidate: b.versionClass, under: a.versionClass) else { return .different }
 
         let hasSingers = !singerTokens(a.artists).isEmpty && !singerTokens(b.artists).isEmpty
-        if hasSingers {
-            let matched = singerMatches(a.artists, b.artists)
-            let bridged = !matched && bridgedByTitleAndAlbum(a, b)
-            guard matched || bridged else { return .different }
+        if hasSingers, !singerMatches(a.artists, b.artists) {
+            // T124（M8-26）：两边都有歌手且判定冲突时，同标题 + 同专辑也不能桥接成同一录音 ——
+            // 「同名同专辑、不同演唱者」在真实平台存在（86 系 Avid/LilaS 一带），旧版桥接会让
+            // 跨平台补源/缓存/下载换用另一演唱者的音频。不确定性一律判不同（宁可补源失败不播错歌）。
+            return .different
         }
 
         guard let evidence = titleEvidence(a, b) else { return .different }
@@ -231,13 +232,6 @@ public enum IdentityEngine {
         let shorter = x.count <= y.count ? x : y
         let longer = x.count <= y.count ? y : x
         return shorter.count >= IdentityPolicies.albumContainmentMinLength && longer.contains(shorter)
-    }
-
-    private static func bridgedByTitleAndAlbum(_ a: RecordingRef, _ b: RecordingRef) -> Bool {
-        let keyA = identityKey(a)
-        let keyB = identityKey(b)
-        guard !keyA.isEmpty, keyA == keyB else { return false }
-        return albumMatches(a.album, b.album)
     }
 
     private static func matchWord(_ text: String, _ word: String) -> Bool {

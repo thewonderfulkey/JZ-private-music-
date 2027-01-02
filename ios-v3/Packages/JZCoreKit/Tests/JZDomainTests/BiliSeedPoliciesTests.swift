@@ -133,10 +133,9 @@ final class BiliSeedPoliciesTests: XCTestCase {
         let otherBridge = candidate("要抱抱", artists: ["别人"], album: "要抱抱", raw: "kw-bridge")
         XCTAssertEqual(pick([sameSinger], row: rowRef)?.candidate.id.raw, "kw-same")
         XCTAssertNil(pick([otherA], row: rowRef), "不同歌手 + 不同专辑 → 不同曲")
-        XCTAssertEqual(pick([otherBridge], row: rowRef)?.candidate.id.raw, "kw-bridge",
-                       "标题 key 全等 + 专辑匹配可桥接（IdentityEngine 既有语义，不新增闸）")
-        XCTAssertEqual(pick([otherBridge], row: rowRef)?.score.singerExact, false)
-        XCTAssertEqual(pick([otherBridge], row: rowRef)?.score.albumMatch, true)
+        // T124（M8-26）：同标题 + 同专辑但歌手不同 = 不同录音，不再桥接（旧桥接会让不同歌手的同名歌串音）
+        XCTAssertNil(pick([otherBridge], row: rowRef),
+                     "不同歌手 → 不同曲：同标题同专辑也不桥接（T124）")
 
         // 行 singer 原串 "A,B,C" 与候选数组 ["A","B","C"] 的 token 等价（B 站行 artists=[原串]）
         let rawRow = row("Call your name", artists: ["澤野弘之,mpi,CASG"],

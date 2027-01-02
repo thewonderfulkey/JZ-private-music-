@@ -222,10 +222,14 @@ final class IdentityEngineTests: XCTestCase {
         XCTAssertEqual(IdentityEngine.verdict(a, b), .different)
     }
 
-    func testVerdictBridgesDifferentSingersWhenTitleKeyAndAlbumMatch() {
+    /// T124（M8-26）：同标题 + 同专辑但演唱者不同 = 不同录音（旧版按专辑桥接会让不同歌手的同名歌串音）。
+    func testVerdictRejectsDifferentSingersEvenWhenTitleKeyAndAlbumMatch() {
         let a = RecordingRef(title: "晴天", artists: ["周杰伦"], album: "叶惠美")
         let b = RecordingRef(title: "晴天", artists: ["翻唱歌手"], album: "叶惠美")
-        XCTAssertEqual(IdentityEngine.verdict(a, b), .same(.exactTitle))
+        XCTAssertEqual(IdentityEngine.verdict(a, b), .different)
+        // 两边都有歌手且匹配时，同标题同专辑照常判同一录音
+        let c = RecordingRef(title: "晴天", artists: ["周杰伦"], album: "叶惠美")
+        XCTAssertEqual(IdentityEngine.verdict(a, c), .same(.exactTitle))
     }
 
     func testVerdictReportsExactTitleEvidence() {

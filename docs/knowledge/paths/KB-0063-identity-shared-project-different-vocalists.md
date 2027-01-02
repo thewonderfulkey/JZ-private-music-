@@ -20,13 +20,14 @@
 ## 根因（为什么）
 
 - `IdentityEngine.singerMatches` 原规则：两边歌手 token 只要**有任意交集**就判同一演唱者；`singerTokens` 又会去掉方括号（"SawanoHiroyuki[nZk]" → "sawanohiroyuki"），于是一切共享企划/作曲名的不同演唱者被当成「同歌手」；`verdict` 再用标题精确 + 时长 ≤4s（补源 12s）放行 → `.same(exactTitle)`。
-- 兜底 `bridgedByTitleAndAlbum`（同标题键 + 专辑包含 → 歌手不匹配也判同一录音）是另一个可混同的入口（同专辑不同演唱者版本），待定。
+- 兜底 `bridgedByTitleAndAlbum`（同标题键 + 专辑包含 → 歌手不匹配也判同一录音）是第二个混同入口（同专辑不同演唱者版本）：已移除（T124 第二轮）；两边都有歌手且冲突时直接判 `.different`，同标题+同专辑也不再桥接（`BiliSeedPoliciesTests.testSingerGate` 同步改为拒绝）。
 
 ## 有效解法（现在怎么做）
 
 1. `singerMatches`：token 集合相等、或一方是另一方子集（合唱署名 vs 单人署名、企划名 vs 企划名+演唱者）才算同一演唱者；保留「单 token 罗马音包含」（"jaychou" vs "jay"）。不再用「任意交集」。
 2. 回归测试：`testDifferentVocalistsUnderSharedProjectAreDifferentRecordings`（不同专辑、同标题、共享企划名 → `.different`）、`testSingerMatchesSubsetStillMatches`（子集仍匹配）；`SearchRescueTests.testRescueRejectsSameTitleDifferentVocalistSharedProject`（不同演唱者候选被补源拒绝，同演唱者候选保留）。
-3. 待定/后续：`bridgedByTitleAndAlbum` 在歌手集合冲突时是否应禁用/收紧（同专辑同名不同演唱者）；`searchesByMetadata` 腿（酷我/妖狐等）的身份闸是否都走唯一 `IdentityEngine`；真实平台元数据核对老板那两行的歌手/专辑；出包真机复验。
+3. 已移除 `bridgedByTitleAndAlbum`：`verdict` 两边都有歌手且不匹配 → 直接 `.different`（同标题同专辑也不桥接）；`BiliSeedPoliciesTests.testSingerGate` 同步改「不同歌手 → 拒绝」；`searchesByMetadata` 腿（`KuwoKugouAdapters.swift:41` 等）与流派补全都走唯一 `IdentityEngine.verdict`，自动受益。
+4. 后续：真实平台元数据核对老板那两行（录屏里两行 LilaS 都显示 たかはしほのか/Honoka Takahashi，需老板确认“本该瑞葵”的那行/搜索页截图）；出包 r72 真机复验。
 
 ## 防再犯（闸 / 结构约束）
 
