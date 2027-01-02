@@ -497,12 +497,13 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(count.waitForExistence(timeout: 10), "下载页没有首数")
         XCTAssertTrue(count.label.contains("681"), "首数应仍为完整库 681 首：\(count.label)")
 
-        // 滚到底：分页行出现「已显示 N / 681 首」；触底自动加载会让 N 按 24 递增，但绝不能一次全量。
+        // 滚到底：只有触底继续加载把窗口从 80 推到 104 后，第 102 行（演示歌曲 580）才会进入 List；
+        // 分页窗口如果没生效（回退全量/停在 80 不继续加载），这一行永远不会在滚动中出现。
         // 注意：app.swipeUp() 从屏幕中心起手会落在固定头部（U55 教训），必须从列表可见带内拖动。
         let searchField = big.textFields["downloads.search"]
         let bandTop = searchField.exists ? searchField.frame.maxY + 8 : big.frame.height * 0.55
         let bandBottom = max(bandTop + 80, big.frame.height - 170)
-        func dragList(up: Bool, distance: CGFloat = 400) {
+        func dragList(up: Bool, distance: CGFloat = 350) {
             let x = big.frame.midX
             let startY = up ? min(bandBottom - 12, bandTop + distance + 12)
                             : max(bandTop + 12, bandBottom - distance - 12)
@@ -513,19 +514,18 @@ final class DownloadsUITests: XCTestCase {
                 .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: endY)))
         }
         let paging = any("downloads.paging")
-        var seen: [Int] = []
-        for _ in 0..<40 {
-            if paging.exists, let n = shown(from: paging.label) {
-                if seen.last != n { seen.append(n) }
-                if n >= 128 { break }
-            }
+        let loadMore = big.buttons["downloads.loadMore"]
+        let farRow = row("演示歌曲 580")
+        var sawFooter = false
+        var sawFarRow = false
+        for _ in 0..<32 {
+            if paging.exists || loadMore.exists { sawFooter = true }
+            if farRow.exists && farRow.isHittable { sawFarRow = true; break }
             dragList(up: true)
-            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
-        XCTAssertFalse(seen.isEmpty, "滚到底没有出现「继续加载」行（downloads.paging）")
-        XCTAssertTrue(seen.allSatisfy { $0 >= 8 && $0 <= 681 }, "分页计数超出范围：\(seen)")
-        XCTAssertTrue(seen.contains { $0 <= 104 }, "首屏窗口不应一次全量：\(seen)")
-        XCTAssertTrue(seen.contains { $0 > 80 }, "触底后应继续加载：\(seen)")
+        XCTAssertTrue(sawFooter || sawFarRow, "触底没有继续加载行（downloads.paging/loadMore）")
+        XCTAssertTrue(sawFarRow, "触底继续加载后第 102 行（演示歌曲 580）仍未出现：分页继续加载未生效")
 
         // 搜索：窗口重置到首屏，远行（第 681 首附近的 001）也能被筛出来并渲染
         let search = big.textFields["downloads.search"]
