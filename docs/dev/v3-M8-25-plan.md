@@ -1,6 +1,6 @@
 # v3-M8-25 计划（2026-12-31：更多菜单 / 分享卡片与歌曲 / 识曲持续与灵动岛）
 
-> 状态：进行中（T105–T110、T114、T115、T116；T102/T104 已按老板 2027-01-01 指示取消；T119 搜索去重/T121 收藏去重经老板 2027-01-02 确认不是 bug——两首歌手/演唱不同的歌、测试误判——已撤；新增 T120 未收录歌手头像兜底）。需求：`docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md`。
+> 状态：已收口（2027-01-02 交付 2.5.27 (34) / r71：T105–T110、T114、T115、T116–T118、T120、T122 均已验；T102/T104 已按老板 2027-01-01 指示取消；T119 搜索去重 / T121 收藏去重经老板 2027-01-02 确认不是 bug——两首歌手/演唱不同的歌、测试误判——已撤；T120 未收录歌手头像兜底；T122 锁屏/控制中心进度跟随 seek）。需求：`docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md`。
 > 老板拍板：菜单保留三点+原生小菜单；分享=发卡片+发歌两种；卡片纸色 JZ 风；识曲=实时活动灵动岛+后台麦克风+快捷入口；识曲只在切到别的 App 时显示灵动岛（T116：小卡不做了，用灵动岛代替）。
 > 2026-12-31 19:23 T108 追加拍板：发歌曲取消三档手选与低档确认——已下载任意档直发；未下载跟播放同一取流口径（先返回什么音质就分享什么，不召回全部源按音质排序），当前播放的直接用播放缓存，不再次取流。
 > 2026-12-31 21:xx T109 纠正：**不自动续轮**；一轮没听出/失败就停在当前态，重试必须手动；灵动岛直接提供「重试」按钮（老板选后台开新一轮）。
@@ -17,13 +17,13 @@
 
 | ID | 任务 | 状态 | 备注 |
 |---|---|---|---|
-| T105 | 播放页更多菜单收口（原生小菜单，只留分享+心动不感兴趣） | 进行中 | 4 项重复入口已核：下载/音源在快捷行、歌手点歌手名、重新解析=失败重试；UI 用例同步改 |
-| T106 | 分享：卡片图 + 歌曲文件（临时目录/内嵌封面信息/清理） | 进行中 | 已下载直发不删；未下载按 T108 自动取流；内嵌信息；缺封面明确提示 |
-| T107 | 识曲：单轮进行中离开不停止 + 后台实时活动（仅切 App 显示）+ 快捷入口 | 进行中 | T109 纠正后不再自动续轮；不改 App 内 UI 小卡；Live Activity 无 App Group；权限文案更新；G28/audit/workflow 闸同步 |
-| T108 | 分享歌曲改为一键自动：取消三档手选/低档确认；取流跟播放同口径、缓存命中不重取 | 进行中 | 已下载任意档直发；未下载走 `StreamServing.resolve(intent:)`（8s 预算）；播放缓存复制到临时目录后内嵌信息并清理副本；缓存/用户文件不删不改写 |
-| T109 | 识曲口径纠正：取消自动续轮；手动重试（识曲页+小卡重试按钮） | 进行中 | 删 `RecognizeSessionPolicy`/`startSession`/`recognize.session.retry`；小卡 noMatch/failed 保留并显示「重试」；`RetryRecognitionIntent`（LiveActivityIntent+AudioRecordingIntent，openAppWhenRun=false）后台开新一轮；识曲页结果外不再隐藏重试 |
-| T110 | 按华为识曲录屏补功能：后台小卡开关 + 小卡动作（取消/查看/播放/收藏/继续）+ 结果收藏/继续 | 进行中 | 新 SettingKey.recognizeBackground 默认开；`RecognizeActivitySnapshot.isFavorite`（兼容旧 JSON）；`CancelRecognitionIntent`（LiveActivityIntent 后台）；`PlayRecognizedIntent`/`ToggleRecognizedFavoriteIntent`（回 App 唯一播放/收藏入口）；Widget 动作行；结果卡 FavoriteButton + continue；识曲页 Toggle + 常显说明（不做定时 toast，G24）；真机验证小卡交互（T116：小卡取消改灵动岛） |
-| T114 | 分享卡片重设计（老板：太丑） | 已验（r71 真机） | 三轮回合：A/B/C 纸色版 → 老板「仿最新单曲/我的歌单」→ D/E/F → 老板选 D 并要「封面缩小、字放大居中、换有主题感字体、装饰填空白」→ D2a/b/c（黑胶/声波/朱印）→ 老板 2027-01-01 23:1x 选 **D2a 黑胶**。已落码：`ShareCardView` 重写（360×480pt：封面 200pt 居中、黑胶唱片右侧滑出、模糊封面底+黑 0.60+暗角、来源徽标、歌名 29.3pt 霞鹜文楷居中/两行自动缩、歌手 14、专辑 10、朱砂短线、底部「来自… · JZ 音乐」居中；无封面深墨底+占位）；`DesignTokens` 新令牌 + `Palette.shareCardBackdrop`；字体 `ios-v3/App/Resources/Fonts/LXGWWenKai-Medium.ttf`（OFL 子集 4.85MB）+ OFL.txt + Info.plist UIAppFonts + pbxproj Resources 登记；样张 `evidence/v3-M8-25/t114-samples/round3/`；待编译/CI/新包真机截图 |
+| T105 | 播放页更多菜单收口（原生小菜单，只留分享+心动不感兴趣） | 已验（r71 真机） | 4 项重复入口已核：下载/音源在快捷行、歌手点歌手名、重新解析=失败重试；UI 用例同步改 |
+| T106 | 分享：卡片图 + 歌曲文件（临时目录/内嵌封面信息/清理） | 已验（r71 真机） | 已下载直发不删；未下载按 T108 自动取流；内嵌信息；缺封面明确提示 |
+| T107 | 识曲：单轮进行中离开不停止 + 后台实时活动（仅切 App 显示）+ 快捷入口 | 已验（r71 真机；切后台/开关沿用旧证据） | T109 纠正后不再自动续轮；不改 App 内 UI 小卡；Live Activity 无 App Group；权限文案更新；G28/audit/workflow 闸同步 |
+| T108 | 分享歌曲改为一键自动：取消三档手选/低档确认；取流跟播放同口径、缓存命中不重取 | 已验（r71 真机） | 已下载任意档直发；未下载走 `StreamServing.resolve(intent:)`（8s 预算）；播放缓存复制到临时目录后内嵌信息并清理副本；缓存/用户文件不删不改写 |
+| T109 | 识曲口径纠正：取消自动续轮；手动重试（识曲页+小卡重试按钮） | 已验（r71 真机） | 删 `RecognizeSessionPolicy`/`startSession`/`recognize.session.retry`；小卡 noMatch/failed 保留并显示「重试」；`RetryRecognitionIntent`（LiveActivityIntent+AudioRecordingIntent，openAppWhenRun=false）后台开新一轮；识曲页结果外不再隐藏重试 |
+| T110 | 按华为识曲录屏补功能：后台小卡开关 + 小卡动作（取消/查看/播放/收藏/继续）+ 结果收藏/继续 | 已验（r71 真机） | 新 SettingKey.recognizeBackground 默认开；`RecognizeActivitySnapshot.isFavorite`（兼容旧 JSON）；`CancelRecognitionIntent`（LiveActivityIntent 后台）；`PlayRecognizedIntent`/`ToggleRecognizedFavoriteIntent`（回 App 唯一播放/收藏入口）；Widget 动作行；结果卡 FavoriteButton + continue；识曲页 Toggle + 常显说明（不做定时 toast，G24）；真机验证小卡交互（T116：小卡取消改灵动岛） |
+| T114 | 分享卡片重设计（老板：太丑） | 已验（r71 真机） | 三轮回合：A/B/C 纸色版 → 老板「仿最新单曲/我的歌单」→ D/E/F → 老板选 D 并要「封面缩小、字放大居中、换有主题感字体、装饰填空白」→ D2a/b/c（黑胶/声波/朱印）→ 老板 2027-01-01 23:1x 选 **D2a 黑胶**。已落码：`ShareCardView` 重写（360×480pt：封面 200pt 居中、黑胶唱片右侧滑出、模糊封面底+黑 0.60+暗角、来源徽标、歌名 29.3pt 霞鹜文楷居中/两行自动缩、歌手 14、专辑 10、朱砂短线、底部「来自… · JZ 音乐」居中；无封面深墨底+占位）；`DesignTokens` 新令牌 + `Palette.shareCardBackdrop`；字体 `ios-v3/App/Resources/Fonts/LXGWWenKai-Medium.ttf`（OFL 子集 4.85MB）+ OFL.txt + Info.plist UIAppFonts + pbxproj Resources 登记；样张 `evidence/v3-M8-25/t114-samples/round3/`；r71 真机（0:45 带封面 / 1:22 缺封面）与模拟器真实渲染 `t114-samples/simulator-r71/` 均已核对（2027-01-02） |
 | T116 | 识曲小卡取消改灵动岛：开关文案/需求/计划/测试收口 | 已验（r71 真机） | `RecognizeCopy.backgroundToggleTitle`「开启后台识别」+ detail「离开 App 也能继续听环境声，识曲状态显示在灵动岛；…」；`RecognizeActivityTests` 锚点、`RecognizeUITests` 文案同步；需求/计划已改；锁屏随系统实时活动自动呈现、不作交付目标 |
 | T117 | 显式「播放」动作（结果卡/灵动岛）同曲暂停不恢复 | 已验（r71 真机） | `Playback.swift` QueueStarting 新增 `playAndStart`；`QueueStarter` = play 成功后若 snapshot.phase == .paused 发 `.command(.play)`；`RecognizeModel.playMain` 改走它；列表点行仍 `play`（T32）；`QueueStarterShuffleTests` +3；KB-0060 |
 | T118 | 仅 Wi-Fi 下载 + 蜂窝误拦已缓存（正在播放）分享 | 已验（r71 真机） | `StreamServing` 新增 `resolveLocalOrCached`（StreamEngine 扩展实现，不触网）；`DownloadEngine+Share.beginShareDownload` 删前置 `blockedByNetwork`，`runShareResolve` 先本地/缓存命中 → `acceptShareResolved`，未命中才拦；`StreamEngineTests` +3、`ShareDownloadTests` +2；KB-0058 追加 |
@@ -33,8 +33,11 @@
 ## 2 验收（用户可观察）
 
 - 播放页「...」打开原生小菜单：只有「分享」（心动模式多「不感兴趣」）；下载/音源详情/查看歌手/重新解析从菜单消失，但原入口仍可达。
-- 分享面板：卡片/歌曲两模式；卡片为纸色竖版、封面主视觉、每首不同、无链接/二维码；歌曲只有一个「分享歌曲」按钮（无三档手选、无低档确认）：已下载任意档直发且不删；未下载跟播放同一取流口径（本地/播放缓存优先、本平台/跨平台先到先用，不召回全部源按音质排序），当前播放缓存命中直接复用缓存副本、不重新取流；临时文件内嵌封面/歌名/歌手/专辑，分享/取消后自动删临时文件；缺封面明确提示；用户下载/播放缓存永不删、不改写。
+- 分享面板：卡片/歌曲两模式；卡片按老板选定 D2a 黑胶（深墨模糊底 + 封面 200pt 居中 + 右侧黑胶唱片/朱砂 JZ 标签 + 霞鹜文楷标题；每首底色随封面变化；无链接/二维码）；歌曲只有一个「分享歌曲」按钮（无三档手选、无低档确认）：已下载任意档直发且不删；未下载跟播放同一取流口径（本地/播放缓存优先、本平台/跨平台先到先用，不召回全部源按音质排序），当前播放缓存命中直接复用缓存副本、不重新取流；临时文件内嵌封面/歌名/歌手/专辑，分享/取消后自动删临时文件；缺封面明确提示；用户下载/播放缓存永不删、不改写。
 - 识曲（T109/T110 现行）：一次开始只跑一轮；没听出/失败停在当前态，**不自动续轮**；识曲页「再听一次/再试一次」手动重试，结果页「继续识别」手动开新一轮；本轮进行中切 Tab/播放页不停；切到别的 App 时灵动岛显示同一状态，回 App 结束活动；灵动岛 listening/resolving 有「取消识别/查看结果」、noMatch/failed 有「重试/查看结果」、result 有「播放/收藏(已收藏)/继续识别」；识曲页有「开启后台识别」开关（默认开，关闭后离开 App 停止本轮）；结果卡有收藏心形；快捷入口可用；App 内无灵动岛活动；权限文案与事实一致；iOS 只映射到实时活动+后台麦克风（无跨 App 悬浮窗/内录）；小卡不做。
+
+- 多歌手选择卡（T120）：未收录/档案缺图的歌手头像显示该歌手挂名歌曲的专辑封面（solo 优先，合唱其次），搜不到则退当前播放歌曲封面，最后才名字首字——不空白、不灰字母。
+- 锁屏/控制中心进度（T122）：App 内拖动播放页进度条（含暂停时）后，锁屏/控制中心 Now Playing 进度跟到音频确认的落点并继续按播放速率走（与 App 内进度同一来源）。
 
 ## 3 允许改 / 未动 / 影响面
 
@@ -57,6 +60,9 @@
 - 之前已入库：识曲单轮不自动续轮 + 灵动岛动作（KB-0059）、分享取流跟播放同口径/临时目录隔离（KB-0058）、T112/T113/T115（KB-0059）；更多菜单收口属 UI 收口，无独立卡。
 
 ## 6 待处理细节（实现中确认）
+
+- **遗留文案（下轮顺手改，非本轮验收点）**：分享面板顶部副标题 `ShareCopy.cardHint` 仍写「以封面为主视觉，生成一张纸色卡片」，与 D2a 深色黑胶卡不符（功能裁判 2027-01-02 指出；为不打乱 r71 已验证指纹未在本轮改码，记下轮文案收口）。
+- **内置字体口径**：README/需求写「子集 9977 字」，功能裁判实测字体 cmap 为 9905 个码位（字符清单 9977 → 去重映射后 9905 码位）；文件 4,849,808 B 与 PostScript 名 `LXGWWenKai-Medium` 已核对。
 
 - **UI targeted 52993537166 五红修复（2027-01-01）**：RecognizeUITests 两条 tick 1000/800→2000 + 等待放宽；PlayerUITests 分享两条等「已分享」12→30s；PlayerUITests 歌词 seek 后先 settle 再滑、没出现再滑一次；SystemSurfaceUITests 识曲 Intent 改为断言底栏 `tab.recognize` 选中态（不再依赖隐藏 Tab 的 AX `isHittable`）。KB-0057 追加复盘。
 

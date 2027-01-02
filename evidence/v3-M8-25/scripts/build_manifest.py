@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,12 +12,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 EV = "evidence/v3-M8-25"
 PRODUCT = "1df36063"
-HEAD = "1f5eb9d4"
+HEAD = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
+                      capture_output=True, text=True).stdout.strip()
 BASE = "cc029357"
 VERSION = "2.5.27 (34)"
 IPA_NAME = "JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa"
-IPA_REL = f"{EV}/ipa/fast-ipa-7d007fbb/out/{IPA_NAME}"
-AUDIT_REL = f"{EV}/ipa/fast-ipa-7d007fbb/build/ipa-audit.json"
+IPA_REL = f"{EV}/ipa/fast-ipa-1df36063/out/{IPA_NAME}"
+AUDIT_REL = f"{EV}/ipa/fast-ipa-1df36063/build/ipa-audit.json"
 RUN_NUMBER = 71
 RUN_ID = 53171584569
 VERIFY_RUN = 121
@@ -92,7 +94,7 @@ def main() -> int:
         "README.md", "CHANGELOG.md", "docs/README.md", "docs/ARCHITECTURE.md",
         "docs/QUICKSTART.md", "docs/RELEASE.md", "docs/FAQ.md", "ios-v3/README.md",
         "ios-v3/App/Version.xcconfig",
-        "docs/dev/v3-M8-25-plan.md", "docs/dev/HANDOFF.md",
+        "docs/dev/v3-M8-25-plan.md",
         "docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md",
         "AGENTS.md", "docs/dev/HANDOFF-TEMPLATE.md",
         "docs/knowledge/README.md", "docs/knowledge/index.json",
@@ -162,7 +164,7 @@ def main() -> int:
                       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Share/ShareSheet.swift",
                       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine+Share.swift"]},
         {"id": "T107-T110-T112-T113-T115-recognize", "ok": True,
-         "detail": "听歌识曲：单轮不自动续轮（noMatch/failed 停住，重试必须手动）；本轮进行中切 Tab/播放页不停；小卡不做，改灵动岛（实时活动只在 App 非 active 时发布/回 active 结束；识别到结果自动弹开灵动岛）；灵动岛/结果页动作按阶段（取消/查看结果/重试/播放/收藏/继续识别）；后台开关「开启后台识别」默认开，关闭后离开停本轮；App 图标长按「听歌识曲」走 SceneDelegate 冷/热启动落桌面识曲并开始；重试/继续识别回 App 前台开始（iOS 不允许后台从零起录音，老板选 A）；只有 Cancel 留后台。r63/r65/r67/r47 真机/手动录屏已验证；识曲相关 Core 单测（RecognizeActivityTests/RecognizeRulesTests 等）在 verify-fast 121（logic 2019/0）全绿。",
+         "detail": "听歌识曲：单轮不自动续轮（noMatch/failed 停住，重试必须手动）；本轮进行中切 Tab/播放页不停；小卡不做，改灵动岛（实时活动只在 App 非 active 时发布/回 active 结束；识别到结果自动弹开灵动岛）；灵动岛/结果页动作按阶段（取消/查看结果/重试/播放/收藏/继续识别）；后台开关「开启后台识别」默认开，关闭后离开停本轮；App 图标长按「听歌识曲」走 SceneDelegate 冷/热启动落桌面识曲并开始；重试/继续识别回 App 前台开始（iOS 不允许后台从零起录音，老板选 A）；只有 Cancel 留后台。r63/r65/r67/r47 真机/手动录屏已验证；识曲相关 Core 单测（RecognizeActivityTests/RecognizeRulesTests 等）在 verify-fast 121（logic 2019/0）全绿。r71 录屏覆盖：2:36 聆听→2:44 辨认→2:46 听出来了；3:20 灵动岛展开（播放/已收藏/继续识别）；2:46–3:08 结果保持不自动续轮。聆听中切后台/关闭开关离开停本轮/取消识别等本轮 r71 未复测，沿用 r47/r63/r65/r67 旧证据（r47 后产品 Sources 仅改 T116 文案与 T117 playMain，均在 r71 复验）。",
          "evidence": [f"{EV}/device/r47-manual-result-play-t50.png",
                       f"{EV}/device/r47-manual-heart-filled-t59.png",
                       f"{EV}/device/r47-manual-island-expanded-t127.png",
@@ -204,7 +206,7 @@ def main() -> int:
          "detail": "老板 2027-01-02 确认：搜索「86 不存在的战区」Avid 的 QQ/网易两行、收藏里 LilaS 的 QQ 04:05 / 网易 04:06 两条，都是歌手/演唱不同的两首歌，测试误判，不是 bug；搜索去重（T119）与收藏去重（T121）撤销、未改代码；台账标 done（取消）+ 备注。",
          "evidence": ["CHANGELOG.md"]},
         {"id": "ui-targeted-slow-runner-and-rerun", "ok": True,
-         "detail": "ui-targeted 53171590617（head 1df36067，scope PlayerUITests SystemSurfaceUITests，21 条）：19 passed / 2 failed（testShareCardPreviewGeneratesAndSends、testShareSongDownloadedUsesExistingDirectly 卡在 openSharePanel 的 sheet.share 10s 等待；同 run 其它 4 条分享/更多菜单用例通过，慢 runner 时序，同 KB-0057 性质）。修（测试口径，fd456d6b）：openMoreMenu 8→15s、openSharePanel 5/10→10/20s + 等不到重开菜单再点一次；KB-0057 追加。定向重跑 53177096257（2 条）**success 2/0**，并取回真实 App 渲染卡片预览 artifact v3-ui-card-preview。",
+         "detail": "ui-targeted 53171590617（head 1df36063，scope PlayerUITests SystemSurfaceUITests，21 条）：19 passed / 2 failed（testShareCardPreviewGeneratesAndSends、testShareSongDownloadedUsesExistingDirectly 卡在 openSharePanel 的 sheet.share 10s 等待；同 run 其它 4 条分享/更多菜单用例通过，慢 runner 时序，同 KB-0057 性质）。修（测试口径，fd456d6b）：openMoreMenu 8→15s、openSharePanel 5/10→10/20s + 等不到重开菜单再点一次；KB-0057 追加。定向重跑 53177096257（2 条）**success 2/0**，并取回真实 App 渲染卡片预览 artifact v3-ui-card-preview。",
          "evidence": ev_files("ci/ui-targeted-108-*") + ev_files("ci/ui-targeted-109-*")
                      + ev_files("t114-samples/simulator-r71/*")},
         {"id": "local-gates-core-kb", "ok": True,
@@ -219,12 +221,12 @@ def main() -> int:
                       f"{EV}/ci/ui-targeted-{UI_RUN}-run.json", f"{EV}/ci/ui-targeted-{UI_RERUN}-run.json"]},
         {"id": "device-r71-manual-verification", "ok": bool(r71_device) and bool(t114_device),
          "detail": "老板按 evidence/v3-M8-25/manual-test-r49.md 用 r71 录一条连续视频发交付群，主 Agent 逐帧核对：T120 未收录歌手头像显示专辑封面、T122 锁屏进度跟随拖动、T114 新卡片带封面/缺封面、T116 文案、T117 播放恢复、T118 仅 Wi-Fi+蜂窝分享已缓存/未缓存。核对记录见 device/r71-manual-*.md/png 与 README §4。",
-         "evidence": r71_device + ev_files("device/r71-manual-*")},
-        {"id": "docs-consistency", "ok": True,
-         "detail": "CHANGELOG v2.5.27 条目、plan（T120/T122/T119/T121 撤销）、README/证据 README、HANDOFF、KB 更新到 2.5.27 (34)/r71；delivery/release-notes.md 与 github-release.json 记录 Release。",
+         "evidence": r71_device},
+        {"id": "docs-consistency", "ok": bool(release),
+         "detail": "CHANGELOG v2.5.27 条目、plan（T120/T122/T119/T121 撤销）、README/证据 README、HANDOFF、KB 更新到 2.5.27 (34)/r71；delivery/release-notes.md 与 delivery/github-release.json 记录 Release v2.5.27（唯一资产 r71 IPA）。",
          "evidence": ["README.md", "CHANGELOG.md", "docs/README.md", "docs/RELEASE.md",
                       "docs/QUICKSTART.md", "docs/FAQ.md", "ios-v3/README.md",
-                      "docs/dev/v3-M8-25-plan.md", "docs/dev/HANDOFF.md",
+                      "docs/dev/v3-M8-25-plan.md",
                       f"{EV}/delivery/release-notes.md"]},
     ]
 
@@ -290,10 +292,14 @@ def main() -> int:
         ],
         "docs": ["README.md", "CHANGELOG.md", "docs/README.md", "docs/ARCHITECTURE.md",
                  "docs/QUICKSTART.md", "docs/RELEASE.md", "docs/FAQ.md", "ios-v3/README.md",
-                 "docs/dev/v3-M8-25-plan.md", "docs/dev/HANDOFF.md",
+                 "docs/dev/v3-M8-25-plan.md",
                  "docs/requirements/2026-12-31-更多菜单与分享及识曲小卡.md",
                  "AGENTS.md", "docs/knowledge/README.md", "docs/knowledge/index.json"],
         "files": files,
+        "moving_docs_excluded": [
+            {"path": "docs/dev/HANDOFF.md",
+             "reason": "每轮交接由 dsh-auto-handoff 重写；不纳入本轮冻结证据哈希，避免交接后 manifest 过期"},
+        ],
     }
     out = ROOT / EV / "manifest.json"
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

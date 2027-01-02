@@ -42,7 +42,7 @@
 
 ### T118 仅 Wi-Fi 下载 + 蜂窝时分享已缓存/正在播放歌 ✅（未缓存拦截本次未复测，见下）
 - 3:58 设置页（`11-t118-settings-wifionly-on.png`）：「仅 Wi-Fi 下载」为**开**（橙色）。
-- 4:01 控制中心（`10-t118-wifi-off-control-center.png`）：关 Wi-Fi + 提示「附近的无线局域网连接会在明天之前保持断开状态」；此后到 6:02 状态栏只有蜂窝信号、无 Wi-Fi 图标（`device/r71-manual/statusbars.jpg` 对照：3:58 有 Wi-Fi、4:06–6:00 只有蜂窝、6:40 起 Wi-Fi 恢复）。
+- 4:01 控制中心（`10-t118-wifi-off-control-center.png`）：关 Wi-Fi + 提示「附近的无线局域网连接会在明天之前保持断开状态」；此后到 6:02 状态栏只有蜂窝信号、无 Wi-Fi 图标（`device/r71-manual/statusbars.jpg` 对照：3:58 有 Wi-Fi、4:06–6:00 只有蜂窝、6:19.5 帧状态栏已恢复 Wi-Fi 图标，即约 6:02–6:19 间恢复）。
 - Wi-Fi 关 + 仅 Wi-Fi 下载开 + 蜂窝期间，分享 4 首都**直接成功**（系统分享面板出现音频文件）：
   - 4:26 《晴天》（`12-t118-share-ok-qingtian.png`：周杰伦 - 晴天 音频 10.8 MB）
   - 4:49.5 《Timber》（`13-t118-share-ok-timber.png`：CDM Project - Timber 录音 8.4 MB）

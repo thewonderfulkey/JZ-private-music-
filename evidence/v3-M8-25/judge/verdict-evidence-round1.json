@@ -1,0 +1,12 @@
+{
+ "role": "evidence",
+ "verdict": "FAIL",
+ "must_fix": [
+  "manifest 已过期：evidence/v3-M8-25/manifest.json 在判据/文档改动后未重建（files 哈希/head_at_build 与磁盘不一致）——文档冻结后重建 manifest，核对 15 条 criteria 全 True、files 数与哈希与磁盘一致。",
+  "ui-targeted #108 的 head 写错：证据 README / manifest 写 1df36067，实际应为 1df36063（仓库无 1df36067 提交）。",
+  "文档已切 2.5.27 (34) 并声明 Release，但 GitHub Release v2.5.27 尚未创建、delivery/github-release.json 不存在——需创建 Release（只挂 r71 一个 IPA）并落盘记录，或如实标明未建。",
+  "manifest 构建脚本把 HEAD 硬编码为 1f5eb9d4，应改为构建时读取 git HEAD 并写入 head_at_build。",
+  "证据 README 仍有残留引用（fast-ipa-7d007fbb 目录名、旧 head 等）与磁盘/实际不符。"
+ ],
+ "notes": "证据对账裁判 round1（只读盲审，2027-01-02 10:0x）：核对 evidence/v3-M8-25/manifest.json、ci/*.json、local/*、ipa/**、device/**、README 后判 FAIL，5 条 must_fix 如上。核心事实（r71 IPA 大小/sha256 与 audit 17/17、verify-fast 121 logic 2019/0、fast-ipa 71、ui-targeted 108（19/21）+109（2/0）、r71 录屏 470s sha256 bbdc2c8d…、锁屏截屏 sha256 efa00653…、gates 66/66、KB 61 张）已核对一致；FAIL 源于证据清单/文档与事实的同步问题，不是产品功能问题。"
+}

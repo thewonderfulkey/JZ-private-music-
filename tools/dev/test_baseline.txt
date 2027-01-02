@@ -151,8 +151,9 @@ min_adapter_tests=52
 # GenrePrefetchEngineTests +6（逐首串行/403·429 停批并唤醒等待者/当前曲插队/解析空闲等待/同曲去重）、
 # PlaybackEngineTests +3（autoNext 瞬态自动重试同曲/429 不重试/解析空闲闸）、
 # DownloadEngineTests +1（并发 start/items 等加载完成返回真实记录，KB-0049）；适配器 53/0（+403/429 rateLimited 断言）；0 skip）。
-min_tests=1964
+min_tests=2019
 # M8-24 T96（2026-12-31）收藏页底部抖动：滚动收缩偏移夹回可滚动行程（忽略回弹）：Core 1962 → 1964（+2：DownloadHeaderScrollPolicyTests 回弹夹紧/装得下恒 0）；0 skip。
 # M8-23 T93–T95（2026-12-31）列表随机不改模式 + 纯音乐歌词空态 + 搜索去重保留最完整代表：
 # Core 1953 → 1960（+7：QueueStarterShuffleTests 1、LyricsPolicyTests 2、LyricsEngineTests 3、SearchEngineTests 1）；0 skip。
 # T94 追加（2026-12-31 真机发现）：平台把「纯音乐，请欣赏」+制作名单当歌词返回 → 短文档识别为纯音乐声明：Core 1960 → 1962（+2：LyricsPolicyTests 1、LyricsEngineTests 1）；0 skip。
+# M8-25（2027-01-01/02）识曲灵动岛/单轮/分享一键自动/T114 卡片/T120 头像兜底/T122 锁屏进度：Core 1964 → 2019（verify-fast #121 实测 2019 / 0 failures：RecognizeActivity/Recognize/UIShare 相关、ShareDownload/StreamEngine/QueueStarter、ArtistCoverFallback 6、T122 1 等）；适配器 53/0；0 skip。
