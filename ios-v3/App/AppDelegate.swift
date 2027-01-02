@@ -45,6 +45,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         backgroundDownloads.setBackgroundEventsCompletion(completionHandler)
     }
 
+    /// T131：App 正常终止/系统回收时尽力结束识曲实时活动（老板：杀掉 App 后灵动岛也要收起）。
+    /// 注意：多任务划掉/强杀进程 iOS 不会回调这里（没有本地 API 能在强杀瞬间结束实时活动）；
+    /// 强杀残留由下次启动清理 + 系统上限兜底，不引入服务器推送（详见需求文档）。
+    func applicationWillTerminate(_ application: UIApplication) {
+        RecognizeActivityPublisherLive.endAllOnTermination()
+    }
+
     /// App 在前台时也显示下载完成横幅（系统默认前台不显示；默认只影响展示，不影响下载）。
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification,

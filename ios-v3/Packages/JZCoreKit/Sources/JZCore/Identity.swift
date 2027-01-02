@@ -141,40 +141,54 @@ public enum IdentityEngine {
         return covers(groupsA, groupsB) || covers(groupsB, groupsA)
     }
 
-    /// 一个有歌手的录音被演唱的「身份集合」：每个歌手条目一组别名键。
+    /// 一个有歌手的录音被演唱的「身份」：每个歌手条目一组别名键 + 日文系统读音 + 拉丁写法。
     /// 例如 `SawanoHiroyuki[nZk]` 只保留主名；`瑞葵(mizuki)` 同时保留主名与圆括号别名。
-    private static func singerGroups(_ artists: [String]) -> [Set<String>] {
-        var groups: [Set<String>] = []
+    private static func singerGroups(_ artists: [String]) -> [SingerIdentity] {
+        var groups: [SingerIdentity] = []
         for raw in artists {
             for segment in artistSegments(raw) {
                 var keys = Set<String>()
-                addNameKeys(stripBracketContents(segment), to: &keys)
-                for content in roundBracketContents(segment) where !isRoleOrVersionAlias(content) {
-                    addNameKeys(stripBracketContents(content), to: &keys)
+                var readingCores: [String] = []
+                var latinNames: [String] = []
+                let names = [stripBracketContents(segment)]
+                    + roundBracketContents(segment)
+                        .filter { !isRoleOrVersionAlias($0) }
+                        .map(stripBracketContents)
+                for name in names {
+                    addNameKeys(name, to: &keys)
+                    if let core = JapaneseReading.readingCore(name) { readingCores.append(core) }
+                    latinNames.append(contentsOf: latinNameForms(name))
                 }
-                if !keys.isEmpty { groups.append(keys) }
+                if !keys.isEmpty {
+                    groups.append(SingerIdentity(keys: keys,
+                                                 readingCores: readingCores,
+                                                 latinNames: latinNames))
+                }
             }
         }
         return groups
     }
 
-    private static func covers(_ lhs: [Set<String>], _ rhs: [Set<String>]) -> Bool {
+    private static func covers(_ lhs: [SingerIdentity], _ rhs: [SingerIdentity]) -> Bool {
         lhs.allSatisfy { left in
             rhs.contains { right in groupMatches(left, right) }
         }
     }
 
-    private static func groupMatches(_ a: Set<String>, _ b: Set<String>) -> Bool {
-        if !a.isDisjoint(with: b) { return true }
+    private static func groupMatches(_ a: SingerIdentity, _ b: SingerIdentity) -> Bool {
+        if !a.keys.isDisjoint(with: b.keys) { return true }
         // 保留旧版「单 token 罗马音包含」的正例（jaychou ↔ jay）；太短的名字不靠包含判同。
-        for left in a {
-            for right in b {
+        for left in a.keys {
+            for right in b.keys {
                 let shorter = left.count <= right.count ? left : right
                 let longer = left.count <= right.count ? right : left
                 if shorter.count >= 3, longer.contains(shorter) { return true }
             }
         }
-        return matchesRomajiVariant(a, b)
+        if matchesRomajiVariant(a.keys, b.keys) { return true }
+        // T127（实测修正）：系统词典读音与官方拉丁写法（如日文汉字名的英文罗马音）常有少量
+        // 读音/写法差异；只在「一侧日文读音 ↔ 另一侧拉丁写法」时做紧近似，其余规则不动。
+        return matchesReadingAcrossScripts(a, b)
     }
 
     /// 一个歌手条目可比较的别名键：原文（繁→简、去符号）+ 拉丁转写（假名→罗马音、汉字→拼音），

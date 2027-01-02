@@ -84,6 +84,18 @@
 - 边界：歌名不启用读音键（同音异字歌名不合并）；中文译名不猜、保留两行；macOS 实测读音由 `IdentityJapaneseReadingTests` 打印到 CI 日志（`T127 JapaneseReading.latinWords(米津玄師) = ...`）。
 - 闸：G38 增 T127 锚点（Identity 必须调 `JapaneseReading.latinWords`；JapaneseReading 必须用 `CFStringTokenizerCreate` + `kCFStringTokenizerAttributeLatinTranscription` + Apple 限定 + `#else` 回退；禁硬编码示例名；禁其它 Sources 绕过 IdentityEngine）+ 红例考试。
 
+## T127 实测修正（2027-01-02 23:1x，macOS CI 实测）
+
+- CI verify-fast #132（head `b0c31eb1`）logic 日志实测：`T127 JapaneseReading.latinWords(米津玄師) = ["yonetsu", "gen", "shi"]`；`IdentityJapaneseReadingTests` 4 条红（`米津玄師 ↔ Kenshi Yonezu` / `Yonezu Kenshi` 与 `sameRecordingExactTitle`）。**原假设「系统词典读音≈官方罗马音」被推翻**：系统词典对专有名词会按字/常用读法切（玄+師 → gen + shi），读音与官方罗马音有 >1 字母差异（yonetsu↔yonezu、genshi↔kenshi），旧的「同词数 + 至少一词全等 + 其余编辑距离≤1」匹配不上。
+- 修法（仍在唯一 `IdentityEngine`，不硬编码/不另起判定）：
+  - `JapaneseReading.readingCore(_:)`：系统词典读音词数组**整名连写**（米津玄師 → `yonetsugenshi`）；`JapaneseReading.latinWords` 仍用于 addNameKeys。
+  - `singerGroups` 改为携带 `SingerIdentity{keys, readingCores, latinNames}`；`IdentityAliases` 新增 `matchesReadingAcrossScripts` / `readingNameMatches` / `latinNameForms` / `editDistance`。
+  - 规则只用于**跨文字**（一侧日文脚本名的系统读音 ↔ 另一侧纯拉丁写法，拉丁↔拉丁仍走 `matchesRomajiVariant`）：两侧长度都 ≥6、较短 ≥0.8×较长、首尾字母相同、编辑距离 ≤ max(1, 较短长度/4)（约 25%），拉丁侧最多 3 词换序连写。
+- 实测正例：`yonetsugenshi ↔ Kenshi Yonezu / Yonezu Kenshi`（编辑距离 3，阈值 3）、`utadahikaru ↔ Hikaru Utada`（0）、`shiinaringo ↔ Sheena Ringo`（2）、`fujiikaze ↔ Fujii Kaze`（0）；假名 `takahashihonoka ↔ Honoka Takahashi` 继续通过（`.toLatin`）。
+- 反例（新增单测）：另一歌手 `yonetsugenshi ↔ Takeshi Yonezu` 不允许；只对一半名字（长度比 < 0.8：`Yonezu Gen` / `Kenshi Yone`）不允许；`Yonezu Yonezawa`（编辑距离超限）不允许；首尾字母不同（`shiinaringo ↔ Sheena Rings`）不允许；非拉丁写法一侧、<6 字母不近似；T124 既有反例全部保持。
+- 限制（如实写进需求/证据，宁可不合并也不串音）：官方罗马音与词典读音差 >25% 的名字（当て字/特殊读法，如 `菅田将暉 → Suda Masaki`）仍不会合并；歌名仍不启用读音键；中文译名不猜。
+- 需求更新：`docs/requirements/2027-01-02-同录音换名识别T127.md` R7 + 待验证假设改为实测；测试 +1（`testReadingNameApproximationMatchesMeasuredDictionaryReadingsTightly`，Linux 也跑），`IdentityJapaneseReadingTests` 6 条；G38 锚点不放宽（Identity 仍必须调 `JapaneseReading.latinWords`；禁硬编码示例名）。
+
 ## 检索提示
 
 两行同名歌听起来一样 / 同名不同版本 / 同封面不同歌手 / たかはしほのか vs Honoka Takahashi / 瑞葵(mizuki) / LilaS 现场 2023 / 歌手别名 / 搜索重复 / 收藏重复 / 补源换歌 / 缓存复用错歌 → 先看这张。

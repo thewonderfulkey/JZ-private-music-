@@ -22,13 +22,12 @@ final class IdentityJapaneseReadingTests: XCTestCase {
         XCTAssertTrue(IdentityEngine.singerMatches(["宇多田ヒカル"], ["Hikaru Utada"]),
                       "系统词典读音应能匹配常见罗马音（宇多田ヒカル ↔ Hikaru Utada）")
         XCTAssertTrue(IdentityEngine.singerMatches(["宇多田ヒカル"], ["Utada Hikaru"]))
-        // 米津玄師 的官方罗马音是 Kenshi Yonezu（玄師 词典常见读音为 genshi，差一个字母）：
-        // 只有系统词典读出 yonezu 时才核对这个例子；读法不同时不臆测，打印实测值供 CI 日志核对。
-        if words.contains("yonezu") {
-            XCTAssertTrue(IdentityEngine.singerMatches(["米津玄師"], ["Kenshi Yonezu"]),
-                          "罗马音近似（genshi↔kenshi）应由唯一引擎匹配；实测读音=\(words)")
-            XCTAssertTrue(IdentityEngine.singerMatches(["米津玄師"], ["Yonezu Kenshi"]))
-        }
+        // macOS 实测：系统词典对「米津玄師」读作 yonetsu / gen / shi（连写 yonetsugenshi），
+        // 与官方 Kenshi Yonezu 有读音/切词差异（tsu↔zu、gen↔ken、玄+師 被切开）——
+        // 由跨文字紧近似（IdentityEngine.readingNameMatches）匹配，打印实测值供 CI 日志核对。
+        XCTAssertTrue(IdentityEngine.singerMatches(["米津玄師"], ["Kenshi Yonezu"]),
+                      "系统词典读音经跨文字紧近似应认出官方罗马音；实测读音=\(words)")
+        XCTAssertTrue(IdentityEngine.singerMatches(["米津玄師"], ["Yonezu Kenshi"]))
         #else
         XCTAssertFalse(JapaneseReading.isAvailable)
         XCTAssertTrue(words.isEmpty, "Linux 无 CoreFoundation 日文词典：返回空，不臆测")
@@ -65,6 +64,36 @@ final class IdentityJapaneseReadingTests: XCTestCase {
         XCTAssertFalse(IdentityEngine.singerMatches(["米津玄師"], ["Kenshi Yonezu"]),
                        "Linux 回退现有 .toLatin：日文汉字仍是中文拼音，本轮不臆测别名")
         #endif
+    }
+
+    /// T127（实测修正）跨文字紧近似：日文读音整名连写 ↔ 拉丁写法换序连写。
+    /// 用 macOS CI 实测的读音样本（`yonetsu`+`gen`+`shi` = 米津玄師）在 Linux 也能单测规则本身。
+    func testReadingNameApproximationMatchesMeasuredDictionaryReadingsTightly() {
+        // 实测样本：yonetsu/gen/shi → yonetsugenshi ↔ Kenshi Yonezu / Yonezu Kenshi。
+        XCTAssertTrue(IdentityEngine.readingNameMatches("yonetsugenshi", "Kenshi Yonezu"))
+        XCTAssertTrue(IdentityEngine.readingNameMatches("yonetsugenshi", "Yonezu Kenshi"))
+        // 常规读音：宇多田ヒカル、椎名林檎、藤井風。
+        XCTAssertTrue(IdentityEngine.readingNameMatches("utadahikaru", "Hikaru Utada"))
+        XCTAssertTrue(IdentityEngine.readingNameMatches("shiinaringo", "Sheena Ringo"))
+        XCTAssertTrue(IdentityEngine.readingNameMatches("fujiikaze", "Fujii Kaze"))
+        // 假名转写（いまは .toLatin 已覆盖，这里验证同一入口不误伤）。
+        XCTAssertTrue(IdentityEngine.readingNameMatches("takahashihonoka", "Honoka Takahashi"))
+        XCTAssertTrue(IdentityEngine.readingNameMatches("honokatakahashi", "Honoka Takahashi"))
+
+        // 反例：另一个歌手的拉丁名、只对上一半、太长差异、非拉丁写法都不许通过。
+        XCTAssertFalse(IdentityEngine.readingNameMatches("yonetsugenshi", "Takeshi Yonezu"))
+        XCTAssertFalse(IdentityEngine.readingNameMatches("yonetsugenshi", "Yonezu Gen"),
+                       "长度比 < 0.8 不许（不拿半个名字凑）")
+        XCTAssertFalse(IdentityEngine.readingNameMatches("yonetsugenshi", "Kenshi Yone"),
+                       "长度比 < 0.8 不许")
+        XCTAssertFalse(IdentityEngine.readingNameMatches("yonetsugenshi", "Yonezu Yonezawa"),
+                       "编辑距离超过长度/4 不许")
+        XCTAssertFalse(IdentityEngine.readingNameMatches("shiinaringo", "Sheena Rings"),
+                       "首尾字母不同不许")
+        XCTAssertFalse(IdentityEngine.readingNameMatches("yonetsugenshi", "たかはしほのか"),
+                       "跨文字近似只接受纯拉丁写法一侧")
+        XCTAssertFalse(IdentityEngine.readingNameMatches("aimyon", "Aim"),
+                       "长度 < 6 不做近似")
     }
 
     /// T127 罗马音近似规则（所有平台可测）：拉丁多词名仅允许「同词数 + 至少一词全等 + 其余长度≥4 且编辑距离≤1」。

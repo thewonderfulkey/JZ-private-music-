@@ -185,80 +185,98 @@ private struct RecognizeActivityStatusText: View {
     }
 }
 
-/// 小卡动作行（T109/T110）：阶段只由快照决定，不另写一套判断。
-/// - listening/resolving：取消识别（后台）+ 查看结果（回 App）
-/// - noMatch/failed：重试（后台）+ 查看结果
-/// - result：播放 / 收藏(已收藏) / 继续识别（与华为录屏一致）
+/// 小卡动作行（T109/T110/T131）：动作集合/顺序只由快照 `actions` 决定，不另写阶段判断。
+/// - result：播放 / 继续识别（T131 去掉收藏按钮；两者都回 App：成功结果不保活麦克风）
+/// - noMatch/failed：重试（后台，45 秒窗口内复用保活会话）/ 查看结果
+/// - listening/resolving：取消识别（后台）/ 查看结果
 private struct RecognizeActivityActionRow: View {
     let snapshot: RecognizeActivitySnapshot
 
     var body: some View {
-        Group {
-            if snapshot.showsResultActions {
-                HStack(spacing: 6) {
-                    Button(intent: PlayRecognizedIntent()) {
-                        Text(RecognizeCopy.activityPlay)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(WidgetMetrics.accentRed)
-                    Button(intent: ToggleRecognizedFavoriteIntent()) {
-                        Text(snapshot.isFavorite ? RecognizeCopy.activityFavorited
-                                                 : RecognizeCopy.activityFavorite)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(WidgetMetrics.accentRed)
-                    Button(intent: RetryRecognitionIntent()) {
-                        Text(RecognizeCopy.continueRecognition)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(WidgetMetrics.accentRed)
-                }
-            } else if snapshot.showsManualRetry {
-                HStack(spacing: 6) {
-                    Button(intent: RetryRecognitionIntent()) {
-                        Text(RecognizeCopy.activityRetry)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(WidgetMetrics.accentRed)
-                    if snapshot.showsViewResultAction {
-                        viewResultLink
-                    }
-                }
-            } else if snapshot.showsCancelAction {
-                HStack(spacing: 6) {
-                    Button(intent: CancelRecognitionIntent()) {
-                        Text(RecognizeCopy.activityCancel)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(WidgetMetrics.accentRed)
-                    if snapshot.showsViewResultAction {
-                        viewResultLink
-                    }
-                }
+        HStack(spacing: 6) {
+            ForEach(snapshot.actions, id: \.self) { action in
+                actionButton(action)
             }
         }
         .font(.caption.weight(.semibold))
     }
 
     @ViewBuilder
-    private var viewResultLink: some View {
-        if let url = AppLinkPolicy.url(for: .recognize) {
-            Link(destination: url) {
-                Text(RecognizeCopy.activityViewResult)
+    private func actionButton(_ action: RecognizeActivityAction) -> some View {
+        switch action {
+        case .play:
+            Button(intent: PlayRecognizedIntent()) {
+                Text(RecognizeCopy.activityPlay)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(WidgetMetrics.accentRed)
+        case .continueRecognition:
+            // T131：成功不保活麦克风，后台不能从零起录 → 回 App 识曲页开新一轮（StartRecognitionIntent）。
+            Button(intent: StartRecognitionIntent()) {
+                Text(RecognizeCopy.continueRecognition)
             }
             .buttonStyle(.bordered)
             .tint(WidgetMetrics.accentRed)
+        case .retry:
+            Button(intent: RetryRecognitionIntent()) {
+                Text(RecognizeCopy.activityRetry)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(WidgetMetrics.accentRed)
+        case .cancel:
+            Button(intent: CancelRecognitionIntent()) {
+                Text(RecognizeCopy.activityCancel)
+            }
+            .buttonStyle(.bordered)
+            .tint(WidgetMetrics.accentRed)
+        case .viewResult:
+            if let url = AppLinkPolicy.url(for: .recognize) {
+                Link(destination: url) {
+                    Text(RecognizeCopy.activityViewResult)
+                }
+                .buttonStyle(.bordered)
+                .tint(WidgetMetrics.accentRed)
+            }
         }
     }
 }
 
 /// 锁屏 / 通知中心呈现（灵动岛机型也在这显示）。
+/// T131：成功阶段锁屏只保留极简一行（图标 + 状态/歌名）——不再呈现结果卡/歌手行/动作行；
+/// 其它阶段保持现有进度/重试卡（iOS 实时活动的锁屏与灵动岛是同一活动，无法只在灵动岛显示）。
 private struct RecognizeActivityLockView: View {
     let snapshot: RecognizeActivitySnapshot
 
     private var detailText: String { RecognizeActivityText.detail(snapshot) }
 
     var body: some View {
+        if snapshot.phase == .result {
+            resultLine
+        } else {
+            progressCard
+        }
+    }
+
+    /// T131：成功锁屏极简一行（图标 + 状态/歌名；无歌名回落「已识别」）。
+    private var resultLine: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: RecognizeActivityText.icon(snapshot))
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(WidgetMetrics.accentRed)
+                .accessibilityHidden(true)
+            Text(RecognizeCopy.activityLockLine(title: snapshot.title))
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .activityBackgroundTint(RecognizeActivityStyle.paperBackground)
+        .activitySystemActionForegroundColor(WidgetMetrics.accentRed)
+        .widgetURL(AppLinkPolicy.url(for: .recognize))
+    }
+
+    private var progressCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: RecognizeActivityText.icon(snapshot))
@@ -271,11 +289,6 @@ private struct RecognizeActivityLockView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                    if snapshot.phase == .result, !snapshot.title.isEmpty {
-                        Text(snapshot.title)
-                            .font(.headline)
-                            .lineLimit(1)
-                    }
                     if !detailText.isEmpty {
                         Text(detailText)
                             .font(.subheadline)

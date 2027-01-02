@@ -154,18 +154,21 @@ final class RecognizeActivityTests: XCTestCase {
         XCTAssertEqual(snapshot?.totalSeconds, 0)
     }
 
-    /// T109：noMatch 是本轮终态（不自动续轮），但小卡仍保留该状态并显示手动「重试」按钮。
+    /// T109/T131：noMatch 是本轮终态（不自动续轮）；灵动岛只在 45 秒后台重试窗口内保留，
+    /// 窗口内显示手动「重试」。
     func testNoMatchSnapshotStaysWithManualRetry() {
-        let snapshot = RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false)
+        let snapshot = RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false,
+                                                        retryWindowOpen: true)
         XCTAssertEqual(snapshot?.phase, .noMatch)
         XCTAssertEqual(snapshot?.showsManualRetry, true,
                        "没听出来后小卡必须给手动重试，不自动续轮")
+        XCTAssertEqual(snapshot?.actions, [.retry, .viewResult])
     }
 
     func testFailedSnapshotKeepsFailureCopy() {
         let snapshot = RecognizeActivityPolicy.snapshot(
             for: .failed(title: "需要麦克风权限", detail: "到设置里打开再试。"),
-            appActive: false)
+            appActive: false, retryWindowOpen: true)
         XCTAssertEqual(snapshot?.phase, .failed)
         XCTAssertEqual(snapshot?.failureTitle, "需要麦克风权限")
         XCTAssertEqual(snapshot?.failureDetail, "到设置里打开再试。")
@@ -173,6 +176,7 @@ final class RecognizeActivityTests: XCTestCase {
         XCTAssertEqual(snapshot?.artist, "")
         XCTAssertEqual(snapshot?.showsManualRetry, true,
                        "失败后小卡必须给手动重试，不自动续轮")
+        XCTAssertEqual(snapshot?.actions, [.retry, .viewResult])
     }
 
     func testRetryActionOnlyForNoMatchAndFailed() {
@@ -195,16 +199,99 @@ final class RecognizeActivityTests: XCTestCase {
         XCTAssertEqual(listening?.showsResultActions, false)
     }
 
-    /// T110：华为录屏小卡里的「取消识别/查看结果/播放/收藏/继续识别」动作行由阶段唯一决定。
+    /// T110/T131：灵动岛动作行由阶段唯一决定（result=播放+继续识别；失败=重试+查看结果；
+    /// listening/resolving=取消识别+查看结果；不再有收藏按钮）。
     func testActionRowsForRecognitionPhases() {
-        let noMatch = RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false)
+        let noMatch = RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false,
+                                                       retryWindowOpen: true)
         XCTAssertEqual(noMatch?.showsManualRetry, true)
         XCTAssertEqual(noMatch?.showsViewResultAction, true)
         XCTAssertEqual(noMatch?.showsCancelAction, false)
         let failed = RecognizeActivityPolicy.snapshot(
-            for: .failed(title: "需要麦克风权限", detail: "到设置里打开再试。"), appActive: false)
+            for: .failed(title: "需要麦克风权限", detail: "到设置里打开再试。"), appActive: false,
+            retryWindowOpen: true)
         XCTAssertEqual(failed?.showsManualRetry, true)
         XCTAssertEqual(failed?.showsViewResultAction, true)
+    }
+
+    // MARK: - T131：活动结束规则（失败/没听出只在 45 秒重试窗口内发布）
+
+    func testNoMatchAndFailedSnapshotsOnlyWithinRetryWindow() {
+        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false,
+                                                      retryWindowOpen: false),
+                     "窗口关闭（到期/已释放）后不能再重试，灵动岛收起")
+        XCTAssertNil(RecognizeActivityPolicy.snapshot(
+            for: .failed(title: "需要麦克风权限", detail: "到设置里打开再试。"),
+            appActive: false, retryWindowOpen: false))
+        XCTAssertNotNil(RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false,
+                                                         retryWindowOpen: true))
+        XCTAssertNotNil(RecognizeActivityPolicy.snapshot(
+            for: .failed(title: "x", detail: "y"), appActive: false, retryWindowOpen: true))
+        XCTAssertNil(RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: true,
+                                                      retryWindowOpen: true),
+                     "App 在前台一律不收（回 App 立即收）")
+        XCTAssertNil(RecognizeActivityPolicy.snapshot(
+            for: .failed(title: "x", detail: "y"), appActive: true, retryWindowOpen: true))
+        XCTAssertNotNil(RecognizeActivityPolicy.snapshot(for: .resolving, appActive: false,
+                                                         retryWindowOpen: false),
+                        "窗口开闭不影响其它阶段")
+        XCTAssertNotNil(RecognizeActivityPolicy.snapshot(
+            for: .result(result(heard: candidate("晴天"), main: track("m1", "晴天"))),
+            appActive: false, retryWindowOpen: false),
+            "结果阶段仍发布（直到回 App/点播放/点继续识别）")
+    }
+
+    func testRetryWindowPolicyDurationAndEligibility() {
+        XCTAssertEqual(TimeBudget.recognizeRetryWindow, .seconds(45),
+                       "T131 R1：失败/没听出后保活 45 秒")
+        XCTAssertEqual(RecognizeRetryWindowPolicy.seconds, 45)
+        XCTAssertEqual(RecognizeRetryWindowPolicy.ticks, 45, "45 个 1 秒节拍")
+        for phase in [RecognizeActivityPhase.noMatch, .failed] {
+            XCTAssertTrue(RecognizeRetryWindowPolicy.shouldHold(
+                after: phase, sessionActive: true, allowed: true))
+            XCTAssertFalse(RecognizeRetryWindowPolicy.shouldHold(
+                after: phase, sessionActive: false, allowed: true),
+                "会话没开就没有可复用的会话，不进窗口")
+            XCTAssertFalse(RecognizeRetryWindowPolicy.shouldHold(
+                after: phase, sessionActive: true, allowed: false),
+                "前台或关了后台识别不保活")
+        }
+        XCTAssertFalse(RecognizeRetryWindowPolicy.shouldHold(
+            after: .result, sessionActive: true, allowed: true),
+            "成功结果不保活麦克风")
+        XCTAssertFalse(RecognizeRetryWindowPolicy.shouldHold(
+            after: .listening, sessionActive: true, allowed: true))
+        XCTAssertFalse(RecognizeRetryWindowPolicy.shouldHold(
+            after: .resolving, sessionActive: true, allowed: true))
+    }
+
+    func testResultActionsDropFavoriteAndExpandToPlayAndContinue() {
+        let resultSnapshot = RecognizeActivityPolicy.snapshot(
+            for: .result(result(heard: candidate("晴天"), main: track("m1", "晴天"))),
+            appActive: false)
+        XCTAssertEqual(resultSnapshot?.actions, [.play, .continueRecognition],
+                       "T131：成功只保留「播放」「继续识别」，收藏按钮去掉")
+        XCTAssertEqual(resultSnapshot?.showsResultActions, true)
+        XCTAssertEqual(resultSnapshot?.showsManualRetry, false)
+        XCTAssertEqual(resultSnapshot?.showsCancelAction, false)
+        XCTAssertEqual(resultSnapshot?.showsViewResultAction, false)
+        let listening = RecognizeActivityPolicy.snapshot(
+            for: .listening(remainingSeconds: 7, totalSeconds: 12), appActive: false)
+        XCTAssertEqual(listening?.actions, [.cancel, .viewResult])
+        let resolving = RecognizeActivityPolicy.snapshot(for: .resolving, appActive: false)
+        XCTAssertEqual(resolving?.actions, [.cancel, .viewResult])
+    }
+
+    func testRetryWindowDoesNotChangePublishedContentEquality() {
+        let first = RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false,
+                                                     retryWindowOpen: true)
+        let second = RecognizeActivityPolicy.snapshot(for: .noMatch, appActive: false,
+                                                      retryWindowOpen: true)
+        XCTAssertNotNil(first)
+        if let first, let second {
+            XCTAssertTrue(RecognizeActivityPolicy.hasSamePublishedContent(first, second),
+                          "窗口状态不进快照；窗口关闭由策略改发 nil 表达")
+        }
     }
 
     // MARK: - 快照 Codable / Hashable（App 与 Widget 共用 ContentState）
@@ -257,9 +344,11 @@ final class RecognizeActivityTests: XCTestCase {
         XCTAssertEqual(RecognizeCopy.activityCancel, "取消识别")
         XCTAssertEqual(RecognizeCopy.activityViewResult, "查看结果")
         XCTAssertEqual(RecognizeCopy.activityPlay, "播放")
-        XCTAssertEqual(RecognizeCopy.activityFavorite, "收藏")
-        XCTAssertEqual(RecognizeCopy.activityFavorited, "已收藏")
         XCTAssertEqual(RecognizeCopy.continueRecognition, "继续识别")
+        XCTAssertEqual(RecognizeCopy.activityLockLine(title: "晴天"), "晴天",
+                       "T131：成功阶段锁屏极简一行（有歌名显示歌名）")
+        XCTAssertEqual(RecognizeCopy.activityLockLine(title: "  "), RecognizeCopy.activityRecognized,
+                       "T131：无歌名时回落「已识别」")
         XCTAssertEqual(RecognizeCopy.backgroundToggleTitle, "开启后台识别")
         XCTAssertFalse(RecognizeCopy.backgroundToggleDetail.isEmpty)
         XCTAssertEqual(RecognizeCopy.shortcutWidgetTitle, "听歌识曲")

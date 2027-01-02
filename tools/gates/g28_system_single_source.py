@@ -9,7 +9,9 @@ Inbox/回调多处各写一份；scheme 在 Info.plist 与代码各写一份；`
   - R1 Intents 只经 Inbox：`*Intent*.swift`/`: AppIntent` 文件（含 `App/JZIntents.swift`）只许
     `import AppIntents/Foundation/JZCore`；`perform`（及 Intent 文件本身）不得出现
     `PlaybackEngine|QueueStarter|PlayerModel|RootViewModel|SearchModel|RecognizeModel|URLSession|
-    FileManager|UserDefaults|AVAudioSession|UIApplication`；`openAppWhenRun` 必须为 `true`；
+    FileManager|UserDefaults|AVAudioSession|UIApplication`；`openAppWhenRun` 必须为 `true`
+    （白名单内的灵动岛后台动作 `RetryRecognitionIntent`/`CancelRecognitionIntent` 必须为 `false`
+    且带 `LiveActivityIntent`，重试还要 `AudioRecordingIntent` 并只能用 `postAndWaitForHandling`）；
     `: AppIntent` 类型名只许 `PlayFavoritesIntent`/`StartRecognitionIntent`/`SearchMusicIntent`，
     且三个都必须在 `App/JZIntents.swift`；每个 Intent 的 `perform` 必须 `IntentInbox.shared.post(...)`，
     投递的 case 必须与类型匹配（playFavorites / startRecognition / search）；
@@ -77,6 +79,9 @@ R1/R2/R3(import/禁词/池构造)/R5(`onOpenURL`/`jzmusic://` 字面量)/R6 判�
      - Intent 文件（含 `perform`）禁 `PlaybackEngine|QueueStarter|PlayerModel|RootViewModel|SearchModel|
        RecognizeModel|URLSession|FileManager|UserDefaults|AVAudioSession|UIApplication`（整词）；
      - 每个 `: AppIntent` 类型：`openAppWhenRun` 必须是 `= true`（或 `{ true }`）；缺/为 false 红；
+       白名单内的灵动岛后台动作（`RetryRecognitionIntent`/`CancelRecognitionIntent`）反过来必须
+       `= false` + 对应协议（重试 `LiveActivityIntent`+`AudioRecordingIntent`）且只能用
+       `postAndWaitForHandling`；
        `perform` 必须出现 `IntentInbox.shared.post(`；投递 case 与类型匹配（见上）；缺 `perform` 红；
      - `: AppIntent` 类型名只许 3 个；不在 `App/JZIntents.swift` 的 `: AppIntent` 声明红；三个缺一红；
   R2（Inbox 唯一）：
@@ -127,7 +132,8 @@ R1/R2/R3(import/禁词/池构造)/R5(`onOpenURL`/`jzmusic://` 字面量)/R6 判�
     字面量，也允许用 `URLComponents` 不写字面量；`Widget` 的 `AppLinkPolicy.widgetURL` 合法；
   - `JZCore/IntentInbox.swift`：`IntentInbox` 声明、`static let shared`（同行 `static let shared` 的
     `// singleton-ok` 理由）、`post(`/`takeAll(` 定义与内部调用；`takeAll(` 在 5 个允许文件合法；
-  - `App/JZIntents.swift`：`perform` 里 `IntentInbox.shared.post(...)`、`trimmingCharacters(in:)`（Foundation）；
+  - `App/JZIntents.swift`：`perform` 里 `IntentInbox.shared.post(...)`/
+    `postAndWaitForHandling(...)`（灵动岛后台动作）、`trimmingCharacters(in:)`（Foundation）；
     `App/AppDelegate.swift`：`IntentInbox.shared.post(.openDownloads)`；
     `App/JZMusicApp.swift`：`#if DEBUG` 下 demo 钩子 `IntentInbox.shared.post(request)`；
     `JZFeatures/Shell/AppIntentRouter.swift`：`IntentInbox.shared.takeAll()` / `wakeups()`（不 post）；
@@ -271,11 +277,14 @@ EXPECTED_POST = {
     "ToggleRecognizedFavoriteIntent": ".toggleRecognizedFavorite",
     "SearchMusicIntent": ".search",
 }
-# T109/T110/T113：小卡后台动作只留「取消识别」（openAppWhenRun = false + LiveActivityIntent）；
-# 其余快捷指令/结果动作/小卡重试都必须 openAppWhenRun = true。
-# 为什么重试改回前台：iOS 不允许 App 被小卡唤醒后在后台从零启动录音（真机 r65 诊断
-# recognize.capture.live:engine → 没采到声音）；老板 2026-12-31 选 A「点小卡重试打开 App 并开始」。
+# T109/T110/T113/T131：小卡后台动作 = 「重试」（失败/没听出后 45 秒重试窗口内，复用保活会话）
+# 与「取消识别」，必须 openAppWhenRun = false + LiveActivityIntent；重试还要 AudioRecordingIntent
+# （后台用麦克风）。其余快捷指令/结果动作必须 openAppWhenRun = true。
+# 为什么重试可以回后台：T113 真机结论（iOS 不允许被小卡唤醒后在后台从零启动录音，r65：
+# recognize.capture.live:engine → 没采到声音）仍成立；T131 R1 改为失败/没听出后把音频会话 +
+# 采集引擎保活 45 秒，后台重试复用已激活会话（不 beginSession、不重启引擎），窗口外灵动岛已收起。
 LIVE_ACTIVITY_INTENTS = {
+    "RetryRecognitionIntent": ("LiveActivityIntent", "AudioRecordingIntent"),
     "CancelRecognitionIntent": ("LiveActivityIntent",),
 }
 INTENT_ALLOWED_IMPORTS = {"AppIntents", "Foundation", "JZCore"}

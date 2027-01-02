@@ -39,7 +39,7 @@
 
 - **T112 闪**：`RecognizeActivitySnapshot` 加稳定 `listeningEndsAt`；`RecognizeActivityPolicy.hasSamePublishedContent` 忽略 listening 的每秒 `remainingSeconds`；Widget `Text(timerInterval:)/ProgressView(timerInterval:)`（EmptyView 标签，避免多余的已用秒数「0:02」）；展开态 listening 右上留空（避免「0:…」挤断）。`relevanceScore`：listening/resolving 100、result 90、noMatch/failed 70。
 - **T113 快捷入口**：`AppDelegate.application(_:configurationForConnecting:options:)` 返回 `JZSceneDelegate`（`UIWindowSceneDelegate`）：`scene(_:willConnectTo:options:)` 读 `connectionOptions.shortcutItem`、`windowScene(_:performActionFor:)` 收热启动 → 只 `IntentInbox.shared.post(.startRecognition)`；AppDelegate 旧快捷入口代码删除。
-- **T109/T113 重试**：`RetryRecognitionIntent` 改 `openAppWhenRun = true` + `post(.retryRecognition)`；`AppIntentRouter.route(.retryRecognition)` 关弹层 → 切识曲 Tab → `retryFromSystemAwaitingStart()`；只有 `CancelRecognitionIntent` 仍是后台（`LiveActivityIntent` + `openAppWhenRun=false` + `IntentInbox.shared.postAndWaitForHandling(.cancelRecognition)`，等路由处理完）。
+- **T109/T113 重试**（T131 已改，见「T131 追加」）：`RetryRecognitionIntent` 改 `openAppWhenRun = true` + `post(.retryRecognition)`；`AppIntentRouter.route(.retryRecognition)` 关弹层 → 切识曲 Tab → `retryFromSystemAwaitingStart()`；只有 `CancelRecognitionIntent` 仍是后台（`LiveActivityIntent` + `openAppWhenRun=false` + `IntentInbox.shared.postAndWaitForHandling(.cancelRecognition)`，等路由处理完）。
 - **T115 自动弹开**：`RecognizeActivityPublisherLive` 在「刚到 result」的 update 带 `AlertConfiguration(title: 听出来了, body: 歌名 · 歌手, sound: .default)`（只一次）。
 - **首次授权**：新装后需要用户在锁屏/通知允许实时活动（「始终允许」）；属系统行为，App 不能绕过——验收/交付说明里如实写。
 
@@ -49,9 +49,20 @@
 - 口径：识曲页开关文案 `开启后台识别小卡` → `开启后台识别`；说明改为「离开 App 也能继续听环境声，识曲状态显示在灵动岛；iOS 不能录其他 App 内部声音，戴耳机时听不到」；锁屏由系统随实时活动自动渲染，**不作为交付目标**；App 内不显示；切到别的 App 才显示灵动岛。
 - 涉及：`RecognizeCopy.backgroundToggleTitle/Detail`、`RecognizeActivityTests` 锚点、`RecognizeUITests` 提示文案、需求/计划文档。
 
+## T131 追加（2027-01-02 23:0x）：结束规则/按钮精简/R1 45 秒保活/杀进程清理
+
+- 老板口径（会话 `session-657f852a-5aef-4443-9401-a9d98f43afb7` turn 2/3/4）：灵动岛动作留播放/重试/继续识别/取消（**去掉收藏**）；成功结果不要常驻结果卡、锁屏不显示结果卡（iOS 同一活动无法只在灵动岛显示 → 成功阶段锁屏**极简一行**：图标+歌名/已识别，无歌手/无按钮）；重试 = **R1**：没听出/失败后保活录音会话 **45 秒**，窗口内灵动岛重试后台直接再听一轮不切 App，到点自动关麦+收岛；成功卡保留到回 App/点播放/点继续识别（成功不保活麦克风）；杀 App 进程后灵动岛也要关（iOS 硬限制，见下）。
+- 结束/发布规则（唯一策略 `RecognizeActivityPolicy.snapshot(..., retryWindowOpen:)`）：前台/关后台识别一律 nil；listening/resolving 发布；result 发布到回 App/点动作；noMatch/failed **只在 45 秒重试窗口内发布**（窗口到期/释放 → nil；状态保留）。`RecognizeRetryWindowPolicy`（纯函数）：`TimeBudget.recognizeRetryWindow = 45s`、`ticks = 45`、`shouldHold(phase:sessionActive:allowed:)` 只允许 noMatch/failed + 会话开着 + 非前台且开后台识别。
+- 引擎：`RecognizeEngine+RetryWindow.swift` 维护窗口开闭（`retryWindowOpen`/`retryHoldTask`/订阅流）；失败/没听出且允许时 `finishRound` 不 endSession（保活 AVAudioSession + 运行中的 AVAudioEngine，`stopCapture` 只取 PCM 不停引擎）；窗口内 `start()` 跳过 `beginSession`、`startCapture` 因引擎在跑只清 PCM；45 个 1 秒节拍到期 → 关麦+收窗口；`cancel()`/`setBackgroundRetryAllowed(false)`（回 App/关开关）立即释放；成功/取消/不满足条件立即释放。
+- 接线：`RecognizeModel` 订阅 `retryWindowUpdates()` 并下发 `setBackgroundRetryAllowed(!appActive && backgroundRecognitionEnabled)`；`RecognizeActivitySnapshot.actions` 唯一动作集合（result=[play, continueRecognition]，noMatch/failed=[retry, viewResult]，listening/resolving=[cancel, viewResult]；收藏动作不再存在）；Widget `RecognizeActivityActionRow` 只遍历 `actions`，成功锁屏走 `RecognizeCopy.activityLockLine` 极简一行（其它阶段保留进度/重试卡）；`RetryRecognitionIntent` 回后台（`openAppWhenRun=false` + `LiveActivityIntent` + `AudioRecordingIntent` + `postAndWaitForHandling`），`AppIntentRouter` 的 `.retryRecognition` 不再切页/不切 Tab；`ContinueRecognition` 用前台 `StartRecognitionIntent`（成功不保活会话，后台不能从零起录）。
+- 杀进程：`AppDelegate.applicationWillTerminate` → `RecognizeActivityPublisherLive.endAllOnTermination()`（同步等待 ≤ `TimeBudget.recognizeActivityTermination`=2s 结束所有活动；只走正常终止路径）；启动清理保留。**强杀/多任务划掉无回调，本地无 API 能在强杀瞬间 end**（只能系统上限或下次启动清）；不引入服务器 APNs push-to-end，不用 transient（会破坏后台识别/重试）。旧线 `ios/`/Android/Windows 都没有实时活动（v3 第一次引入 ActivityKit 是 M8-25 T107 `db00cc33`），见 `evidence/v3-M8-27/t131/old-version-check.md`。
+- 测试：`RecognizeActivityTests` +4（窗口门、45 秒策略、动作集合、发布内容相等）；`RecognizeEngineTests` +6（noMatch 保活与到期、failed 保活、窗口内重试复用会话+新一轮、成功立即释放、关闭允许即时释放、取消释放保留状态、未允许不保活）；stepping clock 假件（不真实 sleep）。
+- **真机未验**（老板手机离线）：后台 45 秒节拍到期、后台 Live Activity Intent 在保活会话下启动新一轮采集（不再 `recognize.capture.live:engine`）、成功锁屏极简一行视觉、强杀后残留/启动清理；如实写 evidence residual，不冒充已验。
+- 需求：`docs/requirements/2027-01-02-识曲灵动岛收口.md`。
+
 ## 防再犯（闸 / 结构约束）
 
-- G28 R1（`tools/gates/g28_system_single_source.py` + 考试）：7 个 Intent 白名单；`RetryRecognitionIntent` 必须 `openAppWhenRun = true` + `IntentInbox.shared.post(`；`CancelRecognitionIntent` 必须 `openAppWhenRun = false` + `LiveActivityIntent` + `postAndWaitForHandling(`；前台 Intent 不得用 `postAndWaitForHandling`；重试改回 false/取消改回 post 都有红例。
+- G28 R1（`tools/gates/g28_system_single_source.py` + 考试）：7 个 Intent 白名单；T131 起 `RetryRecognitionIntent` 与 `CancelRecognitionIntent` 都是后台动作：`openAppWhenRun = false` + `LiveActivityIntent`，重试还要 `AudioRecordingIntent`，都用 `postAndWaitForHandling(`（G28 白名单 `LIVE_ACTIVITY_INTENTS`）；其余快捷指令/结果 Intent 必须 `openAppWhenRun = true` + `post(`；重试改回 true / 缺协议 / 改回 post 都有红例（2027-01-02 T131 已更新考试）。
 - 单测：`IntentInboxTests.testPostAndWaitForHandlingReturnsOnlyAfterAcknowledge`；`RecognizeActivityTests`（listeningEndsAt、`hasSamePublishedContent`、`relevanceScore`、旧 JSON 解码缺失 endsAt）；`RecognizeEngineTests`（单轮/手动重试/取消）。
 - 真机流程清单（每次动到识曲/实时活动必须重跑）：新装后授权；前台开始→0.8s 内 home→后台跑完停住且不自动续轮（诊断无第二条 `recognize.start`）；小卡展开收听→取消（后台 `recognize.cancel`+`activity:end`）；小卡重试→回 App 识曲页并开新一轮；快捷入口冷/热启动落识曲并开始；识别出结果那次自动弹开（`AlertConfiguration`）；诊断里 listening 期间不得出现逐秒 `activity:update`。
 

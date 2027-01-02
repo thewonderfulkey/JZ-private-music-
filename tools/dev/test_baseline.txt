@@ -151,7 +151,7 @@ min_adapter_tests=52
 # GenrePrefetchEngineTests +6（逐首串行/403·429 停批并唤醒等待者/当前曲插队/解析空闲等待/同曲去重）、
 # PlaybackEngineTests +3（autoNext 瞬态自动重试同曲/429 不重试/解析空闲闸）、
 # DownloadEngineTests +1（并发 start/items 等加载完成返回真实记录，KB-0049）；适配器 53/0（+403/429 rateLimited 断言）；0 skip）。
-min_tests=2067
+min_tests=2079
 # M8-27 T127 同录音换名识别（日文汉字名 ↔ 英文罗马音）：Core 2046 → 2051（+5：IdentityJapaneseReadingTests 5——系统词典/回退、.toLatin 不回归、汉字↔罗马音正例（Apple 平台，打印实测读音供 macOS CI 核对）、拉丁多词名罗马音近似紧规则（同词数+至少一词全等+其余长度≥4 且编辑距离≤1；单 token 不近似）、反例不回归）；Linux 回退为空不崩；0 skip。
 # M8-27 T130 下载已存在歌曲重复确认（旧版约定）：Core 2051 → 2067（+16：DownloadDuplicateRules 匹配/词条投影/三选一路由 + 引擎查重只读/并存/覆盖删旧/删除失败/仅 Wi-Fi 确认后拦截；既有 enqueue 语义不变）；WSL 实测 2067 / 0 failures；0 skip。
 # M8-26 T124 两类身份问题（老板 2027-01-02 13:25）：Core 2029 → 2038（+9：别名同录音/现场专辑不同录音/括号别名/专辑版本/搜索合并与分开/补源接受与拒绝/缓存接受与拒绝/收藏去重与读盘折叠）；WSL 实测 2038 / 0 failures；0 skip。
@@ -164,3 +164,4 @@ min_tests=2067
 # M8-26 T123（2027-01-02）下载 Tab 首屏分页（DownloadListPaging + displayOrdered）：Core 2019 → 2029（+10：DownloadPagingTests 6 条 + IdentityEngineTests 2 条（T124 同名不同演唱者）+ SearchRescueTests 1 条（T124 候选拒绝）+ StreamEngineTests 1 条（T124 缓存身份拒绝）；DownloadPagingTests：首屏 8/分页单调不丢不重/补行 4→80/进行中全留与组序/筛选总数与重置/定位扩窗/完整范围不变）；随后 T124 第二批 +9 → 2038；T126 +7 → 2045；T126 补充 +1 → 2046；0 skip。
 
 # M8-26 T126 补充（2027-01-02 17:3x 双裁判 must_fix）：T123 定位扩窗顺序/不排序 restCount：Core 2045 → 2046（+1：DownloadPagingTests.testRestCountWithoutSortingAndLocateUsesDisplayOrder——有 failed 行时 displayOrdered vs sortedAll 顺序不同、轻量 restCount(visible:) 与排序后同口径）；WSL 实测 2046 / 0 failures；0 skip。
+# M8-27 T127 实测修正 + T131 识曲灵动岛收口（2027-01-02 23:2x）：Core 2067 → 2079（+12：IdentityJapaneseReadingTests +1（跨文字紧近似：实测读音 yonetsu/gen/shi ↔ Kenshi Yonezu 等正反例）；RecognizeActivityTests +4（45 秒窗口门/策略/动作集合/发布内容相等）；RecognizeEngineTests +7（noMatch/failed 45 秒保活与到期、窗口内重试复用会话+新一轮、成功立即释放、关闭允许即时释放、取消保留状态、未允许不保活））；WSL 实测 2079 / 0 failures；0 skip。

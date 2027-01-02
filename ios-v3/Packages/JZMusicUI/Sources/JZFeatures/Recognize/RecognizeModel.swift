@@ -53,6 +53,10 @@ public final class RecognizeModel {
     @ObservationIgnored private var listeningEndsAt: Double?
     /// 会话序号：取消后立刻重新开始，上一轮 `start()` 收尾不得清掉新会话的 `isSessionActive`。
     @ObservationIgnored private var sessionToken: UInt64 = 0
+    /// T131：失败/没听出后的 45 秒后台重试窗口是否打开（引擎推送）——窗口开着才发布 noMatch/failed 灵动岛，
+    /// 到期/释放后（false）收起灵动岛。
+    @ObservationIgnored private var retryWindowOpen = false
+    @ObservationIgnored private var retryWindowTask: Task<Void, Never>?
 
     public init(engine: any RecognizeControlling,
                 starter: any QueueStarting,
@@ -91,42 +95,15 @@ public final class RecognizeModel {
     }
 
     /// 关掉时：如果当前不在前台，立刻停止本轮；回到 App 也不自动续轮（T109）。
+    /// T131：同时关掉后台重试窗口并释放保活会话（引擎侧唯一判定）。
     public func setBackgroundRecognitionEnabled(_ enabled: Bool) {
         settings.set(.recognizeBackground, .bool(enabled))
         revision += 1
         if !enabled, !appActive, isBusy {
             Task { [weak self] in await self?.cancel() }
         }
+        syncBackgroundRetryAllowed()
         requestActivityPublish()
-    }
-
-    // MARK: - 订阅（幂等；`.task` 里调用；页面首帧不触发权限/网络/WebKit）
-
-    public func startObserving() async {
-        if !observing {
-            observing = true
-            let updates = await engine.updates()
-            updatesTask = Task { [weak self] in
-                for await next in updates {
-                    guard let self else { return }
-                    self.apply(next)
-                }
-            }
-            let changes = settings.changes()
-            settingsTask = Task { [weak self] in
-                for await change in changes {
-                    guard let self else { continue }
-                    if change.key == .recognizeSeconds || change.key == .recognizeBackground {
-                        self.revision += 1
-                    }
-                }
-            }
-        }
-        await loadHistory()
-    }
-
-    public func loadHistory() async {
-        history = await engine.history()
     }
 
     // MARK: - 自动开始（K5：Intent「听歌识曲」只投请求，由识曲页消费）
@@ -214,6 +191,7 @@ public final class RecognizeModel {
         if !active, !backgroundRecognitionEnabled, isBusy {
             Task { [weak self] in await self?.cancel() }
         }
+        syncBackgroundRetryAllowed()
         requestActivityPublish()
     }
 
@@ -410,6 +388,57 @@ public final class RecognizeModel {
 }
 
 extension RecognizeModel {
+    // MARK: - 订阅（幂等；`.task` 里调用；页面首帧不触发权限/网络/WebKit）
+
+    public func startObserving() async {
+        if !observing {
+            observing = true
+            let updates = await engine.updates()
+            updatesTask = Task { [weak self] in
+                for await next in updates {
+                    guard let self else { return }
+                    self.apply(next)
+                }
+            }
+            // T131：失败/没听出后的 45 秒后台重试窗口（到期/释放后收起灵动岛）。
+            let windows = await engine.retryWindowUpdates()
+            retryWindowTask = Task { [weak self] in
+                for await open in windows {
+                    guard let self else { return }
+                    self.retryWindowOpen = open
+                    self.requestActivityPublish()
+                }
+            }
+            let changes = settings.changes()
+            settingsTask = Task { [weak self] in
+                for await change in changes {
+                    guard let self else { continue }
+                    if change.key == .recognizeSeconds || change.key == .recognizeBackground {
+                        self.revision += 1
+                    }
+                }
+            }
+        }
+        syncBackgroundRetryAllowed()
+        await loadHistory()
+    }
+
+    public func loadHistory() async {
+        history = await engine.history()
+    }
+
+    /// T131：把「App 非前台 + 开启后台识别」同步给引擎（允许/禁止失败后保活 45 秒重试窗口）。
+    /// 回 App / 关后台识别时关闭窗口并释放保活会话（规则在引擎侧，模型只接线）。
+    fileprivate func syncBackgroundRetryAllowed() {
+        let allowed = !appActive && backgroundRecognitionEnabled
+        Task { [weak self] in
+            guard let self else { return }
+            await self.engine.setBackgroundRetryAllowed(allowed)
+        }
+    }
+}
+
+extension RecognizeModel {
     // MARK: - 系统实时活动（T107；唯一状态源 → RecognizeActivityState → Policy）
 
     /// `RecognizeState` + `isSessionActive` → JZCore 纯输入（不在这里写小卡文案/不造第二份识别状态）。
@@ -453,7 +482,8 @@ extension RecognizeModel {
             ? RecognizeActivityPolicy.snapshot(for: activityState,
                                                appActive: appActive,
                                                isFavorite: isResultFavorite,
-                                               listeningEndsAt: listeningEndsAt)
+                                               listeningEndsAt: listeningEndsAt,
+                                               retryWindowOpen: retryWindowOpen)
             : nil
         guard shouldPublishActivity(snapshot) else { return }
         hasPublishedActivity = true

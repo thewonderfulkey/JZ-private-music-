@@ -353,6 +353,78 @@ actor GatedRecognizeClock: RecognizeTicking {
     }
 }
 
+// MARK: - T131：可手动步进时钟（测 45 秒后台重试窗口；不真实 sleep）
+
+/// 手动步进时钟：每次 `tick()` 等到测试 `advance` 才返回；可取消（取消时抛 CancellationError 并释放等待）。
+/// 默认每次 `advance(n)` 放行 n 个 tick；没等待者时先记账（与 Auto 时钟一致，测试不用抢时序）。
+actor SteppingRecognizeClock: RecognizeTicking {
+    private struct Waiter {
+        let id: UUID
+        let continuation: CheckedContinuation<Void, Error>
+    }
+
+    private var credits = 0
+    private var waiters: [Waiter] = []
+    private var entered = 0
+    private var arrivalWaiters: [(count: Int, continuation: CheckedContinuation<Void, Never>)] = []
+
+    func tick() async throws {
+        try Task.checkCancellation()
+        entered += 1
+        resumeArrivals()
+        let id = UUID()
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                if credits > 0 {
+                    credits -= 1
+                    continuation.resume()
+                } else {
+                    waiters.append(Waiter(id: id, continuation: continuation))
+                }
+            }
+        } onCancel: {
+            Task { await self.cancelWaiter(id) }
+        }
+        try Task.checkCancellation()
+    }
+
+    private func cancelWaiter(_ id: UUID) {
+        guard let index = waiters.firstIndex(where: { $0.id == id }) else { return }
+        let waiter = waiters.remove(at: index)
+        waiter.continuation.resume(throwing: CancellationError())
+    }
+
+    /// 放行 n 个 tick（有等待者先唤醒，未用完的记账给后续 tick）。
+    func advance(_ count: Int) {
+        var remaining = count
+        while remaining > 0, !waiters.isEmpty {
+            let waiter = waiters.removeFirst()
+            waiter.continuation.resume()
+            remaining -= 1
+        }
+        credits += remaining
+    }
+
+    /// 等到第 count 个 tick 进入（用于确认新一轮已经开始等待节拍）。
+    func waitUntilTicking(_ count: Int) async {
+        if entered >= count { return }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            if entered >= count {
+                continuation.resume()
+            } else {
+                arrivalWaiters.append((count: count, continuation: continuation))
+            }
+        }
+    }
+
+    private func resumeArrivals() {
+        let ready = arrivalWaiters.filter { entered >= $0.count }
+        guard !ready.isEmpty else { return }
+        arrivalWaiters.removeAll { entered >= $0.count }
+        for waiter in ready { waiter.continuation.resume() }
+    }
+}
+
 // MARK: - 播放 / 历史 / 状态采集假件
 
 actor FakeRecognizePauser: RecognizePlaybackPausing {

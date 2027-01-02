@@ -1,19 +1,22 @@
 import Foundation
 
-/// 识曲实时活动「何时发布、发布什么」的唯一策略（T107/T109；纯函数，可测）。
+/// 识曲实时活动「何时发布、发布什么」的唯一策略（T107/T109/T131；纯函数，可测）。
 ///
-/// 口径：
-/// - App 在前台（active）一律不发（`nil`）→ App 内不显示小卡；回到 App 结束活动；
+/// 口径（T131：只在后台识别进行中显示，一轮结束就收）：
+/// - App 在前台（active）一律不发（`nil`）→ App 内不显示小卡；回到 App 立即收掉活动；
 /// - `idle` → `nil`；
-/// - `listening/resolving/result/noMatch/failed` → 对应快照（result 的标题/歌手与结果卡同源：
-///   有 `main` 取 `main`，没有 `main` 用 `heard` 兜底，和 `RecognizeResultCard` 一致）；
-/// - T109：一轮结束（noMatch/failed）后小卡保留该状态，供用户在别的 App 里手动点「重试」；
-///   不再有自动续轮，也不再因为会话结束而提前撤掉 noMatch 小卡。
+/// - `listening/resolving` → 发布（后台识别进行中）；
+/// - `result` → 发布（成功结果保留到回 App / 点播放 / 点继续识别；成功不保活麦克风）；
+/// - `noMatch/failed` → **只在 45 秒后台重试窗口内发布**（`retryWindowOpen`）；窗口到期/释放后 → `nil`
+///   （窗口外已经不能再后台重试，灵动岛必须收起）；T109 仍不自动续轮，窗口内由用户手动点「重试」；
+/// - result 的标题/歌手与结果卡同源：有 `main` 取 `main`，没有 `main` 用 `heard` 兜底，和
+///   `RecognizeResultCard` 一致。
 public enum RecognizeActivityPolicy {
     public static func snapshot(for state: RecognizeActivityState,
                                 appActive: Bool,
                                 isFavorite: Bool = false,
-                                listeningEndsAt: Double? = nil) -> RecognizeActivitySnapshot? {
+                                listeningEndsAt: Double? = nil,
+                                retryWindowOpen: Bool = false) -> RecognizeActivitySnapshot? {
         guard !appActive else { return nil }
         switch state {
         case .idle:
@@ -48,6 +51,7 @@ public enum RecognizeActivityPolicy {
                                              failureDetail: "",
                                              isFavorite: isFavorite)
         case .noMatch:
+            guard retryWindowOpen else { return nil }
             return RecognizeActivitySnapshot(phase: .noMatch,
                                              remainingSeconds: 0,
                                              totalSeconds: 0,
@@ -56,6 +60,7 @@ public enum RecognizeActivityPolicy {
                                              failureTitle: "",
                                              failureDetail: "")
         case .failed(let title, let detail):
+            guard retryWindowOpen else { return nil }
             return RecognizeActivitySnapshot(phase: .failed,
                                              remainingSeconds: 0,
                                              totalSeconds: 0,
@@ -89,5 +94,33 @@ public enum RecognizeActivityPolicy {
                 && lhs.listeningEndsAt == rhs.listeningEndsAt
         }
         return lhs == rhs
+    }
+}
+
+/// T131：失败/没听出后的后台重试窗口（R1）唯一规则（纯函数，可测）。
+///
+/// 老板 2027-01-02 口径：没听出/失败后把录音会话保活 45 秒；这 45 秒内灵动岛「重试」在后台直接再听一轮、
+/// 不切 App；45 秒到点自动关麦克风并收起灵动岛（状态栏橙点亮 45 秒的代价老板已接受）。
+/// 成功结果不保活麦克风（`result` 立即释放会话）。
+public enum RecognizeRetryWindowPolicy {
+    /// 窗口时长（秒）——唯一来源 `TimeBudget.recognizeRetryWindow`（G01：不写字面量）。
+    public static var seconds: Int {
+        Int(TimeBudget.recognizeRetryWindow.components.seconds)
+    }
+
+    /// 窗口按 1 秒节拍计（`RecognizePolicies.tickInterval`）：到期由引擎数满这么多跳后释放会话。
+    public static var ticks: Int {
+        let tick = RecognizePolicies.tickSeconds
+        guard tick > 0 else { return 0 }
+        return seconds / tick
+    }
+
+    /// 是否应保活音频会话等重试：只有 `noMatch/failed` 终态、音频会话仍打开、且允许
+    /// （App 非前台 + 开启后台识别）才保活；`result` 不保活（成功不占麦克风）。
+    public static func shouldHold(after phase: RecognizeActivityPhase,
+                                  sessionActive: Bool,
+                                  allowed: Bool) -> Bool {
+        guard allowed, sessionActive else { return false }
+        return phase == .noMatch || phase == .failed
     }
 }

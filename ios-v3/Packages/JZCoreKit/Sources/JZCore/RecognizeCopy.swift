@@ -103,8 +103,13 @@ public enum RecognizeCopy {
     public static let activityCancel = "取消识别"
     public static let activityViewResult = "查看结果"
     public static let activityPlay = "播放"
-    public static let activityFavorite = "收藏"
-    public static let activityFavorited = "已收藏"
+
+    /// T131：成功阶段锁屏极简一行（图标 + 状态/歌名）：有歌名显示歌名，没有则显示「已识别」。
+    /// 锁屏不再呈现结果卡（不带歌手行/动作行）。
+    public static func activityLockLine(title: String) -> String {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? activityRecognized : trimmed
+    }
 
     /// 灵动岛紧凑区（compactTrailing）短文案。
     public static let activityCompactResolving = "辨认中"

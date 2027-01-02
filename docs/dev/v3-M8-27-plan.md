@@ -1,6 +1,6 @@
 # v3-M8-27 计划（2027-01-02：T127 同录音换名识别 + T129 搜不到 LilaS 调查 + T130 下载重复确认）
 
-> 状态：进行中（T127/T130 已落码 + 本地 WSL 测试；T129 只读调查完成、不改产品代码）。本片是 **2.5.29 (36) 最终包** 的收口片：在 M8-26 的 T123（下载 Tab 分页）/T124（同名身份两类）/T126（切 Tab 更卡）/T128（转写调研）基础上，完成老板后续追加的 T127 / T129 / T130，**只出一个最终包**（老板 2027-01-02 15:0x「先不用给我出过程包了，所有的问题台账全部做完之后给我出一个最终包即可」；其后 17:5x / 19:35 / 20:20 追加 T127 下轮、T129、T130）。
+> 状态：进行中（T127/T130 已落码 + 本地 WSL 测试；T129 只读调查完成、不改产品代码；T131 已落码待提交/CI；T127 macOS 实测读音推翻原假设，已按实测修正跨文字紧近似并通过 WSL 定向测试）。本片是 **2.5.29 (36) 最终包** 的收口片：在 M8-26 的 T123（下载 Tab 分页）/T124（同名身份两类）/T126（切 Tab 更卡）/T128（转写调研）基础上，完成老板后续追加的 T127 / T129 / T130 / T131，**只出一个最终包**（老板 2027-01-02 15:0x「先不用给我出过程包了，所有的问题台账全部做完之后给我出一个最终包即可」；其后 17:5x / 19:35 / 20:20 / 22:5x 追加 T127 下轮、T129、T130、T131）。
 >
 > 需求来源：老板 17:5x（T127 范围 C + 「先查免费转写接口」→ T128 报告 `docs/dev/2027-01-02-转写与别名库调研.md`）；19:35–19:5x（T129 搜 `LilaS` 找不到 mizuki（瑞葵）版）；20:20（T130 旧版约定：下载已存在歌曲弹完整词条 + 确认是否还要下载，并要求反思为何被遗忘入 KB）。
 
@@ -58,6 +58,24 @@
 - 闸/测试：G18 追加 T130 锚点/红例（视图不得自判身份/硬编码；规则必须调 `IdentityEngine.sameRecordingExactTitle`；三个引擎入口与三按钮必须存在）；`DownloadDuplicateTests` 16 条（同 TrackID、括号歌名、歌手别名、live/instrumental/不同歌手不弹、并存两份、覆盖只删同录音、删除失败、WiFi-only 确认后拦截且不先删旧、取消无副作用等）。
 - 复盘（KB）：旧版约定没进 v3 需求/验收表；下载入口把身份口径简化成 TrackID；闸只防第二源不防旧约定缺失；旧代码在冻结旧线没按分支对照。KB 卡 + KB-0018 补「旧入口按分支对照」。
 
+## 3.5 T131：识曲灵动岛收口（老板 2027-01-02 22:5x 新增）
+
+- 需求：`docs/requirements/2027-01-02-识曲灵动岛收口.md`（老板口径 + iOS 限制 + 验收 + 真机未验清单）。
+- 已落码（工作树，待提交）：
+  - `JZCore/Policies/RecognizeActivityPolicy.swift`：`snapshot(..., retryWindowOpen:)`，noMatch/failed 只在 45 秒重试窗口内发布（到期/释放 → nil）；新增纯策略 `RecognizeRetryWindowPolicy`（`seconds=45`、`ticks=45`、`shouldHold(after:sessionActive:allowed:)`）。
+  - `JZCore/RecognizeActivity.swift`：`RecognizeActivityAction` + `RecognizeActivitySnapshot.actions`（result=[play, continueRecognition]；noMatch/failed=[retry, viewResult]；listening/resolving=[cancel, viewResult]；无收藏）；`shows*` 只读 `actions`。
+  - `JZCore/RecognizeCopy.swift`：去掉 `activityFavorite/activityFavorited`；新增 `activityLockLine(title:)`（成功锁屏极简一行）。
+  - `JZCore/Time.swift`：`TimeBudget.recognizeRetryWindow = 45s`、`recognizeActivityTermination = 2s`。
+  - `JZDomain/Recognize/RecognizeEngine.swift` + 新文件 `RecognizeEngine+RetryWindow.swift` + `RecognizePorts.swift`：失败/没听出且 App 非前台 + 开启后台识别 → 会话与采集引擎保活 45 秒（注入 1 秒节拍）；窗口内 `start()` 复用已激活会话（跳过 beginSession，startCapture 只清 PCM）；到期/回 App/关后台识别/取消/成功立即释放；`retryWindowUpdates()` 推窗口状态；`setBackgroundRetryAllowed`。
+  - `JZMusicUI/Recognize/RecognizeModel.swift`：订阅 `retryWindowUpdates()`，`syncBackgroundRetryAllowed()`（!appActive && backgroundRecognitionEnabled），窗口开闭驱动发布。
+  - `App/JZIntents.swift`：`RetryRecognitionIntent` 回后台（`openAppWhenRun=false` + `LiveActivityIntent` + `AudioRecordingIntent` + `postAndWaitForHandling`）；`AppIntentRouter` 的 `.retryRecognition` 不再切页/切 Tab；成功「继续识别」用前台 `StartRecognitionIntent`。
+  - `App/AppDelegate.swift` + `App/RecognizeActivityPublisherLive.swift`：`applicationWillTerminate` → `endAllOnTermination()`（≤2s 等待 end 所有识曲活动）；启动清理保留；强杀无回调（iOS 限制）。
+  - `Widget/JZWidgets.swift`：动作行只遍历 `snapshot.actions`（去收藏）；成功锁屏极简一行（图标+歌名/已识别）；其它阶段锁屏保持进度/重试卡。
+  - `tools/gates/g28_system_single_source.py` + 考试：后台 Intent 白名单改为 `RetryRecognitionIntent` + `CancelRecognitionIntent`（false + LiveActivityIntent，重试加 AudioRecordingIntent，仅 `postAndWaitForHandling`）；新增红例（重试改 true / 改回 post / 缺协议）。
+  - 测试：`RecognizeActivityTests` +4、`RecognizeEngineTests` +6、`RecognizeFakes.SteppingRecognizeClock`。WSL 定向 IdentityJapaneseReadingTests 已过；全量待跑。
+- 旧版本核查：`evidence/v3-M8-27/t131/old-version-check.md`（旧 iOS/Android/Windows 都没有实时活动/灵动岛；v3 首次 ActivityKit 是 M8-25 `db00cc33`；旧版本没有「杀进程关岛」能力可抄）。
+- 未决：WSL 全量 + run_all 闸 + CI（fast-ipa 编译 Widget/App/T131；ui-targeted 识曲/设置/系统面类）；真机未验（后台 45 秒节拍、后台 Live Activity Intent 复用保活会话启动新一轮、成功锁屏极简一行、强杀残留/启动清理）如实写 residual。
+
 ## 4 验证与交付计划
 
 - 本地：WSL `swift test --package-path ios-v3/Packages/JZCoreKit`（预期 2068 tests / 0 failures：M8-26 的 2046 + T127 5 + T130 16 + 其它补充）；`run_all.py` 全量闸（预期 68 项全绿，含 G01/G06/G18/G36/G38 + 考试）；`python tools/dev/kb.py check`。
@@ -68,12 +86,14 @@
 
 ## 5 KB 本轮
 
-- T127：KB-0063 追加（系统词典读音键 + 罗马音近似紧规则 + 中文译名不做 + Linux 回退）；或新增 KB-0066。
+- T127：**KB-0063 追加 T127 实测修正**（verify #132：系统词典实测 `yonetsu/gen/shi`；整名读音 ↔ 拉丁换序连写的跨文字紧近似规则、正反例、限制）。
 - T129：KB-0063 追加（四平台目录事实；平台没有的版本不能靠身份规则找回；先查平台目录再查 App）。
 - T130：新增 KB-0066（旧约定被重写遗忘的复盘 + DownloadDuplicateRules/IdentityEngine/G18 防再犯）+ KB-0018 补「旧入口按分支对照」。
+- T131：**KB-0059 追加 T131**（动作集合去收藏、成功锁屏极简一行、45 秒保活后台重试、正常终止清理/强杀无回调限制、旧版本核查）；index 更新 KB-0059/KB-0063 摘要与 changes；`kb.py check` 通过（66 张）。
 
 ## 6 待确认 / 风险
 
-- macOS `CFStringTokenizer` 实测读音需 CI verify 日志核对（`T127 JapaneseReading.latinWords(米津玄師) = ...`）；若为 genshi（预期），由罗马音近似紧规则匹配 Kenshi Yonezu；若不是 yonezu/genshi 形态，按实测调整断言并在证据里写明。
+- T127：**已实测并修正**——verify #132（head b0c31eb1）macOS logic 日志 `T127 JapaneseReading.latinWords(米津玄師) = ["yonetsu", "gen", "shi"]`，原断言 4 条红；已改 `readingCore` + `IdentityAliases` 跨文字紧近似 + 新单测（Linux 也过）。待新 head CI 复跑 macOS 实测断言。
 - T130 真机：新面板/词条需要真机或模拟器 UI 证据（CI ui-targeted）；真实删文件/并存两份的文件系统行为由单测 + 引擎测试覆盖。
 - T129 若老板仍复现「网易行像 mizuki」：需其播放页来源/音质/时长或播放诊断。
+- T131 真机未验：后台 45 秒节拍、后台 Live Activity Intent 复用保活会话启动新一轮、成功锁屏极简一行视觉、强杀残留/启动清理（老板手机离线；如实写 evidence residual，不冒充已验）。

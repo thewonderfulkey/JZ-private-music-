@@ -60,6 +60,12 @@ public enum TimeBudget {
     public static let recognizeFinalChannel = Duration.seconds(15)
     /// 识曲结果解析（候选搜索 + 同歌宽搜）的总预算；到点不再转圈（FR-REC-009）。
     public static let recognizeResolve = Duration.seconds(10)
+    /// 识曲失败/没听出后的后台重试窗口（T131 R1）：App 非前台且开着后台识别时，音频会话与采集引擎
+    /// 保活 45 秒；期间灵动岛「重试」在后台直接再听一轮（复用已激活会话），到点释放会话并收灵动岛。
+    public static let recognizeRetryWindow = Duration.seconds(45)
+    /// App 正常终止（applicationWillTerminate）时同步等待 ActivityKit 结束活动的上限；
+    /// 强杀进程 iOS 没有回调，无法本地收活动（见 T131 需求）。
+    public static let recognizeActivityTermination = Duration.seconds(2)
     public static let download = Duration.seconds(120)
     /// 下载解析（选档）总预算：本平台 + 跨平台补源 + 验真共用一个绝对截止（旧线 `DownloadResolver.collectDeadline = 15s`）。
     /// 2026-12-29 实测：四家搜索各 3.3–3.6s、酷我妖狐 API 3.49s、FLAC Range 嗅探 3.27s；

@@ -42,7 +42,7 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
     public let failureTitle: String
     /// failed 的说明（来自 `FailureCopy`；其余阶段为空）。
     public let failureDetail: String
-    /// T110：result 的主结果是否已收藏（App 写入；Widget 只读显示「收藏/已收藏」）。
+    /// T110：result 的主结果是否已收藏（App 写入；旧活动 JSON 兼容保留，T131 起灵动岛不再展示收藏按钮）。
     public let isFavorite: Bool
     /// T112：listening 的结束时间（epoch 秒；整轮固定不变）——Widget 用 `Text(timerInterval:)`
     /// 原生走秒，App 不再每秒 update 活动（避免灵动岛每秒重绘闪动）。旧 JSON 缺失为 nil。
@@ -99,30 +99,59 @@ public struct RecognizeActivitySnapshot: Codable, Hashable, Sendable {
         try container.encodeIfPresent(listeningEndsAt, forKey: .listeningEndsAt)
     }
 
-    // T110：小卡上的动作由阶段唯一决定（按钮显隐只读这里，Widget 不另写一套阶段判断）。
+    /// T110/T131：小卡上的动作由阶段唯一决定（按钮显隐/顺序只读这里，Widget 不另写一套阶段判断）。
+    /// - result：播放 + 继续识别（T131 去掉收藏按钮；收藏仍可在 App 结果卡里切换）；
+    /// - noMatch/failed：重试 + 查看结果（T109 手动重试，不自动续轮；T131 只在 45 秒重试窗口内显示）；
+    /// - listening/resolving：取消识别 + 查看结果。
+    public var actions: [RecognizeActivityAction] {
+        switch phase {
+        case .result:
+            return [.play, .continueRecognition]
+        case .noMatch, .failed:
+            return [.retry, .viewResult]
+        case .listening, .resolving:
+            return [.cancel, .viewResult]
+        }
+    }
+
     public var showsCancelAction: Bool {
-        phase == .listening || phase == .resolving
+        actions.contains(.cancel)
     }
 
     public var showsViewResultAction: Bool {
-        phase != .result
+        actions.contains(.viewResult)
     }
 
     /// T109：没听出/失败后必须手动点「重试」，不自动续轮。
     public var showsManualRetry: Bool {
-        phase == .noMatch || phase == .failed
+        actions.contains(.retry)
     }
 
-    /// T110：识别成功后显示「播放 / 收藏(已收藏) / 继续识别」（与华为录屏一致）。
+    /// T131：识别成功后显示「播放 / 继续识别」（不再显示收藏/已收藏）。
     public var showsResultActions: Bool {
-        phase == .result
+        actions.contains(.play)
     }
+}
+
+/// 识曲实时活动的动作（App 与 Widget 共用；T131 起没有收藏动作）。
+public enum RecognizeActivityAction: Equatable, Hashable, Sendable {
+    /// 播放刚识别出来的歌（回 App 走唯一播放入口）。
+    case play
+    /// 成功后的「继续识别」（回 App 开始新一轮；成功不保活麦克风，后台不能从零起录）。
+    case continueRecognition
+    /// 没听出/失败后 45 秒重试窗口内的后台「重试」（复用已激活会话，不切 App）。
+    case retry
+    /// 取消进行中的识别。
+    case cancel
+    /// 查看结果（回 App 识曲页）。
+    case viewResult
 }
 
 /// 识曲实时活动发布端口（T107）。
 ///
 /// JZCore 只定义协议；ActivityKit 适配器在 App 目标（`RecognizeActivityPublisherLive`），
-/// Feature 层不 import ActivityKit（G02）。`nil` 表示结束当前活动（App 内不显示小卡）。
+/// Feature 层不 import ActivityKit（G02）。`nil` 表示结束当前活动（App 内不显示小卡；
+/// T131 起回 App / 成功取消 / 失败 45 秒窗口到期后都发 `nil` 收掉灵动岛）。
 @MainActor
 public protocol RecognitionActivityPublishing: Sendable {
     func publish(_ snapshot: RecognizeActivitySnapshot?) async

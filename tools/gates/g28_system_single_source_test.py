@@ -173,6 +173,7 @@ import Foundation
 import JZCore
 
 /// 绿样本：7 个 Intent 只把请求投进 IntentInbox。
+/// T131：重试（灵动岛后台动作）与取消是 openAppWhenRun=false + 后台协议 + postAndWaitForHandling。
 /// 注释里出现 PlayerModel / UserDefaults / UIApplication 不算（去注释去字符串后判）。
 struct PlayFavoritesIntent: AppIntent {
     static var title: LocalizedStringResource = "播放我的收藏"
@@ -193,11 +194,11 @@ struct StartRecognitionIntent: AppIntent {
     }
 }
 
-struct RetryRecognitionIntent: AppIntent {
-    static var openAppWhenRun: Bool = true
+struct RetryRecognitionIntent: AppIntent, LiveActivityIntent, AudioRecordingIntent {
+    static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
-        await IntentInbox.shared.post(.retryRecognition)
+        await IntentInbox.shared.postAndWaitForHandling(.retryRecognition)
         return .result()
     }
 }
@@ -942,17 +943,58 @@ def main() -> int:
         expect_count=1, must_contain=["必须为 `true`"],
     )
 
-    # T113：小卡「重试」回 App 识曲页开始（iOS 不允许后台从零启动录音）→ 必须 openAppWhenRun = true。
+    # T131 R1：灵动岛「重试」在失败/没听出后 45 秒窗口内后台运行（复用保活会话，不切 App）→
+    # 必须 openAppWhenRun = false + LiveActivityIntent + AudioRecordingIntent + postAndWaitForHandling。
     sample = _replace_once(
         GREEN_INTENTS,
-        "struct RetryRecognitionIntent: AppIntent {\n    static var openAppWhenRun: Bool = true",
-        "struct RetryRecognitionIntent: AppIntent {\n    static var openAppWhenRun: Bool = false",
+        "struct RetryRecognitionIntent: AppIntent, LiveActivityIntent, AudioRecordingIntent {\n"
+        "    static var openAppWhenRun: Bool = false",
+        "struct RetryRecognitionIntent: AppIntent, LiveActivityIntent, AudioRecordingIntent {\n"
+        "    static var openAppWhenRun: Bool = true",
     )
     _red_in_green(
-        failures, "R1RetryMustReturnToApp", INTENTS_FILE, sample,
+        failures, "R1RetryMustRunInBackground", INTENTS_FILE, sample,
         [_at_after(INTENTS_FILE, sample, "struct RetryRecognitionIntent",
-                   "openAppWhenRun: Bool = false")],
-        expect_count=1, must_contain=["必须为 `true`"],
+                   "openAppWhenRun: Bool = true"),
+         _at(INTENTS_FILE, sample, "struct RetryRecognitionIntent")],
+        # 改回 true：既报「必须为 false」，又因没有任何 false 再报「缺 openAppWhenRun = false」。
+        expect_count=2, must_contain=["必须为 `false`", "缺 `openAppWhenRun = false`"],
+    )
+
+    sample = _replace_once(
+        GREEN_INTENTS,
+        "await IntentInbox.shared.postAndWaitForHandling(.retryRecognition)",
+        "await IntentInbox.shared.post(.retryRecognition)",
+    )
+    _red_in_green(
+        failures, "R1RetryMustWaitForHandling", INTENTS_FILE, sample,
+        [_at_after(INTENTS_FILE, sample, "struct RetryRecognitionIntent",
+                   "await IntentInbox.shared.post(.retryRecognition)")],
+        expect_count=1, must_contain=["postAndWaitForHandling", "音频会话来不及激活"],
+    )
+
+    sample = _replace_once(
+        GREEN_INTENTS,
+        "struct RetryRecognitionIntent: AppIntent, LiveActivityIntent, AudioRecordingIntent {",
+        "struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent {",
+    )
+    _red_in_green(
+        failures, "R1RetryLiveActivityProtocolMissing", INTENTS_FILE, sample,
+        [_at(INTENTS_FILE, sample,
+             "struct RetryRecognitionIntent: AppIntent, AudioRecordingIntent {")],
+        expect_count=1, must_contain=["RetryRecognitionIntent", "LiveActivityIntent"],
+    )
+
+    sample = _replace_once(
+        GREEN_INTENTS,
+        "struct RetryRecognitionIntent: AppIntent, LiveActivityIntent, AudioRecordingIntent {",
+        "struct RetryRecognitionIntent: AppIntent, LiveActivityIntent {",
+    )
+    _red_in_green(
+        failures, "R1RetryAudioRecordingProtocolMissing", INTENTS_FILE, sample,
+        [_at(INTENTS_FILE, sample,
+             "struct RetryRecognitionIntent: AppIntent, LiveActivityIntent {")],
+        expect_count=1, must_contain=["RetryRecognitionIntent", "AudioRecordingIntent"],
     )
 
     # 后台小卡 Intent（取消识别）必须 postAndWaitForHandling：只 post 会返回后挂起 App。

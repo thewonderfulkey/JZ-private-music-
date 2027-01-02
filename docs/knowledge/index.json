@@ -3249,12 +3249,18 @@
     "首次允许",
     "后台录音被拒",
     "小卡不做",
-    "开启后台识别"
+    "开启后台识别",
+    "T131",
+    "45 秒",
+    "重试窗口",
+    "锁屏极简一行",
+    "杀进程",
+    "activityLockLine"
    ],
    "status": "active",
    "card": "docs/knowledge/paths/KB-0059-recognize-live-activity-ios-boundaries.md",
    "created": "2026-12-31",
-   "updated": "2027-01-01",
+   "updated": "2027-01-02",
    "links": [
     "file:ios-v3/App/JZIntents.swift",
     "file:ios-v3/App/AppDelegate.swift",
@@ -3273,10 +3279,14 @@
     "task:T112",
     "task:T113",
     "task:T115",
-    "task:T116"
+    "task:T116",
+    "task:T131",
+    "file:docs/requirements/2027-01-02-识曲灵动岛收口.md",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Recognize/RecognizeEngine+RetryWindow.swift",
+    "file:evidence/v3-M8-27/t131/old-version-check.md"
    ],
    "source": "2026-12-31 真机 r63/r65 反馈与诊断（老板：灵动岛闪、快捷入口不跳、后台重试没采到声音、结果要自动弹开）",
-   "summary": "识曲实时活动在 iOS 上的硬边界与修法：每秒 update 会让灵动岛闪（改系统 Text/ProgressView(timerInterval:) + 只在阶段变化更新）；快捷入口在 SceneDelegate 不在 AppDelegate；后台 AppIntent 要 postAndWaitForHandling 保活，但 iOS 仍不允许后台从零启动 AVAudioEngine（重试改 openAppWhenRun=true 回 App）；结果自动弹开用 AlertConfiguration；App 不能踢掉别的 App 的实时活动（只能 relevanceScore 排序），新装首次要用户允许实时活动。",
+   "summary": "识曲实时活动在 iOS 上的硬边界与修法：每秒 update 会让灵动岛闪（改系统 Text/ProgressView(timerInterval:) + 只在阶段变化更新）；快捷入口在 SceneDelegate 不在 AppDelegate；后台 AppIntent 要 postAndWaitForHandling 保活；T109 起后台不能从零启动 AVAudioEngine，T131 改为失败/没听出后保活会话 45 秒在窗口内后台重试（成功/取消/回 App 立即释放，到期关麦收岛），成功动作=播放+继续识别（去收藏），成功锁屏极简一行，正常终止尽力 end（强杀无回调为 iOS 限制）；结果自动弹开用 AlertConfiguration；App 不能踢掉别的 App 的实时活动（只能 relevanceScore 排序），新装首次要用户允许实时活动。",
    "changes": [
     {
      "date": "2026-12-31",
@@ -3285,6 +3295,10 @@
     {
      "date": "2027-01-01",
      "note": "追加 T116：识曲小卡不做、用灵动岛代替；开关文案改为「开启后台识别」，锁屏系统自带不作交付目标"
+    },
+    {
+     "date": "2027-01-02",
+     "note": "追加 T131：灵动岛动作去收藏/成功锁屏极简一行/失败后 45 秒保活后台重试/正常终止清理；强杀无回调为 iOS 限制（旧线无实时活动）；G28 后台 Intent 白名单更新"
     }
    ]
   },
@@ -3465,7 +3479,13 @@
     "现场专辑",
     "sameRecording",
     "SearchDedupePolicy",
-    "收藏去重"
+    "收藏去重",
+    "日文汉字名",
+    "罗马音",
+    "系统词典",
+    "CFStringTokenizer",
+    "读音键",
+    "跨文字紧近似"
    ],
    "status": "active",
    "card": "docs/knowledge/paths/KB-0063-identity-shared-project-different-vocalists.md",
@@ -3490,7 +3510,8 @@
     "file:evidence/v3-M8-26/t129/README.md",
     "task:T129",
     "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/JapaneseReading.swift",
-    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/IdentityAliases.swift"
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/IdentityAliases.swift",
+    "file:docs/requirements/2027-01-02-同录音换名识别T127.md"
    ],
    "source": "2027-01-02 老板新报同名/看似一样的歌转音（录屏 01-02_104524）；2027-01-02 13:25 老板纠正：这是两类问题——歌手别名同录音要同一首、相似歌手/不同版本要不同；IdentityEngine/搜索/收藏/补源/缓存/下载红绿证据",
    "summary": "IdentityEngine 身份判定分两类：同一歌手的跨语言/括号别名（たかはしほのか ↔ Honoka Takahashi、瑞葵(mizuki)）同录音必须判同一首；共享企划/同名但不同演唱者或 studio/live 不同版本必须判不同录音。修法=singerMatches 用转写与别名集合覆盖、移除专辑桥接、版本类看标题+专辑、sameRecording 双向严格、搜索/收藏按同一身份去重、补源/缓存/下载用对称闸；正反例测试与 G36 锚点守住；T127 追加日文系统词典读音键与罗马音近似紧规则（离线，Linux 回退）。",
@@ -3514,6 +3535,10 @@
     {
      "date": "2027-01-02",
      "note": "追加 T127（22:0x）：系统词典读音键（CFStringTokenizer，Apple 平台）+ 拉丁多词名罗马音近似紧规则（同词数/至少一词全等/其余编辑距离≤1，单 token 不近似）；Linux 回退 .toLatin；中文译名不做；G38 T127 锚点/红例"
+    },
+    {
+     "date": "2027-01-02",
+     "note": "T127 实测修正（verify #132 macOS 日志）：系统词典读「米津玄師」=yonetsu/gen/shi；改为整名读音↔拉丁换序连写的跨文字紧近似（长度≥6、长度比≥0.8、首尾字母同、编辑距离≤较短/4），原规则保留给拉丁↔拉丁；正反例+1"
     }
    ]
   },

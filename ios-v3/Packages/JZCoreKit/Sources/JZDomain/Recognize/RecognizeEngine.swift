@@ -23,7 +23,8 @@ public actor RecognizeEngine: RecognizeControlling {
     private let capture: any RecognizeAudioCapturePort
     private let kugou: any RecognizeChannelPort
     private let netease: any RecognizeChannelPort
-    private let clock: any RecognizeTicking
+    // T131：重试窗口保活动沿用注入的一秒节拍（在 RecognizeEngine+RetryWindow.swift 里用）。
+    let clock: any RecognizeTicking
     private let playback: any RecognizePlaybackPausing
     // 同模块 `RecognizeEngine+Resolve` 需要（模块内可见；对外只暴露 `RecognizeControlling`）
     let search: any SearchServing
@@ -33,14 +34,20 @@ public actor RecognizeEngine: RecognizeControlling {
 
     // MARK: 运行态
 
-    private var currentState: RecognizeState = .idle
+    var currentState: RecognizeState = .idle
     private var generation: UInt64 = 0
     private var continuations: [UUID: AsyncStream<RecognizeState>.Continuation] = [:]
     private var runTask: Task<Void, Never>?
     private var captureActive = false
     /// T107：一次识别会话的音频会话只开一次（权限通过后、第一轮采集前）——轮间不重设
     /// AVAudioSession category（后台会被 iOS 拒绝），会话结束（结果/失败/取消）才释放。
-    private var sessionActive = false
+    /// T131：失败/没听出后允许后台重试时，会话保活 45 秒（见 RecognizeEngine+RetryWindow.swift）。
+    var sessionActive = false
+    /// T131：后台重试窗口状态（是否允许保活 / 窗口是否打开 / 到期计时任务 / 订阅者）。
+    var retryHoldAllowed = false
+    var retryWindowOpen = false
+    var retryHoldTask: Task<Void, Never>?
+    var retryWindowContinuations: [UUID: AsyncStream<Bool>.Continuation] = [:]
 
     public init(capture: any RecognizeAudioCapturePort,
                 kugou: any RecognizeChannelPort,
@@ -93,17 +100,23 @@ public actor RecognizeEngine: RecognizeControlling {
         await history.clearRecognizeHistory()
     }
 
+    /// 是否有进行中的 run（T131：后台重试窗口只在没有 run 时才允许释放会话）。
+    var isRoundRunning: Bool { runTask != nil }
+
     /// 开始一轮识别（T109）：先取消旧活跃 run，再从头开始；`await` 这一轮直到终态才返回。
     /// 时长归一化到 12/15/20（非法回默认 12）；`.noMatch`/failed 停在当前态，**不自动续轮**。
+    /// T131：失败/没听出后的 45 秒重试窗口内再调 `start` = 后台重试：只撤掉到期计时，复用已激活会话
+    /// （`sessionActive` 已 true → 跳过 `beginSession`；`startCapture` 复用运行中引擎只清 PCM）。
     public func start(seconds: Int) async {
-        await cancel()
+        await cancelActiveRound()
+        cancelRetryHoldForNewRound()
         let totalSeconds = RecognizePolicies.normalizedSeconds(seconds)
         generation &+= 1
         let runGeneration = generation
         let task = Task<Void, Never> { [weak self] in
             guard let self else { return }
             await self.run(generation: runGeneration, totalSeconds: totalSeconds)
-            await self.endSessionIfNeeded()
+            await self.finishRound(generation: runGeneration)
         }
         runTask = task
         await task.value
@@ -111,15 +124,22 @@ public actor RecognizeEngine: RecognizeControlling {
     }
 
     /// 本轮采集收尾（幂等）：结果 / 失败 / noMatch / 取消都走这里释放音频会话。
-    private func endSessionIfNeeded() async {
+    func endSessionIfNeeded() async {
         guard sessionActive else { return }
         sessionActive = false
         await capture.endSession()
     }
 
-    /// 取消：只在活跃期（listening/resolving 或仍有活跃 run）生效 → 停采集、取消 task、清运行态、回 idle；
-    /// 终态（result/noMatch/failed/idle）是 no-op（保留结果；`leave()` 不会清掉已出结果）。
+    /// 取消：活跃期（listening/resolving 或仍有活跃 run）→ 停采集、取消 task、清运行态、回 idle；
+    /// 终态（result/noMatch/failed/idle）原本是 no-op（保留结果）；T131 起若后台重试窗口还开着，
+    /// 取消会收起窗口并释放保活会话（状态仍保留，不抹掉没听出/失败）。
     public func cancel() async {
+        await cancelActiveRound()
+        await closeRetryWindow()
+    }
+
+    /// 只取消进行中的一轮（回 idle、释放会话）；终态是 no-op。`start()` 复用它以免误关重试窗口。
+    func cancelActiveRound() async {
         let hasActiveRun = runTask != nil
         let isTransient: Bool
         switch currentState {
@@ -147,6 +167,9 @@ public actor RecognizeEngine: RecognizeControlling {
     }
 
     func setState(_ next: RecognizeState) {
+        // T131：进入终态前先按重试窗口规则开/关窗口（先把窗口状态通知出去，再通知识别状态，
+        // 避免 listening → noMatch 中间闪一次 nil 把灵动岛 end 掉再重新 request）。
+        syncRetryWindow(for: next)
         currentState = next
         for continuation in continuations.values {
             continuation.yield(next)

@@ -14,6 +14,13 @@ public enum JapaneseReading {
         return plain.split { !($0.isLetter || $0.isNumber) }.map(String.init).filter { !$0.isEmpty }
     }
 
+    /// 整名读音（词数组连写，不含空格；读不出返回 nil）——供 `IdentityEngine` 做跨文字
+    /// 「日文读音 ↔ 拉丁官方写法」的紧近似（系统词典按词典切词，专有名词常切得比名字边界碎）。
+    public static func readingCore(_ raw: String) -> String? {
+        let joined = latinWords(raw).joined()
+        return joined.isEmpty ? nil : joined
+    }
+
     /// 系统日文词典是否可用（Linux 上没有；测试用）。
     public static var isAvailable: Bool {
         #if os(iOS) || os(macOS)

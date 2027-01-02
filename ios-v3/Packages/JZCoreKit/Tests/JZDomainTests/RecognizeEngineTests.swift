@@ -1034,4 +1034,183 @@ final class RecognizeEngineTests: XCTestCase {
         XCTAssertFalse(events.contains("recognize.session.retry"))
         XCTAssertTrue(events.contains("recognize.capture.failed:audio-session-recognize-category"))
     }
+
+    // MARK: - T131：失败/没听出后 45 秒后台重试窗口（R1）
+
+    func testNoMatchHoldsSessionUntilRetryWindowExpires() async {
+        let clock = SteppingRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(clockOverride: clock)
+        await harness.engine.setBackgroundRetryAllowed(true)
+        let windows = await harness.engine.retryWindowUpdates()
+        var iterator = windows.makeAsyncIterator()
+        let initial = await iterator.next()
+        XCTAssertEqual(initial, false, "初始窗口关闭")
+
+        let startTask = Task { await harness.engine.start(seconds: 12) }
+        await clock.advance(12)
+        await startTask.value
+        let opened = await iterator.next()
+        XCTAssertEqual(opened, true, "没听出后后台重试窗口打开")
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .noMatch)
+        let beginsMid = await harness.capture.sessionBegins
+        let endsMid = await harness.capture.sessionEnds
+        XCTAssertEqual(beginsMid, 1)
+        XCTAssertEqual(endsMid, 0, "45 秒窗口内不 endSession（保持音频会话与采集引擎）")
+
+        await clock.advance(45)
+        let closed = await iterator.next()
+        XCTAssertEqual(closed, false, "45 秒到点窗口关闭")
+        let ends = await harness.capture.sessionEnds
+        XCTAssertEqual(ends, 1, "到期释放会话")
+        let stateAfter = await harness.engine.state()
+        XCTAssertEqual(stateAfter, .noMatch, "到期只收窗口/会话，保留没听出状态")
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.retry.open"))
+        XCTAssertTrue(events.contains("recognize.retry.close:expired"))
+    }
+
+    func testFailedTerminalAlsoHoldsSessionWithinRetryWindow() async {
+        let clock = SteppingRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([]), .failure(.timeout)],
+            neteaseResults: [.failure(.unknown("recognize-fingerprint-missing"))],
+            clockOverride: clock)
+        await harness.engine.setBackgroundRetryAllowed(true)
+        let windows = await harness.engine.retryWindowUpdates()
+        var iterator = windows.makeAsyncIterator()
+        _ = await iterator.next()
+        let startTask = Task { await harness.engine.start(seconds: 12) }
+        await clock.advance(12)
+        await startTask.value
+        let opened = await iterator.next()
+        XCTAssertEqual(opened, true, "失败后也进入 45 秒重试窗口")
+        let state = await harness.engine.state()
+        guard case .failed = state else { return XCTFail("应失败，实际 \(state)") }
+        let endsMid = await harness.capture.sessionEnds
+        XCTAssertEqual(endsMid, 0)
+        await clock.advance(45)
+        let closed = await iterator.next()
+        XCTAssertEqual(closed, false)
+        let ends = await harness.capture.sessionEnds
+        XCTAssertEqual(ends, 1)
+    }
+
+    func testRetryWithinWindowReusesActiveSessionAndStartsNewRound() async {
+        let clock = SteppingRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(clockOverride: clock)
+        await harness.engine.setBackgroundRetryAllowed(true)
+        let windows = await harness.engine.retryWindowUpdates()
+        var iterator = windows.makeAsyncIterator()
+        _ = await iterator.next()
+
+        let first = Task { await harness.engine.start(seconds: 12) }
+        await clock.advance(12)
+        await first.value
+        let firstWindow = await iterator.next()
+        XCTAssertEqual(firstWindow, true)
+
+        // 窗口内后台重试：直接再开新一轮（不切 App）。
+        let second = Task { await harness.engine.start(seconds: 12) }
+        await clock.waitUntilTicking(14)
+        await clock.advance(12)
+        await second.value
+        let sessionBegins = await harness.capture.sessionBegins
+        let starts = await harness.capture.starts
+        let ends = await harness.capture.sessionEnds
+        let state = await harness.engine.state()
+        XCTAssertEqual(sessionBegins, 1, "窗口内重试必须复用已激活音频会话（跳过 beginSession）")
+        XCTAssertEqual(starts, 2, "新一轮重新 startCapture（复用运行中引擎，只清 PCM）")
+        XCTAssertEqual(ends, 0)
+        XCTAssertEqual(state, .noMatch)
+
+        // 第二轮失败后再次拥有 45 秒窗口；到期释放。
+        await clock.advance(45)
+        let closed = await iterator.next()
+        XCTAssertEqual(closed, false)
+        let endsAfter = await harness.capture.sessionEnds
+        XCTAssertEqual(endsAfter, 1)
+    }
+
+    func testResultReleasesSessionImmediatelyEvenWhenBackgroundRetryAllowed() async {
+        let clock = SteppingRecognizeClock()
+        let heard = Fixture.candidate("晴天", duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", duration: 269)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main]],
+            clockOverride: clock)
+        await harness.engine.setBackgroundRetryAllowed(true)
+        let startTask = Task { await harness.engine.start(seconds: 12) }
+        await clock.waitUntilTicking(1)
+        await clock.advance(6)
+        await startTask.value
+        let state = await harness.engine.state()
+        guard case .result = state else { return XCTFail("应出结果，实际 \(state)") }
+        let ends = await harness.capture.sessionEnds
+        let begins = await harness.capture.sessionBegins
+        XCTAssertEqual(ends, 1, "成功结果立即释放音频会话（成功不保活麦克风）")
+        XCTAssertEqual(begins, 1)
+    }
+
+    func testClosingBackgroundRetryReleasesHeldSessionAndKeepsState() async {
+        let clock = SteppingRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(clockOverride: clock)
+        await harness.engine.setBackgroundRetryAllowed(true)
+        let windows = await harness.engine.retryWindowUpdates()
+        var iterator = windows.makeAsyncIterator()
+        _ = await iterator.next()
+        let startTask = Task { await harness.engine.start(seconds: 12) }
+        await clock.advance(12)
+        await startTask.value
+        let opened = await iterator.next()
+        XCTAssertEqual(opened, true)
+
+        await harness.engine.setBackgroundRetryAllowed(false)
+        let closed = await iterator.next()
+        XCTAssertEqual(closed, false)
+        let ends = await harness.capture.sessionEnds
+        XCTAssertEqual(ends, 1, "回 App / 关后台识别立即释放保活会话")
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .noMatch, "只收窗口与会话，保留识别状态")
+    }
+
+    func testCancelWhileRetryWindowOpenReleasesSessionAndKeepsTerminalState() async {
+        let clock = SteppingRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(clockOverride: clock)
+        await harness.engine.setBackgroundRetryAllowed(true)
+        let windows = await harness.engine.retryWindowUpdates()
+        var iterator = windows.makeAsyncIterator()
+        _ = await iterator.next()
+        let startTask = Task { await harness.engine.start(seconds: 12) }
+        await clock.advance(12)
+        await startTask.value
+        let opened = await iterator.next()
+        XCTAssertEqual(opened, true)
+
+        await harness.engine.cancel()
+        let closed = await iterator.next()
+        XCTAssertEqual(closed, false)
+        let ends = await harness.capture.sessionEnds
+        XCTAssertEqual(ends, 1, "取消要释放保活会话")
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .noMatch, "取消只收窗口，不抹掉没听出状态")
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.retry.close:released"))
+    }
+
+    func testNoRetryWindowWhenBackgroundRetryNotAllowed() async {
+        let clock = SteppingRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(clockOverride: clock)
+        let windows = await harness.engine.retryWindowUpdates()
+        var iterator = windows.makeAsyncIterator()
+        _ = await iterator.next()
+        let startTask = Task { await harness.engine.start(seconds: 12) }
+        await clock.advance(12)
+        await startTask.value
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .noMatch)
+        let ends = await harness.capture.sessionEnds
+        XCTAssertEqual(ends, 1, "前台/未开启后台识别：本轮结束立即释放会话（不保活）")
+    }
 }

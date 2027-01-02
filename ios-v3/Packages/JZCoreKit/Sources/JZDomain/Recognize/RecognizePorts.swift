@@ -80,6 +80,11 @@ public protocol RecognizeControlling: Sendable {
     /// 开始一轮识别（T109：只跑这一轮；`.noMatch`/失败都停在当前态，重试必须手动再调一次）。
     func start(seconds: Int) async
     func cancel() async
+    /// T131：失败/没听出后是否允许后台保活音频会话等 45 秒重试窗口
+    /// （App 非前台 + 开启后台识别时由 RecognizeModel 置 true；回 App / 关后台识别置 false）。
+    func setBackgroundRetryAllowed(_ allowed: Bool) async
+    /// T131：后台重试窗口状态（订阅先收到当前值，开/关时再收到一次）；模型据此收起灵动岛。
+    func retryWindowUpdates() async -> AsyncStream<Bool>
     func history() async -> [DisplayedTrack]
     /// 只转发 `LibraryStore.clearRecognizeHistory()`；设置页清空仍走 SettingsModel 既有入口。
     func clearHistory() async
