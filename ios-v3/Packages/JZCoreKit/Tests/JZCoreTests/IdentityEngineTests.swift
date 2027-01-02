@@ -109,7 +109,7 @@ final class IdentityEngineTests: XCTestCase {
                                   album: "Avid / Hands Up to the Sky", duration: 250)
         let honoka = RecordingRef(title: "Avid",
                                   artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
-                                  album: "Avid / Hands Up to the Sky", duration: 251)
+                                  album: "86 -Eighty Six- Original Soundtrack", duration: 251)
         XCTAssertEqual(IdentityEngine.verdict(mizuki, honoka), .different,
                        "共享企划名不等于同一演唱者：不同演唱者的同名歌必须判不同录音")
         XCTAssertEqual(IdentityEngine.verdict(honoka, mizuki), .different)

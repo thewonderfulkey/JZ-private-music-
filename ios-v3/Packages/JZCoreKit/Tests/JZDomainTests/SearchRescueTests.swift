@@ -90,6 +90,25 @@ final class SearchRescueTests: XCTestCase {
         XCTAssertEqual(first?.recordHistory, false, "自动补源不写搜索历史")
     }
 
+    /// T124（M8-26）：同名、共享企划名（SawanoHiroyuki[nZk]）但演唱者不同的候选，不能被跨平台补源当同一录音。
+    func testRescueRejectsSameTitleDifferentVocalistSharedProject() async {
+        let seed = TrackSeed(platform: .qq, platformID: "qq-avid", title: "Avid",
+                             artists: ["SawanoHiroyuki[nZk]", "瑞葵"],
+                             album: "Avid / Hands Up to the Sky", duration: 250, coverURL: nil)
+        let otherVocal = rescueTrack("ne-other", platform: .netease, title: "Avid",
+                                     artists: ["SawanoHiroyuki[nZk]", "たかはしほのか"],
+                                     album: "86 -Eighty Six- Original Soundtrack", duration: 251)
+        let sameVocal = rescueTrack("ne-same", platform: .netease, title: "Avid",
+                                    artists: ["SawanoHiroyuki[nZk]", "瑞葵"],
+                                    album: "Avid / Hands Up to the Sky", duration: 250)
+        let request = SearchRequest(text: "Avid SawanoHiroyuki[nZk]", recordHistory: false)
+        let outcome = rescueOutcome(request: request, songs: [otherVocal, sameVocal], alternates: [:])
+        let rescue = SearchRescue(search: RescueSearchFake(outcome: outcome))
+        let targets = await rescue.rescueTargets(for: seed, before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(targets.map(\.display.id.key), ["netease_ne-same"],
+                       "同名共享企划名但演唱者不同的候选必须被身份闸拒绝（T124）")
+    }
+
     func testRescuePrefersDurationClosestCandidateOverAccompanimentVariant() async {
         // T47：星晴 259.4s 的补源候选里同时出现 255.36s（伴奏/错版）与 259.4s（原曲）；
         // 两者都能过 12s 补源闸，必须优先时长最接近的 0s 差候选，而不是搜索顺序第一个。
