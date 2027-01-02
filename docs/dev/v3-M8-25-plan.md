@@ -27,8 +27,8 @@
 | T116 | 识曲小卡取消改灵动岛：开关文案/需求/计划/测试收口 | 已验（r71 真机） | `RecognizeCopy.backgroundToggleTitle`「开启后台识别」+ detail「离开 App 也能继续听环境声，识曲状态显示在灵动岛；…」；`RecognizeActivityTests` 锚点、`RecognizeUITests` 文案同步；需求/计划已改；锁屏随系统实时活动自动呈现、不作交付目标 |
 | T117 | 显式「播放」动作（结果卡/灵动岛）同曲暂停不恢复 | 已验（r71 真机） | `Playback.swift` QueueStarting 新增 `playAndStart`；`QueueStarter` = play 成功后若 snapshot.phase == .paused 发 `.command(.play)`；`RecognizeModel.playMain` 改走它；列表点行仍 `play`（T32）；`QueueStarterShuffleTests` +3；KB-0060 |
 | T118 | 仅 Wi-Fi 下载 + 蜂窝误拦已缓存（正在播放）分享 | 已验（r71 真机） | `StreamServing` 新增 `resolveLocalOrCached`（StreamEngine 扩展实现，不触网）；`DownloadEngine+Share.beginShareDownload` 删前置 `blockedByNetwork`，`runShareResolve` 先本地/缓存命中 → `acceptShareResolved`，未命中才拦；`StreamEngineTests` +3、`ShareDownloadTests` +2；KB-0058 追加 |
-| T120 | 播放页多歌手弹层：未收录/无头像歌手头像兜底显示该歌手专辑封面（老板 00:37 截图 IMG_5492；参考旧版 resolveArtist/songCover） | 已验（r71 真机） | 规则在 JZDomain 扩展 `ArtistSearchRules`：`songCover(from:artistName:)`（只认挂名记录，solo 优先合唱，URL 过 `CoverMatch.acceptableRemoteURL`）；Domain 端口 `ArtistCoverServing` + 唯一实现 `ArtistCoverLookup`（走唯一 `SearchServing`，`recordHistory=false`，复用 `displayCoverURLs`；G25 不许 Player 直接依赖 SearchServing，由 App 组合根 `AppContainer.artistCover` 装配）；`PlayerArtistSheet` 头像优先级：档案头像 → 搜到的挂名歌曲专辑封面 → 当前播放歌曲封面（`PlayerScreen` 传 `model.current?.coverURL`）→ 首字；单测 `ArtistCoverFallbackTests`；KB-0028 追加；待 CI/新包真机验 |
-| T122 | 锁屏/控制中心 Now Playing 进度条在拖动播放进度后不更新（与歌曲/歌词进度统一） | 已验（r71 真机） | 根因：`PlaybackReducer` 的 `.seekSettled` 只 `settleSeek` 后返回空 effects，不触发 `.updateNowPlaying` → 锁屏 `ElapsedPlaybackTime` 仍是 seek 前旧值并继续按 rate 外推；修法：`.seekSettled`（有效令牌/当前代次）返回 `[.updateNowPlaying]`，经既有 `pushNowPlaying` 写新落点；测试 `PlaybackReducerTests.testSeekSettledClearsInFlightAndThenTicksApply` 断言 effects、`PlaybackEngineTests.testSeekSettledPushesLockScreenProgress` 断言锁屏写入音频实际落点（118.5）；KB-0009 追加；待 CI/新包真机验 |
+| T120 | 播放页多歌手弹层：未收录/无头像歌手头像兜底显示该歌手专辑封面（老板 00:37 截图 IMG_5492；参考旧版 resolveArtist/songCover） | 已验（r71 真机） | 规则在 JZDomain 扩展 `ArtistSearchRules`：`songCover(from:artistName:)`（只认挂名记录，solo 优先合唱，URL 过 `CoverMatch.acceptableRemoteURL`）；Domain 端口 `ArtistCoverServing` + 唯一实现 `ArtistCoverLookup`（走唯一 `SearchServing`，`recordHistory=false`，复用 `displayCoverURLs`；G25 不许 Player 直接依赖 SearchServing，由 App 组合根 `AppContainer.artistCover` 装配）；`PlayerArtistSheet` 头像优先级：档案头像 → 搜到的挂名歌曲专辑封面 → 当前播放歌曲封面（`PlayerScreen` 传 `model.current?.coverURL`）→ 首字；单测 `ArtistCoverFallbackTests`；KB-0028 追加；r71 真机已验 |
+| T122 | 锁屏/控制中心 Now Playing 进度条在拖动播放进度后不更新（与歌曲/歌词进度统一） | 已验（r71 真机） | 根因：`PlaybackReducer` 的 `.seekSettled` 只 `settleSeek` 后返回空 effects，不触发 `.updateNowPlaying` → 锁屏 `ElapsedPlaybackTime` 仍是 seek 前旧值并继续按 rate 外推；修法：`.seekSettled`（有效令牌/当前代次）返回 `[.updateNowPlaying]`，经既有 `pushNowPlaying` 写新落点；测试 `PlaybackReducerTests.testSeekSettledClearsInFlightAndThenTicksApply` 断言 effects、`PlaybackEngineTests.testSeekSettledPushesLockScreenProgress` 断言锁屏写入音频实际落点（118.5）；KB-0009 追加；r71 真机已验（播放中拖动；暂停态 seek 与锁屏拖动未在 r71 单独复测） |
 
 ## 2 验收（用户可观察）
 
@@ -37,7 +37,7 @@
 - 识曲（T109/T110 现行）：一次开始只跑一轮；没听出/失败停在当前态，**不自动续轮**；识曲页「再听一次/再试一次」手动重试，结果页「继续识别」手动开新一轮；本轮进行中切 Tab/播放页不停；切到别的 App 时灵动岛显示同一状态，回 App 结束活动；灵动岛 listening/resolving 有「取消识别/查看结果」、noMatch/failed 有「重试/查看结果」、result 有「播放/收藏(已收藏)/继续识别」；识曲页有「开启后台识别」开关（默认开，关闭后离开 App 停止本轮）；结果卡有收藏心形；快捷入口可用；App 内无灵动岛活动；权限文案与事实一致；iOS 只映射到实时活动+后台麦克风（无跨 App 悬浮窗/内录）；小卡不做。
 
 - 多歌手选择卡（T120）：未收录/档案缺图的歌手头像显示该歌手挂名歌曲的专辑封面（solo 优先，合唱其次），搜不到则退当前播放歌曲封面，最后才名字首字——不空白、不灰字母。
-- 锁屏/控制中心进度（T122）：App 内拖动播放页进度条（含暂停时）后，锁屏/控制中心 Now Playing 进度跟到音频确认的落点并继续按播放速率走（与 App 内进度同一来源）。
+- 锁屏/控制中心进度（T122）：App 内拖动播放页进度条后，锁屏/控制中心 Now Playing 进度跟到音频确认的落点并继续按播放速率走（与 App 内进度同一来源）。r71 真机验证的是播放中拖动；暂停态 seek 与锁屏拖动未单独真机复测（同一 reducer 路径由单测覆盖）。
 
 ## 3 允许改 / 未动 / 影响面
 

@@ -1,13 +1,13 @@
 # 安装与首次使用（iOS v3）
 
-> 最新包：[v2.5.24 Release](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.27)
+> 最新包：[v2.5.27 Release](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.27)
 > · 版本 `2.5.27 / 34` · 未签名 IPA · iPhone / iOS 17+
 >
 > 当前主端是 `ios-v3/`；Android / Windows 旧端保留为历史存档，不再发布。
 
 ## 1. 下载
 
-到 [v2.5.24 Release](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.27) 下载唯一资产：
+到 [v2.5.27 Release](https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.27) 下载唯一资产：
 
 ```text
 JZ-Music-v2.5.27-1df3606-r71-ios-unsigned.ipa

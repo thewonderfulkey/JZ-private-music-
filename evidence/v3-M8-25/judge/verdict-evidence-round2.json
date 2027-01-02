@@ -1,0 +1,12 @@
+{
+ "role": "evidence",
+ "verdict": "FAIL",
+ "must_fix": [
+  "修正锁屏截屏的 sha256 记录：device/r71-manual-verification.md 第 5 行是 63 位 `efa00653004662967106e25cdd2ceb70b69397434cf37a01ee8c9e644484bae`，实际 64 位为 `efa00653004662967106e25cdd2cbae70b69397434cf37a01ee8c9e644484bae`（与 .tmp 原件、归档 jpg、manifest.files 一致）；HANDOFF 同错值。改完重建 manifest。",
+  "HANDOFF 过期且被 moving_docs_excluded 掩盖：docs/dev/HANDOFF.md 仍写 HEAD bd42bf53、工作区未提交、Release 未创建、round1 判决未落盘；manifest 的 docs-consistency 判据仍声称 HANDOFF 已更新。更新 HANDOFF，或继续排除则在 criteria/docs 中不声称 HANDOFF 与交付一致。",
+  "manifest 的 device-r71-manual-verification 判据把 r71 未复测分支写成已核对：写 T118「已缓存/未缓存」，但核对记录与 README §5 明确未缓存拦截本次未复测（r47 截图+单测）。改为只写已验分支并如实标注未缓存沿用旧证据。",
+  "evidence README 称「台账 T105–T110/T114/T116–T118/T120/T122 标 done」，但 handoff_tasks 此刻仍为 doing（12 项）。先完成台账收口或改写表述，冻结后重建 manifest。",
+  "docs/QUICKSTART.md 第 3、10 行链接文字仍写「v2.5.24 Release」，但 URL/版本/资产名均为 v2.5.27 / r71；改成 v2.5.27 并在文档冻结后重建 manifest。"
+ ],
+ "notes": "证据对账裁判 round2（只读盲审，2027-01-02 10:3x）：round1 的 5 条 must_fix 实测均已关闭（manifest files 467 条哈希一致无重复；ui-targeted #108 head=1df36063、#109 fd456d6b；GitHub Release v2.5.27 id 507147777 唯一资产 r71 IPA size/sha 与本地一致；manifest 脚本动态读 HEAD；README 残留引用已清）。IPA 实测 10,754,376 B / sha256 3bdeb057…77e4bfbf，audit 17/17，主二进制 25,495,064 B sha256 39276f62…；verify-fast 121 success logic 2019/0；gates 66/66；kb 61 张；r71 录屏 sha256 bbdc2c8d… 与锁屏原件哈希核对一致（但文档里锁屏哈希少 1 位，见 must_fix 1）；真机未复测分支在核对记录/README 中如实登记。本次 FAIL 全为证据与文档事实不同步，不是产品/包/CI/Release 事实问题。其余非阻断建议：manifest T114 判据仍写「OFL 子集 9977 字」应改为字符清单 9977 → cmap 9905；CI 计数（2019/0、19/21）只在 .tmp 日志，建议归档摘要。"
+}

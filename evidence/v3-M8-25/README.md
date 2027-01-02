@@ -61,7 +61,7 @@
   - T114：0:45 LilaS 卡片（封面 200pt 居中 + 黑胶 + 朱砂 JZ 标签 + 模糊暗底 + 网易云音乐徽标 + 霞鹜文楷歌名 + 底部来源·JZ 音乐）；1:22 甲乙丙丁无封面卡片（深墨底 + 描边占位 + 音符 + 黑胶）。
   - T116：1:32 识曲页「开启后台识别」+ 说明文案。
   - T117：2:08《晴天》暂停在 0:09 → 2:36 识曲 12s → 2:46 听出来了 → 3:20 灵动岛展开（播放/已收藏/继续识别）→ 3:34 点播放 → 3:36 回 App 《晴天》播放键（0:11→0:13→0:15 前进）。
-  - T118：3:58「仅 Wi-Fi 下载」开；4:01 控制中心关 Wi-Fi（提示「附近的无线局域网连接会在明天之前保持断开状态」）；4:06–6:00 状态栏仅蜂窝；此期间分享《晴天》《Timber》《The Saltwater Room》《シグナル》四首已缓存/正在播放歌均直接成功（系统分享面板出现音频文件）。
+  - T118：3:58「仅 Wi-Fi 下载」开；4:01 控制中心关 Wi-Fi（提示「附近的无线局域网连接会在明天之前保持断开状态」）；4:06–5:45 状态栏仅蜂窝（5:50 起恢复 Wi-Fi）；此期间分享《晴天》《Timber》《The Saltwater Room》《シグナル》四首已缓存/正在播放歌均直接成功（系统分享面板出现音频文件）。
   - T105 回归：0:38 更多菜单只有「分享」；6:19.5 心动模式多「不感兴趣」。T108 回归：已下载《当你》《同桌的你》直接分享成功（28.6 MB / 10.9 MB）。
   - 未在本次录屏单独复测：T118 未缓存被拦（r47 截图 `device/r47-manual-share-wifionly-rejected-t284.png` + 单测 `testUncachedShareStillBlockedByWifiOnlyOnCellular`）、卡片发送（模拟器 UI 用例 109 通过）、T107 聆听中切后台/T109-T110 其它识曲动作（沿用 r47/r63/r65/r67 真机证据，本轮未改这些代码路径）。
 
@@ -73,6 +73,9 @@
 - 封面清晰度：样张里「爱情转移」封面取自 r65 真机截图（约 676px），质量受来源限制；App 内取图上限 1024px。
 - 字体子集不含繁体扩展区（Big5 一级常用已含）；极少数生僻/繁体字会由系统字体兜底（不崩）。
 - T78 锁屏/来电/耳机路由、T76 真实 34 首整批无损升级、T90 全库单次预取未补完（429 停批）等历史缺口保留（缺硬件/源侧限制）。
+
+- 已知文案遗留（不阻断本轮、下轮改）：分享面板副标题 `ShareCopy.cardHint` 仍写「以封面为主视觉，生成一张纸色卡片」，与 D2a 深色黑胶卡不符（功能裁判 round1/round2 指出；plan §6 已记，本轮不改产品代码以保持 r71 指纹）。
+- T122 未在 r71 单独复测的分支：暂停态 seek、锁屏拖动（同一 reducer 路径由单测覆盖；r71 验证的是播放中拖动）。
 
 ## 6 KB
 
@@ -86,7 +89,7 @@
 - **ui-targeted 53171590617（21 条）：19 passed / 2 failed（慢 runner 分享面板等待超时）** → `fd456d6b` 加宽等待+重试（KB-0057 追加）→ 定向重跑 **53177096257 success（2/0）**；两条都通过，卡片预览截图已取回。21 条在当前依赖上全部有 PASS（19 条在全跑、2 条在重跑）。
 - **r71 真机录屏 + 锁屏截屏已由老板 2027-01-02 09:48–09:49 发交付群并逐帧核对通过**（`device/r71-manual-verification.md`、`device/r71-manual/`）→ T105–T110/T114/T116–T118/T120/T122 的 r71 真机项全部收口。
 - **2027-01-02 09:16 r71 候选包已发飞书交付群**（老板要求）：文件消息 `om_x100b7cb0b173b8a0b13add6cdc5e71e`（群内显示名 `JZ-Music-v2.5.27-34-r71-ios-unsigned.ipa`，10,754,376 B，md5 `FCE8C46582A765020094FC4C5357DC54`）+ 说明卡片 `om_x100b7cb0b10844a0b4a6512cb3ff542`；已用 `lark_fetch.py` 复核文件名/大小。记录见 `delivery/group-send-r71.md`。
-- 已交付：双裁判 round1 证据裁判 FAIL 的 5 条 must_fix 已修（manifest 重建、ui-targeted #108 head 改 1df36063、创建 Release v2.5.27、manifest 脚本动态读 HEAD、README 残留引用清理）；功能裁判 round1 PASS；round2 双裁判复核后见 `judge/verdict-evidence.json`、`judge/verdict-functional.json`；Release v2.5.27 + main 已更新；台账 T105–T110/T114/T116–T118/T120/T122 标 done。
+- 已交付：round1 证据裁判的 5 条 must_fix 已修（manifest 重建、ui-targeted #108 head 改 1df36063、创建 Release v2.5.27、manifest 脚本动态读 HEAD、README 残留引用清理）；round2 证据裁判的 5 条（锁屏截屏 sha256 位数、HANDOFF 表述与排除、device 判据 T118 分支、台账状态表述、QUICKSTART 版本文字）已修；功能裁判 round1/round2 均 PASS；最终双裁判判决见 `judge/verdict-evidence.json`、`judge/verdict-functional.json`；Release v2.5.27 + main 已更新。
 
 ## 8 发布
 
