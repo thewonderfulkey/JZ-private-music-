@@ -1,0 +1,815 @@
+{
+ "round": "v3-M8-26",
+ "generated_at": "2027-01-02T09:21:11Z",
+ "branch": "fix/m811",
+ "head_at_build": "7403bbf2",
+ "version": "2.5.28 (35)",
+ "base_commit": "74b4d21e",
+ "product_commit": "f3d2e756",
+ "note": "r74 = 2.5.28 (35) f3d2e756：T123 下载 Tab 首屏分页（首屏 8→80→+24，681 行不再首帧全量）；T124 身份两类问题重做（跨语言/括号别名同录音=同一首；不同歌手/不同版本/现场专辑=不同录音；搜索/收藏/补源/缓存/下载统一 IdentityEngine，正反例测试 + G38）；T125 KB-0064 修复前范围判断规则；T126 切 Tab 更卡修复（收藏心形热路径 FavoriteIdentityIndex + 下载页 body 单次排序 + G36/G38 锚点，KB-0065）。r73（0c2c60e2，T126 前候选）与 r72（15786916，T124 第一轮错误方向）作废。",
+ "task": "T123 下载 Tab 延迟；T124 同名歌曲身份两类问题；T125 修复前范围判断规则入库；T126 r73 切 Tab 更卡修复。",
+ "criteria": [
+  {
+   "id": "T123-download-tab-paging",
+   "ok": true,
+   "detail": "T123 根因=v3 重写丢失旧版下载页首屏分页（681 行一次进 List 首帧；旧版 v2.4.53 真机 perf 80 行 0.5–0.8s）；修法=JZCore 唯一 DownloadListPaging（firstFrame 8 / fillTarget 80 / fillChunk 4 / pageStep 24）+ DownloadQueries.displayOrdered + DownloadsScreen 窗口渲染/DownloadLoadMoreRow/懒挂载/去行级 .id/定位扩窗 + G36 R16 锚点/红例。回归：DownloadPagingTests 6 + UI testLargeLibraryPagingFirstFrameAndLoadMore（681 夹具，首屏/触底第 102 行/搜索远行，日志打印 T123_TAB_SWITCH_SECONDS）+ 既有 DownloadsUITests；本地全量 2045/0；真机 r73 录屏见下载页 683 首正常显示（切 Tab 过渡冻结已由 T126 修复）。",
+   "evidence": [
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadPaging.swift",
+    "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+    "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/DownloadPagingTests.swift",
+    "ios-v3/UITests/DownloadsUITests.swift",
+    "tools/gates/g36_m8_10_contracts.py",
+    "evidence/v3-M8-26/device/r73-manual/01-download-tab-683-songs.jpg"
+   ]
+  },
+  {
+   "id": "T124-identity-two-classes",
+   "ok": true,
+   "detail": "T124 按老板 13:25 的两类规则重做（不是 LilaS 单例特判）：① 不同歌手/不同版本（标题+专辑版本类，含 Live 2023 专辑里歌名只写 LilaS）→ sameRecording=false，搜索/收藏分开，补源/缓存/下载不互串；② 同歌手跨语言/括号别名（たかはしほのか ↔ Honoka Takahashi、瑞葵(mizuki)）且同一录音 → sameRecordingExactTitle 合并/收藏去重/补源缓存复用。IdentityEngine 别名组（toLatin/换序/括号别名/role 词过滤/集合覆盖）、classifyVersion(title:album:)、对称 sameRecording、严格 sameRecordingExactTitle、移除 bridging；SearchMerge/StreamEngine/SearchRescue/CoverRules/LibraryModels/LibraryStore/FavoriteModel 统一走唯一引擎。新增正反例测试 9 条；本地全量 2045/0；G38 契约+考试；真机 r73 录屏核对（收藏只剩一条 LilaS 04:05、搜 lilas 原版一条 + 其它版本/歌手保留、播放 QQ 原版たかはしほのか）。",
+   "evidence": [
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/Identity.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/FavoriteIdentityIndex.swift",
+    "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/FavoriteIdentityIndexTests.swift",
+    "docs/knowledge/paths/KB-0065-list-hot-path-identity-favorite-lookup.md",
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/IdentityBaseTitle.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift",
+    "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/LibraryModels.swift",
+    "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoriteModel.swift",
+    "docs/knowledge/paths/KB-0063-identity-shared-project-different-vocalists.md",
+    "evidence/v3-M8-26/device/r73-manual-verification.md",
+    "evidence/v3-M8-26/device/r73-manual/02-favorites-one-lilas.jpg",
+    "evidence/v3-M8-26/device/r73-manual/03-search-lilas-list.jpg",
+    "evidence/v3-M8-26/identity/README.md",
+    "evidence/v3-M8-26/identity/qq-search.json",
+    "evidence/v3-M8-26/identity/netease-search.json"
+   ]
+  },
+  {
+   "id": "rule-fix-scope-in-kb",
+   "ok": true,
+   "detail": "老板 13:46 指示任何修复前先判断小范围实例问题还是一类问题；一类问题从底层/共享引擎修，禁止按实例特判。KB-0064 新增，AGENTS §0-H 与 private-music-dev-loop 同步；T124/T126 按此规则归类（均为一类问题）；index 65 张。",
+   "evidence": [
+    "docs/knowledge/paths/KB-0064-fix-scope-instance-vs-class.md",
+    "docs/knowledge/index.json",
+    "AGENTS.md"
+   ]
+  },
+  {
+   "id": "T126-list-hot-path",
+   "ok": true,
+   "detail": "T126（老板 2027-01-02 14:5x r73 录屏「最新包2.5.28切换到tab页更卡了」）：录屏逐帧实测 00:03.50–00:03.77「发现→下载」过渡冻结在叠加帧 0.27s（连续 8 帧帧差 ≈0.01）。根因（一类问题）=T124 把 FavoriteModel.isFavorite(track) 改成逐行构造 RecordingRef（classifyVersion 扫标题+专辑）+ identityKey + sameRecordingExactTitle（改前 O(1)），T123 首屏补行 8→80（每拍 +4，18 拍）让下载页 body 连算 18 次且 listContent 每 body 读 5–6 次 sortedVisibleItems（每次 displayOrdered 重排 683 首 + 分组）。修法=新增 JZCore FavoriteIdentityIndex（歌名核心先分桶；桶命中才构造 RecordingRef 并走唯一 sameRecordingExactTitle；TrackID+元数据指纹记忆）+ FavoriteModel 只走索引 + DownloadsScreen listContent 每 body 只算一次 ordered/paged/sections/hasMore + scheduleFill 只做常量前置闸；FavoriteIdentityIndexTests 7 + G38/G36 锚点/红例；KB-0065。WSL release 微基准（683 首 + 21 条收藏）：逐行心形补行 8→80 共 792 次 46.79ms → 0.43ms；6 次 displayOrdered(683) 6.91ms → 1 次 1.25ms。",
+   "evidence": [
+    "ios-v3/Packages/JZCoreKit/Sources/JZCore/FavoriteIdentityIndex.swift",
+    "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoriteModel.swift",
+    "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+    "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/FavoriteIdentityIndexTests.swift",
+    "docs/knowledge/paths/KB-0065-list-hot-path-identity-favorite-lookup.md",
+    "evidence/v3-M8-26/t126/README.md",
+    "evidence/v3-M8-26/t126/perf-before-after.log",
+    "evidence/v3-M8-26/t126/perf-bench.swift",
+    "evidence/v3-M8-26/device/r73-manual-verification.md",
+    "evidence/v3-M8-26/device/r73-manual/07-tab-switch-frozen-composite-3.50s.png",
+    "evidence/v3-M8-26/device/r73-manual/08-tab-switch-snaps-3.77s.png"
+   ]
+  },
+  {
+   "id": "local-tests-gates-kb",
+   "ok": true,
+   "detail": "WSL 全量 2045 tests / 0 failures（含 T123 6 + T124 9 + T126 7 新测试）；gates 34 道 + 34 场考试 = 68 项全绿（629.1s，含 G38/G36 T126 锚点与红例）；kb.py check 65 张。日志见 local/。",
+   "evidence": [
+    "evidence/v3-M8-26/local/gates-0c2c60e2.log",
+    "evidence/v3-M8-26/local/gates-t126.log",
+    "evidence/v3-M8-26/local/kb-check-t126.log",
+    "evidence/v3-M8-26/local/kb-check.log",
+    "evidence/v3-M8-26/local/swift-test-0c2c60e2.log",
+    "evidence/v3-M8-26/local/swift-test-t126.log",
+    "tools/dev/test_baseline.txt",
+    "docs/knowledge/index.json"
+   ]
+  },
+  {
+   "id": "final-package-ci",
+   "ok": true,
+   "detail": "r74 = 2.5.28 (35) / 产品提交 f3d2e756：JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa 10798985 B sha256 feb4952482b614c2b2726bcdd1c4a0b1e3b9023beb9e5c7981e952c6719933a5，audit 17/17，主二进制 sha256 b394a768c95691ecc2e8407a315bf83997a1d90bc767a62e619607bf302cd6f6（≠ r73 的 27e67ce9…）；fast-ipa #74（run 53267422731）success；verify-fast #127（run 53267417699）success（logic 2045/0）；ui-targeted #115（run 53267427441）success（scope DownloadsUITests FavoritesUITests）。旧 r73（0c2c60e2，T126 前候选）与 r72 作废不出交付。",
+   "evidence": [
+    "evidence/v3-M8-26/ipa/fast-ipa-f3d2e756/out/JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa",
+    "evidence/v3-M8-26/ipa/fast-ipa-f3d2e756/build/ipa-audit.json",
+    "evidence/v3-M8-26/ci/fast-ipa-74-run.json",
+    "evidence/v3-M8-26/ci/fast-ipa-74-jobs.json",
+    "evidence/v3-M8-26/ci/verify-fast-127-run.json",
+    "evidence/v3-M8-26/ci/verify-fast-127-jobs.json",
+    "evidence/v3-M8-26/ci/ui-targeted-115-run.json",
+    "evidence/v3-M8-26/ci/ui-targeted-115-jobs.json"
+   ]
+  },
+  {
+   "id": "ui-targeted-t123-t126",
+   "ok": true,
+   "detail": "ui-targeted #115（head f3d2e756，scope DownloadsUITests FavoritesUITests）成功；覆盖 T123 681 首分页 UI（补行/触底继续加载/搜索远行）与收藏心形/去重相关 UI；日志见 ci/logs-ui-115/（含 T123_TAB_SWITCH_SECONDS）。",
+   "evidence": [
+    "evidence/v3-M8-26/ci/logs-ui-115/plan-job.txt",
+    "evidence/v3-M8-26/ci/logs-ui-115/ui-targeted-job.txt",
+    "evidence/v3-M8-26/ci/ui-targeted-115-run.json"
+   ]
+  },
+  {
+   "id": "device-r73-manual-verification",
+   "ok": true,
+   "detail": "老板装 r73（2.5.28 (35) 0c2c60e2 候选）后发交付群录屏（01-02 14:51:57，65.43s，sha256 c570ae80…62c2）：T124 真机验证（收藏 21 首只剩一条 LilaS 04:05 ♥、搜 lilas 原版一条 + 其它版本/歌手保留、播放 QQ 原版たかはしほのか/FLAC 1751kbps）；同一录屏暴露 T126（切下载 Tab 过渡冻结 0.27s）并已修复。**最终包 r74 按老板 15:0x 指示只出一个最终包、未再由老板真机复测**（r73 不再交付）。",
+   "evidence": [
+    "evidence/v3-M8-26/device/r73-manual-verification.md",
+    "evidence/v3-M8-26/manual-test-r73.md"
+   ]
+  },
+  {
+   "id": "docs-consistency",
+   "ok": true,
+   "detail": "CHANGELOG v2.5.28 条目、README/RELEASE/QUICKSTART/FAQ/ARCHITECTURE/ios-v3 README 切到 2.5.28 (35)/r74/2,045/34；delivery/release-notes.md 与 github-release.json 记录 Release v2.5.28（唯一 r74 IPA）；docs/dev/HANDOFF.md 每轮交接重写，列入 moving_docs_excluded 不参与哈希。",
+   "evidence": [
+    "README.md",
+    "CHANGELOG.md",
+    "docs/README.md",
+    "docs/RELEASE.md",
+    "docs/QUICKSTART.md",
+    "docs/FAQ.md",
+    "ios-v3/README.md",
+    "docs/dev/v3-M8-26-plan.md",
+    "evidence/v3-M8-26/delivery/release-notes.md"
+   ]
+  }
+ ],
+ "ci": {
+  "verify_fast": {
+   "run": 127,
+   "id": 53267417699,
+   "conclusion": "success",
+   "head": "f3d2e75",
+   "jobs": [
+    {
+     "name": "adapters（适配器 14 条 + 假绿自检）",
+     "conclusion": "success"
+    },
+    {
+     "name": "logic（swift test + 测试数基线）",
+     "conclusion": "success"
+    },
+    {
+     "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）",
+     "conclusion": "success"
+    }
+   ]
+  },
+  "fast_ipa": {
+   "run": 74,
+   "id": 53267422731,
+   "conclusion": "success",
+   "head": "f3d2e75",
+   "jobs": [
+    {
+     "name": "fast-ipa（device Release + 版本/嵌入闸）",
+     "conclusion": "success"
+    }
+   ]
+  },
+  "ui_targeted": {
+   "run": 115,
+   "id": 53267427441,
+   "conclusion": "success",
+   "scope": "DownloadsUITests FavoritesUITests",
+   "head": "f3d2e75",
+   "jobs": [
+    {
+     "name": "plan（改动 → 受影响 UI 类）",
+     "conclusion": "success"
+    },
+    {
+     "name": "ui-targeted（受影响子集）",
+     "conclusion": "success"
+    }
+   ]
+  }
+ },
+ "ipa": {
+  "final_r74": {
+   "file": "evidence/v3-M8-26/ipa/fast-ipa-f3d2e756/out/JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa",
+   "bytes": 10798985,
+   "sha256": "feb4952482b614c2b2726bcdd1c4a0b1e3b9023beb9e5c7981e952c6719933a5",
+   "main_binary": {
+    "bytes": 25587832,
+    "sha256": "b394a768c95691ecc2e8407a315bf83997a1d90bc767a62e619607bf302cd6f6"
+   },
+   "audit": "evidence/v3-M8-26/ipa/fast-ipa-f3d2e756/build/ipa-audit.json",
+   "commit": "f3d2e756",
+   "ci_run": "fast-ipa #74 / run 53267422731",
+   "signed_install": "最终包 r74（老板 15:0x：只出最终包）；r73（0c2c60e2）与 r72（15786916）作废"
+  },
+  "history": "r72 = 2.5.28 (35) 15786916（T124 第一轮错误方向）作废；r73 = 2.5.28 (35) 0c2c60e2（T126 前候选，切 Tab 更卡）作废；r74 = 2.5.28 (35) f3d2e756 为最终包；r71 = 2.5.27 (34) 1df36063 为上一已验证手动包。"
+ },
+ "device": {
+  "udid": "手机离线（老板手里）",
+  "model": "iPhone 15",
+  "ios": "27.2.1",
+  "r73_candidate": "老板 2027-01-02 14:51:57 交付群录屏（65.43s，540×1168，sha256 c570ae8009eaed38f75c7207e3eb98fe47be217a0439b86e51bf303d9d2362c2）：T124 别名合并/搜索保留/播放验证通过；暴露 T126（切下载 Tab 冻结 0.27s）",
+  "installed_final": "r74 最终包未由老板真机复测（老板 15:0x：先不用出过程包，所有台账问题做完后只出一个最终包）",
+  "evidence": "evidence/v3-M8-26/device/r73-manual-verification.md",
+  "frames": "evidence/v3-M8-26/device/r73-manual/",
+  "note": "r73 真机录屏核对见 device/r73-manual-verification.md；旧 r71 证据在 evidence/v3-M8-25/device/。"
+ },
+ "judge_evidence": null,
+ "judge_functional": null,
+ "judge_history": [],
+ "delivery": {
+  "github_release": {
+   "created_at": "2027-01-02T09:21:05+00:00",
+   "repo": "thewonderfulkey/JZ-private-music-",
+   "tag": "v2.5.28",
+   "target_commitish": "f3d2e7560f997c60a71219378e061ecbba326bfe",
+   "release_id": 507437333,
+   "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.28",
+   "upload_url": "https://uploads.github.com/repos/thewonderfulkey/JZ-private-music-/releases/507437333/assets{?name,label}",
+   "name": "JZ 音乐助手 v2.5.28（build 35）· iOS v3 重构版",
+   "assets": [
+    {
+     "id": 988740812,
+     "name": "JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa",
+     "size": 10798985,
+     "browser_download_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/download/v2.5.28/JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa",
+     "sha256": "feb4952482b614c2b2726bcdd1c4a0b1e3b9023beb9e5c7981e952c6719933a5",
+     "bytes": 10798985
+    }
+   ],
+   "assets_after": [
+    "JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa"
+   ],
+   "repo_about": {
+    "description": "JZ 音乐助手 · iOS 重构版（v3）：QQ / 网易云 / 酷我 / 酷狗 四家曲库的搜索、身份闸、取流验真、播放、歌词、下载与本地库；Swift 6 + SwiftUI + SwiftPM 分层架构。",
+    "topics": [
+     "architecture",
+     "ios",
+     "ios-app",
+     "music-player",
+     "swift",
+     "swift6",
+     "swiftpm",
+     "swiftui"
+    ]
+   }
+  },
+  "status": "recorded"
+ },
+ "residuals": [
+  "最终包 r74 未再由老板真机复测（老板 15:0x 要求只出最终包）；T126 修复证据=WSL 微基准 + G38/G36 锚点/红例 + UI targeted 新 head（t126 记录）。",
+  "T124 Live 2023 版本在不同平台标题/歌手写法可能不同；当前按保守规则（宁可不合并/不补源不串音）处理；r73 录屏未点开 Live 版播放/下载。",
+  "Live 版未做真实取流/下载请求（低频红线）；真实平台只读元数据在 identity/。",
+  "r72（15786916）T124 第一轮错误方向、r73（0c2c60e2）T126 前候选均作废，不发布。",
+  "历史缺口 T78 锁屏/来电/耳机路由、T76 真实 34 首整批无损升级、T90 全库单次预取未补完（429 停批）等保留（缺硬件/源侧限制）。"
+ ],
+ "docs": [
+  "README.md",
+  "CHANGELOG.md",
+  "docs/README.md",
+  "docs/ARCHITECTURE.md",
+  "docs/QUICKSTART.md",
+  "docs/RELEASE.md",
+  "docs/FAQ.md",
+  "ios-v3/README.md",
+  "docs/dev/v3-M8-26-plan.md",
+  "docs/requirements/2026-01-02-下载Tab分页与同名歌曲取流身份.md",
+  "AGENTS.md",
+  "docs/knowledge/README.md",
+  "docs/knowledge/index.json"
+ ],
+ "files": [
+  {
+   "path": "evidence/v3-M8-26/ci/fast-ipa-73-jobs.json",
+   "bytes": 3724,
+   "sha256": "5a7ac4b975e556b647d543f70f5df23a0b45f1d90fe089f730f0f4c26cdef630"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/fast-ipa-73-run.json",
+   "bytes": 15104,
+   "sha256": "a5536ca715b1327b06bcf823e75cc20ba73a3acd3915b07e785be9c1fe20aa4f"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/fast-ipa-74-jobs.json",
+   "bytes": 3726,
+   "sha256": "6365c9f77ed309f7ced534ddedef11259229f6e14cd795616a0256b32c520b47"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/fast-ipa-74-run.json",
+   "bytes": 15146,
+   "sha256": "847ae6d26a1232ca1a82350bcf3c72f9acc3ed95f58b767a15fce1a0e0f9e0a4"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/logs-ui-115/plan-job.txt",
+   "bytes": 18095,
+   "sha256": "4fc366b81c19ce2548c21b4f574f4470ececcf11a1793b09d368ef6d98cc2525"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/logs-ui-115/ui-targeted-job.txt",
+   "bytes": 87947,
+   "sha256": "9a34d9ef3a9dc501f716218e220b6df306a7682c1f11ec6f9f8d9d870b189825"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/ui-targeted-115-jobs.json",
+   "bytes": 6284,
+   "sha256": "1623391484014d2abc40713bee5344b20a442bfc6968796185554b63e84bddd2"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/ui-targeted-115-run.json",
+   "bytes": 15156,
+   "sha256": "4b8b9bee760ddc0f5949e6965d3cdea1c5039160196556d1ce04a23b130e4f44"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/verify-fast-126-jobs.json",
+   "bytes": 9263,
+   "sha256": "fe2659387c58e06146c5a97c796cf0bc049f37cfda1af213dcd06b5e8911f5d6"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/verify-fast-126-run.json",
+   "bytes": 15114,
+   "sha256": "4c6758f3205db30558ec759e7d810c2f7885a2c47b7e0c94158ba12b506b07b8"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/verify-fast-127-jobs.json",
+   "bytes": 9265,
+   "sha256": "caa33583f6f795035f1d387dd45600188ef4538108f72776ad5c7076a1ab3d0d"
+  },
+  {
+   "path": "evidence/v3-M8-26/ci/verify-fast-127-run.json",
+   "bytes": 15156,
+   "sha256": "898a6203a3cc6c239e43ae523c39039f12517290aca40e16d8eb281338d0c083"
+  },
+  {
+   "path": "evidence/v3-M8-26/delivery/github-release.json",
+   "bytes": 1361,
+   "sha256": "a4744eb7c280ef5671015724ea90adc7a56c98780164bee0c1340c54991303d7"
+  },
+  {
+   "path": "evidence/v3-M8-26/delivery/group-send-r73.md",
+   "bytes": 1527,
+   "sha256": "bc5714084408ca30bc6eb1f4057552e8da42dc4c8d890819ed184041f3d6c7da"
+  },
+  {
+   "path": "evidence/v3-M8-26/delivery/release-notes.md",
+   "bytes": 3940,
+   "sha256": "7fae57f92c39e48effee13e81e93384d18fdc61769e7ab2c0eb9d2def2246f88"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/01-download-tab-683-songs.jpg",
+   "bytes": 58637,
+   "sha256": "91b2314e9fee61da99902d239803f0602b488be06216186542087d5fa8312f90"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/02-favorites-one-lilas.jpg",
+   "bytes": 63861,
+   "sha256": "427623f8e7dc6aef697749c87a05a8c0e02e2805dce749ae7d8577f430726043"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/03-search-lilas-list.jpg",
+   "bytes": 65551,
+   "sha256": "4136ba22d09a0d3912f2eef4c10e545ba754368f2cfe4ade46f262c60e25addf"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/04-player-lilas.jpg",
+   "bytes": 80888,
+   "sha256": "8099c6be1f6ddf43779f9c20acfe8ae251ba69563c393ecc66c2fc4300a94bee"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/05-search-lilas-mizuki.jpg",
+   "bytes": 80640,
+   "sha256": "8ae3dcb2d7ca6b34a584a1e5961e984b45bfc181f5f47b5a1a62d594e34f81e0"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/06-favorites-after-return.jpg",
+   "bytes": 70311,
+   "sha256": "b08e2d8f4ced6fbf3badf45eba800928031c2da87d1646a65ebaf03cca98e077"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/07-tab-switch-frozen-composite-3.50s.png",
+   "bytes": 343731,
+   "sha256": "f537b9c573bd025d7faf7fd2310b1c142c48a3024de3eed188d94d1ecce2f789"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/08-tab-switch-snaps-3.77s.png",
+   "bytes": 220863,
+   "sha256": "b67ba324047f76b7a6fdbb6872738eff0452e990b034c983ce8f0adbd10157df"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual/09-tab-switch-3.2-4.1s-sheet.jpg",
+   "bytes": 155950,
+   "sha256": "c94795a226206f90af2d8e79455a5b3c6ab28a69a36aa9194c194f93c7d246cd"
+  },
+  {
+   "path": "evidence/v3-M8-26/device/r73-manual-verification.md",
+   "bytes": 4589,
+   "sha256": "d103b3d11bb0895375a11c3618188bd48be163a8b0cb78bffdbaaecdb86e10b3"
+  },
+  {
+   "path": "evidence/v3-M8-26/identity/netease-search-live.json",
+   "bytes": 29036,
+   "sha256": "14688077552d06b4724f6f78eb1a358a4745e40249f35490481ae6e8ae53d214"
+  },
+  {
+   "path": "evidence/v3-M8-26/identity/netease-search.json",
+   "bytes": 25538,
+   "sha256": "32b4d3791a717ad965c8b5504e35e7c4740035483a26e4cd7a064ca903fb577f"
+  },
+  {
+   "path": "evidence/v3-M8-26/identity/qq-search-live.json",
+   "bytes": 28918,
+   "sha256": "b73443903d96d606e5f2b831f05578a6baeea794eddd4d113fbb110f85467590"
+  },
+  {
+   "path": "evidence/v3-M8-26/identity/qq-search.json",
+   "bytes": 31773,
+   "sha256": "5285dedf7b45dc44a3e583b57e33eec1361427c6b39dcc2239241dd6dddb898d"
+  },
+  {
+   "path": "evidence/v3-M8-26/identity/README.md",
+   "bytes": 3944,
+   "sha256": "b18f65fc6bced2ad26d7b5622d6429134990879305800a196a23ace60e97794f"
+  },
+  {
+   "path": "evidence/v3-M8-26/ipa/fast-ipa-0c2c60e2/build/ipa-audit.json",
+   "bytes": 2654,
+   "sha256": "cc74271f9fae697c4ab04e93a51d343cf8191f3a2b3d0e8b16c6abe4962c0c12"
+  },
+  {
+   "path": "evidence/v3-M8-26/ipa/fast-ipa-0c2c60e2/out/JZ-Music-v2.5.28-0c2c60e-r73-ios-unsigned.ipa",
+   "bytes": 10790229,
+   "sha256": "69521a00817136a6087553156576b17bffcc00ae165998364415abf7db555a1c"
+  },
+  {
+   "path": "evidence/v3-M8-26/ipa/fast-ipa-f3d2e756/build/ipa-audit.json",
+   "bytes": 2654,
+   "sha256": "6654efa9412209a7606bb0f9e586b91a40a93dab98373f88dec230260b0ff893"
+  },
+  {
+   "path": "evidence/v3-M8-26/ipa/fast-ipa-f3d2e756/out/JZ-Music-v2.5.28-f3d2e75-r74-ios-unsigned.ipa",
+   "bytes": 10798985,
+   "sha256": "feb4952482b614c2b2726bcdd1c4a0b1e3b9023beb9e5c7981e952c6719933a5"
+  },
+  {
+   "path": "evidence/v3-M8-26/local/gates-0c2c60e2.log",
+   "bytes": 4593,
+   "sha256": "ae2ef2e318da8bf538aec8cb0f77211858315df2c5cada3e189a7b098e3901f6"
+  },
+  {
+   "path": "evidence/v3-M8-26/local/gates-t126.log",
+   "bytes": 4593,
+   "sha256": "292d0700d676e1e4ecf5d9f8f4dacdaa68783e4eda784f4536a9efc87dfeba6c"
+  },
+  {
+   "path": "evidence/v3-M8-26/local/kb-check-t126.log",
+   "bytes": 85,
+   "sha256": "a884270ed4910fca2ee9f8b652ee1d830c74e321edeb5ae6711041a7b31f630a"
+  },
+  {
+   "path": "evidence/v3-M8-26/local/kb-check.log",
+   "bytes": 85,
+   "sha256": "0f18302ee0d0abac77c5d7c5d955f7502d5a9a047d2dea9c061afbc339ea5404"
+  },
+  {
+   "path": "evidence/v3-M8-26/local/swift-test-0c2c60e2.log",
+   "bytes": 458930,
+   "sha256": "cc9f0f4b2954c2129dbd09e141ccb482f08cac4874de92fca836a9b94723de52"
+  },
+  {
+   "path": "evidence/v3-M8-26/local/swift-test-t126.log",
+   "bytes": 545780,
+   "sha256": "97733f19bb850a9598ab3c7bad99e7d05f06fcec43c3778526956aedaaf043cb"
+  },
+  {
+   "path": "evidence/v3-M8-26/manual-test-r73.md",
+   "bytes": 3901,
+   "sha256": "0e7984d6daa7d3ce883611e5d553a59a30869bb230de0ee8649d65d6c86a12b9"
+  },
+  {
+   "path": "evidence/v3-M8-26/README.md",
+   "bytes": 9596,
+   "sha256": "a2624d73a611967b9aaadb801a5fe4063cc1ceacc0e9ae23bd09c37ff6498eb8"
+  },
+  {
+   "path": "evidence/v3-M8-26/scripts/build_manifest.py",
+   "bytes": 23087,
+   "sha256": "b89747498d51698ff2a9e396c0d764c375912d8ec3b68ec3fbeb44a5ef73feef"
+  },
+  {
+   "path": "evidence/v3-M8-26/t126/perf-before-after.log",
+   "bytes": 611,
+   "sha256": "810f3e6d6d3f89cdda6c3c7d446f0933d33759ad9c69c746b1761eb4b531eb89"
+  },
+  {
+   "path": "evidence/v3-M8-26/t126/perf-bench.swift",
+   "bytes": 4418,
+   "sha256": "0562cbf88a94d06f8fecb35aae2417016825ab40b0215039c07d9843694c67ea"
+  },
+  {
+   "path": "evidence/v3-M8-26/t126/perf-Package.swift",
+   "bytes": 361,
+   "sha256": "4813e09c3fb83fe5906699317b5bf24bfb6489e8aa65b76456c05d338f3f1099"
+  },
+  {
+   "path": "evidence/v3-M8-26/t126/README.md",
+   "bytes": 3995,
+   "sha256": "d96c49ac68b36877a15494ae81dce9966d6e36edb3c8d567270c1b8000d10df9"
+  },
+  {
+   "path": "README.md",
+   "bytes": 30210,
+   "sha256": "be3cc0f3186b9cfd3788861ca1fc3347322eedbb8201cc0fe6f945cf0d044493"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "bytes": 764214,
+   "sha256": "a4ea7bb1a50ee19f2989faa196ad10d7075a2cc1c00c8612515769fc8b413d16"
+  },
+  {
+   "path": "docs/README.md",
+   "bytes": 2637,
+   "sha256": "fc76314d1c24c2491e9838761b664bdfe7236b199f9e7bf8872315147f6df329"
+  },
+  {
+   "path": "docs/ARCHITECTURE.md",
+   "bytes": 12148,
+   "sha256": "535896a10767c7def576fbb57364007a2a57066137b5f6bee9b91d66d3cdff79"
+  },
+  {
+   "path": "docs/QUICKSTART.md",
+   "bytes": 4596,
+   "sha256": "36993126183b4ed0ef5a7db9275c422f1456dd802db858da7e7f1f09595843c7"
+  },
+  {
+   "path": "docs/RELEASE.md",
+   "bytes": 4670,
+   "sha256": "67063b2c7b586d203ea5eb9e6f5f27e9c9c45ef154127c9d2663b8a1a98097cf"
+  },
+  {
+   "path": "docs/FAQ.md",
+   "bytes": 6405,
+   "sha256": "2cd10749c96f8d871d3466a5be2680c050d6e41e79a1debc759622a5c5ce2f29"
+  },
+  {
+   "path": "ios-v3/README.md",
+   "bytes": 2113,
+   "sha256": "5019d5964783ac5cd2c39a0764dbb87769b69281afbd333c7173a2301fa154ca"
+  },
+  {
+   "path": "ios-v3/App/Version.xcconfig",
+   "bytes": 56,
+   "sha256": "4c2d092de56a700b35f501964c3f96dd98d75af73584df018645231d2689f616"
+  },
+  {
+   "path": "docs/dev/v3-M8-26-plan.md",
+   "bytes": 19440,
+   "sha256": "52f111137c86ec0afb9377fac60045d30df9804f287a3c7878231b01a2ab8f1e"
+  },
+  {
+   "path": "docs/requirements/2026-01-02-下载Tab分页与同名歌曲取流身份.md",
+   "bytes": 8317,
+   "sha256": "38eea55d310270529898435ea89a218769bb091476bd2f75de7139099ac8f9a0"
+  },
+  {
+   "path": "AGENTS.md",
+   "bytes": 21971,
+   "sha256": "607ee7deefb05b3d449a04f62a92b991e437f3b039396c2b8cd8cb7f53822e71"
+  },
+  {
+   "path": "docs/dev/HANDOFF-TEMPLATE.md",
+   "bytes": 3558,
+   "sha256": "0bc6547db57c92856726c4733a815d56fd24ca91c19baa43068cc5bdc8f10520"
+  },
+  {
+   "path": "docs/knowledge/README.md",
+   "bytes": 13198,
+   "sha256": "0a0344f702e5b42583b2f005624d39102c7ed4bd54293ff03b3fd408254f12e2"
+  },
+  {
+   "path": "docs/knowledge/index.json",
+   "bytes": 107741,
+   "sha256": "2495bdf3f65a2550d7d69d6eb4fe00c8487e072ea4dbec3710b67d88df0f56f5"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0062-download-tab-first-frame-paging.md",
+   "bytes": 5260,
+   "sha256": "52365bfe9747e30bf4506185a3df6e244fc70d1fe82090a5ae20a08960429064"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0063-identity-shared-project-different-vocalists.md",
+   "bytes": 9100,
+   "sha256": "99eedb2ec634dd42941ef692af815658c1d4b7d5b7d0d1e4a40846bb2468bfd6"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0064-fix-scope-instance-vs-class.md",
+   "bytes": 7022,
+   "sha256": "057847a4d940c5e07ab5ccae8567ec0f02cfd552c23311fd437cc84add74a5da"
+  },
+  {
+   "path": "tools/dev/kb.py",
+   "bytes": 6432,
+   "sha256": "5d63bce802d73059b4d21114378f2c394e4e64f7e014bc521f71fd4607032a42"
+  },
+  {
+   "path": "tools/dev/kb_lib.py",
+   "bytes": 11926,
+   "sha256": "22b1ef25c4a8b005a351c5df52c953cfefde1774b8a1a7e1f7b82333abc3db70"
+  },
+  {
+   "path": "tools/gates/README.md",
+   "bytes": 217777,
+   "sha256": "cc32844cdb2bb1a801d3e18bbae17c81e78de187d5b1b1c9c3b4b8493601057a"
+  },
+  {
+   "path": "tools/gates/run_all.py",
+   "bytes": 8794,
+   "sha256": "f52af11f8684e1ecbf146b30a924daf7bed6aa0259386780a31e5aae1bf04fb3"
+  },
+  {
+   "path": "tools/gates/g38_identity_two_classes.py",
+   "bytes": 7514,
+   "sha256": "b1ce2640bcf1f61df549d763f9c053d2e82a029328dc48f667016a35dcef51cb"
+  },
+  {
+   "path": "tools/gates/g38_identity_two_classes_test.py",
+   "bytes": 8205,
+   "sha256": "87a884cc170ef23750e34e55572679c1dec2384283a795d800b700eb9e673dc4"
+  },
+  {
+   "path": "tools/dev/test_baseline.txt",
+   "bytes": 20019,
+   "sha256": "757a1f3c7a9f91ee021734a7077b0db72f5274d1171b81e954906487ea750ce9"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Identity.swift",
+   "bytes": 20424,
+   "sha256": "717e77b04bfb9b68ff34e8cb15bf17382a97cf731243a8e1389c7801a2d9ba9a"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/FavoriteIdentityIndex.swift",
+   "bytes": 2779,
+   "sha256": "dd44de84a66d588e224a29cab67b7ac76732a87e1621244ff360b3ef81c55f32"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/FavoriteIdentityIndexTests.swift",
+   "bytes": 5171,
+   "sha256": "351a9f27d2edb29a0899485f94b1034633313c824e6a09d61d70d791d5acde5b"
+  },
+  {
+   "path": "docs/knowledge/paths/KB-0065-list-hot-path-identity-favorite-lookup.md",
+   "bytes": 6021,
+   "sha256": "40b303c2f632845d18961ef766ed1be30b24a3deed226d12c74009752dfda2a2"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/IdentityBaseTitle.swift",
+   "bytes": 7332,
+   "sha256": "c86d6cce2144a34a74a94e977d9d0c5f93ad755d8f8c0ec6add4b0a8e7d876e5"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/DisplayedTrack.swift",
+   "bytes": 1076,
+   "sha256": "8be6f8891c453c27378d2866456abf71da5786a90230d1495edf962e0e4acc2f"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadPaging.swift",
+   "bytes": 3073,
+   "sha256": "c57a5480de8e3635b80df5aaa8e65769342b761241cdbbe67ca8308492331493"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift",
+   "bytes": 10409,
+   "sha256": "8596dd1944ffa3aa455ce1c99c2d1b77b787ed81f85336d3cb187fa236838963"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/IdentityPolicies.swift",
+   "bytes": 3221,
+   "sha256": "07eec24e6103a26f6db858a198c7aedd81d862a039370d0db4b78a92bed21bb8"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift",
+   "bytes": 11353,
+   "sha256": "423f33cd3413f398b6fb5330c22aa89c02f6cce1e1b10ec671b18c7aa95f3380"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/LibraryModels.swift",
+   "bytes": 8196,
+   "sha256": "65b421b6898232575a54241d74ab847cb8102ba8806bcbf1a2fd8d72439c7182"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/LibraryStore.swift",
+   "bytes": 14760,
+   "sha256": "3c45f6c4c74ea4e429bfacdd64a2c29780dc1d3d797eeefc566a517677b93202"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
+   "bytes": 4858,
+   "sha256": "f6576ac8a08b8506a0a109de477288d9210f7ddc5171371b219ded56a97703c7"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+   "bytes": 28811,
+   "sha256": "3aedf63f370ad852d4ec3d6ae188965836f8cf492eb21a095019a4a57be74d66"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Cover/CoverRules.swift",
+   "bytes": 10212,
+   "sha256": "ae1bfdb166f5dae812a819125649905b38a07a338d18f9c7ede9c785c404e5ab"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/LocalDedupe.swift",
+   "bytes": 1239,
+   "sha256": "730d0650f7774ed4cff08baa4452e6d4b012d533dad00734d53fde7693a6c98f"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoriteModel.swift",
+   "bytes": 3043,
+   "sha256": "fccbb8aca3e086f4842ec62b6d8cfa2dfdf3bb1a2626e0fae8a20cdfc918a60b"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+   "bytes": 26393,
+   "sha256": "5a87a3eabde45294cb34958231688de7e65848cf14cafa2d19a66e68d16d07ff"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadRow.swift",
+   "bytes": 12961,
+   "sha256": "d05730d9f8946a06b7b56414ce8106be16ce7d444fd488663f695d19dd810401"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadSupportViews.swift",
+   "bytes": 7895,
+   "sha256": "4660ebb4559bbf18daf6109eed9e2743cf5b99f6db4f2a6a58dca99d5de599c2"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadHeaderContainer.swift",
+   "bytes": 3937,
+   "sha256": "0b0dca4bb0bcfdf2fab0e50ab5d930839a5af89828cbe334331fde22e3225a35"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoritesScreen.swift",
+   "bytes": 19671,
+   "sha256": "73bd9e3594936535b4df8ed613b4c8c562eef1173fc261697348a77925a134f5"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchScreen.swift",
+   "bytes": 13972,
+   "sha256": "0f8d3dfbb49abee2bf6fbc8e899b7f8de768d85caf7a473f1dcdcae7267ed614"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/DownloadPagingTests.swift",
+   "bytes": 7219,
+   "sha256": "c65d49fb96482c43d3bf8e7b3ced4d145b067d59586dbc5264b867b58d122994"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/IdentityEngineTests.swift",
+   "bytes": 23685,
+   "sha256": "43c5395d9bf7b0b9fa7a01687eaf150ed7fc0a58442d146c93521273604ef19e"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/IdentityPoliciesTests.swift",
+   "bytes": 8616,
+   "sha256": "544cc13616974796a20a252aa33624d3786f2768430f8ffd7fa09f2a34fbd551"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchEngineTests.swift",
+   "bytes": 24953,
+   "sha256": "a339084cdd7384c07fef46f6194c25039203808a1b42b862aab1d8c9151c464b"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchRescueTests.swift",
+   "bytes": 12751,
+   "sha256": "4a41aa7a8e8d628468b62e17b93a42b1ec9f4372ac04bfe7e6f0eb61225b14f4"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
+   "bytes": 58316,
+   "sha256": "db5432951e97e5f75877ab58ebf186592399ee15eee86b8258f8c5a51d666ef7"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LibraryFavoritesTests.swift",
+   "bytes": 21378,
+   "sha256": "f738bdf0badb0c835d697bcdbd7afd03d99588cfc3bbfb6dfda9697aa42abf5b"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LocalDedupeTests.swift",
+   "bytes": 4664,
+   "sha256": "647d8e7f792a7393bbc76740d24ba680fc85e6481211c7641112e60018147351"
+  },
+  {
+   "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/CoverResolverTests.swift",
+   "bytes": 24459,
+   "sha256": "ed023ab040fb3037d52fc884c0205f97bce5087b010ea959e234c976eb04a155"
+  },
+  {
+   "path": "ios-v3/UITests/DownloadsUITests.swift",
+   "bytes": 39722,
+   "sha256": "7d71c0d6b6d492b20ddd32a2a5f22ac50dbc346bf7128e28968bc58358110e4c"
+  }
+ ],
+ "moving_docs_excluded": [
+  {
+   "path": "docs/dev/HANDOFF.md",
+   "reason": "每轮交接由 dsh-auto-handoff 重写；不纳入本轮冻结证据哈希，避免交接后 manifest 过期"
+  }
+ ]
+}
