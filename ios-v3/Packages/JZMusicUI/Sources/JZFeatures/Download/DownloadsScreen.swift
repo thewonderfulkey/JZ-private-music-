@@ -352,7 +352,7 @@ extension DownloadsScreen {
 
     /// 懒挂载：行第一次露脸时把长按菜单/左滑动作挂上（同一拍内合并，避免每行各触发一次整页重算）。
     private func armOnAppear(_ item: DownloadItem) {
-        let key = item.id.rawValue
+        let key = item.id.rawValue.uuidString
         guard !armedRows.contains(key) else { return }
         pendingArm.insert(key)
         guard !armFlushScheduled else { return }
@@ -369,7 +369,7 @@ extension DownloadsScreen {
     /// 行本体：已露过脸的行挂长按菜单与左滑动作；没露过脸的只有行本身（旧版 v2.4.53 口径）。
     @ViewBuilder
     private func pagedRow(_ item: DownloadItem) -> some View {
-        let key = item.id.rawValue
+        let key = item.id.rawValue.uuidString
         let row = DownloadRow(
             item: item,
             isEditing: model.isEditing,
