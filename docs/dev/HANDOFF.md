@@ -30,6 +30,7 @@
 - CI verify-fast 121（logic 2019/0）、fast-ipa 71（head 1df36063 → r71 audit 17/17）、ui-targeted 108（19/21）+109（2/0）；本地 gates 66/66、kb 61 张、min_tests=2019；r71 真机录屏+锁屏截屏核对通过；双裁判 round3 双 PASS；Release v2.5.27 id 507147777；证据 `evidence/v3-M8-25/`（manifest 474 files / 15 判据）。
 - 台账：T124 已新增（未完成 13 = T106–T110/T114/T116–T118/T120/T122（实际已完成待标 done，11 项）+ T123 + T124）。
 
+- **KB（2027-01-02）**：新增 KB-0062（下载 Tab 首屏分页/旧版迁移）、KB-0063（同名不同演唱者共享企划 token 身份误判）；index 63 张，kb.py check 通过。
 ## 5 允许改 / 未动 / 风险
 - 允许改（T123）：下载页加载/渲染层（JZCore DownloadPaging/DownloadQueries、DownloadsScreen/DownloadRow/DownloadSupportViews、DEBUG demo 夹具、单测/UI 用例/G36/基线）；不改下载主流程/状态机/记录与文件语义、组序、播放/身份引擎；旧线 `ios/` 只读；不换 LazyVStack。
 - 允许改（T124）：身份引擎/搜索补源/取流身份闸/下载选档身份闸 + 对应单测/闸/证据；不得改搜索去重口径把 T119/T121 两行合并掉（老板确认两首不同歌都要保留）；不得用放宽时长/重试/特判掩盖；影响面跨 Search/Stream/Download/Favorites 时先报。

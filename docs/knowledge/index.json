@@ -3389,6 +3389,90 @@
      "note": "新增：T114 三轮选型、D2a 黑胶落码规格、霞鹜文楷子集/入包/许可步骤、G12 令牌与防再犯"
     }
    ]
+  },
+  {
+   "id": "KB-0062",
+   "title": "下载 Tab 首屏分页（旧版 DownloadListPaging 迁移）+ 681 行首帧卡顿",
+   "type": "rule",
+   "areas": [
+    "下载",
+    "列表性能",
+    "旧能力迁移"
+   ],
+   "keywords": [
+    "下载 tab",
+    "延迟",
+    "681 首",
+    "卡顿",
+    "分页",
+    "DownloadListPaging",
+    "首屏 8 行",
+    "继续加载",
+    "displayOrdered",
+    "T123"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0062-download-tab-first-frame-paging.md",
+   "created": "2027-01-02",
+   "updated": "2027-01-02",
+   "links": [
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadPaging.swift",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadHeaderContainer.swift",
+    "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadSupportViews.swift",
+    "kb:KB-0018",
+    "task:T123"
+   ],
+   "source": "2027-01-02 老板反馈下载 tab 延迟 681 首 + 旧版 v2.4.53 真机 perf 证据（41b90e20）+ v3 代码核查",
+   "summary": "v3 下载页丢失旧版首屏分页（681 行一次进 List 首帧，每行 contextMenu/swipeActions/行级 .id）；修法=JZCore DownloadListPaging（首屏 8 → 每拍 +4 补到 80 → 触底 +24）+ DownloadListQuery.displayOrdered + 底部继续加载行 + 懒挂载 + 去 .id，G36 R16 锚点/红例守住。",
+   "changes": [
+    {
+     "date": "2027-01-02",
+     "note": "新增：T123 根因（旧版 v2.4.53 真机 perf 同型证据）、分页策略与展示顺序、窗口渲染/懒挂载/定位扩窗、UI 681 夹具与 G36 锚点"
+    }
+   ]
+  },
+  {
+   "id": "KB-0063",
+   "title": "同名不同演唱者被身份闸判成同一录音（共享企划/作曲名 token；跨平台补源换歌）",
+   "type": "rule",
+   "areas": [
+    "身份判定",
+    "搜索补源",
+    "取流与下载校验"
+   ],
+   "keywords": [
+    "同名不同歌手",
+    "身份闸",
+    "IdentityEngine",
+    "singerMatches",
+    "共享企划",
+    "Avid",
+    "LilaS",
+    "跨平台补源",
+    "SearchRescue",
+    "T124"
+   ],
+   "status": "active",
+   "card": "docs/knowledge/paths/KB-0063-identity-shared-project-different-vocalists.md",
+   "created": "2027-01-02",
+   "updated": "2027-01-02",
+   "links": [
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Identity.swift",
+    "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
+    "kb:KB-0051",
+    "kb:KB-0028",
+    "task:T124"
+   ],
+   "source": "2027-01-02 老板新报同名不同歌手概率性播放/收藏/下载成同一份音频（录屏 01-02_104524）+ IdentityEngine 单测红",
+   "summary": "IdentityEngine.singerMatches 只要有任意共享歌手 token 就判同一演唱者；共享企划/作曲名（SawanoHiroyuki[nZk]）但演唱者不同（瑞葵 vs たかはしほのか）时被判同一录音，跨平台补源/缓存/下载因此换用另一歌手的音频；修法=集合相等或子集（保留单 token 罗马音包含）。同标题+同专辑的桥接仍是待定缺口。",
+   "changes": [
+    {
+     "date": "2027-01-02",
+     "note": "新增：T124 红测、singerMatches 子集规则、SearchRescue 拒绝不同演唱者候选、bridge 待定"
+    }
+   ]
   }
  ]
 }
